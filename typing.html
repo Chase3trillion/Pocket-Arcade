@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Typing Speed Test: one-minute WPM and CPM test | Pocket Arcade</title>
+<meta name="description" content="Take a free one-minute typing speed test. Get your words per minute (WPM), characters per minute (CPM) and see how you compare with other typists.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+  </div>
+
+  <header class="intro">
+    <h1><span aria-hidden="true">🕒</span> Typing Speed Test <span aria-hidden="true">🕒</span></h1>
+    <p>You have 60 seconds, how many words can you type? The timer starts when you do, press the space bar after each word. Find out your words per minute (WPM) and characters per minute (CPM) at the end. How well do you stack up against the average typer?</p>
+  </header>
+
+  <div class="stage">
+    <div class="scores">
+      <div><span>Time left</span><strong id="tt">60</strong></div>
+      <div><span>Raw CPM</span><strong id="rc">?</strong></div>
+      <div><span>Corrected CPM</span><strong id="cc">?</strong></div>
+      <div><span>WPM</span><strong id="rw">?</strong></div>
+    </div>
+
+    <div id="tw" class="words" aria-label="Words to type"></div>
+    <input id="ti" class="typebox" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Type the words here">
+    <button class="btn go" id="trestart">Restart</button>
+    <p class="hint" id="th">The timer starts when you type your first letter. Press Esc to restart.</p>
+
+    <div id="tr" class="result" aria-live="polite" hidden>
+      <p class="big"><span id="rbig">0</span> WPM</p>
+      <p id="rd"></p>
+      <p class="hint" id="rp"></p>
+    </div>
+
+    <p class="hint" id="tlast">Most recent score: ?</p>
+    <p class="hint" id="tbest">Your best: ?</p>
+  </div>
+
+  <section class="info">
+    <h2>How the scores work</h2>
+    <p><strong>Raw CPM</strong> is every character you typed in one minute, including mistakes and spaces.</p>
+    <p><strong>Corrected CPM</strong> only counts words you typed correctly. <strong>WPM</strong> is your corrected CPM divided by 5, the usual standard for one word.</p>
+    <p>The words come from a list of common, easy-to-spell words, so the test measures typing speed rather than spelling.</p>
+    <p>Percentile estimates use score statistics published by typing-speed-test.aoeu.eu (about 78 million tests, October 2024), so treat them as a rough guide.</p>
+  </section>
+</main>
+<script src="js/typing.js"></script>
+</body>
+</html>
