@@ -1,0 +1,55 @@
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap");
+
+:root{--bg:#0f2a3a;--panel:#16384d;--line:#2b5a75;--ink:#f2f7f5;--mute:#9fbccb;--yellow:#ffd23f;--coral:#ff6b8b;--mint:#5eead4}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;font-size:18px;line-height:1.4;min-height:100vh}
+main{max-width:920px;margin:0 auto;padding:32px 20px 48px}
+h1{font-size:clamp(2.4rem,8vw,4.2rem);font-weight:800;margin:0 0 4px;letter-spacing:-.01em;line-height:1}
+p{margin:0}
+.lead{color:var(--mute);max-width:46ch;margin-bottom:32px}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+
+/* home page: game cards */
+.shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px}
+.game{--c:var(--yellow);display:block;text-decoration:none;background:var(--panel);border:3px solid var(--ink);border-radius:14px;box-shadow:7px 7px 0 var(--c);transition:transform .12s,box-shadow .12s;overflow:hidden}
+.game:hover{transform:translate(3px,3px);box-shadow:4px 4px 0 var(--c)}
+.game .art{background:var(--c);color:#0f2a3a;font-size:4rem;text-align:center;padding:14px 0 6px;border-bottom:3px solid var(--ink)}
+.game .txt{padding:14px 16px 18px}
+.game h2{margin:0 0 2px;font-size:1.5rem}
+.game p{color:var(--mute);font-size:1rem}
+.game b{display:inline-block;margin-top:10px;background:var(--c);color:#0f2a3a;border-radius:99px;padding:2px 16px}
+
+/* game pages */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.bar h1{font-size:2rem;margin:0}
+.btn{display:inline-block;background:var(--panel);border:3px solid var(--ink);border-radius:99px;padding:4px 18px;font-weight:700;text-decoration:none}
+.btn:hover{background:var(--line)}
+.btn.go{background:var(--yellow);color:#0f2a3a}
+.stats{display:flex;gap:20px;color:var(--mute)}
+.stats strong{color:var(--ink);font-size:1.3rem}
+.stage{display:flex;flex-direction:column;align-items:center;gap:16px}
+.hint{color:var(--mute);text-align:center;font-size:1rem}
+.status{font-size:1.4rem;font-weight:700;min-height:1.6em;text-align:center}
+footer{margin-top:48px;color:var(--mute);font-size:.95rem}
+
+/* snake */
+#sc{width:min(100%,380px);aspect-ratio:1;border:3px solid var(--ink);border-radius:10px;background:#0b1f2b;touch-action:none}
+.pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,56px);gap:8px}
+.pad button{background:var(--panel);border:3px solid var(--ink);border-radius:12px;font-size:1.4rem}
+.pad button:active{background:var(--line)}
+.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+
+/* memory match */
+#mg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(100%,380px)}
+.card{aspect-ratio:1;background:var(--coral);border:3px solid var(--ink);border-radius:12px;font-size:2.2rem;display:grid;place-items:center;padding:0}
+.card.up{background:var(--panel)}
+.card.done{background:var(--mint);color:#0f2a3a}
+
+/* tic-tac-toe */
+#tg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,330px)}
+.cell{aspect-ratio:1;background:var(--panel);border:3px solid var(--ink);border-radius:12px;font-size:3rem;font-weight:800;padding:0}
+.cell:hover{background:var(--line)}
+.cell.X{color:var(--yellow)}.cell.O{color:var(--mint)}

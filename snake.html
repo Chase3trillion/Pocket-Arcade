@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Snake online for free | Pocket Arcade</title>
+<meta name="description" content="Play the classic Snake game free in your browser. Use arrow keys, WASD, or swipe on your phone. No download needed.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1>Snake</h1>
+    <div class="stats"><span>Score <strong id="ss">0</strong></span><span>Best <strong id="sb">0</strong></span></div>
+  </div>
+  <div class="stage">
+    <canvas id="sc" width="400" height="400" aria-label="Snake game board"></canvas>
+    <div class="pad" aria-label="Direction buttons">
+      <button class="u" data-d="0,-1" aria-label="Up">▲</button>
+      <button class="l" data-d="-1,0" aria-label="Left">◀</button>
+      <button class="d" data-d="0,1" aria-label="Down">▼</button>
+      <button class="r" data-d="1,0" aria-label="Right">▶</button>
+    </div>
+    <p class="hint">Arrow keys or WASD to steer. Swipe on a phone. Press any direction to start.</p>
+  </div>
+</main>
+<script src="js/snake.js"></script>
+</body>
+</html>
