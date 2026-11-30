@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Sokoban online for free | Pocket Arcade</title>
+<meta name="description" content="Play the classic Sokoban crate-pushing puzzle free in your browser. Push every crate onto a red X. Fifteen levels that get harder as you go, with undo and restart.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1>Sokoban</h1>
+    <div class="stats"><span>Level <strong id="sl">1/15</strong></span><span>Moves <strong id="sm">0</strong></span><span>Pushes <strong id="sp">0</strong></span></div>
+  </div>
+  <div class="stage">
+    <canvas id="sk" width="540" height="540" aria-label="Sokoban game board"></canvas>
+    <div class="row">
+      <button class="btn" id="sundo">Undo</button>
+      <button class="btn" id="srestart">Restart</button>
+      <button class="btn" id="sprev">Previous level</button>
+      <button class="btn" id="snext">Next level</button>
+    </div>
+    <div class="pad" aria-label="Direction buttons">
+      <button class="u" data-d="up" aria-label="Up">▲</button>
+      <button class="l" data-d="left" aria-label="Left">◀</button>
+      <button class="d" data-d="down" aria-label="Down">▼</button>
+      <button class="r" data-d="right" aria-label="Right">▶</button>
+    </div>
+    <p class="hint">Push every crate onto a red X. Arrow keys or WASD to move, Z to undo, R to restart. You can only push, never pull, so think before you shove a crate into a corner.</p>
+  </div>
+</main>
+<script src="js/sokoban.js"></script>
+</body>
+</html>

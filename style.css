@@ -1,6 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap");
 
-:root{--bg:#0f2a3a;--panel:#16384d;--line:#2b5a75;--ink:#f2f7f5;--mute:#9fbccb;--yellow:#ffd23f;--coral:#ff6b8b;--mint:#5eead4;--sky:#7cc4ff}
+:root{--bg:#0f2a3a;--panel:#16384d;--line:#2b5a75;--ink:#f2f7f5;--mute:#9fbccb;--yellow:#ffd23f;--coral:#ff6b8b;--mint:#5eead4;--sky:#7cc4ff;--lilac:#c59bff}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;font-size:18px;line-height:1.4;min-height:100vh}
@@ -77,3 +77,13 @@ footer{margin-top:48px;color:var(--mute);font-size:.95rem}
 .intro{text-align:center;margin-bottom:24px}
 .intro h1{font-size:clamp(2rem,6vw,3rem);margin-bottom:10px}
 .intro p{max-width:46ch;margin:0 auto;color:var(--mute)}
+
+/* sokoban */
+#sk{display:block;max-width:100%;height:auto;image-rendering:pixelated;border:3px solid var(--ink);border-radius:10px;background:#0d1b2a;touch-action:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button.btn:disabled{opacity:.4;cursor:default}
+button.btn:disabled:hover{background:var(--panel)}
+
+/* homepage card with a game screenshot as its background */
+.game.pic{display:flex;flex-direction:column;justify-content:flex-end;min-height:300px;background:linear-gradient(to top,rgba(10,22,32,.96) 0%,rgba(10,22,32,.72) 40%,rgba(10,22,32,.05) 78%),url("sokoban-card.png") center/cover no-repeat;image-rendering:pixelated}
+.game.pic p{color:#e6eef2}
