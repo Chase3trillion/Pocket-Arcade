@@ -18,17 +18,18 @@ function reset(){
 }
 
 function draw(msg){
-  cx.fillStyle = '#0b1f2b'; cx.fillRect(0, 0, cv.width, cv.height);
-  cx.fillStyle = '#ff6b8b'; cx.beginPath();
+  cx.fillStyle = '#000'; cx.fillRect(0, 0, cv.width, cv.height);
+  cx.fillStyle = '#ff0000'; cx.beginPath();
   cx.arc(food.x*S + S/2, food.y*S + S/2, S/2.6, 0, 7); cx.fill();
   body.forEach((b, i) => {
-    cx.fillStyle = i ? '#5eead4' : '#ffd23f';
+    cx.fillStyle = i ? '#39ff14' : '#ffff00';
     cx.fillRect(b.x*S + 1, b.y*S + 1, S - 2, S - 2);
   });
   if (msg){
-    cx.fillStyle = 'rgba(11,31,43,.75)'; cx.fillRect(0, cv.height/2 - 34, cv.width, 68);
-    cx.fillStyle = '#f2f7f5'; cx.font = '700 26px "Baloo 2", sans-serif'; cx.textAlign = 'center';
-    cx.fillText(msg, cv.width/2, cv.height/2 + 9);
+    const lines = msg.split('\n'), lh = 40, top = cv.height/2 - lines.length*lh/2 - 12;
+    cx.fillStyle = 'rgba(0,0,0,.8)'; cx.fillRect(0, top, cv.width, lines.length*lh + 24);
+    cx.fillStyle = '#f2f7f5'; cx.font = '700 30px "Baloo 2", sans-serif'; cx.textAlign = 'center';
+    lines.forEach((l, i) => cx.fillText(l, cv.width/2, top + 12 + lh*(i + .75)));
   }
 }
 
@@ -48,12 +49,12 @@ function over(){
     best = score; $('sb').textContent = best;
     try { localStorage.setItem('snakeBest', best) } catch (e) {}
   }
-  draw('Game over. Press a direction to retry');
+  draw('Game over.\nPress a direction to retry');
 }
 
 function turn(dx, dy){
   if (state === 'over') reset();
-  if (state === 'idle'){ state = 'play'; timer = setInterval(tick, 110); }
+  if (state === 'idle'){ state = 'play'; timer = setInterval(tick, 80); }
   if (dx === -dir.x && dy === -dir.y) return;   // can't reverse into yourself
   next = {x: dx, y: dy};
 }
