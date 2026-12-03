@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Bloxorium online for free | Pocket Arcade</title>
+<meta name="description" content="Roll a purple block across floating limestone tiles to the rainbow goal in Bloxorium, a free 3D rolling-block puzzle. Ten levels with fragile tiles, bridges, switches and teleporters.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1>Bloxorium</h1>
+    <div class="stats"><span>Level <strong id="bl">1/10</strong></span><span>Moves <strong id="bm">0</strong></span></div>
+  </div>
+  <p class="hint lvl"><strong id="btitle"></strong></p>
+  <p class="hint" id="bhint"></p>
+  <div class="stage">
+    <div class="bxwrap">
+      <canvas id="bx" width="900" height="560" aria-label="Bloxorium game board"></canvas>
+      <div id="bwin" class="bwin" hidden>
+        <h2>Level complete!</h2>
+        <p id="bwinmsg"></p>
+        <p id="bwinall" hidden>You solved every level of Bloxorium. Nicely rolled!</p>
+        <div class="row">
+          <button class="btn go" id="bwinnext">Next level</button>
+          <button class="btn" id="bwinredo">Play again</button>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn" id="bundo">Undo</button>
+      <button class="btn" id="brestart">Restart</button>
+      <button class="btn" id="bprev">Previous level</button>
+      <button class="btn" id="bnext">Next level</button>
+    </div>
+    <div class="dpad" aria-label="Roll buttons">
+      <button class="u" data-d="U" aria-label="Roll up">▲</button>
+      <button class="l" data-d="L" aria-label="Roll left">◀</button>
+      <button class="d" data-d="D" aria-label="Roll down">▼</button>
+      <button class="r" data-d="R" aria-label="Roll right">▶</button>
+    </div>
+    <p class="hint">Arrow keys or WASD roll the block up, down, left and right on the screen. When the block splits into two cubes, press 1 or 2 to choose which one you roll (you can also click a cube). Z undoes, R restarts. Stand the block upright on the rainbow square to win, and don't roll off the edge.</p>
+  </div>
+</main>
+<script src="js/bloxorium.js"></script>
+</body>
+</html>

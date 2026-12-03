@@ -87,3 +87,20 @@ button.btn:disabled:hover{background:var(--panel)}
 /* homepage card with a game screenshot as its background */
 .game.pic{display:flex;flex-direction:column;justify-content:flex-end;min-height:300px;background:linear-gradient(to top,rgba(10,22,32,.96) 0%,rgba(10,22,32,.72) 40%,rgba(10,22,32,.05) 78%),url("sokoban-card.png") center/cover no-repeat;image-rendering:pixelated}
 .game.pic p{color:#e6eef2}
+
+/* bloxorium */
+main.wide{max-width:1040px}
+.hint.lvl{font-size:1.25rem;margin-bottom:0}
+.hint.lvl strong{color:var(--yellow)}
+#bhint{max-width:60ch;margin:0 auto 16px}
+.bxwrap{position:relative;width:100%;max-width:1000px;margin:0 auto}
+#bx{display:block;margin:0 auto;border:3px solid var(--ink);border-radius:12px;background:#aab2bb;touch-action:none}
+.bwin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(7,13,20,.8);border-radius:12px;text-align:center;padding:16px}
+.bwin[hidden]{display:none}
+.bwin h2{font-size:2.6rem;margin:0;color:var(--yellow)}
+.dpad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:8px}
+.dpad .u{grid-column:2}.dpad .l{grid-column:1;grid-row:2}.dpad .d{grid-column:2;grid-row:2}.dpad .r{grid-column:3;grid-row:2}
+.dpad button{height:56px;background:var(--panel);border:3px solid var(--ink);border-radius:12px;font-size:1.6rem}
+.dpad button:active{background:var(--line)}
+
+.game.pic.bx{background:linear-gradient(to top,rgba(10,22,32,.96) 0%,rgba(10,22,32,.7) 40%,rgba(10,22,32,.05) 78%),url("bloxorium-card.png") center/cover no-repeat;image-rendering:auto}
