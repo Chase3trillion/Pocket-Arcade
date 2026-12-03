@@ -54,7 +54,7 @@ function over(){
 
 function turn(dx, dy){
   if (state === 'over') reset();
-  if (state === 'idle'){ state = 'play'; timer = setInterval(tick, 80); }
+  if (state === 'idle'){ state = 'play'; timer = setInterval(tick, 100); }
   if (dx === -dir.x && dy === -dir.y) return;   // can't reverse into yourself
   next = {x: dx, y: dy};
 }
