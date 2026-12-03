@@ -21,7 +21,9 @@ a{color:inherit}
 .game .txt{padding:14px 16px 18px}
 .game h2{margin:0 0 2px;font-size:1.5rem}
 .game p{color:var(--mute);font-size:1rem}
-.game b{display:inline-block;margin-top:10px;background:var(--c);color:#0f2a3a;border-radius:99px;padding:2px 16px}
+.game b{display:block;width:max-content;margin:10px 0 0 auto;background:var(--c);color:#0f2a3a;border-radius:99px;padding:2px 16px}
+.game ul{color:var(--mute);font-size:1rem;margin:0;padding-left:20px}
+.game.pic ul{color:#e6eef2}
 
 /* game pages */
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
@@ -37,7 +39,7 @@ a{color:inherit}
 footer{margin-top:48px;color:var(--mute);font-size:.95rem}
 
 /* snake */
-#sc{width:min(100%,380px);aspect-ratio:1;border:3px solid var(--ink);border-radius:10px;background:#0b1f2b;touch-action:none}
+#sc{width:min(100%,570px);aspect-ratio:1;border:3px solid var(--ink);border-radius:10px;background:#000;touch-action:none}
 .pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,56px);gap:8px}
 .pad button{background:var(--panel);border:3px solid var(--ink);border-radius:12px;font-size:1.4rem}
 .pad button:active{background:var(--line)}
@@ -104,3 +106,5 @@ main.wide{max-width:1040px}
 .dpad button:active{background:var(--line)}
 
 .game.pic.bx{background:linear-gradient(to top,rgba(10,22,32,.96) 0%,rgba(10,22,32,.7) 40%,rgba(10,22,32,.05) 78%),url("bloxorium-card.png") center/cover no-repeat;image-rendering:auto}
+
+.game.pic.snk{background:linear-gradient(to top,rgba(10,22,32,.96) 0%,rgba(10,22,32,.7) 40%,rgba(10,22,32,.05) 78%),url("snake-card.png") center/cover no-repeat;image-rendering:auto}
