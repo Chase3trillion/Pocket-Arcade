@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Boggle online for free | Pocket Arcade</title>
+<meta name="description" content="Play a free Boggle-style word game in your browser. Find as many words as you can by connecting neighbouring letters before the three minutes run out.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1>Boggle</h1>
+    <div class="stats"><span>Time <strong id="bt">3:00</strong></span><span>Score <strong id="bs">0</strong></span><span>Best <strong id="bb">0</strong></span></div>
+  </div>
+
+  <div class="bgmain">
+    <div class="bgleft">
+      <div id="bcur" class="bgcur" aria-live="polite">&nbsp;</div>
+      <div id="bgboard" class="bgboard" aria-label="Letter grid">
+        <svg id="bgline" class="bgline" viewBox="0 0 4 4" aria-hidden="true"><polyline id="bgpoly" points=""/></svg>
+        <div id="bgtiles" class="bgtiles"></div>
+        <div id="bgcover" class="bgcover"><p>Find as many words as you can in three minutes.</p><button class="btn go" id="bstart">Start</button></div>
+      </div>
+      <div class="bgbtns">
+        <button class="btn" id="bclear">Clear</button>
+        <button class="btn go" id="bsubmit">Enter word</button>
+        <button class="btn" id="bend" hidden>End round</button>
+        <button class="btn" id="bnew">New board</button>
+      </div>
+      <p class="hint">Drag across neighbouring letters (sideways, up, down and diagonally) to spell a word, or just type it and press Enter. Each square can be used once per word. Words need 3 or more letters.</p>
+    </div>
+
+    <aside class="bgright">
+      <h2>Your words <span id="bcount">0</span></h2>
+      <ul id="bwords" class="bgwords"></ul>
+      <div id="bres" class="bgres" hidden></div>
+    </aside>
+  </div>
+
+  <section class="info">
+    <h2>How scoring works</h2>
+    <p>3 and 4 letter words score 1 point, 5 letters 2, 6 letters 3, 7 letters 5, and 8 or more letters 11. Longer words are worth much more, so keep an eye out for them. The Qu square counts as two letters.</p>
+  </section>
+</main>
+<script src="js/boggle-words.js"></script>
+<script src="js/boggle.js"></script>
+</body>
+</html>

@@ -176,3 +176,39 @@ main.wide{max-width:1040px}
 .game .art.tiles{display:flex;gap:8px;justify-content:center;padding:18px 0 14px;background:#2b4258}
 .game .art.tiles span{display:grid;place-items:center;width:52px;height:52px;border-radius:8px;font:800 1.45rem "Baloo 2",sans-serif}
 .art.tiles .t2{background:#eee4da;color:#2a2118}.art.tiles .t8{background:#f2b179;color:#fff}.art.tiles .t64{background:#f65e3b;color:#fff}.art.tiles .t2048{background:#edc22e;color:#fff;font-size:.88rem;letter-spacing:-.02em}
+
+/* boggle */
+.bgmain{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.bgleft{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(100%,480px)}
+.bgcur{min-height:2.6rem;font:800 2rem "Baloo 2",sans-serif;letter-spacing:.12em;text-align:center;color:var(--ink)}
+.bgcur.ok{color:var(--mint)}.bgcur.dup{color:var(--yellow)}.bgcur.no{color:var(--coral)}
+.bgcur.shake{animation:bgshake .25s}
+@keyframes bgshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.bgboard{position:relative;width:100%;aspect-ratio:1;background:#17324a;border:3px solid var(--ink);border-radius:16px;padding:12px;touch-action:none;user-select:none}
+.bgtiles{position:relative;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:10px;width:100%;height:100%}
+.bgt{display:grid;place-items:center;border-radius:14px;background:linear-gradient(160deg,#fbf3dc,#e9dbb4);color:#2a2118;font:800 clamp(1.8rem,9vw,3.2rem) Georgia,"Times New Roman",serif;box-shadow:0 4px 0 #b9a574,0 6px 10px rgba(0,0,0,.35);transition:background .08s,transform .08s}
+.bgt.on{background:linear-gradient(160deg,#ffe58a,#ffc933);transform:translateY(2px);box-shadow:0 2px 0 #b98a14}
+.bgt.head{background:linear-gradient(160deg,#9af3e2,#43d9bd);box-shadow:0 2px 0 #1f9c85}
+.bgt.deal{animation:bgdeal .35s ease-out backwards}
+@keyframes bgdeal{from{transform:rotate(-40deg) scale(.4);opacity:0}}
+.bgline{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);z-index:2;pointer-events:none}
+.bgline polyline{fill:none;stroke:rgba(255,120,60,.8);stroke-width:.13;stroke-linecap:round;stroke-linejoin:round}
+.bgcover{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(11,25,36,.9);border-radius:13px;text-align:center;padding:20px}
+.bgcover[hidden]{display:none}
+.bgcover p{margin:0;font-size:1.3rem;max-width:20ch}
+.bgbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.bgbtns .btn:disabled{opacity:.4}
+.stats strong.low{color:var(--coral)}
+.bgright{width:min(100%,320px);background:var(--panel);border:3px solid var(--ink);border-radius:14px;padding:14px 16px}
+.bgright h2{margin:0 0 8px;font-size:1.4rem;display:flex;justify-content:space-between}
+.bgwords{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;max-height:340px;overflow:auto}
+.bgwords li{display:flex;justify-content:space-between;gap:8px}
+.bgwords b{color:var(--mint)}
+.bgres h3{margin:12px 0 4px;color:var(--yellow);font-size:1.5rem}
+.bgres p{margin:6px 0}
+.bgres .newbest{color:var(--mint);font-weight:700}
+.bgres .mt{color:var(--mute);margin-top:10px}
+.bgres .miss{line-height:1.6;color:#cfe3ee;word-break:break-word}
+
+/* boggle home page card */
+.game.pic.bgl{min-height:400px;background:linear-gradient(to top,rgba(6,17,26,.97) 0%,rgba(6,17,26,.74) 30%,rgba(6,17,26,0) 58%),url("boggle-card.svg") center top/cover no-repeat;image-rendering:auto}
