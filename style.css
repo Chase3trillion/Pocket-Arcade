@@ -108,3 +108,5 @@ main.wide{max-width:1040px}
 .game.pic.bx{background:linear-gradient(to top,rgba(10,22,32,.96) 0%,rgba(10,22,32,.7) 40%,rgba(10,22,32,.05) 78%),url("bloxorium-card.png") center/cover no-repeat;image-rendering:auto}
 
 .game.pic.snk{background:linear-gradient(to top,rgba(10,22,32,.96) 0%,rgba(10,22,32,.7) 40%,rgba(10,22,32,.05) 78%),url("snake-card.png") center/cover no-repeat;image-rendering:auto}
+
+.game.pic.typ{min-height:400px;background:linear-gradient(to top,rgba(10,22,32,.97) 0%,rgba(10,22,32,.7) 30%,rgba(10,22,32,0) 55%),url("typing-card.svg") center top/cover no-repeat;image-rendering:auto}
