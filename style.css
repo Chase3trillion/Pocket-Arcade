@@ -110,3 +110,35 @@ main.wide{max-width:1040px}
 .game.pic.snk{background:linear-gradient(to top,rgba(10,22,32,.96) 0%,rgba(10,22,32,.7) 40%,rgba(10,22,32,.05) 78%),url("snake-card.png") center/cover no-repeat;image-rendering:auto}
 
 .game.pic.typ{min-height:400px;background:linear-gradient(to top,rgba(10,22,32,.97) 0%,rgba(10,22,32,.7) 30%,rgba(10,22,32,0) 55%),url("typing-card.svg") center top/cover no-repeat;image-rendering:auto}
+
+/* sudoku */
+.sdwrap{gap:12px}
+.sdlevels{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.sdlevels .btn.on{background:var(--yellow);color:#0f2a3a}
+.sdboard{position:relative;width:min(100%,540px)}
+.sdgrid{display:grid;grid-template-columns:repeat(9,1fr);aspect-ratio:1;width:100%;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--panel)}
+.sc{position:relative;display:grid;place-items:center;padding:0;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:#9fd8ff;font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.2rem,4.6vw,2rem);cursor:pointer;aspect-ratio:1;min-width:0}
+.sc.rb{border-right:2px solid var(--ink)}
+.sc.bb{border-bottom:2px solid var(--ink)}
+.sc.given{color:var(--ink);font-weight:700}
+.sc.peer{background:rgba(255,255,255,.05)}
+.sc.same{background:rgba(255,210,63,.22)}
+.sc.sel{background:rgba(94,234,212,.3);outline:2px solid var(--mint);outline-offset:-2px}
+.sc.wrong{color:#ff6b8b;background:rgba(255,107,139,.14)}
+.nt{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;padding:2px}
+.nt i{font-style:normal;font-size:clamp(.5rem,1.7vw,.75rem);color:var(--mute);display:grid;place-items:center;line-height:1}
+.sdtools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.sdpad{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;width:min(100%,540px)}
+.sk{position:relative;padding:6px 0 12px;background:var(--panel);border:3px solid var(--ink);border-radius:10px;color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-size:1.5rem;cursor:pointer;min-width:0}
+.sk:hover{background:var(--line)}
+.sk small{position:absolute;bottom:1px;left:0;right:0;text-align:center;font:600 .7rem "Baloo 2",sans-serif;color:var(--mute)}
+.sk.full{opacity:.3}
+@media (max-width:480px){.sk{font-size:1.2rem;border-width:2px}}
+.bwinbox{display:flex;flex-direction:column;align-items:center;gap:10px}
+.bwinbox p{margin:0;max-width:30ch}
+
+/* sudoku home page card */
+.game.pic.sdk{--c:#e8c77a;min-height:400px;border-color:#e8c77a;box-shadow:7px 7px 0 #a97b2e;background:linear-gradient(to top,rgba(5,11,18,.98) 0%,rgba(5,11,18,.78) 30%,rgba(5,11,18,0) 58%),url("sudoku-card.svg") center top/cover no-repeat;image-rendering:auto}
+.game.pic.sdk:hover{box-shadow:4px 4px 0 #a97b2e}
+.game.pic.sdk h2{font-family:Georgia,"Times New Roman",serif;letter-spacing:.04em;color:#f7eed6}
+.game.pic.sdk b{background:linear-gradient(135deg,#f6e2a8,#d9b25e);color:#1a1405}

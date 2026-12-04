@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Sudoku online for free | Pocket Arcade</title>
+<meta name="description" content="Play free Sudoku in your browser. Three difficulty levels, pencil notes, hints and a timer. Every puzzle has exactly one solution.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1>Sudoku</h1>
+    <div class="stats"><span>Time <strong id="sd-time">0:00</strong></span><span>Mistakes <strong id="sd-miss">0</strong></span></div>
+  </div>
+
+  <div class="stage sdwrap">
+    <div class="sdlevels" role="group" aria-label="Difficulty">
+      <button class="btn" data-lv="easy">Easy</button>
+      <button class="btn" data-lv="medium">Medium</button>
+      <button class="btn" data-lv="hard">Hard</button>
+    </div>
+    <p class="hint" id="sd-best">Best time: ?</p>
+
+    <div class="sdboard">
+      <div id="sg" class="sdgrid" role="grid" aria-label="Sudoku board"></div>
+      <div id="sd-win" class="bwin" hidden>
+        <div class="bwinbox">
+          <h2>Solved!</h2>
+          <p id="sd-wintxt"></p>
+          <div class="sdlevels"><button class="btn go" id="sd-again">New puzzle</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sdtools">
+      <button class="btn" id="sd-undo">Undo</button>
+      <button class="btn" id="sd-erase">Erase</button>
+      <button class="btn" id="sd-notes" aria-pressed="false">Notes: off</button>
+      <button class="btn" id="sd-hint">Hint</button>
+    </div>
+    <div id="sd-pad" class="sdpad" aria-label="Number pad"></div>
+    <p class="hint">Click a square, then type 1 to 9 (or use the number pad). Arrow keys move, Backspace erases, N toggles pencil notes. Every puzzle has exactly one solution.</p>
+  </div>
+</main>
+<script src="js/sudoku.js"></script>
+</body>
+</html>
