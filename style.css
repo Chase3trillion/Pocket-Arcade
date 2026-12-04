@@ -142,3 +142,37 @@ main.wide{max-width:1040px}
 .game.pic.sdk:hover{box-shadow:4px 4px 0 #a97b2e}
 .game.pic.sdk h2{font-family:Georgia,"Times New Roman",serif;letter-spacing:.04em;color:#f7eed6}
 .game.pic.sdk b{background:linear-gradient(135deg,#f6e2a8,#d9b25e);color:#1a1405}
+
+/* 2048 */
+.gtools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.gboard{position:relative;width:min(100%,500px);aspect-ratio:1;background:#2b4258;border:3px solid var(--ink);border-radius:14px;container-type:inline-size;touch-action:none;user-select:none}
+.gbg{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:3%;padding:3%}
+.gbg i{background:rgba(255,255,255,.08);border-radius:6px}
+.gtiles{position:absolute;inset:0}
+.gt{position:absolute;display:grid;place-items:center;border-radius:6px;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:9cqw;color:#2a2118;background:#eee4da;transition:left .12s ease-in-out,top .12s ease-in-out}
+.gt.new{animation:gnew .18s ease-out}
+.gt.pop{animation:gpop .16s ease-out}
+@keyframes gnew{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes gpop{50%{transform:scale(1.14)}}
+.gt.v2{background:#eee4da}
+.gt.v4{background:#ede0c8}
+.gt.v8{background:#f2b179;color:#fff}
+.gt.v16{background:#f59563;color:#fff}
+.gt.v32{background:#f67c5f;color:#fff}
+.gt.v64{background:#f65e3b;color:#fff}
+.gt.v128{background:#edcf72;color:#fff;font-size:7.6cqw}
+.gt.v256{background:#edcc61;color:#fff;font-size:7.6cqw}
+.gt.v512{background:#edc850;color:#fff;font-size:7.6cqw}
+.gt.v1024{background:#edc53f;color:#fff;font-size:6.2cqw}
+.gt.v2048{background:#edc22e;color:#fff;font-size:6.2cqw;box-shadow:0 0 22px 4px rgba(237,194,46,.6)}
+.gt.v4096{background:#3c3a32;color:#fff;font-size:6.2cqw}
+.gt.big{font-size:5cqw}
+.gover{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(11,25,36,.82);border-radius:11px;text-align:center;padding:16px}
+.gover[hidden]{display:none}
+.gover h2{font-size:2.4rem;margin:0;color:var(--yellow)}
+.gover p{margin:0;max-width:28ch}
+
+/* 2048 home page card */
+.game .art.tiles{display:flex;gap:8px;justify-content:center;padding:18px 0 14px;background:#2b4258}
+.game .art.tiles span{display:grid;place-items:center;width:52px;height:52px;border-radius:8px;font:800 1.45rem "Baloo 2",sans-serif}
+.art.tiles .t2{background:#eee4da;color:#2a2118}.art.tiles .t8{background:#f2b179;color:#fff}.art.tiles .t64{background:#f65e3b;color:#fff}.art.tiles .t2048{background:#edc22e;color:#fff;font-size:.88rem;letter-spacing:-.02em}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play 2048 online for free | Pocket Arcade</title>
+<meta name="description" content="Play the classic 2048 sliding number puzzle free in your browser. Use arrow keys, WASD or swipe. Join the tiles and reach 2048.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1>2048</h1>
+    <div class="stats"><span>Score <strong id="gs">0</strong></span><span>Best <strong id="gb">0</strong></span></div>
+  </div>
+  <div class="stage">
+    <div class="gtools">
+      <button class="btn go" id="gnew">New game</button>
+      <button class="btn" id="gundo">Undo</button>
+    </div>
+    <div class="gboard" id="gboard" aria-label="2048 board">
+      <div class="gbg" id="gbg"></div>
+      <div class="gtiles" id="gtiles"></div>
+      <div class="gover" id="gover" hidden>
+        <h2 id="gtitle">Game over</h2>
+        <p id="gmsg"></p>
+        <div class="gtools"><button class="btn go" id="gkeep" hidden>Keep going</button><button class="btn go" id="gagain">New game</button></div>
+      </div>
+    </div>
+    <p class="hint">Arrow keys or WASD slide every tile. Swipe on a phone. When two tiles with the same number touch, they join into one. Reach 2048 to win!</p>
+  </div>
+</main>
+<script src="js/game2048.js"></script>
+</body>
+</html>
