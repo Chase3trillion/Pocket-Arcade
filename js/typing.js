@@ -12,7 +12,8 @@ const WORDS = ('the be to of and a in that have it for not on with he as you do 
   'eyes light head under story saw left few while along might close something seem next hard open example begin life ' +
   'always those both paper together group often run important until children side feet car mile night walk white sea ' +
   'grow took river four carry state once book hear stop without second later idea enough eat face watch far real almost ' +
-  'let above girl sometimes mountain cut young talk soon list song leave family').split(' ');
+  'let above girl sometimes mountain cut young talk soon list song leave family ' +
+  'curious ordinary whisper umbrella strange adventure creature observe passenger perhaps neighbor discover journey kitchen machine wonder silver village weather window forward imagine history picture planet special station stretch suddenly thousand yesterday understand').split(' ');
 
 // Cumulative % of test-takers scoring at or below each CPM, from 30 to 600 in steps of 10.
 // Rough figures from the public statistics at typing-speed-test.aoeu.eu (Oct 2024).
@@ -65,8 +66,14 @@ function start(){
   started = true; endAt = Date.now() + DURATION * 1000; $('th').hidden = true;
   timer = setInterval(() => {
     $('tt').textContent = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
-    if (Date.now() >= endAt) finish();
+    if (Date.now() >= endAt) finish(); else liveWpm();
   }, 100);
+}
+
+// WPM shown while playing: correct characters so far, divided by 5, over the time used (at least 3 seconds, so the first words don't spike)
+function liveWpm(){
+  const used = Math.max(3, DURATION - (endAt - Date.now()) / 1000);
+  $('rw').textContent = Math.round(okChars / 5 / (used / 60));
 }
 
 function submit(v){
@@ -77,6 +84,7 @@ function submit(v){
   if (v === words[idx]){ okWords++; okChars += v.length + 1; s.className = 'ok'; }
   else s.className = 'no';
   idx++; mark();
+  liveWpm();
 }
 
 function finish(){
