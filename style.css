@@ -222,10 +222,22 @@ main.wide{max-width:1040px}
 #mg .card .in{position:absolute;inset:0;transition:transform .3s ease;transform-style:preserve-3d}
 #mg .card.up .in{transform:rotateY(180deg)}
 #mg .card .back,#mg .card .front{position:absolute;inset:0;display:grid;place-items:center;border:3px solid var(--ink);border-radius:12px;backface-visibility:hidden}
-#mg .card .back{background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.28) 0 14%,transparent 15%),repeating-linear-gradient(45deg,rgba(255,255,255,.1) 0 6px,transparent 6px 12px),var(--coral)}
-#mg .card .front{background:var(--panel);transform:rotateY(180deg);font-size:58cqw;line-height:1}
+#mg .card .back{background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.28) 0 14%,transparent 15%),var(--coral)}
+#mg .card .front{background:#fff;transform:rotateY(180deg);line-height:1}
+#mg .card .front svg{width:66%;height:66%;display:block}
 #mg .card:hover:not(.up) .back{filter:brightness(1.1)}
 #mg .card.done .front{background:var(--mint);animation:mpop .35s ease}
 #mg .card.miss .in{animation:mshake .35s ease}
 @keyframes mpop{50%{transform:rotateY(180deg) scale(1.12)}}
 @keyframes mshake{0%,100%{transform:rotateY(180deg)}25%{transform:rotateY(180deg) translateX(-6px)}75%{transform:rotateY(180deg) translateX(6px)}}
+
+/* memory match: peek, timer, score, combo */
+.mpar{margin:0;color:var(--mute);font-size:.95rem}
+.mpar strong{color:var(--yellow)}
+.mboard{display:flex;flex-direction:column;align-items:center;width:100%;gap:6px}
+#mcombo{height:2.2rem;font-weight:800;font-size:1.5rem;color:var(--yellow);opacity:0;transform:scale(.6);transition:opacity .25s,transform .25s}
+#mcombo.show{opacity:1;transform:scale(1)}
+#mcombo.bump{animation:mbump .35s ease}
+@keyframes mbump{40%{transform:scale(1.35)}}
+#mg .card .mfloat{position:absolute;left:0;right:0;top:20%;z-index:5;text-align:center;font-weight:800;font-size:1.3rem;color:var(--yellow);text-shadow:0 2px 0 #0f2a3a,0 0 6px #0f2a3a;pointer-events:none;animation:mrise 1s ease-out forwards}
+@keyframes mrise{0%{opacity:0;transform:translateY(8px) scale(.7)}20%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-40px) scale(1)}}
