@@ -403,19 +403,41 @@ function rotPoint(p, b, d, th, vec){
 /* ---------- the block: a pitch-black body with an iridescent sheen that ripples over every face ---------- */
 let frameNow = 0;
 const loadImg = src => { const i = new Image(); i.src = src; return i; };
-const IMG = {holo: loadImg('img/holo.png'), cracks: loadImg('img/cracks.png'), brick: loadImg('img/brick.png')};
-const BGS = Array.from({length: 10}, (_, i) => loadImg('img/space' + (i + 1) + '.jpg'));
+const IMG = {cracks: loadImg('img/cracks.png'), brick: loadImg('img/brick.png')};
 const ready = im => im && im.complete && im.naturalWidth > 0;
-function holoFace(pts, seed, mul){                                          // holographic foil scrolling across a face
-  if (!ready(IMG.holo)){ polygon(pts, '#3a4a9a', null, mul); return; }
-  const N = IMG.holo.naturalWidth, ph = ((frameNow / 7000 + seed * .23) % 1 + 1) % 1, oy = Math.floor(ph * N);
-  cx.save(); pathOf(pts); cx.clip(); cx.globalAlpha *= mul;
-  let e1 = [pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]], e3 = [pts[3][0] - pts[0][0], pts[3][1] - pts[0][1]];
-  if (Math.abs(e1[0]) < Math.abs(e3[0])) [e1, e3] = [e3, e1];               // bands always run along the wider screen direction
-  cx.transform(e1[0], e1[1], e3[0], e3[1], pts[0][0], pts[0][1]);
-  if (seed % 2) cx.transform(-1, 0, 0, 1, 1, 0);
-  cx.drawImage(IMG.holo, 0, oy, N, N - oy, 0, 0, 1, (N - oy) / N); if (oy) cx.drawImage(IMG.holo, 0, 0, N, oy, 0, (N - oy) / N, 1, oy / N);
-  cx.restore();
+const TILE_TINT = 'rgb(165,150,134)';                                       // turns the beige textures a stony grey-brown
+function tinted(src, col){
+  const c = document.createElement('canvas'); c.width = src.naturalWidth || src.width; c.height = src.naturalHeight || src.height;
+  const g = c.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); return c;
+}
+let CRACKS = null;
+const cracksImg = () => CRACKS || (ready(IMG.cracks) ? (CRACKS = tinted(IMG.cracks, TILE_TINT)) : null);
+
+/* iridescent colour: the hue flows across the block's edges and slowly shifts with time */
+const hueAt = p => ((p[0] * 47 + p[1] * 61 + p[2] * 83 + frameNow * .012) % 360 + 360) % 360;
+const dist3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+/* every few seconds a faint rainbow ripple spreads slowly across one of the block's faces */
+const ripples = []; let nextRipple = 0;
+function updateRipples(now){
+  if (now > nextRipple){ ripples.push({k: Math.floor(Math.random() * 6), u: .2 + Math.random() * .6, v: .2 + Math.random() * .6, t0: now, dur: 4200}); nextRipple = now + 1600 + Math.random() * 3200; }
+  while (ripples.length && now - ripples[0].t0 > ripples[0].dur) ripples.shift();
+}
+function rippleFace(f, a){
+  for (const r of ripples){
+    if (r.k !== f.k) continue;
+    const t = (frameNow - r.t0) / r.dur; if (t < 0 || t > 1) continue;
+    const L1 = dist3(f.vs[1], f.vs[0]), L3 = dist3(f.vs[3], f.vs[0]), p = f.pts;
+    cx.save(); pathOf(p); cx.clip();
+    cx.transform(p[1][0] - p[0][0], p[1][1] - p[0][1], p[3][0] - p[0][0], p[3][1] - p[0][1], p[0][0], p[0][1]); cx.scale(1 / L1, 1 / L3);   // units are now block units on this face
+    const R = .12 + ease(t) * 1.7, fade = Math.sin(t * Math.PI), cxu = r.u * L1, cyu = r.v * L3;
+    [[300, 0], [200, .1], [55, .2]].forEach(([h, off]) => {
+      const rr = R - off; if (rr <= 0) return;
+      cx.beginPath(); cx.arc(cxu, cyu, rr, 0, 7);
+      cx.strokeStyle = `hsla(${(h + frameNow * .02) % 360},100%,68%,${.07 * fade * a})`; cx.lineWidth = .2; cx.stroke();
+      cx.strokeStyle = `hsla(${(h + frameNow * .02) % 360},100%,72%,${.2 * fade * a})`; cx.lineWidth = .055; cx.stroke();
+    });
+    cx.restore();
+  }
 }
 function drawBox(b, color, opt = {}){
   const {d, th = 0, dz = 0, alpha = 1, glow = false, scaleIn = 1, dim = false} = opt;
@@ -427,22 +449,28 @@ function drawBox(b, color, opt = {}){
     const nn = th ? rotPoint(n, b, d, th, true) : n;
     const vs = idx.map(i => verts[i]); const c = vs.reduce((a, v) => [a[0] + v[0] / 4, a[1] + v[1] / 4, a[2] + v[2] / 4], [0, 0, 0]);
     const to = [cam[0] - c[0], cam[1] - c[1], cam[2] - c[2]];
-    return {k, vs, nn, pts: vs.map(v => P3(v[0], v[1], v[2])), facing: nn[0] * to[0] + nn[1] * to[1] + nn[2] * to[2], depth: -(to[0] * to[0] + to[1] * to[1] + to[2] * to[2])};
+    return {k, idx, vs, nn, pts: vs.map(v => P3(v[0], v[1], v[2])), facing: nn[0] * to[0] + nn[1] * to[1] + nn[2] * to[2], depth: -(to[0] * to[0] + to[1] * to[1] + to[2] * to[2])};
   }).filter(f => f.facing > 1e-6).sort((p, q) => p.depth - q.depth);
-  const mul = dim ? .6 : 1;
+  const mul = dim ? .55 : 1;
   cx.save(); cx.globalAlpha = alpha;
-  faces.forEach(f => {
-    const lit = Math.max(0, f.nn[0] * .45 + f.nn[1] * .25 + f.nn[2] * .85);
-    polygon(f.pts, '#05060f', null, alpha);
-    cx.globalAlpha = alpha; holoFace(f.pts, f.k + 1, mul);
-    cx.save(); pathOf(f.pts); cx.clip(); cx.globalAlpha = alpha * (.34 - .3 * lit); cx.fillStyle = '#000'; cx.fill();
-    const g = cx.createLinearGradient(f.pts[0][0], f.pts[0][1], f.pts[2][0], f.pts[2][1]), gp = ((frameNow / 2600 + f.k * .2) % 1);
-    g.addColorStop(Math.max(0, gp - .12), 'rgba(255,255,255,0)'); g.addColorStop(gp, 'rgba(255,255,255,.38)'); g.addColorStop(Math.min(1, gp + .12), 'rgba(255,255,255,0)');
-    cx.globalAlpha = alpha * mul; cx.fillStyle = g; cx.fill(); cx.restore();
+  faces.forEach(f => {                                                     // pitch black faces, a hair lighter on top so the shape still reads
+    const lit = Math.max(0, f.nn[0] * .45 + f.nn[1] * .25 + f.nn[2] * .85), v = 3 + 9 * lit | 0;
+    polygon(f.pts, `rgb(${v},${v},${v + 3})`, null, alpha);
+    rippleFace(f, alpha * mul);
   });
-  cx.globalAlpha = alpha; cx.lineJoin = 'miter'; cx.miterLimit = 10; cx.lineCap = 'butt';
-  faces.forEach(f => { pathOf(f.pts); cx.strokeStyle = 'rgba(5,8,20,.9)'; cx.lineWidth = glow ? 4.4 : 3.6; cx.stroke(); });
-  faces.forEach(f => { pathOf(f.pts); cx.strokeStyle = glow ? '#fff' : `rgba(235,244,255,${.95 * mul})`; cx.lineWidth = glow ? 2.2 : 1.6; cx.stroke(); });
+  const seen = new Set(), edges = [];                                       // each visible edge once, so shared edges aren't drawn twice
+  faces.forEach(f => f.idx.forEach((i, n) => {
+    const j = f.idx[(n + 1) % 4], id = Math.min(i, j) * 8 + Math.max(i, j);
+    if (!seen.has(id)){ seen.add(id); edges.push([verts[i], verts[j]]); }
+  }));
+  cx.lineCap = 'round';
+  for (const pass of [0, 1]) edges.forEach(([a3, b3]) => {                // pass 0: soft coloured glow, pass 1: the crisp iridescent line
+    const a2 = P3(a3[0], a3[1], a3[2]), b2 = P3(b3[0], b3[1], b3[2]), m3 = [(a3[0] + b3[0]) / 2, (a3[1] + b3[1]) / 2, (a3[2] + b3[2]) / 2];
+    const g = cx.createLinearGradient(a2[0], a2[1], b2[0], b2[1]), L = pass ? (glow ? 70 : 62) : 60, A = pass ? 1 : .35;
+    g.addColorStop(0, `hsla(${hueAt(a3)},100%,${L}%,${A})`); g.addColorStop(.5, `hsla(${hueAt(m3)},100%,${L}%,${A})`); g.addColorStop(1, `hsla(${hueAt(b3)},100%,${L}%,${A})`);
+    cx.globalAlpha = alpha * mul; cx.strokeStyle = g; cx.lineWidth = pass ? (glow ? 3 : 2.4) : (glow ? 9 : 7);
+    cx.beginPath(); cx.moveTo(a2[0], a2[1]); cx.lineTo(b2[0], b2[1]); cx.stroke();
+  });
   cx.restore();
 }
 
@@ -489,20 +517,63 @@ function makeMoon(){                                  // beige sand with craters
   for (let i = 0; i < 700; i++){ g.fillStyle = `rgba(250,244,226,${.12 + r() * .22})`; g.beginPath(); g.arc(r() * N, r() * N, .5 + r() * 1.2, 0, 7); g.fill(); }
   return c;
 }
-const MOON = makeMoon();
+const MOON = tinted(makeMoon(), TILE_TINT);
+
+/* ---------- the sky: puffy white clouds that drift and slowly billow ---------- */
+function makePuff(seed, lit, shadow){                // one cauliflower-like cloud puff: fluffy ragged edge, sunlit top, blue-grey underside
+  const N = 192, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), img = g.createImageData(N, N);
+  const edge = makeFbm(6, 6, 4, seed), body = makeFbm(4, 4, 4, seed + 5);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++){
+    const x = (i + .5) / N * 2 - 1, y = (j + .5) / N * 2 - 1, d = Math.hypot(x, y), k = (j * N + i) * 4;
+    const ang = Math.atan2(y, x), ragged = edge(.5 + Math.cos(ang) * .3 * d, .5 + Math.sin(ang) * .3 * d) - .5;
+    const a = smooth(.98, .8, d + ragged * .42);                            // fluffy, lumpy outline instead of a hard circle
+    if (a <= 0){ img.data[k + 3] = 0; continue; }
+    const nz = Math.sqrt(Math.max(0, 1 - d * d)), light = Math.max(0, -x * .42 - y * .66 + nz * .55);   // sphere shading, sun up and to the left
+    const s = Math.min(1, Math.max(0, smooth(.05, .75, light) * .95 + (body(x * .5 + .5, y * .5 + .5) - .5) * .45));
+    for (let ch = 0; ch < 3; ch++) img.data[k + ch] = mix(shadow[ch], lit[ch], s);
+    img.data[k + 3] = a * 255;
+  }
+  g.putImageData(img, 0, 0); return c;
+}
+const PUFFS = [                                        // per layer: three puff shapes so the clouds don't repeat; far ones a little greyer
+  [11, 12, 13].map(s => makePuff(s, [234, 239, 246], [158, 174, 200])),
+  [21, 22, 23].map(s => makePuff(s, [248, 250, 253], [170, 185, 210])),
+  [31, 32, 33].map(s => makePuff(s, [255, 255, 255], [180, 194, 217]))];
+const CLOUDS = (() => {                               // three layers of cumulus clusters, laid out on a strip 1.6 screens wide
+  const r = rng(77), layers = [];
+  [[14, .045, .085, .0035], [11, .07, .12, .0065], [8, .1, .17, .011]].forEach(([n, r0, r1, speed], li) => {
+    const puffs = [];
+    for (let i = 0; i < n; i++){
+      const x = (i + r() * .7) / n * 1.6, y = li === 0 ? r() * .9 : .05 + r() * 1.0, size = r0 + r() * (r1 - r0), count = 7 + (r() * 6 | 0);
+      for (let j = 0; j < count; j++){
+        const a = j / count, px = x + (a - .5) * size * 3.4 + (r() - .5) * size * .6, top = Math.sin(a * Math.PI);   // wide flat base, bumps rising in the middle
+        puffs.push({x: px, y: y - top * size * (.6 + r() * .7) + (r() - .5) * size * .3, r: size * (.6 + r() * .55 + top * .35), ph: r() * 7, per: 7 + r() * 9, v: r() * 3 | 0});
+      }
+    }
+    puffs.sort((p, q) => p.y - q.y);                  // lower puffs drawn last so their bright tops overlap the ones behind
+    layers.push({puffs, speed, img: PUFFS[li]});
+  });
+  return layers;
+})();
 function drawBackground(now, w, h){
-  cx.fillStyle = '#02030a'; cx.fillRect(0, 0, w, h);
-  const im = BGS[Math.min(lvl, 9)]; if (!ready(im)) return;
-  const sc = Math.max(w / im.naturalWidth, h / im.naturalHeight) * 1.12, dw = im.naturalWidth * sc, dh = im.naturalHeight * sc, t = now / 1000;
-  const ox = (dw - w) / 2, oy = (dh - h) / 2;
-  cx.drawImage(im, -ox + Math.sin(t / 23) * ox * .9, -oy + Math.cos(t / 31) * oy * .9, dw, dh);
-  cx.fillStyle = 'rgba(0,0,6,.34)'; cx.fillRect(0, 0, w, h);                 // tone the whole picture down so the bright block stands out
-  const g = cx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .12, w / 2, h / 2, Math.max(w, h) * .62);   // and darker still behind the tiles
-  g.addColorStop(0, 'rgba(0,0,6,.5)'); g.addColorStop(1, 'rgba(0,0,6,0)'); cx.fillStyle = g; cx.fillRect(0, 0, w, h);
+  const t = now / 1000, sky = cx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, '#a9c4e2'); sky.addColorStop(1, '#dce7f2'); cx.fillStyle = sky; cx.fillRect(0, 0, w, h);
+  for (const L of CLOUDS){
+    const shift = (t * L.speed) % 1.6;
+    for (const p of L.puffs){
+      const breathe = 1 + .07 * Math.sin(t * 2 * Math.PI / p.per + p.ph), R = p.r * breathe * w;           // each puff slowly swells and settles
+      let x = ((p.x - shift) % 1.6 + 1.6) % 1.6 - .25;
+      const X = x * w + Math.sin(t / p.per + p.ph) * p.r * w * .08, Y = p.y * h + Math.cos(t * 1.3 / p.per + p.ph) * p.r * w * .06;
+      if (X + R < 0 || X - R > w || Y + R < 0 || Y - R > h) continue;
+      cx.drawImage(L.img[p.v], X - R, Y - R, R * 2, R * 2);
+    }
+  }
+  const v = cx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .35, w / 2, h / 2, Math.max(w, h) * .75);   // soft grey vignette for depth
+  v.addColorStop(0, 'rgba(110,125,150,0)'); v.addColorStop(1, 'rgba(110,125,150,.22)'); cx.fillStyle = v; cx.fillRect(0, 0, w, h);
 }
 
 /* ---------- drawing the board ---------- */
-const STONE_SIDE = '#968664', GREY = '#3a3d43';
+const STONE_SIDE = '#6f6252', GREY = '#3a3d43';
 function circle(cxu, cyu, r, z, n = 28){ const pts = []; for (let i = 0; i < n; i++){ const a = i / n * Math.PI * 2; pts.push(P3(cxu + Math.cos(a) * r, cyu + Math.sin(a) * r, z)); } return pts; }
 function pathOf(pts){ cx.beginPath(); pts.forEach((p, i) => i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])); cx.closePath(); }
 function flatImage(img, sz, x, y, z0, flipX, flipY, sx, sy){                 // stretch a picture over the top face of a tile (works with the perspective)
@@ -513,8 +584,9 @@ function flatImage(img, sz, x, y, z0, flipX, flipY, sx, sy){                 // 
 }
 function sandTop(x, y, z0, alpha, cracked){
   const p00 = P3(x, y, z0), p10 = P3(x + 1, y, z0), p01 = P3(x, y + 1, z0), p11 = P3(x + 1, y + 1, z0);
-  cx.save(); pathOf([p00, p10, p11, p01]); cx.globalAlpha = alpha; cx.fillStyle = '#cdbf9e'; cx.fill(); cx.clip();
-  if (cracked && ready(IMG.cracks)) flatImage(IMG.cracks, IMG.cracks.naturalWidth, x, y, z0, hash2(x, y, 3) < .5, hash2(x, y, 4) < .5, 0, 0);
+  cx.save(); pathOf([p00, p10, p11, p01]); cx.globalAlpha = alpha; cx.fillStyle = '#8b7c68'; cx.fill(); cx.clip();
+  const ck = cracksImg();
+  if (cracked && ck) flatImage(ck, ck.width, x, y, z0, hash2(x, y, 3) < .5, hash2(x, y, 4) < .5, 0, 0);
   else flatImage(MOON, 128, x, y, z0, false, false, Math.floor(hash2(x, y, 1) * 380), Math.floor(hash2(x, y, 2) * 380));
   cx.restore();
   polygon([p00, p10, p11, p01], null, 'rgba(60,48,32,.6)', alpha);
@@ -577,7 +649,7 @@ function drawTile(x, y, ch, now){
   let dz = 0, alpha = 1, kind = 'sand';
   if (isBridge(ch)){
     const v = vis[ch];
-    if (v < .02){ polygon([P3(x, y, 0), P3(x + 1, y, 0), P3(x + 1, y + 1, 0), P3(x, y + 1, 0)], null, 'rgba(255,255,255,.3)'); return; }
+    if (v < .02){ polygon([P3(x, y, 0), P3(x + 1, y, 0), P3(x + 1, y + 1, 0), P3(x, y + 1, 0)], null, 'rgba(70,85,110,.45)'); return; }
     kind = 'bridge'; dz = -(1 - v) * 1.4; alpha = v;
   } else if (ch === 'F') kind = 'cracked';
   if (fallCell && anim && fallCell[0] === x && fallCell[1] === y) dz -= Math.max(0, (now - anim.t0 - 120) / 1000) ** 2 * 18;
@@ -585,11 +657,12 @@ function drawTile(x, y, ch, now){
   const side = (pts, n) => {
     if (ch === 'G'){ const g = cx.createLinearGradient(pts[0][0], pts[0][1], pts[3][0], pts[3][1]), w = .55 + .2 * Math.sin(now / 900 + x + y); g.addColorStop(0, '#ffb347'); g.addColorStop(.35, `rgb(255,${100 + 40 * w | 0},10)`); g.addColorStop(1, '#5a1200'); polygon(pts, g, 'rgba(255,140,40,.8)', alpha); return; }
     polygon(pts, shade(STONE_SIDE, n, 1), null, alpha);
-    if (kind === 'cracked' && ready(IMG.cracks)){
-      const N = IMG.cracks.naturalWidth, sy = Math.floor(hash2(x, y, 7) * N * .45), sx = Math.floor(hash2(x, y, 8) * N * .3);
+    const ck = kind === 'cracked' && cracksImg();
+    if (ck){
+      const N = ck.width, sy = Math.floor(hash2(x, y, 7) * N * .45), sx = Math.floor(hash2(x, y, 8) * N * .3);
       cx.save(); cx.globalAlpha = alpha; pathOf(pts); cx.clip();
       cx.transform(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1], pts[3][0] - pts[0][0], pts[3][1] - pts[0][1], pts[0][0], pts[0][1]);
-      cx.drawImage(IMG.cracks, sx, sy, N * .6, N * .6 * TH, 0, 0, 1, 1); cx.restore();
+      cx.drawImage(ck, sx, sy, N * .6, N * .6 * TH, 0, 0, 1, 1); cx.restore();
       polygon(pts, '#000', null, alpha * (.14 + .12 * Math.abs(n[0])));
     }
     polygon(pts, null, 'rgba(40,32,22,.5)', alpha);
@@ -644,7 +717,7 @@ function renderBlocks(now){
 }
 
 function frame(now){
-  frameNow = now; cx.clearRect(0, 0, cv.width, cv.height);
+  frameNow = now; cx.clearRect(0, 0, cv.width, cv.height); updateRipples(now);
   const w = +cv.dataset.w, h = +cv.dataset.h;
   drawBackground(now, w, h);
   for (const k of 'abcd'){ const target = (bits >> (k.charCodeAt(0) - 97)) & 1; vis[k] += Math.sign(target - vis[k]) * Math.min(Math.abs(target - vis[k]), .06); }
