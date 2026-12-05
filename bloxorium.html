@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Play Bloxorium online for free | Pocket Arcade</title>
-<meta name="description" content="Roll a black iridescent block across stone tiles floating above the clouds into the glowing pit in Bloxorium, a free 3D rolling-block puzzle. Ten levels with fragile tiles, bridges, switches and teleporters.">
+<meta name="description" content="Roll a black iridescent block across stone tiles floating above the clouds into the glowing pit in Bloxorium, a free 3D rolling-block puzzle. 33 levels with fragile tiles, bridges, switches, portals, movable stone cubes and twin blocks.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,13 +12,23 @@
   <div class="bar">
     <a class="btn" href="index.html">Back to games</a>
     <h1>Bloxorium</h1>
-    <div class="stats"><span>Level <strong id="bl">1/10</strong></span><span>Moves <strong id="bm">0</strong></span></div>
+    <div class="stats"><span>Level <strong id="bl">1/33</strong></span><span>Moves <strong id="bm">0</strong></span></div>
   </div>
   <p class="hint lvl"><strong id="btitle"></strong></p>
   <p class="hint" id="bhint"></p>
   <div class="stage">
     <div class="bxwrap">
       <canvas id="bx" width="900" height="560" aria-label="Bloxorium game board"></canvas>
+      <div id="bstart" class="bstart">
+        <div class="bstartbox">
+          <p class="bkicker">A rolling-block puzzle</p>
+          <h2>Bloxorium</h2>
+          <p>Long ago, the Obelisk stood at the heart of Bloxorium, a world of molten light beyond the sky. When the great gate shattered, the Obelisk was flung through the clouds and left stranded among floating islands of marble.</p>
+          <p>The way home is not lost. Every island hides a burning gate, and each one carries the Obelisk a step closer. Roll it across all 33 islands, through portals and over crumbling stone, until it falls home at last.</p>
+          <button class="btn go bplay" id="bplay">Play</button>
+          <p class="bcont">Continuing from island <strong id="bstartlvl">1</strong> · <button class="linkbtn" id="bfirst">start again from island 1</button></p>
+        </div>
+      </div>
       <div id="bwin" class="bwin" hidden>
         <h2>Level complete!</h2>
         <p id="bwinmsg"></p>
@@ -41,7 +51,7 @@
       <button class="d" data-d="D" aria-label="Roll down">▼</button>
       <button class="r" data-d="R" aria-label="Roll right">▶</button>
     </div>
-    <p class="hint">Arrow keys or WASD roll the block up, down, left and right on the screen. When the block splits into two cubes, press 1 or 2 to choose which one you roll (you can also click a cube). Z undoes, R restarts. Stand the block upright on the glowing pit to win, and don't roll off the edge.</p>
+    <p class="hint">Arrow keys or WASD roll the obelisk up, down, left and right on the screen. Stand it upright on the glowing pit to win, and don't roll off the edge. When there is more than one thing you can move (split cubes or cream stone cubes), each has a number: press that number, press Tab, or click it to choose what you roll. Z undoes, R restarts.</p>
   </div>
 </main>
 <script src="js/bloxorium.js"></script>
