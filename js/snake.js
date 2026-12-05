@@ -18,17 +18,18 @@ function reset(){
   $('ss').textContent = 0; place(); msg = 'Press a direction to start';
 }
 
-/* drawn 20 times a second (twice per move); between moves each square glides
-   from where it was to where it is going, so the snake slides smoothly instead of jumping */
+/* drawn 20 times a second (twice per move); between moves the head glides into its next square and the tail
+   glides after it, while the rest of the body stays on the grid (gliding every square made corners overlap like a slinky) */
 function draw(t){
   cx.fillStyle = '#000'; cx.fillRect(0, 0, cv.width, cv.height);
   cx.fillStyle = '#ff0000'; cx.beginPath();
   cx.arc(food.x*S + S/2, food.y*S + S/2, S/2.6, 0, 7); cx.fill();
-  for (let i = body.length - 1; i >= 0; i--){
-    const b = body[i], p = prev[i] || b, x = p.x + (b.x - p.x) * t, y = p.y + (b.y - p.y) * t;
-    cx.fillStyle = i ? '#39ff14' : '#ffff00';
-    cx.fillRect(x*S + 1, y*S + 1, S - 2, S - 2);
-  }
+  const sq = (x, y, c) => { cx.fillStyle = c; cx.fillRect(x*S + 1, y*S + 1, S - 2, S - 2); };
+  const glide = i => { const b = body[i], p = prev[i] || b; return [p.x + (b.x - p.x) * t, p.y + (b.y - p.y) * t]; };
+  const L = body.length;
+  sq(...glide(L - 1), '#39ff14');                                   // the tail slides along behind
+  for (let i = L - 1; i >= 1; i--) sq(body[i].x, body[i].y, '#39ff14');   // the body stays locked to the grid, so corners stay crisp
+  sq(...glide(0), '#ffff00');                                       // the head slides forward into its next square
   if (msg){
     const lines = msg.split('\n'), lh = 40, top = cv.height/2 - lines.length*lh/2 - 12;
     cx.fillStyle = 'rgba(0,0,0,.8)'; cx.fillRect(0, top, cv.width, lines.length*lh + 24);
