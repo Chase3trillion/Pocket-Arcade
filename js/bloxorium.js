@@ -1,7 +1,7 @@
 const LEVELS = [
  {
   "name": "First Roll",
-  "hint": "Roll the block onto the glowing rainbow square and stand it upright to drop in.",
+  "hint": "Roll the block onto the glowing pit and stand it upright to drop in.",
   "rows": [
    "    ..",
    "..  ..",
@@ -35,7 +35,7 @@ const LEVELS = [
  },
  {
   "name": "Thin Ice",
-  "hint": "Orange tiles are fragile. They break if the block stands upright on them, so lay it down to cross.",
+  "hint": "Cracked tiles are fragile. They break if the block stands upright on them, so lay it down to cross.",
   "rows": [
    "     .S",
    "     ..",
@@ -57,7 +57,7 @@ const LEVELS = [
  },
  {
   "name": "Press Start",
-  "hint": "Round switches toggle bridges of the same colour whenever the block touches them.",
+  "hint": "Round brick-red switches open and close bridges whenever any part of the block touches them.",
   "rows": [
    "...       ...",
    "...  ..   ...",
@@ -75,7 +75,7 @@ const LEVELS = [
  },
  {
   "name": "Heavy Metal",
-  "hint": "The X switches only work when the block stands upright on them.",
+  "hint": "The brick-red X switches only work when the block stands upright on them.",
   "rows": [
    "     ...  .. ",
    "     ...aaX. ",
@@ -124,7 +124,7 @@ const LEVELS = [
  },
  {
   "name": "Portal",
-  "hint": "The blue portal splits the block into two cubes marked 1 and 2. Press the 1 and 2 keys to choose which cube you roll, and bring them side by side to merge.",
+  "hint": "The tile with the divide symbol splits the block into two cubes marked 1 and 2. Press the 1 and 2 keys to choose which cube you roll, and bring them side by side to merge.",
   "rows": [
    "...     ",
    "G..     ",
@@ -400,25 +400,56 @@ function rotPoint(p, b, d, th, vec){
   const a2 = along * Math.cos(th) + z * Math.sin(th), z2 = -along * Math.sin(th) + z * Math.cos(th);
   return [p[0] + (a2 - along) * dx, p[1] + (a2 - along) * dy, z2];
 }
+/* ---------- the block: a pitch-black body with an iridescent sheen that ripples over every face ---------- */
+let frameNow = 0;
+const loadImg = src => { const i = new Image(); i.src = src; return i; };
+const IMG = {holo: loadImg('img/holo.png'), cracks: loadImg('img/cracks.png'), brick: loadImg('img/brick.png')};
+const BGS = Array.from({length: 10}, (_, i) => loadImg('img/space' + (i + 1) + '.jpg'));
+const ready = im => im && im.complete && im.naturalWidth > 0;
+function holoFace(pts, seed, mul){                                          // holographic foil scrolling across a face
+  if (!ready(IMG.holo)){ polygon(pts, '#3a4a9a', null, mul); return; }
+  const N = IMG.holo.naturalWidth, ph = ((frameNow / 7000 + seed * .23) % 1 + 1) % 1, oy = Math.floor(ph * N);
+  cx.save(); pathOf(pts); cx.clip(); cx.globalAlpha *= mul;
+  let e1 = [pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]], e3 = [pts[3][0] - pts[0][0], pts[3][1] - pts[0][1]];
+  if (Math.abs(e1[0]) < Math.abs(e3[0])) [e1, e3] = [e3, e1];               // bands always run along the wider screen direction
+  cx.transform(e1[0], e1[1], e3[0], e3[1], pts[0][0], pts[0][1]);
+  if (seed % 2) cx.transform(-1, 0, 0, 1, 1, 0);
+  cx.drawImage(IMG.holo, 0, oy, N, N - oy, 0, 0, 1, (N - oy) / N); if (oy) cx.drawImage(IMG.holo, 0, 0, N, oy, 0, (N - oy) / N, 1, oy / N);
+  cx.restore();
+}
 function drawBox(b, color, opt = {}){
-  const {d, th = 0, dz = 0, alpha = 1, glow = false, scaleIn = 1} = opt;
+  const {d, th = 0, dz = 0, alpha = 1, glow = false, scaleIn = 1, dim = false} = opt;
   let verts = boxVerts(b);
   if (scaleIn !== 1){ const c = [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, b[2]]; verts = verts.map(v => [c[0] + (v[0] - c[0]) * scaleIn, c[1] + (v[1] - c[1]) * scaleIn, c[2] + (v[2] - c[2]) * scaleIn]); }
   if (th) verts = verts.map(v => rotPoint(v, b, d, th, false));
   verts = verts.map(v => [v[0], v[1], v[2] + dz]);
-  const faces = FACES.map(([idx, n]) => {
+  const faces = FACES.map(([idx, n], k) => {
     const nn = th ? rotPoint(n, b, d, th, true) : n;
     const vs = idx.map(i => verts[i]); const c = vs.reduce((a, v) => [a[0] + v[0] / 4, a[1] + v[1] / 4, a[2] + v[2] / 4], [0, 0, 0]);
     const to = [cam[0] - c[0], cam[1] - c[1], cam[2] - c[2]];
-    return {vs, nn, facing: nn[0] * to[0] + nn[1] * to[1] + nn[2] * to[2], depth: -(to[0] * to[0] + to[1] * to[1] + to[2] * to[2])};
+    return {k, vs, nn, pts: vs.map(v => P3(v[0], v[1], v[2])), facing: nn[0] * to[0] + nn[1] * to[1] + nn[2] * to[2], depth: -(to[0] * to[0] + to[1] * to[1] + to[2] * to[2])};
   }).filter(f => f.facing > 1e-6).sort((p, q) => p.depth - q.depth);
-  faces.forEach(f => polygon(f.vs.map(v => P3(v[0], v[1], v[2])), shade(color, f.nn), glow ? 'rgba(255,255,255,.95)' : 'rgba(25,8,50,.6)', alpha));
+  const mul = dim ? .6 : 1;
+  cx.save(); cx.globalAlpha = alpha;
+  faces.forEach(f => {
+    const lit = Math.max(0, f.nn[0] * .45 + f.nn[1] * .25 + f.nn[2] * .85);
+    polygon(f.pts, '#05060f', null, alpha);
+    cx.globalAlpha = alpha; holoFace(f.pts, f.k + 1, mul);
+    cx.save(); pathOf(f.pts); cx.clip(); cx.globalAlpha = alpha * (.34 - .3 * lit); cx.fillStyle = '#000'; cx.fill();
+    const g = cx.createLinearGradient(f.pts[0][0], f.pts[0][1], f.pts[2][0], f.pts[2][1]), gp = ((frameNow / 2600 + f.k * .2) % 1);
+    g.addColorStop(Math.max(0, gp - .12), 'rgba(255,255,255,0)'); g.addColorStop(gp, 'rgba(255,255,255,.38)'); g.addColorStop(Math.min(1, gp + .12), 'rgba(255,255,255,0)');
+    cx.globalAlpha = alpha * mul; cx.fillStyle = g; cx.fill(); cx.restore();
+  });
+  cx.globalAlpha = alpha; cx.lineJoin = 'miter'; cx.miterLimit = 10; cx.lineCap = 'butt';
+  faces.forEach(f => { pathOf(f.pts); cx.strokeStyle = 'rgba(5,8,20,.9)'; cx.lineWidth = glow ? 4.4 : 3.6; cx.stroke(); });
+  faces.forEach(f => { pathOf(f.pts); cx.strokeStyle = glow ? '#fff' : `rgba(235,244,255,${.95 * mul})`; cx.lineWidth = glow ? 2.2 : 1.6; cx.stroke(); });
+  cx.restore();
 }
 
-/* ---------- textures: limestone, silver clouds ---------- */
+/* ---------- textures: moon sand, cracks, stars and the milky way ---------- */
 function rng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function hash2(x, y, i = 0){ let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(i, 1442695041)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
-class Noise {                                         // value noise that wraps around, so the cloud texture tiles seamlessly
+class Noise {                                         // value noise that wraps around, so textures tile seamlessly
   constructor(px, py, seed){ this.px = px; this.py = py; const r = rng(seed); this.v = new Float32Array(px * py); for (let i = 0; i < this.v.length; i++) this.v[i] = r(); }
   get(u, v){
     const xi = Math.floor(u), yi = Math.floor(v), xf = u - xi, yf = v - yi, px = this.px, py = this.py;
@@ -432,125 +463,150 @@ function makeFbm(px, py, oct, seed){
   return (u, v) => { let sum = 0, amp = .5, tot = 0; for (let o = 0; o < oct; o++){ sum += amp * ns[o].get(u * (px << o), v * (py << o)); tot += amp; amp *= .5; } return sum / tot; };
 }
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const mix = (a, b, t) => a + (b - a) * t;
 function hsl(h, s2, l){ s2 /= 100; l /= 100; const k = n => (n + h / 30) % 12, a2 = s2 * Math.min(l, 1 - l), f = n => l - a2 * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); return [f(0) * 255, f(8) * 255, f(4) * 255]; }
 
-function makeLimestone(){
+function makeMoon(){                                  // beige sand with craters, pits and fine dust, lit from the top left
   const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
-  const f1 = makeFbm(4, 4, 5, 11), f2 = makeFbm(3, 3, 3, 77), img = g.createImageData(N, N);
+  const f1 = makeFbm(5, 5, 5, 21), f2 = makeFbm(32, 32, 2, 9), f3 = makeFbm(3, 3, 3, 55), img = g.createImageData(N, N);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++){
-    const n = f1(i / N, j / N) - .5, w = f2(i / N, j / N) - .5, k = (j * N + i) * 4, m = 1 + n * .42;
-    img.data[k] = Math.min(255, (216 + w * 26) * m); img.data[k + 1] = Math.min(255, (208 + w * 10) * m); img.data[k + 2] = Math.min(255, (184 - w * 26) * m); img.data[k + 3] = 255;
+    const u = i / N, v = j / N, n = f1(u, v) - .5, fine = f2(u, v) - .5, grey = smooth(.5, .78, f3(u, v)), k = (j * N + i) * 4, m = 1 + n * .3 + fine * .22;
+    img.data[k] = Math.min(255, mix(214, 178, grey) * m); img.data[k + 1] = Math.min(255, mix(197, 168, grey) * m); img.data[k + 2] = Math.min(255, mix(160, 146, grey) * m); img.data[k + 3] = 255;
   }
   g.putImageData(img, 0, 0);
-  const r = rng(5);
-  g.lineCap = 'round';
-  for (let i = 0; i < 16; i++){                                           // faint layers of sediment
-    const y0 = r() * N; g.strokeStyle = `rgba(125,108,78,${.05 + r() * .06})`; g.lineWidth = 2 + r() * 5; g.beginPath();
-    for (let x = 0; x <= N; x += 16) g.lineTo(x, y0 + Math.sin(x / 70 + i) * 9 + (r() - .5) * 3); g.stroke();
+  const r = rng(8), craters = [];
+  for (let i = 0; i < 70; i++){ const t = r(); craters.push({x: r() * N, y: r() * N, r: 5 + t * t * t * 52}); }
+  craters.sort((p, q) => q.r - p.r);
+  for (const cr of craters){
+    const {x, y, r: R} = cr;
+    g.fillStyle = 'rgba(96,80,58,.5)'; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill();                         // shadowed bowl
+    g.fillStyle = 'rgba(214,199,164,.78)'; g.beginPath(); g.arc(x + R * .16, y + R * .16, R * .86, 0, 7); g.fill();   // the lit floor leaves a dark crescent top left
+    g.lineWidth = Math.max(1, R * .13); g.lineCap = 'round';
+    g.strokeStyle = 'rgba(246,238,214,.6)'; g.beginPath(); g.arc(x, y, R * 1.02, Math.PI * .78, Math.PI * 1.72); g.stroke();   // sunlit rim
+    g.strokeStyle = 'rgba(84,70,50,.32)'; g.beginPath(); g.arc(x, y, R * 1.06, -Math.PI * .22, Math.PI * .72); g.stroke();      // rim shadow
   }
-  for (let i = 0; i < 26; i++){                                           // fossil shells and pits
-    const x = r() * N, y = r() * N, rad = 5 + r() * 14, rot = r() * Math.PI;
-    g.save(); g.translate(x, y); g.rotate(rot);
-    g.fillStyle = 'rgba(244,238,222,.32)'; g.beginPath(); g.ellipse(0, 0, rad, rad * .62, 0, 0, 7); g.fill();
-    g.strokeStyle = 'rgba(138,122,92,.42)'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(0, 0, rad, rad * .62, 0, 0, 7); g.stroke();
-    for (let k = 1; k < 4; k++){ g.beginPath(); g.ellipse(0, 0, rad * k / 4, rad * .62 * k / 4, 0, 0, 7); g.stroke(); }
-    g.restore();
-  }
-  for (let i = 0; i < 1100; i++){ g.fillStyle = `rgba(88,76,56,${.1 + r() * .22})`; g.beginPath(); g.arc(r() * N, r() * N, .5 + r() * 1.6, 0, 7); g.fill(); }
-  for (let i = 0; i < 700; i++){ g.fillStyle = `rgba(252,248,236,${.15 + r() * .25})`; g.beginPath(); g.arc(r() * N, r() * N, .5 + r() * 1.8, 0, 7); g.fill(); }
-  for (let i = 0; i < 9; i++){                                            // hairline cracks and veins
-    let x = r() * N, y = r() * N, a = r() * 6.28; g.strokeStyle = 'rgba(110,96,72,.32)'; g.lineWidth = .8 + r() * .8; g.beginPath(); g.moveTo(x, y);
-    for (let k = 0; k < 18; k++){ a += (r() - .5) * .9; x += Math.cos(a) * 9; y += Math.sin(a) * 9; g.lineTo(x, y); } g.stroke();
-  }
+  for (let i = 0; i < 900; i++){ const x = r() * N, y = r() * N, R = .7 + r() * 2.1; g.fillStyle = `rgba(92,77,56,${.25 + r() * .3})`; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.fillStyle = 'rgba(244,236,214,.5)'; g.beginPath(); g.arc(x + R * .5, y + R * .5, R * .5, 0, 7); g.fill(); }
+  for (let i = 0; i < 700; i++){ g.fillStyle = `rgba(250,244,226,${.12 + r() * .22})`; g.beginPath(); g.arc(r() * N, r() * N, .5 + r() * 1.2, 0, 7); g.fill(); }
   return c;
 }
-function makeCloud(seed){                                                 // silver clouds with a faint rainbow sheen
-  const W2 = 384, H2 = 256, c = document.createElement('canvas'); c.width = W2; c.height = H2; const g = c.getContext('2d'), img = g.createImageData(W2, H2);
-  const f1 = makeFbm(3, 2, 6, seed), f2 = makeFbm(3, 2, 3, seed + 500);
-  for (let j = 0; j < H2; j++) for (let i = 0; i < W2; i++){
-    const n = f1(i / W2, j / H2), cl = smooth(.34, .70, n), hue = (f2(i / W2, j / H2) * 620 + 190) % 360;
-    const [r, gg, b] = hsl(hue, 5 + cl * 11, 56 + cl * 34), k = (j * W2 + i) * 4;
-    img.data[k] = r; img.data[k + 1] = gg; img.data[k + 2] = b; img.data[k + 3] = 255;
-  }
-  g.putImageData(img, 0, 0); return c;
-}
-const LIME = makeLimestone(), CLOUD_A = makeCloud(31), CLOUD_B = makeCloud(97);
-let patA = null, patB = null;
+const MOON = makeMoon();
 function drawBackground(now, w, h){
-  const t = now / 1000;
-  if (!patA){ patA = cx.createPattern(CLOUD_A, 'repeat'); patB = cx.createPattern(CLOUD_B, 'repeat'); }
-  const g = cx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#9aa3ae'); g.addColorStop(1, '#c9d0d8'); cx.fillStyle = g; cx.fillRect(0, 0, w, h);
-  const layer = (pat, sc, vx, vy, alpha) => { pat.setTransform(new DOMMatrix([sc, 0, 0, sc, t * vx, t * vy])); cx.globalAlpha = alpha; cx.fillStyle = pat; cx.fillRect(0, 0, w, h); };
-  layer(patA, 2.1, 4, 1.4, 1);
-  layer(patB, 3.0, -3, 1.0, .35 + .25 * Math.sin(t * .09));            // the second layer fades in and out, so the clouds slowly change shape
-  cx.globalAlpha = 1;
+  cx.fillStyle = '#02030a'; cx.fillRect(0, 0, w, h);
+  const im = BGS[Math.min(lvl, 9)]; if (!ready(im)) return;
+  const sc = Math.max(w / im.naturalWidth, h / im.naturalHeight) * 1.12, dw = im.naturalWidth * sc, dh = im.naturalHeight * sc, t = now / 1000;
+  const ox = (dw - w) / 2, oy = (dh - h) / 2;
+  cx.drawImage(im, -ox + Math.sin(t / 23) * ox * .9, -oy + Math.cos(t / 31) * oy * .9, dw, dh);
+  cx.fillStyle = 'rgba(0,0,6,.34)'; cx.fillRect(0, 0, w, h);                 // tone the whole picture down so the bright block stands out
+  const g = cx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .12, w / 2, h / 2, Math.max(w, h) * .62);   // and darker still behind the tiles
+  g.addColorStop(0, 'rgba(0,0,6,.5)'); g.addColorStop(1, 'rgba(0,0,6,0)'); cx.fillStyle = g; cx.fillRect(0, 0, w, h);
 }
 
 /* ---------- drawing the board ---------- */
-const STONE_SIDE = '#a59d86', WOOD = '#dd9440';
-function circle(cxu, cyu, r, z, n = 24){ const pts = []; for (let i = 0; i < n; i++){ const a = i / n * Math.PI * 2; pts.push(P3(cxu + Math.cos(a) * r, cyu + Math.sin(a) * r, z)); } return pts; }
+const STONE_SIDE = '#968664', GREY = '#3a3d43';
+function circle(cxu, cyu, r, z, n = 28){ const pts = []; for (let i = 0; i < n; i++){ const a = i / n * Math.PI * 2; pts.push(P3(cxu + Math.cos(a) * r, cyu + Math.sin(a) * r, z)); } return pts; }
 function pathOf(pts){ cx.beginPath(); pts.forEach((p, i) => i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])); cx.closePath(); }
-function stoneTop(x, y, z0, alpha){                                      // limestone texture, stretched over the (slightly perspective) top face
-  const p00 = P3(x, y, z0), p10 = P3(x + 1, y, z0), p01 = P3(x, y + 1, z0), p11 = P3(x + 1, y + 1, z0);
-  cx.save(); pathOf([p00, p10, p11, p01]); cx.globalAlpha = alpha; cx.fillStyle = '#d6ceb8'; cx.fill(); cx.clip();
-  cx.transform(p10[0] - p00[0], p10[1] - p00[1], p01[0] - p00[0], p01[1] - p00[1], p00[0], p00[1]);
-  cx.drawImage(LIME, Math.floor(hash2(x, y, 1) * 380), Math.floor(hash2(x, y, 2) * 380), 128, 128, 0, 0, 1, 1);
-  cx.restore();
-  polygon([p00, p10, p11, p01], null, 'rgba(70,58,40,.5)', alpha);
+function flatImage(img, sz, x, y, z0, flipX, flipY, sx, sy){                 // stretch a picture over the top face of a tile (works with the perspective)
+  const p00 = P3(x, y, z0), p10 = P3(x + 1, y, z0), p01 = P3(x, y + 1, z0);
+  cx.save(); cx.transform(p10[0] - p00[0], p10[1] - p00[1], p01[0] - p00[0], p01[1] - p00[1], p00[0], p00[1]);
+  if (flipX) cx.transform(-1, 0, 0, 1, 1, 0); if (flipY) cx.transform(1, 0, 0, -1, 0, 1);
+  cx.drawImage(img, sx, sy, sz, sz, 0, 0, 1, 1); cx.restore();
 }
-function rainbowFunnel(x, y, z0, now){                                   // the goal: a wavy rainbow square that sinks to a dark centre
-  const m = .05, N = 12;
-  cx.save(); pathOf([P3(x + m, y + m, z0), P3(x + 1 - m, y + m, z0), P3(x + 1 - m, y + 1 - m, z0), P3(x + m, y + 1 - m, z0)]); cx.clip();
-  for (let i = 0; i <= N; i++){
-    const t = i / N, half = (.5 - m) * (1 - t * .94), z = z0 - .62 * Math.pow(t, 1.5), pts = [];
-    for (let k = 0; k < 44; k++){
-      const th = k / 44 * Math.PI * 2, c = Math.cos(th), s2 = Math.sin(th), mx = Math.max(Math.abs(c), Math.abs(s2)), wob = 1 + .11 * Math.sin(4 * th + now / 520 + i * .9) * (1 - t * .4);
-      pts.push(P3(x + .5 + c / mx * half * wob, y + .5 + s2 / mx * half * wob, z));
-    }
-    const hue = (now / 16 + i * 34 + 28 * Math.sin(now / 800 + i)) % 360, [r, g, b] = hsl(hue, 92, Math.max(9, 66 - t * 44 + (i % 2) * 5));
-    pathOf(pts); cx.fillStyle = `rgb(${r | 0},${g | 0},${b | 0})`; cx.fill(); cx.strokeStyle = `rgba(255,255,255,${.28 - t * .2})`; cx.lineWidth = .9; cx.stroke();
-  }
+function sandTop(x, y, z0, alpha, cracked){
+  const p00 = P3(x, y, z0), p10 = P3(x + 1, y, z0), p01 = P3(x, y + 1, z0), p11 = P3(x + 1, y + 1, z0);
+  cx.save(); pathOf([p00, p10, p11, p01]); cx.globalAlpha = alpha; cx.fillStyle = '#cdbf9e'; cx.fill(); cx.clip();
+  if (cracked && ready(IMG.cracks)) flatImage(IMG.cracks, IMG.cracks.naturalWidth, x, y, z0, hash2(x, y, 3) < .5, hash2(x, y, 4) < .5, 0, 0);
+  else flatImage(MOON, 128, x, y, z0, false, false, Math.floor(hash2(x, y, 1) * 380), Math.floor(hash2(x, y, 2) * 380));
   cx.restore();
-  polygon([P3(x + m, y + m, z0), P3(x + 1 - m, y + m, z0), P3(x + 1 - m, y + 1 - m, z0), P3(x + m, y + 1 - m, z0)], null, 'rgba(60,45,30,.55)');
+  polygon([p00, p10, p11, p01], null, 'rgba(60,48,32,.6)', alpha);
+}
+function brickFill(){
+  if (!ready(IMG.brick)) return '#a5412a';
+  const p = cx.createPattern(IMG.brick, 'repeat'), o = P3(0, 0, 0), u = P3(1, 0, 0), v = P3(0, 1, 0), N = IMG.brick.naturalWidth * 1.35;
+  p.setTransform(new DOMMatrix([(u[0] - o[0]) / N, (u[1] - o[1]) / N, (v[0] - o[0]) / N, (v[1] - o[1]) / N, o[0], o[1]])); return p;
+}
+function brickPoly(pts){ polygon(pts, brickFill(), 'rgba(40,10,5,.9)'); }
+function bar(x, y, s, a){
+  const c = [x + .5, y + .5], L = .4 * s, Wd = .09 * s, dx = Math.cos(a), dy = Math.sin(a), qx = -dy, qy = dx;
+  brickPoly([[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([m, n]) => P3(c[0] + dx * L * m + qx * Wd * n, c[1] + dy * L * m + qy * Wd * n, 0)));
+}
+function markerSoft(x, y, now){ const s = 1 + .2 * Math.sin(now / 260); brickPoly(circle(x + .5, y + .5, .27 * s, 0, 36)); }
+function markerHeavy(x, y, now){ const s = 1 + .2 * Math.sin(now / 260); bar(x, y, s, Math.PI / 4); bar(x, y, s, -Math.PI / 4); }
+function markerDivide(x, y, now){
+  const s = 1 + .1 * Math.sin(now / 300), c = [x + .5, y + .5], hw = .3 * s, hh = .07 * s;
+  brickPoly([[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(p => P3(c[0] + p[0], c[1] + p[1], 0)));
+  brickPoly(circle(c[0], c[1] - .22 * s, .1 * s, 0, 20)); brickPoly(circle(c[0], c[1] + .22 * s, .1 * s, 0, 20));
+}
+
+/* the goal: a square pit. Its four walls glow like the black hole picture, and the orange waves slowly around inside */
+function drawPit(x, y, now){
+  const m = 0, bi = .2, depth = 1.15;
+  const top = [[x + m, y + m], [x + 1 - m, y + m], [x + 1 - m, y + 1 - m], [x + m, y + 1 - m]], bot = [[x + m + bi, y + m + bi], [x + 1 - m - bi, y + m + bi], [x + 1 - m - bi, y + 1 - m - bi], [x + m + bi, y + 1 - m - bi]];
+  const T = top.map(p => P3(p[0], p[1], 0)), B = bot.map(p => P3(p[0], p[1], -depth));
+  cx.save(); pathOf(T); cx.clip(); cx.fillStyle = '#000'; cx.fillRect(0, 0, +cv.dataset.w, +cv.dataset.h);
+  const ctr = [x + .5, y + .5, 0], gt = now / 2600;                             // a bright patch drifts slowly round the walls
+  for (let k = 0; k < 4; k++){
+    const k2 = (k + 1) % 4, p0 = [top[k][0], top[k][1], 0], p1 = [top[k2][0], top[k2][1], 0], q0 = [bot[k][0], bot[k][1], -depth];
+    const e1 = [p1[0] - p0[0], p1[1] - p0[1], 0], e2 = [q0[0] - p0[0], q0[1] - p0[1], q0[2]];
+    let nrm = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+    if (nrm[0] * (ctr[0] - p0[0]) + nrm[1] * (ctr[1] - p0[1]) + nrm[2] * (ctr[2] - p0[2]) < 0) nrm = nrm.map(v => -v);
+    const mid = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, -depth / 2];
+    if (nrm[0] * (cam[0] - mid[0]) + nrm[1] * (cam[1] - mid[1]) + nrm[2] * (cam[2] - mid[2]) <= 0) continue;     // the walls facing away are hidden by the near rim
+    const S = 40;
+    for (let i = 0; i < S; i++){
+      const u0 = i / S, u1 = (i + 1) / S, lp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      const e = .004, t0 = lp(T[k], T[k2], Math.max(0, u0 - e)), t1 = lp(T[k], T[k2], Math.min(1, u1 + e)), b0 = lp(B[k], B[k2], Math.max(0, u0 - e)), b1 = lp(B[k], B[k2], Math.min(1, u1 + e));
+      const um = (u0 + u1) / 2, wave = Math.sin(now / 1100 + (um + k * .25) * 5.4) * .5 + .5, wave2 = Math.sin(now / 1700 + um * 3.3 + k * 1.3);
+      const spot = Math.pow(Math.max(0, Math.cos((gt - (k + um) / 4) * Math.PI * 2)), 2);      // 0..1, travelling round the four walls
+      const I = Math.min(1.3, .85 + .28 * wave + .5 * spot), ring = .24 + .05 * wave2 + .04 * (wave - .5);
+      const g = cx.createLinearGradient((t0[0] + t1[0]) / 2, (t0[1] + t1[1]) / 2, (b0[0] + b1[0]) / 2, (b0[1] + b1[1]) / 2), cl = v => Math.max(0, Math.min(255, v | 0));
+      g.addColorStop(0, '#3a0a00'); g.addColorStop(Math.max(.01, ring - .24), '#7a1600');
+      g.addColorStop(ring - .1, `rgb(${cl(210 * I)},${cl(60 * I)},0)`); g.addColorStop(ring, `rgb(255,${cl(135 * I + 20)},${cl(18 * I)})`);
+      g.addColorStop(ring + .09, `rgb(255,${cl(205 * I + 25 * spot)},${cl(80 * I + 90 * spot)})`);
+      g.addColorStop(ring + .15, '#4a0e00'); g.addColorStop(Math.min(.98, ring + .27), '#000'); g.addColorStop(1, '#000');
+      cx.beginPath(); cx.moveTo(t0[0], t0[1]); cx.lineTo(t1[0], t1[1]); cx.lineTo(b1[0], b1[1]); cx.lineTo(b0[0], b0[1]); cx.closePath(); cx.fillStyle = g; cx.fill();
+      cx.strokeStyle = g; cx.lineWidth = .8; cx.stroke();                                   // hides hairline gaps between strips
+    }
+  }
+  pathOf(B); cx.fillStyle = '#000'; cx.fill();                                              // the pitch black bottom
+  cx.shadowColor = 'rgba(255,110,20,.9)'; cx.shadowBlur = 10; cx.strokeStyle = `rgba(255,120,30,${.4 + .25 * Math.sin(now / 700)})`; cx.lineWidth = 1.6; pathOf(B); cx.stroke();
+  cx.restore();
+  for (let k = 0; k < 4; k++){ cx.beginPath(); cx.moveTo(T[k][0], T[k][1]); cx.lineTo(B[k][0], B[k][1]); cx.strokeStyle = 'rgba(0,0,0,.55)'; cx.lineWidth = 1; cx.save(); pathOf(T); cx.clip(); cx.stroke(); cx.restore(); }   // the four corners running down
+  polygon(T, null, 'rgba(30,20,10,.85)');
 }
 function drawTile(x, y, ch, now){
-  let dz = 0, alpha = 1, kind = 'stone';
+  let dz = 0, alpha = 1, kind = 'sand';
   if (isBridge(ch)){
     const v = vis[ch];
-    if (v < .02){ polygon([P3(x, y, 0), P3(x + 1, y, 0), P3(x + 1, y + 1, 0), P3(x, y + 1, 0)], null, 'rgba(255,255,255,.22)'); return; }
+    if (v < .02){ polygon([P3(x, y, 0), P3(x + 1, y, 0), P3(x + 1, y + 1, 0), P3(x, y + 1, 0)], null, 'rgba(255,255,255,.3)'); return; }
     kind = 'bridge'; dz = -(1 - v) * 1.4; alpha = v;
-  } else if (ch === 'F') kind = 'wood';
+  } else if (ch === 'F') kind = 'cracked';
   if (fallCell && anim && fallCell[0] === x && fallCell[1] === y) dz -= Math.max(0, (now - anim.t0 - 120) / 1000) ** 2 * 18;
-  const z0 = dz, z1 = dz - TH, sideCol = kind === 'bridge' ? GROUP_COLOR[ch] : kind === 'wood' ? '#a8681f' : STONE_SIDE;
-  const side = (pts, n) => polygon(pts, shade(sideCol, n, 1), 'rgba(40,32,22,.4)', alpha);
+  const z0 = dz, z1 = dz - TH;
+  const side = (pts, n) => {
+    if (ch === 'G'){ const g = cx.createLinearGradient(pts[0][0], pts[0][1], pts[3][0], pts[3][1]), w = .55 + .2 * Math.sin(now / 900 + x + y); g.addColorStop(0, '#ffb347'); g.addColorStop(.35, `rgb(255,${100 + 40 * w | 0},10)`); g.addColorStop(1, '#5a1200'); polygon(pts, g, 'rgba(255,140,40,.8)', alpha); return; }
+    polygon(pts, shade(STONE_SIDE, n, 1), null, alpha);
+    if (kind === 'cracked' && ready(IMG.cracks)){
+      const N = IMG.cracks.naturalWidth, sy = Math.floor(hash2(x, y, 7) * N * .45), sx = Math.floor(hash2(x, y, 8) * N * .3);
+      cx.save(); cx.globalAlpha = alpha; pathOf(pts); cx.clip();
+      cx.transform(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1], pts[3][0] - pts[0][0], pts[3][1] - pts[0][1], pts[0][0], pts[0][1]);
+      cx.drawImage(IMG.cracks, sx, sy, N * .6, N * .6 * TH, 0, 0, 1, 1); cx.restore();
+      polygon(pts, '#000', null, alpha * (.14 + .12 * Math.abs(n[0])));
+    }
+    polygon(pts, null, 'rgba(40,32,22,.5)', alpha);
+  };
   if (cam[1] > y + 1) side([P3(x, y + 1, z0), P3(x + 1, y + 1, z0), P3(x + 1, y + 1, z1), P3(x, y + 1, z1)], [0, 1, 0]);
   if (cam[1] < y) side([P3(x, y, z0), P3(x + 1, y, z0), P3(x + 1, y, z1), P3(x, y, z1)], [0, -1, 0]);
   if (cam[0] > x + 1) side([P3(x + 1, y, z0), P3(x + 1, y + 1, z0), P3(x + 1, y + 1, z1), P3(x + 1, y, z1)], [1, 0, 0]);
   if (cam[0] < x) side([P3(x, y, z0), P3(x, y + 1, z0), P3(x, y + 1, z1), P3(x, y, z1)], [-1, 0, 0]);
-  const top = [P3(x, y, z0), P3(x + 1, y, z0), P3(x + 1, y + 1, z0), P3(x, y + 1, z0)];
-  if (kind === 'wood'){
-    polygon(top, WOOD, 'rgba(70,40,10,.6)');
-    for (const t of [.25, .5, .75]) polygon([P3(x + t, y, 0), P3(x + t, y + 1, 0), P3(x + t + .03, y + 1, 0), P3(x + t + .03, y, 0)], 'rgba(100,50,10,.55)');
-  } else {
-    stoneTop(x, y, z0, alpha);
-    if (kind === 'bridge') polygon(top, GROUP_COLOR[ch], null, alpha * .62);
+  if (ch !== 'G') sandTop(x, y, z0, alpha, kind === 'cracked');
+  if (kind === 'bridge'){                                                  // bridges keep a coloured rim so you can tell the sets apart
+    const col = GROUP_COLOR[ch], i = .05; cx.globalAlpha = alpha * .9; cx.strokeStyle = col; cx.lineWidth = 3.2; cx.lineJoin = 'round';
+    pathOf([P3(x + i, y + i, z0), P3(x + 1 - i, y + i, z0), P3(x + 1 - i, y + 1 - i, z0), P3(x + i, y + 1 - i, z0)]); cx.stroke(); cx.globalAlpha = 1;
   }
-  if (ch === 'G'){ rainbowFunnel(x, y, z0, now); return; }
-  if (SOFT.includes(ch) || HEAVY.includes(ch)){
-    const col = GROUP_COLOR[(def.links[ch] || 'a')[0]];
-    if (SOFT.includes(ch)){ polygon(circle(x + .5, y + .5, .33, 0), col, 'rgba(0,0,0,.5)'); polygon(circle(x + .5, y + .5, .16, 0), shade(col, [0, 0, 1], .7)); }
-    else {
-      const a = .16, bb = .84;
-      polygon([P3(x + a, y + a + .08, 0), P3(x + a + .08, y + a, 0), P3(x + bb, y + bb - .08, 0), P3(x + bb - .08, y + bb, 0)], col, 'rgba(0,0,0,.5)');
-      polygon([P3(x + bb - .08, y + a, 0), P3(x + bb, y + a + .08, 0), P3(x + a + .08, y + bb, 0), P3(x + a, y + bb - .08, 0)], col, 'rgba(0,0,0,.5)');
-    }
-  }
-  if (tele[ch]){
-    const pulse = .5 + .5 * Math.sin(now / 280);
-    polygon(circle(x + .5, y + .5, .4, 0), 'rgba(80,170,255,.55)', '#cfeaff');
-    polygon(circle(x + .5, y + .5, .26 + .04 * pulse, 0), 'rgba(20,100,230,.92)', '#e4f3ff');
-    polygon(circle(x + .5, y + .5, .1, 0), '#fff');
-  }
+  if (ch === 'G'){ drawPit(x, y, now); return; }
+  if (SOFT.includes(ch)) markerSoft(x, y, now);
+  else if (HEAVY.includes(ch)) markerHeavy(x, y, now);
+  if (tele[ch]) markerDivide(x, y, now);
 }
 
 /* ---------- animation / current block geometry ---------- */
@@ -576,19 +632,19 @@ function renderBlocks(now){
     if (dropAll){ o.dz = dz; o.alpha = alpha; }
     if (sinking){ o.dz = -sinking * .8; o.alpha = Math.max(0, 1 - sinking / 2.2 * 1.1); o.scaleIn = 1 - .4 * sinking / 2.2; }
     if (a && a.phase === 'split') o.alpha = 0;
-    const col = src.mode === 1 ? (pt.active ? '#a56df5' : '#6a3fb0') : '#8b4fd9';
+    const col = null; o.dim = src.mode === 1 && !pt.active;
     list.push({box: pt.box, col, o, label: src.mode === 1 && !(a && a.phase === 'fall') ? pt.id + 1 : 0, depth: -(((pt.box[0] + pt.box[3]) / 2 - cam[0]) ** 2 + ((pt.box[1] + pt.box[4]) / 2 - cam[1]) ** 2)});
   });
   if (a && a.phase === 'split'){
     const t = Math.min(1, (now - a.t0) / a.dur);
-    list.push({box: mkBox(a.res.st), col: '#8b4fd9', o: {scaleIn: Math.max(.01, 1 - ease(t)), alpha: 1 - t}, depth: -((a.res.st.x + .5 - cam[0]) ** 2 + (a.res.st.y + .5 - cam[1]) ** 2)});
-    a.res.after.p.forEach((p, i) => list.push({box: cubeBox(p), col: i === 0 ? '#a56df5' : '#6a3fb0', o: {scaleIn: Math.max(.01, ease(t)), glow: i === 0}, depth: -((p[0] + .5 - cam[0]) ** 2 + (p[1] + .5 - cam[1]) ** 2)}));
+    list.push({box: mkBox(a.res.st), col: null, o: {scaleIn: Math.max(.01, 1 - ease(t)), alpha: 1 - t}, depth: -((a.res.st.x + .5 - cam[0]) ** 2 + (a.res.st.y + .5 - cam[1]) ** 2)});
+    a.res.after.p.forEach((p, i) => list.push({box: cubeBox(p), col: null, o: {scaleIn: Math.max(.01, ease(t)), glow: i === 0, dim: i !== 0}, depth: -((p[0] + .5 - cam[0]) ** 2 + (p[1] + .5 - cam[1]) ** 2)}));
   }
   return list.sort((p, q) => p.depth - q.depth);
 }
 
 function frame(now){
-  cx.clearRect(0, 0, cv.width, cv.height);
+  frameNow = now; cx.clearRect(0, 0, cv.width, cv.height);
   const w = +cv.dataset.w, h = +cv.dataset.h;
   drawBackground(now, w, h);
   for (const k of 'abcd'){ const target = (bits >> (k.charCodeAt(0) - 97)) & 1; vis[k] += Math.sign(target - vis[k]) * Math.min(Math.abs(target - vis[k]), .06); }
@@ -599,10 +655,15 @@ function frame(now){
   const early = t => !falling || t.d >= bd - .3;                           // while falling, tiles nearer the camera hide the block
   tiles.filter(early).forEach(t => drawTile(t.x, t.y, t.ch, now));
   blocks.forEach(b => {
+    if (anim && anim.phase === 'win'){                                      // while it sinks, the near rim of the pit hides the part that has gone below the floor
+      const gx = anim.res.st.x, gy = anim.res.st.y, pa = P3(gx, gy + 1, 0), pb = P3(gx + 1, gy + 1, 0), ex = scale * .5;
+      cx.save(); cx.beginPath(); cx.moveTo(pa[0] - ex, pa[1]); cx.lineTo(pb[0] + ex, pb[1]); cx.lineTo(pb[0] + ex, -50); cx.lineTo(pa[0] - ex, -50); cx.closePath(); cx.clip();
+    }
     drawBox(b.box, b.col, b.o);
+    if (anim && anim.phase === 'win') cx.restore();
     if (b.label && b.o.th === undefined && (b.o.alpha === undefined || b.o.alpha > .5) && (b.o.scaleIn === undefined || b.o.scaleIn > .9)){
       const c = P3((b.box[0] + b.box[3]) / 2, (b.box[1] + b.box[4]) / 2, b.box[5]);
-      cx.font = `800 ${Math.round(scale * .5)}px "Baloo 2", sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineWidth = 4; cx.strokeStyle = 'rgba(30,10,60,.85)'; cx.fillStyle = '#fff';
+      cx.font = `800 ${Math.round(scale * .5)}px "Baloo 2", sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineWidth = 4; cx.strokeStyle = 'rgba(0,0,20,.9)'; cx.fillStyle = '#fff';
       cx.strokeText(b.label, c[0], c[1]); cx.fillText(b.label, c[0], c[1]); cx.textBaseline = 'alphabetic';
     }
   });
