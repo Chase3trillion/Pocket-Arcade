@@ -1,266 +1,367 @@
 const LEVELS = [
- {
-  "name": "First Roll",
-  "hint": "Roll the block onto the glowing pit and stand it upright to drop in.",
-  "rows": [
-   "    ..",
-   "..  ..",
-   ".S....",
-   "     .",
-   "     .",
-   "    G.",
-   "    ..",
-   "    .."
+ {"name":"First Steps",
+   "hint":"Roll the obelisk onto the glowing pit and stand it upright to drop it in.",
+  "rows":[
+   " ...",
+   " G..",
+   "S..."]},
+ {"name":"Turning Over",
+   "hint":"Lying down, the obelisk covers two tiles. Both must stay on the stone.",
+  "rows":[
+   " ..",
+   "...",
+   "SG.",
+   "..."]},
+ {"name":"Standing Stones",
+   "hint":"Dark stone pillars never move, and nothing can roll through them. Find a way around.",
+  "rows":[
+   "..",
+   "..#",
+   "...",
+   ".GS",
+   "#.."]},
+ {"name":"Narrow Ledge",
+   "hint":"Think about which way the obelisk is lying before you start down a narrow path.",
+  "rows":[
+   "G ...",
+   "...S.",
+   "...."]},
+ {"name":"Thin Ice",
+   "hint":"Cracked tiles are fragile. They break if the obelisk stands upright on them, so lie it down to cross.",
+  "rows":[
+   "..F",
+   ".G.",
+   "...",
+   " S."]},
+ {"name":"Press Start",
+   "hint":"Round gold switches open and close the bridges with the same colour rim whenever anything touches them.",
+  "rows":[
+   "  ..",
+   " ...",
+   " 1..",
+   " ..",
+   "GSa"
   ],
-  "links": {},
-  "open": "",
-  "tele": {}
- },
- {
-  "name": "Around the Bend",
-  "hint": "Lying down, the block covers two tiles. Both must stay on the board.",
-  "rows": [
-   "     ..   ...",
-   " ............",
-   " ..       ..S",
-   " .           ",
-   " .           ",
-   " .           ",
-   "..           ",
-   ".G           "
+  "links":{"1":"a"}},
+ {"name":"Through the Slot",
+   "hint":"Glowing portals come in pairs. Lie the obelisk flat right across one and it comes out of the other.",
+  "rows":[
+   "PPG",
+   "",
+   "",
+   "            P",
+   "           .P",
+   "           ..",
+   "          S..",
+   "         ....",
+   "         ..."
   ],
-  "links": {},
-  "open": "",
-  "tele": {}
- },
- {
-  "name": "Thin Ice",
-  "hint": "Cracked tiles are fragile. They break if the block stands upright on them, so lay it down to cross.",
-  "rows": [
-   "     .S",
+  "portals":[[[12,3],[12,4]],[[0,0],[1,0]]]},
+ {"name":"Switchback",
+   "hint":"No tricks here, just a winding route. Count your rolls.",
+  "rows":[
+   "G...S..",
    "     ..",
-   "     ..",
-   "     . ",
-   "     . ",
-   "    .. ",
-   "    F. ",
-   "     . ",
-   "     . ",
-   "     . ",
+   "     ....",
+   "      ...",
+   "       .."]},
+ {"name":"Crumbling Steps",
+   "hint":"More cracked tiles. Plan where the obelisk stands up.",
+  "rows":[
+   "     ...",
+   "     ...",
+   "    .F..",
+   "    ..",
+   "S...G."]},
+ {"name":"Heavy Metal",
+   "hint":"Gold X switches only work when the obelisk stands upright on them.",
+  "rows":[
+   " X",
+   " .",
+   "...",
+   "...",
+   " ..aG",
+   " S.."
+  ],
+  "links":{"X":"a"}},
+ {"name":"Far Shore",
+   "hint":"A portal, and cracked tiles waiting on the far side.",
+  "rows":[
+   "          P",
+   "          P",
+   "          .",
+   "        .GF",
+   "        ...",
+   "        ...",
+   "P  ...",
+   "P  ..S",
+   ".....F"
+  ],
+  "portals":[[[0,6],[0,7]],[[10,0],[10,1]]]},
+ {"name":"Pillared Hall",
+   "hint":"Pillars and cracked tiles together. Choose each turn carefully.",
+  "rows":[
+   "     ..#",
+   "     F..",
+   " ..F .S.",
+   "G......#",
+   " ..F.."]},
+ {"name":"Twin Paths",
+   "hint":"The tile with two gold squares splits the obelisk into twin halves that always move together, with a gap between them. Drop both halves into the two pits at the same moment.",
+  "rows":[
+   "        W",
+   "        .",
+   "        S",
+   "        .",
+   "     ....",
+   "      ...",
+   "  .......",
+   " ....",
+   "G.G."
+  ],
+  "twin":{"W":[[5,4],[7,4]]}},
+ {"name":"Out of the Way",
+   "hint":"Cream stone cubes can be moved. Press 2, press Tab or click a cube to roll it, then press 1 to go back to the obelisk.",
+  "rows":[
+   "...",
+   "S...",
+   " ....",
+   "  .h.",
+   "    .",
+   "    G"]},
+ {"name":"Two Keys",
+   "hint":"Two switches and two bridges. Each switch only works the bridge with its own colour.",
+  "rows":[
+   " a.G",
+   " .S.",
+   "...",
+   "...",
+   "1."
+  ],
+  "links":{"1":"a"}},
+ {"name":"Fill the Gap",
+   "hint":"The square hole is a socket. Roll a stone cube into it and it becomes a stepping stone for the obelisk.",
+  "rows":[
+   " .OG",
+   " ..",
+   " ..",
+   " ...",
+   "..S.",
+   ". ..",
+   "h"]},
+ {"name":"The Long Way Round",
+   "hint":"A longer island with no shortcuts. Look for the one orientation that fits.",
+  "rows":[
+   "    .S",
+   "   ...",
+   " .....",
+   " G..",
+   "  .",
+   "  .",
+   "  .",
+   "...",
+   "..."]},
+ {"name":"Divided",
+   "hint":"The ÷ tile splits the obelisk into two cubes you move one at a time. Bring them side by side to join them up again.",
+  "rows":[
+   "     T.G",
+   "   ..S..",
+   "   .",
+   "   .",
+   "....",
+   ".",
+   "..."
+  ],
+  "tele":{"T":[[0,6],[2,6]]}},
+ {"name":"Gold Rush",
+   "hint":"A round switch and an X switch. Remember which one needs the obelisk standing.",
+  "rows":[
    "    ...",
-   "G...F..",
-   ".F  ..F"
+   "    ..X",
+   "    ...",
+   " 1....",
+   "  G",
+   "  .",
+   "..S",
+   "c.a"
   ],
-  "links": {},
-  "open": "",
-  "tele": {}
- },
- {
-  "name": "Press Start",
-  "hint": "Round gold switches open and close bridges whenever any part of the block touches them.",
-  "rows": [
-   "...       ...",
-   "...  ..   ...",
-   "......S..... ",
-   "  .          ",
-   "  .          ",
-   " ..  ..      ",
-   " 1.aaG.      "
+  "links":{"1":"a",
+   "X":"c"}},
+ {"name":"Gatekeeper",
+   "hint":"A bridge stands between you and the portal.",
+  "rows":[
+   "        .1",
+   "        ..",
+   "        .PP",
+   "",
+   "     aG.",
+   "     ..S",
+   "   .....",
+   "P...",
+   "P..."
   ],
-  "links": {
-   "1": "a"
-  },
-  "open": "",
-  "tele": {}
- },
- {
-  "name": "Heavy Metal",
-  "hint": "The gold X switches only work when the block stands upright on them.",
-  "rows": [
-   "     ...  .. ",
-   "     ...aaX. ",
-   "     ...   . ",
-   "      .    . ",
-   "      .    . ",
-   "     ..    ..",
-   "G.bbb..    ..",
-   "..   ..    S.",
-   "           . ",
-   "           . ",
-   "          .1 ",
-   "          .. "
+  "links":{"1":"a"},"portals":[[[9,2],[10,2]],[[0,7],[0,8]]]},
+ {"name":"Twin Pillars",
+   "hint":"The twin halves stop dead if either one would hit a pillar.",
+  "rows":[
+   "  ...G",
+   "#....",
+   ".. ...S.",
+   "..  .G .",
+   ".....",
+   " .......",
+   " .W    ."
   ],
-  "links": {
-   "1": "a",
-   "X": "b"
-  },
-  "open": "",
-  "tele": {}
- },
- {
-  "name": "Crumbling Paths",
-  "hint": "Mix of bridges and fragile tiles. Plan which way the block lies before you cross.",
-  "rows": [
-   "     F..     ",
-   " ....GF.     ",
-   " ..  ...     ",
-   "      .      ",
-   "      .      ",
-   "     ...     ",
-   " S.  ...     ",
-   " ..   a      ",
-   " .    a      ",
-   " .    a      ",
-   "...   a   F..",
-   "...bbb.F  1..",
-   "2..   ......."
+  "twin":{"W":[[7,3],[7,6]]}},
+ {"name":"Shattered",
+   "hint":"Split cubes are light enough to cross cracked tiles. The whole obelisk is not, when standing.",
+  "rows":[
+   "   .   ..",
+   "   ... .",
+   "..T. ...",
+   "..",
+   "FF",
+   "..",
+   "..",
+   "G.S"
   ],
-  "links": {
-   "1": "a",
-   "2": "b"
-  },
-  "open": "",
-  "tele": {}
- },
- {
-  "name": "Portal",
-  "hint": "The tile with the divide symbol splits the block into two cubes marked 1 and 2. Press the 1 and 2 keys to choose which cube you roll, and bring them side by side to merge.",
-  "rows": [
-   "...     ",
-   "G..     ",
-   " .      ",
-   " .      ",
-   " .      ",
-   " .    ..",
-   "........",
-   "..      ",
-   "        ",
-   "        ",
-   "...  ...",
-   "......ST",
-   "...  ..."
+  "tele":{"T":[[3,0],[8,0]]}},
+ {"name":"Stonemason",
+   "hint":"A stone cube blocks the way, and pillars limit where it can go.",
+  "rows":[
+   "   #",
+   " ...",
+   " .G.",
+   " ...",
+   "S .#",
+   "...",
+   "h.."]},
+ {"name":"Cracked Foundations",
+   "hint":"Fill the socket, but mind the cracked tiles on the way.",
+  "rows":[
+   "   ..F..GO",
+   "..F.S  .F.",
+   "..h.    F.",
+   "..."]},
+ {"name":"Colour Code",
+   "hint":"Two switches, two bridges and fragile stone.",
+  "rows":[
+   "..    G",
+   ".S.  2a",
+   ".......",
+   ".F..1b"
   ],
-  "links": {},
-  "open": "",
-  "tele": {
-   "T": [
-    [
-     6,
-     6
-    ],
-    [
-     7,
-     5
-    ]
-   ]
-  }
- },
- {
-  "name": "Two of a Kind",
-  "hint": "Portal, bridge and fragile tiles together. Press 1 or 2 to pick a cube. Only the whole block is heavy enough to press an X switch.",
-  "rows": [
-   "          ...",
-   "          ...",
-   "           . ",
-   "           . ",
-   ".F.       F. ",
-   ".X.....   .. ",
-   "..S  ..   .G ",
-   " .         a ",
-   " .         a ",
-   "...  ..T  ...",
-   "........  ...",
-   "F..          "
+  "links":{"1":"a",
+   "2":"b"}},
+ {"name":"Weight of Worlds",
+   "hint":"Stand on the X to open the way, then find the portal.",
+  "rows":[
+   "     ......",
+   "     ...  ..",
+   "     ...  ..",
+   "     P     X",
+   "     P",
+   "",
+   "",
+   "  S..",
+   "P....",
+   "PG..a"
   ],
-  "links": {
-   "X": "a"
-  },
-  "open": "",
-  "tele": {
-   "T": [
-    [
-     12,
-     9
-    ],
-    [
-     10,
-     9
-    ]
-   ]
-  }
- },
- {
-  "name": "Tangled Up",
-  "hint": "A long route with two cubes. Press 1 or 2 to choose which cube you roll, and think about where each one needs to end up.",
-  "rows": [
-   "..G               ",
-   "...               ",
-   " a                ",
-   " a                ",
-   "...        ..     ",
-   "...  ........   .1",
-   ".....F.         ..",
-   "  .              F",
-   "  .              .",
-   " F.            .F.",
-   " ..        TXbb...",
-   "           ..  ..S"
+  "links":{"X":"a"},"portals":[[[5,3],[5,4]],[[0,8],[0,9]]]},
+ {"name":"Mirror Bridge",
+   "hint":"The twin halves need a bridge, and only the obelisk can open it.",
+  "rows":[
+   "       ..",
+   "       ..",
+   "   .S......W",
+   ".....",
+   ". .",
+   "...aG",
+   ".1..",
+   ".",
+   "....G"
   ],
-  "links": {
-   "X": "a",
-   "1": "b"
-  },
-  "open": "",
-  "tele": {
-   "T": [
-    [
-     12,
-     4
-    ],
-    [
-     11,
-     5
-    ]
-   ]
-  }
- },
- {
-  "name": "Bloxorium",
-  "hint": "The final challenge. Everything you have learned, on one board.",
-  "rows": [
-   ".S.  ..   ..      ",
-   "..T  ..a...1      ",
-   "FYX  ..a          ",
-   "       a          ",
-   "       a          ",
-   "       a          ",
-   ".F    ..  F..     ",
-   "..b...F.  ...     ",
-   "  b        .      ",
-   "  b        .      ",
-   " ..       ..      ",
-   " ......F  .G......",
-   " ..   F.cc..   ..."
+  "links":{"1":"a"},"twin":{"W":[[3,2],[3,5]]}},
+ {"name":"Two Stones",
+   "hint":"Two sockets and two stone cubes. Which one goes where?",
+  "rows":[
+   "   .O.",
+   "   ...",
+   " ...O.",
+   " .. G",
+   "h..",
+   "..",
+   "..h",
+   "..S"]},
+ {"name":"Parallel Lines",
+   "hint":"A maze of parallel paths for the twin halves.",
+  "rows":[
+   "       ...",
+   "      .. .",
+   ".G  ...  .",
+   ". ...  ...",
+   "...   ....",
+   ".G  .... .",
+   ". ...   #.",
+   "... .   ..",
+   "    W..F..",
+   "      ...",
+   "      ..S"
   ],
-  "links": {
-   "1": "a",
-   "X": "b",
-   "Y": "c"
-  },
-  "open": "",
-  "tele": {
-   "T": [
-    [
-     5,
-     0
-    ],
-    [
-     10,
-     0
-    ]
-   ]
-  }
- }
+  "twin":{"W":[[9,4],[9,7]]}},
+ {"name":"Apart Together",
+   "hint":"Split the obelisk, press the switch with a cube, then bring the halves back together.",
+  "rows":[
+   "   .    ..",
+   "  ....a..",
+   "..T     ..",
+   "S.       .",
+   ".G       .1",
+   "...",
+   "...",
+   " .."
+  ],
+  "links":{"1":"a"},"tele":{"T":[[3,0],[9,0]]}},
+ {"name":"Rift",
+   "hint":"Portals, bridges and cracked stone, all on one island.",
+  "rows":[
+   "          P",
+   "          P",
+   "          .",
+   "          .",
+   "          ..",
+   "          .S..",
+   "a..       .....",
+   ".G.         ...1",
+   "F..",
+   "PP"
+  ],
+  "links":{"1":"a"},"portals":[[[10,0],[10,1]],[[0,9],[1,9]]]},
+ {"name":"The Weighing",
+   "hint":"Split cubes can't press the X. Plan when the obelisk is whole.",
+  "rows":[
+   ".X..",
+   "....",
+   "S. .",
+   "a  .",
+   "   .",
+   " G..",
+   "T..."
+  ],
+  "links":{"X":"a"},"tele":{"T":[[0,3],[3,0]]}},
+ {"name":"Homecoming",
+   "hint":"The last island. Every switch, every crack. The gate home is waiting.",
+  "rows":[
+   " ...2.c",
+   "G..  ..",
+   "     ..",
+   "     .F. ...",
+   "     .SF ..b",
+   "      X...",
+   "      ...."
+  ],
+  "links":{"2":"b",
+   "X":"c"}}
 ];
 
 /* ================= Bloxorium: a rolling-block puzzle ================= */
@@ -278,77 +379,187 @@ let CX = 0, CY = 0, DIST = 20, cam = [0, 0, 0];                           // boa
 let lvl = 0, def, tile, mask, tele, start, bits, state, moves, hist, status, anim, pending, vis, fallCell, msgUntil, scale, offX, offY, W, H;
 try { lvl = Math.min(LEVELS.length - 1, Math.max(0, +localStorage.getItem('bloxoriumLevel') || 0)); } catch (e) {}
 
-/* ---------- rules ---------- */
-const key = (x, y) => x + ',' + y;
-const isBridge = ch => ch >= 'a' && ch <= 'd';
-function exists(x, y, b){
-  const ch = tile.get(key(x, y));
-  if (ch === undefined) return false;
-  return isBridge(ch) ? !!((b >> (ch.charCodeAt(0) - 97)) & 1) : true;
-}
-const cellsOf = (o, x, y) => o === 0 ? [[x, y]] : o === 1 ? [[x, y], [x + 1, y]] : [[x, y], [x, y + 1]];
-function roll(o, x, y, d){
+/* @@RULES-START: pure game rules, shared with the level solver (.preview tools read this part) */
+const SOFT_K = '1234', HEAVY_K = 'XYZ';
+const K = (x, y) => x + ',' + y;
+const cellsOfB = (o, x, y) => o === 0 ? [[x, y]] : o === 1 ? [[x, y], [x + 1, y]] : [[x, y], [x, y + 1]];
+const DIRV = {R: [1, 0], L: [-1, 0], D: [0, 1], U: [0, -1]};
+function rollB(o, x, y, d){
   if (o === 0) return {R: [1, x + 1, y], L: [1, x - 2, y], D: [2, x, y + 1], U: [2, x, y - 2]}[d];
   if (o === 1) return {R: [0, x + 2, y], L: [0, x - 1, y], D: [1, x, y + 1], U: [1, x, y - 1]}[d];
   return {D: [0, x, y + 2], U: [0, x, y - 1], R: [2, x + 1, y], L: [2, x - 1, y]}[d];
 }
-/* returns {kind: 'ok'|'fall'|'win'|'split'|'switch', st: state to draw after rolling, bits, fragile?} or null */
-function step(st, b, d){
-  if (st.mode === 0){
-    const [o2, x2, y2] = roll(st.o, st.x, st.y, d), cs = cellsOf(o2, x2, y2);
-    const rolled = {mode: 0, o: o2, x: x2, y: y2};
-    if (!cs.every(c => exists(c[0], c[1], b))) return {kind: 'fall', st: rolled, bits: b};
-    if (o2 === 0 && tile.get(key(x2, y2)) === 'F') return {kind: 'fall', st: rolled, bits: b, fragile: [x2, y2]};
-    let nb = b;
-    for (const c of cs){ const ch = tile.get(key(c[0], c[1])); if (SOFT.includes(ch) || (HEAVY.includes(ch) && o2 === 0)) nb ^= mask[ch] || 0; }
-    if (!cs.every(c => exists(c[0], c[1], nb))) return {kind: 'fall', st: rolled, bits: nb};
-    if (o2 === 0){
-      const ch = tile.get(key(x2, y2));
-      if (ch === 'G') return {kind: 'win', st: rolled, bits: nb};
-      if (tele[ch]) return {kind: 'split', st: rolled, after: {mode: 1, p: [tele[ch][0].slice(), tele[ch][1].slice()], act: 0}, bits: nb};
-    }
-    return {kind: 'ok', st: rolled, bits: nb};
-  }
-  if (d === 'S' || d === '1' || d === '2'){
-    const target = d === 'S' ? 1 - st.act : +d - 1;
-    return target === st.act ? null : {kind: 'switch', st: {mode: 1, p: st.p, act: target}, bits: b};
-  }
-  const ps = [st.p[0].slice(), st.p[1].slice()], [dx, dy] = DIRS[d], a = st.act;
-  const n = [ps[a][0] + dx, ps[a][1] + dy];
-  if (n[0] === ps[1 - a][0] && n[1] === ps[1 - a][1]) return null;
-  const rolled = {mode: 1, p: [ps[0].slice(), ps[1].slice()], act: a}; rolled.p[a] = n;
-  if (!exists(n[0], n[1], b)) return {kind: 'fall', st: rolled, bits: b};
-  let nb = b; const ch = tile.get(key(n[0], n[1]));
-  if (SOFT.includes(ch)) nb ^= mask[ch] || 0;
-  ps[a] = n;
-  if (!ps.every(c => exists(c[0], c[1], nb))) return {kind: 'fall', st: rolled, bits: nb};
-  const [p, q] = ps;
-  if (Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) === 1){
-    const m = p[1] === q[1] ? {mode: 0, o: 1, x: Math.min(p[0], q[0]), y: p[1]} : {mode: 0, o: 2, x: p[0], y: Math.min(p[1], q[1])};
-    return {kind: 'ok', st: m, bits: nb, merged: true, cubes: rolled};
-  }
-  return {kind: 'ok', st: {mode: 1, p: ps, act: a}, bits: nb};
-}
-
-/* ---------- loading ---------- */
-function load(n){
-  lvl = n; def = LEVELS[n]; tile = new Map(); mask = {}; tele = {}; start = null;
+/* turns a level definition into a fast lookup:
+   rows use ' ' nothing, '.' stone, 'S' start, 'G' goal pit, 'F' fragile, '1'-'4' round switches, 'X','Y','Z' heavy switches,
+   'a'-'d' bridges, 'T' split tile, 'W' twin tile, 'P' portal, '#' stone pillar, 'h' movable stone cube, 'O' socket hole */
+function compile(def){
+  const L = {tile: new Map(), pillar: new Set(), helpers: [], mask: {}, tele: {}, twin: {}, portals: [], start: null};
   def.rows.forEach((r, y) => [...r].forEach((ch, x) => {
     if (ch === ' ') return;
-    if (ch === 'S'){ start = [x, y]; ch = '.'; }
-    tile.set(key(x, y), ch);
+    if (ch === 'S'){ L.start = [x, y]; ch = '.'; }
+    if (ch === '#'){ L.pillar.add(K(x, y)); ch = '.'; }
+    if (ch === 'h'){ L.helpers.push([x, y]); ch = '.'; }
+    L.tile.set(K(x, y), ch);
   }));
-  for (const [sw, gs] of Object.entries(def.links)) mask[sw] = [...gs].reduce((m, g) => m | (1 << (g.charCodeAt(0) - 97)), 0);
-  for (const [k, v] of Object.entries(def.tele || {})) tele[k] = v;
-  bits = [...def.open].reduce((m, g) => m | (1 << (g.charCodeAt(0) - 97)), 0);
-  vis = {}; for (let i = 0; i < 4; i++) vis['abcd'[i]] = (bits >> i) & 1;
-  state = {mode: 0, o: 0, x: start[0], y: start[1]}; moves = 0; hist = []; status = 'play'; anim = null; pending = null; fallCell = null;
-  H = def.rows.length; W = Math.max(...def.rows.map(r => r.length));
+  for (const [sw, gs] of Object.entries(def.links || {})) L.mask[sw] = [...gs].reduce((m, g) => m | (1 << (g.charCodeAt(0) - 97)), 0);
+  L.tele = def.tele || {}; L.twin = def.twin || {}; L.portals = def.portals || [];
+  L.open = [...(def.open || '')].reduce((m, g) => m | (1 << (g.charCodeAt(0) - 97)), 0);
+  L.H = def.rows.length; L.W = Math.max(...def.rows.map(r => r.length));
+  return L;
+}
+const initial = L => ({m: {k: 'b', o: 0, x: L.start[0], y: L.start[1]}, h: L.helpers.map(([x, y]) => [x, y, 0]), b: L.open});
+const cloneSt = st => ({m: st.m.k === 'b' ? {...st.m} : {k: st.m.k, p: st.m.p.map(c => c.slice())}, h: st.h.map(h => h.slice()), b: st.b});
+const mainCells = m => m.k === 'b' ? cellsOfB(m.o, m.x, m.y) : m.p;
+/* is there floor here for something to rest on? */
+function solid(L, st, x, y, b){
+  const ch = L.tile.get(K(x, y));
+  if (ch === undefined) return false;
+  if (ch >= 'a' && ch <= 'd') return !!((b >> (ch.charCodeAt(0) - 97)) & 1);
+  if (ch === 'O') return st.h.some(h => h[2] && h[0] === x && h[1] === y);   // a socket is only floor once a stone cube fills it
+  return true;
+}
+/* is this cell taken by a pillar or a stone cube that is sitting on the floor? */
+function taken(L, st, x, y, skipHelper){
+  if (L.pillar.has(K(x, y))) return true;
+  return st.h.some((h, i) => !h[2] && i !== skipHelper && h[0] === x && h[1] === y);
+}
+function press(L, cells, standing, b){
+  for (const [x, y] of cells){ const ch = L.tile.get(K(x, y)); if (SOFT_K.includes(ch) || (HEAVY_K.includes(ch) && standing)) b ^= L.mask[ch] || 0; }
+  return b;
+}
+/* after switches flip, is everything still standing on something? */
+function supported(L, st){
+  if (!mainCells(st.m).every(c => solid(L, st, c[0], c[1], st.b))) return 'm';
+  for (let i = 0; i < st.h.length; i++){ const h = st.h[i]; if (!h[2] && !solid(L, st, h[0], h[1], st.b)) return 'h' + i; }
+  return null;
+}
+/* the pieces you can control right now: 'm' (the obelisk, or both twin halves), 'c0'/'c1' (split cubes), 'h0', 'h1'... (stone cubes) */
+function pieces(st){
+  const out = st.m.k === 's' ? ['c0', 'c1'] : ['m'];
+  st.h.forEach((h, i) => { if (!h[2]) out.push('h' + i); });
+  return out;
+}
+const fail = (st, who, extra) => ({kind: 'fall', st, who, ...extra});
+/* one move. Returns null if the move isn't possible (something is in the way), otherwise {kind: 'ok'|'fall'|'win', st, ev...} */
+function move(L, st, who, d){
+  const [dx, dy] = DIRV[d], m = st.m;
+  if (who === 'm' && m.k === 'b'){
+    const [o2, x2, y2] = rollB(m.o, m.x, m.y, d), cs = cellsOfB(o2, x2, y2);
+    if (cs.some(c => taken(L, st, c[0], c[1], -1))) return null;
+    const ns = {m: {k: 'b', o: o2, x: x2, y: y2}, h: st.h, b: st.b};
+    if (!cs.every(c => solid(L, st, c[0], c[1], st.b))) return fail(ns, 'm');
+    const ch0 = L.tile.get(K(x2, y2));
+    if (o2 === 0 && ch0 === 'F') return fail(ns, 'm', {fragile: [x2, y2]});
+    ns.b = press(L, cs, o2 === 0, st.b);
+    const sup = supported(L, ns); if (sup) return fail(ns, sup);
+    if (o2 === 0){
+      if (ch0 === 'G') return {kind: 'win', st: ns};
+      const spawn = L.tele[ch0] || L.twin[ch0];
+      if (spawn){                                                      // the halves must land on plain floor that is free
+        const ok = spawn.every(c => solid(L, ns, c[0], c[1], ns.b) && L.tile.get(K(c[0], c[1])) !== 'G' && !taken(L, ns, c[0], c[1], -1));
+        if (!ok) return null;
+        const p = spawn.map(c => c.slice());
+        return L.tele[ch0] ? {kind: 'ok', st: {m: {k: 's', p}, h: ns.h, b: ns.b}, split: ns.m} : {kind: 'ok', st: {m: {k: 't', p}, h: ns.h, b: ns.b}, twin: ns.m};
+      }
+    } else {
+      for (let i = 0; i < L.portals.length; i++){                     // lying flat right across a portal: through it goes
+        const pa = L.portals[i];
+        if (pa.every(c => cs.some(q => q[0] === c[0] && q[1] === c[1]))){
+          const pb = L.portals[i ^ 1], o3 = pb[0][1] === pb[1][1] ? 1 : 2;
+          const out = {k: 'b', o: o3, x: Math.min(pb[0][0], pb[1][0]), y: Math.min(pb[0][1], pb[1][1])};
+          if (cellsOfB(o3, out.x, out.y).some(c => taken(L, ns, c[0], c[1], -1))) break;
+          return {kind: 'ok', st: {m: out, h: ns.h, b: ns.b}, portal: {from: ns.m, to: out}};
+        }
+      }
+    }
+    return {kind: 'ok', st: ns};
+  }
+  if (who === 'm' && m.k === 't'){                                    // twin halves always move together
+    const np = m.p.map(c => [c[0] + dx, c[1] + dy]);
+    if (np.some(c => taken(L, st, c[0], c[1], -1))) return null;
+    const ns = {m: {k: 't', p: np}, h: st.h, b: st.b};
+    if (!np.every(c => solid(L, st, c[0], c[1], st.b))) return fail(ns, 'm');
+    ns.b = press(L, np, false, st.b);
+    const sup = supported(L, ns); if (sup) return fail(ns, sup);
+    const inPit = np.map(c => L.tile.get(K(c[0], c[1])) === 'G');
+    if (inPit[0] && inPit[1]) return {kind: 'win', st: ns};
+    if (inPit[0] || inPit[1]) return fail(ns, 'm');
+    return {kind: 'ok', st: ns};
+  }
+  if (who === 'c0' || who === 'c1'){                                  // split cubes roll one at a time and join up when side by side
+    const a = +who[1], ps = m.p.map(c => c.slice()), n = [ps[a][0] + dx, ps[a][1] + dy];
+    if ((n[0] === ps[1 - a][0] && n[1] === ps[1 - a][1]) || taken(L, st, n[0], n[1], -1)) return null;
+    ps[a] = n;
+    const ns = {m: {k: 's', p: ps}, h: st.h, b: st.b};
+    if (!solid(L, st, n[0], n[1], st.b) || L.tile.get(K(n[0], n[1])) === 'G') return fail(ns, who);
+    ns.b = press(L, [n], false, st.b);
+    const sup = supported(L, ns); if (sup) return fail(ns, sup === 'm' ? who : sup);
+    const [p, q] = ps;
+    if (Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) === 1){
+      const mm = p[1] === q[1] ? {k: 'b', o: 1, x: Math.min(p[0], q[0]), y: p[1]} : {k: 'b', o: 2, x: p[0], y: Math.min(p[1], q[1])};
+      return {kind: 'ok', st: {m: mm, h: ns.h, b: ns.b}, merged: ns.m};
+    }
+    return {kind: 'ok', st: ns};
+  }
+  if (who[0] === 'h'){                                                 // a stone cube: rolls one square, can plug a socket hole
+    const i = +who.slice(1), h = st.h[i]; if (!h || h[2]) return null;
+    const n = [h[0] + dx, h[1] + dy];
+    if (taken(L, st, n[0], n[1], i) || mainCells(m).some(c => c[0] === n[0] && c[1] === n[1])) return null;
+    const ch = L.tile.get(K(n[0], n[1]));
+    if (ch !== undefined && 'GPTW'.includes(ch)) return null;        // stone cubes don't fit in pits or portals
+    const nh = st.h.map(q => q.slice()); nh[i] = [n[0], n[1], 0];
+    const ns = {m: st.m, h: nh, b: st.b};
+    if (ch === 'O' && !st.h.some(q => q[2] && q[0] === n[0] && q[1] === n[1])){ nh[i][2] = 1; return {kind: 'ok', st: ns, fill: i}; }
+    if (!solid(L, st, n[0], n[1], st.b)) return fail(ns, who);
+    ns.b = press(L, [n], false, st.b);
+    const sup = supported(L, ns); if (sup) return fail(ns, sup);
+    return {kind: 'ok', st: ns};
+  }
+  return null;
+}
+function stKey(st){
+  const m = st.m;
+  const mk = m.k === 'b' ? `b${m.o},${m.x},${m.y}` : m.k === 's' ? 's' + m.p.map(c => c.join(',')).sort().join(';') : 't' + m.p.map(c => c.join(',')).join(';');
+  return mk + '|' + st.h.map(h => h.join(',')).sort().join(';') + '|' + st.b;
+}
+/* breadth-first search: the fewest moves to win (choosing which piece to move is free) */
+function solve(L, limit = 3e6){
+  const s0 = initial(L), seen = new Map([[stKey(s0), null]]), q = [s0]; let head = 0;
+  while (head < q.length){
+    const st = q[head++], k = stKey(st);
+    for (const who of pieces(st)) for (const d of 'UDLR'){
+      const r = move(L, st, who, d); if (!r || r.kind === 'fall') continue;
+      const k2 = stKey(r.st); if (seen.has(k2)) continue;
+      seen.set(k2, [k, who, d]);
+      if (r.kind === 'win'){
+        const path = []; let c = k2; while (seen.get(c)){ const [pk, w, dd] = seen.get(c); path.unshift([w, dd]); c = pk; }
+        return {len: path.length, path, states: seen.size};
+      }
+      if (seen.size > limit) return {len: -1, states: seen.size, capped: true};
+      q.push(r.st);
+    }
+  }
+  return {len: -1, states: seen.size};
+}
+/* @@RULES-END */
+
+/* ---------- level state ---------- */
+const key = K;
+const isBridge = ch => ch >= 'a' && ch <= 'd';
+let LV, ctl = 'm';                                                   // the compiled level, and which piece the arrow keys move
+function load(n){
+  lvl = n; def = LEVELS[n]; LV = compile(def); tile = LV.tile; tele = LV.tele;
+  state = initial(LV); ctl = 'm';
+  vis = {}; for (let i = 0; i < 4; i++) vis['abcd'[i]] = (state.b >> i) & 1;
+  moves = 0; hist = []; status = 'play'; anim = null; pending = null; fallCell = null;
+  H = LV.H; W = LV.W;
   $('bwin').hidden = true; $('bhint').textContent = def.hint; $('btitle').textContent = def.name;
   try { localStorage.setItem('bloxoriumLevel', n); } catch (e) {}
   resize(); ui();
 }
-function ui(){
+/* the controllable pieces, in label order: the obelisk (or its two split cubes) first, then the stone cubes */
+const controls = () => pieces(state);
+function fixCtl(){ const ps = controls(); if (!ps.includes(ctl)) ctl = ps[0]; }function ui(){
   $('bl').textContent = `${lvl + 1}/${LEVELS.length}`; $('bm').textContent = moves;
   $('bprev').disabled = lvl === 0; $('bnext').disabled = lvl === LEVELS.length - 1;
   $('bundo').disabled = !hist.length || status !== 'play';
@@ -454,6 +665,7 @@ function drawBox(b, color, opt = {}){
   }).filter(f => f.facing > 1e-6).sort((p, q) => p.depth - q.depth);
   const mul = dim ? .55 : 1;
   cx.save(); cx.globalAlpha = alpha;
+  if (opt.style){ stoneBox(faces, verts, b, opt); cx.restore(); return; }
   faces.forEach(f => {                                                     // pitch black faces, a hair lighter on top so the shape still reads
     const lit = Math.max(0, f.nn[0] * .45 + f.nn[1] * .25 + f.nn[2] * .85), v = 3 + 9 * lit | 0;
     polygon(f.pts, `rgb(${v},${v},${v + 3})`, null, alpha);
@@ -473,6 +685,35 @@ function drawBox(b, color, opt = {}){
     cx.beginPath(); cx.moveTo(a2[0], a2[1]); cx.lineTo(b2[0], b2[1]); cx.stroke();
   });
   cx.restore();
+}
+
+/* stone pieces: pale cream marble cubes with thin gold edges (you can move these),
+   and dark grey marble pillars (these never move) */
+function stoneBox(faces, verts, b, opt){
+  const {alpha = 1, style, sel = false} = opt, pillar = style === 'pillar';
+  const seed = [Math.floor(opt.seedX ?? b[0]), Math.floor(opt.seedY ?? b[1])];
+  faces.forEach(f => {
+    const p = f.pts, lit = Math.max(0, f.nn[0] * .45 + f.nn[1] * .25 + f.nn[2] * .85);
+    polygon(p, pillar ? '#6e6f74' : '#e9e2d0', null, alpha);
+    if (ready(IMG.marble)){
+      const m = marbleCrop(seed[0], seed[1], 40 + f.k);
+      cx.save(); cx.globalAlpha = alpha; pathOf(p); cx.clip();
+      cx.transform(p[1][0] - p[0][0], p[1][1] - p[0][1], p[3][0] - p[0][0], p[3][1] - p[0][1], p[0][0], p[0][1]);
+      cx.drawImage(m.im, m.sx, m.sy, m.sz, m.sz, 0, 0, 1, 1); cx.restore();
+    }
+    if (pillar) polygon(p, '#000', null, alpha * (.62 - .4 * lit));
+    else { polygon(p, 'rgba(255,236,196,.34)', null, alpha); polygon(p, '#000', null, alpha * (.36 - .34 * lit)); }
+  });
+  const seen = new Set();
+  cx.lineCap = 'round';
+  faces.forEach(f => f.idx.forEach((i, n) => {
+    const j = f.idx[(n + 1) % 4], id = Math.min(i, j) * 8 + Math.max(i, j); if (seen.has(id)) return; seen.add(id);
+    const a2 = P3(...verts[i]), b2 = P3(...verts[j]);
+    cx.globalAlpha = alpha; cx.beginPath(); cx.moveTo(a2[0], a2[1]); cx.lineTo(b2[0], b2[1]);
+    if (pillar){ cx.strokeStyle = 'rgba(28,30,36,.9)'; cx.lineWidth = 1.3; cx.shadowBlur = 0; }
+    else { cx.strokeStyle = sel ? '#ffe28a' : '#c99a2e'; cx.lineWidth = sel ? 2.4 : 1.5; cx.shadowColor = sel ? 'rgba(255,210,90,.95)' : 'transparent'; cx.shadowBlur = sel ? 10 : 0; }
+    cx.stroke(); cx.shadowBlur = 0;
+  }));
 }
 
 /* ---------- textures: grey marble tiles, gold symbols, and a far-away cloudscape ---------- */
@@ -633,6 +874,67 @@ function drawTile(x, y, ch, now){
   if (SOFT.includes(ch)) markerSoft(x, y, now);
   else if (HEAVY.includes(ch)) markerHeavy(x, y, now);
   if (tele[ch]) markerDivide(x, y, now);
+  if (LV.twin[ch]) markerTwin(x, y);
+  if (ch === 'P') drawPortalPart(x, y, now);
+  if (ch === 'O') drawSocket(x, y);
+}
+/* the twin tile: two small gold squares with a gap, like the two halves it makes */
+function markerTwin(x, y){
+  [[-.2, 0], [.2, 0]].forEach(([ox]) => { const c = [x + .5 + ox, y + .5], s = .12; goldPoly([[-s, -s], [s, -s], [s, s], [-s, s]].map(p => P3(c[0] + p[0], c[1] + p[1], 0))); });
+}
+/* a portal: a long glowing hole across two tiles, just the right size for the obelisk lying down.
+   Each tile paints its own half so the board's drawing order stays right */
+function drawPortalPart(x, y, now){
+  const pi = LV.portals.findIndex(pr => pr.some(c => c[0] === x && c[1] === y)); if (pi < 0) return;
+  const pr = LV.portals[pi], horiz = pr[0][1] === pr[1][1];
+  const c = [(pr[0][0] + pr[1][0]) / 2 + .5, (pr[0][1] + pr[1][1]) / 2 + .5];
+  const ax = horiz ? [1, 0] : [0, 1], bx = horiz ? [0, 1] : [1, 0];
+  const stad = (len, wid, n = 40) => {                                    // a rounded slot shape, in board units
+    const pts = [], r = wid / 2, half = len / 2 - r;
+    for (let i = 0; i <= n; i++){ const a = -Math.PI / 2 + Math.PI * i / n; pts.push([half + Math.cos(a) * r, Math.sin(a) * r]); }
+    for (let i = 0; i <= n; i++){ const a = Math.PI / 2 + Math.PI * i / n; pts.push([-half + Math.cos(a) * r, Math.sin(a) * r]); }
+    return pts.map(([u, v]) => P3(c[0] + ax[0] * u + bx[0] * v, c[1] + ax[1] * u + bx[1] * v, 0));
+  };
+  cx.save(); pathOf([P3(x, y, 0), P3(x + 1, y, 0), P3(x + 1, y + 1, 0), P3(x, y + 1, 0)]); cx.clip();
+  const outer = stad(1.8, .8), ctr = P3(c[0], c[1], 0);
+  pathOf(outer); cx.fillStyle = '#05010d'; cx.fill(); cx.clip();
+  const t = now / 1000, hue = 255 + 25 * Math.sin(t * .7) + pi * 50;
+  for (let k = 0; k < 6; k++){                                            // rings of light rushing inwards, as if the hole goes on forever
+    const f = ((t * .35 + k / 6) % 1), s = 1 - f;
+    pathOf(stad(1.8 * s + .05, .8 * s + .02)); cx.strokeStyle = `hsla(${hue + k * 12},95%,${55 + 15 * s}%,${.75 * s * s})`; cx.lineWidth = 1 + 2.5 * s; cx.stroke();
+  }
+  const glow = cx.createRadialGradient(ctr[0], ctr[1], 0, ctr[0], ctr[1], scale * .9);
+  glow.addColorStop(0, `hsla(${hue + 40},100%,80%,.55)`); glow.addColorStop(.4, `hsla(${hue},100%,50%,.15)`); glow.addColorStop(1, 'rgba(0,0,0,0)');
+  cx.fillStyle = glow; cx.fillRect(ctr[0] - scale * 2, ctr[1] - scale * 2, scale * 4, scale * 4);
+  cx.restore();
+  cx.save(); pathOf([P3(x, y, 0), P3(x + 1, y, 0), P3(x + 1, y + 1, 0), P3(x, y + 1, 0)]); cx.clip();
+  pathOf(outer); cx.strokeStyle = `hsla(${hue},100%,72%,.95)`; cx.lineWidth = 2; cx.shadowColor = `hsl(${hue},100%,60%)`; cx.shadowBlur = 12; cx.stroke(); cx.restore();
+}
+/* a socket: a square hole in the tile that a stone cube fits into exactly. Once filled, the cube's top becomes floor */
+function socketFilled(x, y){
+  if (anim && anim.phase === 'fill' && anim.cell[0] === x && anim.cell[1] === y) return false;
+  return state.h.some(h => h[2] && h[0] === x && h[1] === y);
+}
+function drawSocket(x, y){
+  const i = .1, z = 0, q = [[x + i, y + i], [x + 1 - i, y + i], [x + 1 - i, y + 1 - i], [x + i, y + 1 - i]], T = q.map(p => P3(p[0], p[1], z));
+  if (socketFilled(x, y)){ stoneTop(q, x, y, 'helper', 1); return; }
+  const B = q.map(p => P3(p[0], p[1], -1));
+  cx.save(); pathOf(T); cx.clip(); cx.fillStyle = '#07080b'; cx.fill();
+  for (let k = 0; k < 4; k++){                                            // the inside walls, fading into darkness
+    const k2 = (k + 1) % 4, g = cx.createLinearGradient((T[k][0] + T[k2][0]) / 2, (T[k][1] + T[k2][1]) / 2, (B[k][0] + B[k2][0]) / 2, (B[k][1] + B[k2][1]) / 2);
+    g.addColorStop(0, 'rgba(120,122,130,.9)'); g.addColorStop(.5, 'rgba(40,42,48,.9)'); g.addColorStop(1, 'rgba(0,0,0,1)');
+    cx.beginPath(); cx.moveTo(T[k][0], T[k][1]); cx.lineTo(T[k2][0], T[k2][1]); cx.lineTo(B[k2][0], B[k2][1]); cx.lineTo(B[k][0], B[k][1]); cx.closePath(); cx.fillStyle = g; cx.fill();
+  }
+  cx.restore(); polygon(T, null, 'rgba(25,27,32,.9)');
+}
+/* the top of a stone cube (also used when one plugs a socket) */
+function stoneTop(q, x, y, style, alpha){
+  const T = q.map(p => P3(p[0], p[1], 0));
+  cx.save(); cx.globalAlpha = alpha; pathOf(T); cx.fillStyle = style === 'pillar' ? '#6e6f74' : '#e9e2d0'; cx.fill(); cx.clip();
+  if (ready(IMG.marble)){ const m = marbleCrop(x, y, 31); cx.transform(T[1][0] - T[0][0], T[1][1] - T[0][1], T[3][0] - T[0][0], T[3][1] - T[0][1], T[0][0], T[0][1]); cx.drawImage(m.im, m.sx, m.sy, m.sz, m.sz, 0, 0, 1, 1); }
+  cx.restore();
+  polygon(T, style === 'pillar' ? 'rgba(0,0,0,.42)' : 'rgba(255,238,200,.32)', null, alpha);
+  cx.save(); cx.globalAlpha = alpha; pathOf(T); cx.strokeStyle = style === 'pillar' ? SEAM : '#c99a2e'; cx.lineWidth = 1.6; cx.stroke(); cx.restore();
 }
 
 /* ---------- animation / current block geometry ---------- */
@@ -641,34 +943,56 @@ const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 // box = [x0, y0, z0, x1, y1, z1]
 const mkBox = st => st.o === 0 ? [st.x, st.y, 0, st.x + 1, st.y + 1, 2] : st.o === 1 ? [st.x, st.y, 0, st.x + 2, st.y + 1, 1] : [st.x, st.y, 0, st.x + 1, st.y + 2, 1];
 const cubeBox = p => [p[0], p[1], 0, p[0] + 1, p[1] + 1, 1];
+const PILLAR_H = 1.35;
+const clipTop = (box, top) => top <= .002 ? null : [box[0], box[1], 0, box[3], box[4], top];   // only the part above the floor (it is going down a hole)
+/* everything standing on the board: the obelisk (or its halves), the stone cubes and the pillars */
 function renderBlocks(now){
   const list = [], a = anim;
-  if (!a && status === 'won') return [];
-  const src = (a && a.phase === 'roll') ? a.from : (a && (a.phase === 'fall' || a.phase === 'win') ? a.res.st : state);
-  const tw = a && a.phase === 'win' ? Math.min(1, (now - a.t0) / a.dur) : 0, drop = tw * tw * 2.02;   // falls with gravity, all the way through
-  let dz = 0, alpha = 1;
-  if (a && a.phase === 'fall'){ const t = Math.max(0, (now - a.t0 - 120) / 1000); dz = -t * t * 18; alpha = Math.max(0, 1 - t * 1.5); }
-  const dropAll = a && a.phase === 'fall';
-  const parts = [];
-  if (src.mode === 0) parts.push({box: mkBox(src), id: 'b', active: true});
-  else src.p.forEach((p, i) => parts.push({box: cubeBox(p), id: i, active: i === src.act}));
-  parts.forEach(pt => {
-    const o = {glow: src.mode === 1 && pt.active && status === 'play'};
-    if (a && a.phase === 'roll' && a.movingId === pt.id){ o.d = a.d; o.th = ease(Math.min(1, (now - a.t0) / a.dur)) * Math.PI / 2; }
-    if (dropAll){ o.dz = dz; o.alpha = alpha; }
-    if (drop){                                                              // it fits the hole exactly, so only the part still above the floor is drawn
-      const top = pt.box[5] - drop; if (top <= .002) return;
-      pt.box = [pt.box[0], pt.box[1], 0, pt.box[3], pt.box[4], top];
-    }
-    if (a && a.phase === 'split') o.alpha = 0;
-    const col = null; o.dim = src.mode === 1 && !pt.active;
-    list.push({box: pt.box, col, o, label: src.mode === 1 && !(a && a.phase === 'fall') ? pt.id + 1 : 0, depth: -(((pt.box[0] + pt.box[3]) / 2 - cam[0]) ** 2 + ((pt.box[1] + pt.box[4]) / 2 - cam[1]) ** 2)});
-  });
-  if (a && a.phase === 'split'){
-    const t = Math.min(1, (now - a.t0) / a.dur);
-    list.push({box: mkBox(a.res.st), col: null, o: {scaleIn: Math.max(.01, 1 - ease(t)), alpha: 1 - t}, depth: -((a.res.st.x + .5 - cam[0]) ** 2 + (a.res.st.y + .5 - cam[1]) ** 2)});
-    a.res.after.p.forEach((p, i) => list.push({box: cubeBox(p), col: null, o: {scaleIn: Math.max(.01, ease(t)), glow: i === 0, dim: i !== 0}, depth: -((p[0] + .5 - cam[0]) ** 2 + (p[1] + .5 - cam[1]) ** 2)}));
+  if (!a && status === 'won') return pillarsAndHelpers(state, list, now);
+  const t = a ? Math.min(1, (now - a.t0) / a.dur) : 0;
+  const src = a && a.phase === 'roll' ? a.from : a && (a.phase === 'fall' || a.phase === 'win') ? a.res.st : state;
+  const ctls = status === 'play' ? pieces(src) : [], many = ctls.length > 1;
+  const label = id => many ? ctls.indexOf(id) + 1 : 0;
+  const fallT = a && a.phase === 'fall' ? Math.max(0, (now - a.t0 - 120) / 1000) : 0, fallWho = a && a.phase === 'fall' ? a.res.who : null;
+  const add = (box, o, id) => {
+    if (!box) return;
+    if (a && a.phase === 'roll' && a.who === id){ o.d = a.d; o.th = ease(t) * Math.PI / 2; }
+    if (fallWho && fallWho === id){ o.dz = -fallT * fallT * 18; o.alpha = Math.max(0, 1 - fallT * 1.5); }
+    list.push({box, o, label: o.th === undefined && !fallWho ? label(id) : 0, depth: -(((box[0] + box[3]) / 2 - cam[0]) ** 2 + ((box[1] + box[4]) / 2 - cam[1]) ** 2)});
+  };
+  const m = src.m, selMain = ctl === 'm' || !many;
+  if (a && a.phase === 'portal'){                                       // sinks into one portal, rises out of the other
+    if (t < .5){ const d = (t * 2) ** 2 * 1.02; add(clipTop(mkBox(a.res.portal.from), 1 - d), {}, 'x'); }
+    else add(clipTop(mkBox(a.res.portal.to), ease((t - .5) * 2)), {}, 'x');
+  } else if (a && a.phase === 'split'){                                 // the obelisk shrinks away and two cubes grow in its place
+    const from = a.res.split || a.res.twin;
+    add(mkBox(from), {scaleIn: Math.max(.01, 1 - ease(t)), alpha: 1 - t}, 'x');
+    src.m.p.forEach((p, i) => add(cubeBox(p), {scaleIn: Math.max(.01, ease(t)), glow: a.res.twin || i === 0, dim: !a.res.twin && i !== 0}, 'x'));
+  } else if (m.k === 'b'){
+    let box = mkBox(m);
+    if (a && a.phase === 'win'){ box = clipTop(box, box[5] - t * t * (box[5] + .02)); }   // it fits the hole exactly and drops straight through
+    add(box, {glow: many && selMain && status === 'play', dim: many && !selMain}, 'm');
+  } else {
+    m.p.forEach((p, i) => {
+      const id = m.k === 't' ? 'm' : 'c' + i, sel = m.k === 't' ? selMain : ctl === id;
+      let box = cubeBox(p);
+      if (a && a.phase === 'win') box = clipTop(box, 1 - t * t * 1.02);
+      add(box, {glow: sel && status === 'play', dim: !sel}, id);
+    });
   }
+  return pillarsAndHelpers(src, list, now, add);
+}
+function pillarsAndHelpers(src, list, now, add){
+  add = add || ((box, o) => list.push({box, o, label: 0, depth: -(((box[0] + box[3]) / 2 - cam[0]) ** 2 + ((box[1] + box[4]) / 2 - cam[1]) ** 2)}));
+  const a = anim, t = a ? Math.min(1, (now - a.t0) / a.dur) : 0, many = status === 'play' && pieces(src).length > 1;
+  for (const k of LV.pillar){ const [x, y] = k.split(',').map(Number); add([x, y, 0, x + 1, y + 1, PILLAR_H], {style: 'pillar'}, 'p'); }
+  src.h.forEach((h, i) => {
+    if (h[2]){                                                          // plugging a socket: it drops in until its top is level with the floor
+      if (a && a.phase === 'fill' && a.cell[0] === h[0] && a.cell[1] === h[1]) add(clipTop(cubeBox(h), 1 - t * t), {style: 'helper'}, 'f');
+      return;
+    }
+    add(cubeBox(h), {style: 'helper', sel: many && ctl === 'h' + i}, 'h' + i);
+  });
   return list.sort((p, q) => p.depth - q.depth);
 }
 
@@ -676,18 +1000,20 @@ function frame(now){
   frameNow = now; cx.clearRect(0, 0, cv.width, cv.height); updateRipples(now);
   const w = +cv.dataset.w, h = +cv.dataset.h;
   drawBackground(now, w, h);
-  for (const k of 'abcd'){ const target = (bits >> (k.charCodeAt(0) - 97)) & 1; vis[k] += Math.sign(target - vis[k]) * Math.min(Math.abs(target - vis[k]), .06); }
+  for (const k of 'abcd'){ const target = (state.b >> (k.charCodeAt(0) - 97)) & 1; vis[k] += Math.sign(target - vis[k]) * Math.min(Math.abs(target - vis[k]), .06); }
   const dist2 = (x, y) => (x - cam[0]) ** 2 + (y - cam[1]) ** 2;
   const tiles = [...tile.entries()].map(([k, ch]) => { const [x, y] = k.split(',').map(Number); return {x, y, ch, d: dist2(x + .5, y + .5)}; }).sort((p, q) => q.d - p.d);
   const blocks = renderBlocks(now), falling = anim && anim.phase === 'fall';
-  const bd = blocks.length ? Math.min(...blocks.map(b => dist2((b.box[0] + b.box[3]) / 2, (b.box[1] + b.box[4]) / 2))) : 0;
-  const early = t => !falling || t.d >= bd - .3;                           // while falling, tiles nearer the camera hide the block
+  const fb = falling ? blocks.filter(b => b.o.dz) : [];
+  const bd = fb.length ? Math.min(...fb.map(b => dist2((b.box[0] + b.box[3]) / 2, (b.box[1] + b.box[4]) / 2))) : 0;
+  const early = t => !fb.length || t.d >= bd - .3;                         // while falling, tiles nearer the camera hide the block
   tiles.filter(early).forEach(t => drawTile(t.x, t.y, t.ch, now));
   blocks.forEach(b => {
-    drawBox(b.box, b.col, b.o);
-    if (b.label && b.o.th === undefined && (b.o.alpha === undefined || b.o.alpha > .5) && (b.o.scaleIn === undefined || b.o.scaleIn > .9)){
+    drawBox(b.box, null, b.o);
+    if (b.label && (b.o.alpha === undefined || b.o.alpha > .5) && (b.o.scaleIn === undefined || b.o.scaleIn > .9)){
       const c = P3((b.box[0] + b.box[3]) / 2, (b.box[1] + b.box[4]) / 2, b.box[5]);
-      cx.font = `800 ${Math.round(scale * .5)}px "Baloo 2", sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineWidth = 4; cx.strokeStyle = 'rgba(0,0,20,.9)'; cx.fillStyle = '#fff';
+      cx.font = `800 ${Math.round(scale * .42)}px "Baloo 2", sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineWidth = 4;
+      cx.strokeStyle = b.o.style ? 'rgba(60,40,5,.9)' : 'rgba(0,0,20,.9)'; cx.fillStyle = b.o.style ? '#fff3c4' : '#fff';
       cx.strokeText(b.label, c[0], c[1]); cx.fillText(b.label, c[0], c[1]); cx.textBaseline = 'alphabetic';
     }
   });
@@ -698,45 +1024,63 @@ function frame(now){
 }
 
 /* ---------- moves ---------- */
-const snapshot = () => ({state: JSON.parse(JSON.stringify(state)), bits, moves});
+const snapshot = () => ({state: cloneSt(state), moves, ctl});
 function act(d){
-  if (status !== 'play') return;
+  if (status !== 'play' || started === false) return;
   if (anim){ pending = d; return; }
-  if ((d === 'S' || d === '1' || d === '2') && state.mode !== 1) return;
-  const res = step(state, bits, d); if (!res) return;
-  if (res.kind === 'switch'){ state = res.st; ui(); return; }          // choosing a cube is free: no move, no undo step
-  anim = {phase: 'roll', t0: performance.now(), dur: 170 * sp(), d, from: state, res, movingId: state.mode === 0 ? 'b' : state.act, before: snapshot()};
+  fixCtl();
+  const res = move(LV, state, ctl, d); if (!res) return;               // something is in the way: nothing happens
+  anim = {phase: 'roll', t0: performance.now(), dur: 170 * sp(), d, from: state, res, who: ctl, before: snapshot()};
 }
 function finish(){
   const a = anim, res = a.res; anim = null;
   if (a.phase === 'roll'){
     if (res.kind === 'fall'){
       status = 'fall'; fallCell = res.fragile || null;
-      anim = {phase: 'fall', t0: performance.now(), dur: 900 * sp(), res}; state = res.st; bits = res.bits; moves++; ui(); return;
+      anim = {phase: 'fall', t0: performance.now(), dur: 900 * sp(), res}; state = res.st; moves++; ui(); return;
     }
-    hist.push(a.before); state = res.st; bits = res.bits; moves++;
-    if (res.kind === 'win'){ status = 'won'; anim = {phase: 'win', t0: performance.now(), dur: 560 * sp(), res}; ui(); return; }
-    if (res.kind === 'split'){ anim = {phase: 'split', t0: performance.now(), dur: 380 * sp(), res}; state = res.after; ui(); return; }
+    hist.push(a.before); state = res.st; moves++; fixCtl();
+    if (res.kind === 'win'){ status = 'won'; anim = {phase: 'win', t0: performance.now(), dur: (res.st.m.k === 'b' ? 560 : 420) * sp(), res}; ui(); return; }
+    if (res.split || res.twin){ anim = {phase: 'split', t0: performance.now(), dur: 380 * sp(), res}; ui(); return; }
+    if (res.portal){ anim = {phase: 'portal', t0: performance.now(), dur: 760 * sp(), res}; ui(); return; }
+    if (res.fill !== undefined){ const h = res.st.h[res.fill]; anim = {phase: 'fill', t0: performance.now(), dur: 420 * sp(), res, cell: [h[0], h[1]]}; ui(); return; }
     ui(); runPending(); return;
   }
   if (a.phase === 'fall'){ load(lvl); msgUntil = performance.now() + 1400; return; }
   if (a.phase === 'win'){ $('bwinmsg').textContent = `Solved in ${moves} moves.`; $('bwin').hidden = false; $('bwinnext').hidden = lvl === LEVELS.length - 1; $('bwinall').hidden = lvl !== LEVELS.length - 1; return; }
-  if (a.phase === 'split'){ ui(); runPending(); }
+  ui(); runPending();
 }
 function runPending(){ if (pending){ const d = pending; pending = null; act(d); } }
 function undo(){
   if (anim || status !== 'play' || !hist.length) return;
-  const s = hist.pop(); state = s.state; bits = s.bits; moves = s.moves; ui();
+  const s = hist.pop(); state = s.state; moves = s.moves; ctl = s.ctl; fixCtl(); ui();
+}
+function select(i){                                                     // choosing a piece is free: no move, no undo step
+  if (status !== 'play' || anim) return;
+  const ps = controls(); if (ps.length < 2) return;
+  ctl = ps[((i % ps.length) + ps.length) % ps.length];
 }
 const next = () => lvl < LEVELS.length - 1 && load(lvl + 1);
 const prev = () => lvl > 0 && load(lvl - 1);
 
+/* ---------- opening screen ---------- */
+let started = false;
+function begin(){
+  started = true; $('bstart').hidden = true; cv.focus && cv.focus();
+}
+$('bplay').onclick = begin;
+$('bfirst').onclick = () => { load(0); begin(); };
+$('bstartlvl').textContent = lvl + 1;
+$('bfirst').parentElement.hidden = lvl === 0;
+
 /* ---------- controls ---------- */
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!started){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); begin(); } return; }
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (KEYMAP[k]){ e.preventDefault(); act(KEYMAP[k]); }
-  else if (k === '1' || k === '2'){ e.preventDefault(); act(k); }
+  else if (k === 'Tab'){ e.preventDefault(); const ps = controls(); select(ps.indexOf(ctl) + (e.shiftKey ? -1 : 1)); }
+  else if (/^[1-9]$/.test(k)){ e.preventDefault(); if (+k <= controls().length) select(+k - 1); }
   else if (k === ' '){ e.preventDefault(); if (status === 'won' && !$('bwin').hidden) next(); }
   else if (k === 'z' || k === 'Backspace'){ e.preventDefault(); undo(); }
   else if (k === 'r') load(lvl);
@@ -745,12 +1089,16 @@ document.addEventListener('keydown', e => {
 document.querySelectorAll('.dpad button').forEach(b => b.onclick = () => act(b.dataset.d));
 $('bundo').onclick = undo; $('brestart').onclick = () => load(lvl); $('bnext').onclick = next; $('bprev').onclick = prev;
 $('bwinnext').onclick = next; $('bwinredo').onclick = () => load(lvl);
-// tapping or clicking a cube also selects it (handy on a phone, which has no 1 and 2 keys)
+// clicking (or tapping) a piece chooses it
 cv.addEventListener('click', e => {
-  if (state.mode !== 1 || anim || status !== 'play') return;
+  if (anim || status !== 'play') return;
+  const ps = controls(); if (ps.length < 2) return;
   let best = -1, bd = 1e9;
-  state.p.forEach((p, i) => { const c = P3(p[0] + .5, p[1] + .5, .5), d = Math.hypot(c[0] - e.offsetX, c[1] - e.offsetY); if (d < bd){ bd = d; best = i; } });
-  if (best >= 0 && bd < scale * 1.1) act(String(best + 1));
+  ps.forEach((id, i) => {
+    const cells = id === 'm' ? mainCells(state.m) : id[0] === 'c' ? [state.m.p[+id[1]]] : [state.h[+id.slice(1)]];
+    cells.forEach(p => { const c = P3(p[0] + .5, p[1] + .5, .5), d = Math.hypot(c[0] - e.offsetX, c[1] - e.offsetY); if (d < bd){ bd = d; best = i; } });
+  });
+  if (best >= 0 && bd < scale * 1.1) select(best);
 });
 let tx, ty;
 cv.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; });

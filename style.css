@@ -244,3 +244,18 @@ main.wide{max-width:1040px}
 
 /* memory match homepage card: animated tiles flipping */
 .game.pic.mem{min-height:400px;background:linear-gradient(to top,rgba(10,22,32,.97) 0%,rgba(10,22,32,.72) 30%,rgba(10,22,32,0) 52%),url("memory-card.svg") center top/cover no-repeat;image-rendering:auto}
+
+/* bloxorium: opening screen */
+.bstart{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,rgba(10,12,22,.55),rgba(4,5,12,.88))}
+.bstart[hidden]{display:none}
+.bstartbox{max-width:560px;text-align:center;color:#e8e6f2;animation:bfade .6s ease both}
+.bstartbox h2{margin:0 0 10px;font-size:3.4rem;letter-spacing:.06em;background:linear-gradient(90deg,#ff7ad9,#ffd36e,#7cf2ff,#a98bff,#ff7ad9);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:bshimmer 9s linear infinite}
+.bstartbox p{margin:0 0 12px;line-height:1.55;font-size:1.02rem;color:#d6d4e4}
+.bstartbox .bkicker{margin:0;font-size:.8rem;letter-spacing:.3em;text-transform:uppercase;color:#ffb05c}
+.bstartbox .bplay{font-size:1.5rem;padding:8px 46px;margin:8px 0 12px;background:linear-gradient(135deg,#ffb347,#ff6a1a);color:#1a0a00;border-color:#ffd9a8;box-shadow:0 0 24px rgba(255,120,30,.55)}
+.bstartbox .bplay:hover{box-shadow:0 0 34px rgba(255,140,50,.8)}
+.bstartbox .bcont{font-size:.9rem;color:#a9a7bb}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:#ffcf8a;text-decoration:underline;cursor:pointer}
+.linkbtn[hidden]{display:none}
+@keyframes bshimmer{to{background-position:300% 0}}
+@keyframes bfade{from{opacity:0;transform:translateY(8px)}}
