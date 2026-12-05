@@ -20,14 +20,13 @@ function reset(){
 
 /* drawn 20 times a second. The snake steps square by square with no sliding: the owner tried gliding
    (whole body, then just head and tail) and preferred crisp steps with clean gaps between squares.
-   The head flashes bright/dim in time with the steps so players can time their turns */
+   A flashing head was tried and removed too: the head stays solid yellow */
 function draw(t){
   cx.fillStyle = '#000'; cx.fillRect(0, 0, cv.width, cv.height);
   cx.fillStyle = '#ff0000'; cx.beginPath();
   cx.arc(food.x*S + S/2, food.y*S + S/2, S/2.6, 0, 7); cx.fill();
-  const head = state === 'play' && t >= .5 ? '#8f8f14' : '#ffff00';   // the head flashes: bright as it steps, dim half-way to the next step
   body.forEach((b, i) => {                                          // every square sits exactly on the grid: the head pops into the next square, the tail square just disappears
-    cx.fillStyle = i ? '#39ff14' : head;
+    cx.fillStyle = i ? '#39ff14' : '#ffff00';
     cx.fillRect(b.x*S + 1, b.y*S + 1, S - 2, S - 2);
   });
   if (msg){
