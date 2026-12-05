@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
-const cv = $('sc'), cx = cv.getContext('2d'), N = 20, S = cv.width / N;
-let body, dir, next, food, score, timer, state = 'idle', best = 0;
+const cv = $('sc'), cx = cv.getContext('2d'), N = 20, S = cv.width / N, STEP = 100;   // the snake moves one square every 100 ms
+let body, prev, dir, queue, food, score, state = 'idle', best = 0, acc = 0, last = 0, msg = '';
 
 try { best = +localStorage.getItem('snakeBest') || 0 } catch (e) {}
 $('sb').textContent = best;
@@ -11,20 +11,23 @@ function place(){
 }
 
 function reset(){
-  clearInterval(timer);
   body = [{x:10,y:10},{x:9,y:10},{x:8,y:10}];
-  dir = next = {x:1,y:0}; score = 0; state = 'idle';
-  $('ss').textContent = 0; place(); draw('Press a direction to start');
+  prev = body.map(b => ({...b}));
+  dir = {x:1,y:0}; queue = []; score = 0; state = 'idle'; acc = 0;
+  $('ss').textContent = 0; place(); msg = 'Press a direction to start';
 }
 
-function draw(msg){
+/* drawn every screen refresh (usually 60 times a second); between moves each square glides
+   from where it was to where it is going, so the snake slides smoothly instead of jumping */
+function draw(t){
   cx.fillStyle = '#000'; cx.fillRect(0, 0, cv.width, cv.height);
   cx.fillStyle = '#ff0000'; cx.beginPath();
   cx.arc(food.x*S + S/2, food.y*S + S/2, S/2.6, 0, 7); cx.fill();
-  body.forEach((b, i) => {
+  for (let i = body.length - 1; i >= 0; i--){
+    const b = body[i], p = prev[i] || b, x = p.x + (b.x - p.x) * t, y = p.y + (b.y - p.y) * t;
     cx.fillStyle = i ? '#39ff14' : '#ffff00';
-    cx.fillRect(b.x*S + 1, b.y*S + 1, S - 2, S - 2);
-  });
+    cx.fillRect(x*S + 1, y*S + 1, S - 2, S - 2);
+  }
   if (msg){
     const lines = msg.split('\n'), lh = 40, top = cv.height/2 - lines.length*lh/2 - 12;
     cx.fillStyle = 'rgba(0,0,0,.8)'; cx.fillRect(0, top, cv.width, lines.length*lh + 24);
@@ -34,35 +37,51 @@ function draw(msg){
 }
 
 function tick(){
-  dir = next;
+  if (queue.length) dir = queue.shift();                       // take the next turn the player pressed, one per square
   const h = {x: body[0].x + dir.x, y: body[0].y + dir.y};
-  if (h.x < 0 || h.y < 0 || h.x >= N || h.y >= N || body.some(b => b.x === h.x && b.y === h.y)) return over();
+  if (h.x < 0 || h.y < 0 || h.x >= N || h.y >= N || body.slice(0, -1).some(b => b.x === h.x && b.y === h.y)) return over();
+  prev = body.map(b => ({...b}));
   body.unshift(h);
-  if (h.x === food.x && h.y === food.y){ score++; $('ss').textContent = score; place(); }
+  if (h.x === food.x && h.y === food.y){ score++; $('ss').textContent = score; place(); prev.push({...body[body.length - 1]}); }
   else body.pop();
-  draw();
 }
 
 function over(){
-  clearInterval(timer); state = 'over';
+  state = 'over'; prev = body.map(b => ({...b}));
   if (score > best){
     best = score; $('sb').textContent = best;
     try { localStorage.setItem('snakeBest', best) } catch (e) {}
   }
-  draw('Game over.\nPress a direction to retry');
+  msg = 'Game over.\nPress a direction to retry';
 }
 
+function loop(now){
+  const dt = Math.min(now - last, 250); last = now;            // if the tab was in the background, don't jump ahead
+  if (state === 'play'){
+    acc += dt;
+    while (acc >= STEP && state === 'play'){ acc -= STEP; tick(); }
+  }
+  draw(state === 'play' ? acc / STEP : 1);
+  requestAnimationFrame(loop);
+}
+
+/* quick presses are queued and played in order, one per square, so up-then-left works even when pressed almost together.
+   Each press is checked against the last queued direction (not the current one), so it isn't wrongly thrown away as a reversal. */
 function turn(dx, dy){
   if (state === 'over') reset();
-  if (state === 'idle'){ state = 'play'; timer = setInterval(tick, 100); }
-  if (dx === -dir.x && dy === -dir.y) return;   // can't reverse into yourself
-  next = {x: dx, y: dy};
+  if (state === 'idle'){ state = 'play'; msg = ''; acc = 0; }
+  const ref = queue.length ? queue[queue.length - 1] : dir;
+  if ((dx === ref.x && dy === ref.y) || (dx === -ref.x && dy === -ref.y)) return;   // same way, or straight back into yourself
+  if (queue.length < 3) queue.push({x: dx, y: dy});
 }
 
 const keys = {ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
 document.addEventListener('keydown', e => {
-  if (!keys[e.key]) return;
-  e.preventDefault(); turn(...keys[e.key]);
+  const k = keys[e.key] || keys[e.key.toLowerCase()];
+  if (!k) return;
+  e.preventDefault();
+  if (e.repeat) return;                                         // holding a key down doesn't flood the queue
+  turn(...k);
 });
 document.querySelectorAll('.pad button').forEach(b =>
   b.onclick = () => turn(...b.dataset.d.split(',').map(Number)));
@@ -75,4 +94,4 @@ cv.addEventListener('touchend', e => {
   Math.abs(dx) > Math.abs(dy) ? turn(dx > 0 ? 1 : -1, 0) : turn(0, dy > 0 ? 1 : -1);
 });
 
-reset();
+reset(); requestAnimationFrame(t => { last = t; loop(t); });
