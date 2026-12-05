@@ -96,7 +96,7 @@ main.wide{max-width:1040px}
 .hint.lvl strong{color:var(--yellow)}
 #bhint{max-width:60ch;margin:0 auto 16px}
 .bxwrap{position:relative;width:100%;max-width:1000px;margin:0 auto}
-#bx{display:block;margin:0 auto;border:3px solid var(--ink);border-radius:12px;background:#aab2bb;touch-action:none}
+#bx{display:block;margin:0 auto;border:3px solid var(--ink);border-radius:12px;background:#02030a;touch-action:none}
 .bwin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(7,13,20,.8);border-radius:12px;text-align:center;padding:16px}
 .bwin[hidden]{display:none}
 .bwin h2{font-size:2.6rem;margin:0;color:var(--yellow)}
