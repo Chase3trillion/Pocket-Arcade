@@ -57,7 +57,7 @@ const LEVELS = [
  },
  {
   "name": "Press Start",
-  "hint": "Round brick-red switches open and close bridges whenever any part of the block touches them.",
+  "hint": "Round gold switches open and close bridges whenever any part of the block touches them.",
   "rows": [
    "...       ...",
    "...  ..   ...",
@@ -75,7 +75,7 @@ const LEVELS = [
  },
  {
   "name": "Heavy Metal",
-  "hint": "The brick-red X switches only work when the block stands upright on them.",
+  "hint": "The gold X switches only work when the block stands upright on them.",
   "rows": [
    "     ...  .. ",
    "     ...aaX. ",
@@ -272,7 +272,7 @@ const SOFT = '1234', HEAVY = 'XYZ';
 const GROUP_COLOR = {a: '#4dd0b8', b: '#ff7aa8', c: '#ffd23f', d: '#8fd14f'};
 const EL = 33 * Math.PI / 180, SN = Math.sin(EL), CS = Math.cos(EL);   // camera elevation: 90 would be straight down
 const YAW = 17 * Math.PI / 180, YS = Math.sin(YAW), YC = Math.cos(YAW); // the board is turned a little, like in Bloxorz
-const TH = 0.5;                                                          // tile thickness
+const TH = 0.25;                                                         // tile thickness
 let CX = 0, CY = 0, DIST = 20, cam = [0, 0, 0];                           // board centre, camera distance, camera position
 
 let lvl = 0, def, tile, mask, tele, start, bits, state, moves, hist, status, anim, pending, vis, fallCell, msgUntil, scale, offX, offY, W, H;
@@ -403,15 +403,15 @@ function rotPoint(p, b, d, th, vec){
 /* ---------- the block: a pitch-black body with an iridescent sheen that ripples over every face ---------- */
 let frameNow = 0;
 const loadImg = src => { const i = new Image(); i.src = src; return i; };
-const IMG = {cracks: loadImg('img/cracks.png'), brick: loadImg('img/brick.png')};
+const IMG = {cracks: loadImg('img/cracks.png'), marble: loadImg('img/marble.jpg'), gold: loadImg('img/gold.jpg'), clouds: loadImg('img/clouds.jpg')};
 const ready = im => im && im.complete && im.naturalWidth > 0;
-const TILE_TINT = 'rgb(165,150,134)';                                       // turns the beige textures a stony grey-brown
-function tinted(src, col){
+function greyed(src){                                                        // the beige cracked-stone picture, turned marble grey
   const c = document.createElement('canvas'); c.width = src.naturalWidth || src.width; c.height = src.naturalHeight || src.height;
-  const g = c.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); return c;
+  const g = c.getContext('2d'); g.filter = 'grayscale(1) brightness(.92)'; g.drawImage(src, 0, 0);
+  g.filter = 'none'; g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgb(214,216,220)'; g.fillRect(0, 0, c.width, c.height); return c;
 }
 let CRACKS = null;
-const cracksImg = () => CRACKS || (ready(IMG.cracks) ? (CRACKS = tinted(IMG.cracks, TILE_TINT)) : null);
+const cracksImg = () => CRACKS || (ready(IMG.cracks) ? (CRACKS = greyed(IMG.cracks)) : null);
 
 /* iridescent colour: the hue flows across the block's edges and slowly shifts with time */
 const hueAt = p => ((p[0] * 47 + p[1] * 61 + p[2] * 83 + frameNow * .012) % 360 + 360) % 360;
@@ -427,6 +427,7 @@ function rippleFace(f, a){
     if (r.k !== f.k) continue;
     const t = (frameNow - r.t0) / r.dur; if (t < 0 || t > 1) continue;
     const L1 = dist3(f.vs[1], f.vs[0]), L3 = dist3(f.vs[3], f.vs[0]), p = f.pts;
+    if (L1 < .05 || L3 < .05) continue;
     cx.save(); pathOf(p); cx.clip();
     cx.transform(p[1][0] - p[0][0], p[1][1] - p[0][1], p[3][0] - p[0][0], p[3][1] - p[0][1], p[0][0], p[0][1]); cx.scale(1 / L1, 1 / L3);   // units are now block units on this face
     const R = .12 + ease(t) * 1.7, fade = Math.sin(t * Math.PI), cxu = r.u * L1, cyu = r.v * L3;
@@ -463,117 +464,42 @@ function drawBox(b, color, opt = {}){
     const j = f.idx[(n + 1) % 4], id = Math.min(i, j) * 8 + Math.max(i, j);
     if (!seen.has(id)){ seen.add(id); edges.push([verts[i], verts[j]]); }
   }));
-  cx.lineCap = 'round';
-  for (const pass of [0, 1]) edges.forEach(([a3, b3]) => {                // pass 0: soft coloured glow, pass 1: the crisp iridescent line
+  cx.lineCap = 'butt';
+  edges.forEach(([a3, b3]) => {                                            // one thin, crisp iridescent line per edge: no glow, no corner dots
     const a2 = P3(a3[0], a3[1], a3[2]), b2 = P3(b3[0], b3[1], b3[2]), m3 = [(a3[0] + b3[0]) / 2, (a3[1] + b3[1]) / 2, (a3[2] + b3[2]) / 2];
-    const g = cx.createLinearGradient(a2[0], a2[1], b2[0], b2[1]), L = pass ? (glow ? 70 : 62) : 60, A = pass ? 1 : .35;
-    g.addColorStop(0, `hsla(${hueAt(a3)},100%,${L}%,${A})`); g.addColorStop(.5, `hsla(${hueAt(m3)},100%,${L}%,${A})`); g.addColorStop(1, `hsla(${hueAt(b3)},100%,${L}%,${A})`);
-    cx.globalAlpha = alpha * mul; cx.strokeStyle = g; cx.lineWidth = pass ? (glow ? 3 : 2.4) : (glow ? 9 : 7);
+    const g = cx.createLinearGradient(a2[0], a2[1], b2[0], b2[1]), L = glow ? 70 : 62;
+    g.addColorStop(0, `hsl(${hueAt(a3)},100%,${L}%)`); g.addColorStop(.5, `hsl(${hueAt(m3)},100%,${L}%)`); g.addColorStop(1, `hsl(${hueAt(b3)},100%,${L}%)`);
+    cx.globalAlpha = alpha * mul; cx.strokeStyle = g; cx.lineWidth = glow ? 1.9 : 1.3;
     cx.beginPath(); cx.moveTo(a2[0], a2[1]); cx.lineTo(b2[0], b2[1]); cx.stroke();
   });
   cx.restore();
 }
 
-/* ---------- textures: moon sand, cracks, stars and the milky way ---------- */
-function rng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+/* ---------- textures: grey marble tiles, gold symbols, and a far-away cloudscape ---------- */
 function hash2(x, y, i = 0){ let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(i, 1442695041)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
-class Noise {                                         // value noise that wraps around, so textures tile seamlessly
-  constructor(px, py, seed){ this.px = px; this.py = py; const r = rng(seed); this.v = new Float32Array(px * py); for (let i = 0; i < this.v.length; i++) this.v[i] = r(); }
-  get(u, v){
-    const xi = Math.floor(u), yi = Math.floor(v), xf = u - xi, yf = v - yi, px = this.px, py = this.py;
-    const x0 = ((xi % px) + px) % px, x1 = (x0 + 1) % px, y0 = ((yi % py) + py) % py, y1 = (y0 + 1) % py, sx = xf * xf * (3 - 2 * xf), sy = yf * yf * (3 - 2 * yf);
-    const A = this.v[y0 * px + x0], B = this.v[y0 * px + x1], C = this.v[y1 * px + x0], D = this.v[y1 * px + x1];
-    const top = A + (B - A) * sx; return top + (C + (D - C) * sx - top) * sy;
-  }
+const MARBLE_FALLBACK = '#a9a9ab';
+let SKY = null;                                       // the cloud photo, softened and hazed once so it reads as far away
+function skyImg(){
+  if (SKY || !ready(IMG.clouds)) return SKY;
+  const im = IMG.clouds, c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+  const g = c.getContext('2d'), blur = Math.max(1, Math.round(im.naturalWidth / 900));
+  g.filter = `blur(${blur}px) saturate(.85)`; g.drawImage(im, 0, 0); g.filter = 'none';
+  g.fillStyle = 'rgba(214,226,240,.28)'; g.fillRect(0, 0, c.width, c.height);     // atmospheric haze pushes the clouds into the distance
+  return SKY = c;
 }
-function makeFbm(px, py, oct, seed){
-  const ns = []; for (let o = 0; o < oct; o++) ns.push(new Noise(px << o, py << o, seed + o * 17));
-  return (u, v) => { let sum = 0, amp = .5, tot = 0; for (let o = 0; o < oct; o++){ sum += amp * ns[o].get(u * (px << o), v * (py << o)); tot += amp; amp *= .5; } return sum / tot; };
-}
-const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const mix = (a, b, t) => a + (b - a) * t;
-function hsl(h, s2, l){ s2 /= 100; l /= 100; const k = n => (n + h / 30) % 12, a2 = s2 * Math.min(l, 1 - l), f = n => l - a2 * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); return [f(0) * 255, f(8) * 255, f(4) * 255]; }
-
-function makeMoon(){                                  // beige sand with craters, pits and fine dust, lit from the top left
-  const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
-  const f1 = makeFbm(5, 5, 5, 21), f2 = makeFbm(32, 32, 2, 9), f3 = makeFbm(3, 3, 3, 55), img = g.createImageData(N, N);
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++){
-    const u = i / N, v = j / N, n = f1(u, v) - .5, fine = f2(u, v) - .5, grey = smooth(.5, .78, f3(u, v)), k = (j * N + i) * 4, m = 1 + n * .3 + fine * .22;
-    img.data[k] = Math.min(255, mix(214, 178, grey) * m); img.data[k + 1] = Math.min(255, mix(197, 168, grey) * m); img.data[k + 2] = Math.min(255, mix(160, 146, grey) * m); img.data[k + 3] = 255;
-  }
-  g.putImageData(img, 0, 0);
-  const r = rng(8), craters = [];
-  for (let i = 0; i < 70; i++){ const t = r(); craters.push({x: r() * N, y: r() * N, r: 5 + t * t * t * 52}); }
-  craters.sort((p, q) => q.r - p.r);
-  for (const cr of craters){
-    const {x, y, r: R} = cr;
-    g.fillStyle = 'rgba(96,80,58,.5)'; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill();                         // shadowed bowl
-    g.fillStyle = 'rgba(214,199,164,.78)'; g.beginPath(); g.arc(x + R * .16, y + R * .16, R * .86, 0, 7); g.fill();   // the lit floor leaves a dark crescent top left
-    g.lineWidth = Math.max(1, R * .13); g.lineCap = 'round';
-    g.strokeStyle = 'rgba(246,238,214,.6)'; g.beginPath(); g.arc(x, y, R * 1.02, Math.PI * .78, Math.PI * 1.72); g.stroke();   // sunlit rim
-    g.strokeStyle = 'rgba(84,70,50,.32)'; g.beginPath(); g.arc(x, y, R * 1.06, -Math.PI * .22, Math.PI * .72); g.stroke();      // rim shadow
-  }
-  for (let i = 0; i < 900; i++){ const x = r() * N, y = r() * N, R = .7 + r() * 2.1; g.fillStyle = `rgba(92,77,56,${.25 + r() * .3})`; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.fillStyle = 'rgba(244,236,214,.5)'; g.beginPath(); g.arc(x + R * .5, y + R * .5, R * .5, 0, 7); g.fill(); }
-  for (let i = 0; i < 700; i++){ g.fillStyle = `rgba(250,244,226,${.12 + r() * .22})`; g.beginPath(); g.arc(r() * N, r() * N, .5 + r() * 1.2, 0, 7); g.fill(); }
-  return c;
-}
-const MOON = tinted(makeMoon(), TILE_TINT);
-
-/* ---------- the sky: puffy white clouds that drift and slowly billow ---------- */
-function makePuff(seed, lit, shadow){                // one cauliflower-like cloud puff: fluffy ragged edge, sunlit top, blue-grey underside
-  const N = 192, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), img = g.createImageData(N, N);
-  const edge = makeFbm(6, 6, 4, seed), body = makeFbm(4, 4, 4, seed + 5);
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++){
-    const x = (i + .5) / N * 2 - 1, y = (j + .5) / N * 2 - 1, d = Math.hypot(x, y), k = (j * N + i) * 4;
-    const ang = Math.atan2(y, x), ragged = edge(.5 + Math.cos(ang) * .3 * d, .5 + Math.sin(ang) * .3 * d) - .5;
-    const a = smooth(.98, .8, d + ragged * .42);                            // fluffy, lumpy outline instead of a hard circle
-    if (a <= 0){ img.data[k + 3] = 0; continue; }
-    const nz = Math.sqrt(Math.max(0, 1 - d * d)), light = Math.max(0, -x * .42 - y * .66 + nz * .55);   // sphere shading, sun up and to the left
-    const s = Math.min(1, Math.max(0, smooth(.05, .75, light) * .95 + (body(x * .5 + .5, y * .5 + .5) - .5) * .45));
-    for (let ch = 0; ch < 3; ch++) img.data[k + ch] = mix(shadow[ch], lit[ch], s);
-    img.data[k + 3] = a * 255;
-  }
-  g.putImageData(img, 0, 0); return c;
-}
-const PUFFS = [                                        // per layer: three puff shapes so the clouds don't repeat; far ones a little greyer
-  [11, 12, 13].map(s => makePuff(s, [234, 239, 246], [158, 174, 200])),
-  [21, 22, 23].map(s => makePuff(s, [248, 250, 253], [170, 185, 210])),
-  [31, 32, 33].map(s => makePuff(s, [255, 255, 255], [180, 194, 217]))];
-const CLOUDS = (() => {                               // three layers of cumulus clusters, laid out on a strip 1.6 screens wide
-  const r = rng(77), layers = [];
-  [[14, .045, .085, .0035], [11, .07, .12, .0065], [8, .1, .17, .011]].forEach(([n, r0, r1, speed], li) => {
-    const puffs = [];
-    for (let i = 0; i < n; i++){
-      const x = (i + r() * .7) / n * 1.6, y = li === 0 ? r() * .9 : .05 + r() * 1.0, size = r0 + r() * (r1 - r0), count = 7 + (r() * 6 | 0);
-      for (let j = 0; j < count; j++){
-        const a = j / count, px = x + (a - .5) * size * 3.4 + (r() - .5) * size * .6, top = Math.sin(a * Math.PI);   // wide flat base, bumps rising in the middle
-        puffs.push({x: px, y: y - top * size * (.6 + r() * .7) + (r() - .5) * size * .3, r: size * (.6 + r() * .55 + top * .35), ph: r() * 7, per: 7 + r() * 9, v: r() * 3 | 0});
-      }
-    }
-    puffs.sort((p, q) => p.y - q.y);                  // lower puffs drawn last so their bright tops overlap the ones behind
-    layers.push({puffs, speed, img: PUFFS[li]});
-  });
-  return layers;
-})();
 function drawBackground(now, w, h){
   const t = now / 1000, sky = cx.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, '#a9c4e2'); sky.addColorStop(1, '#dce7f2'); cx.fillStyle = sky; cx.fillRect(0, 0, w, h);
-  for (const L of CLOUDS){
-    const shift = (t * L.speed) % 1.6;
-    for (const p of L.puffs){
-      const breathe = 1 + .07 * Math.sin(t * 2 * Math.PI / p.per + p.ph), R = p.r * breathe * w;           // each puff slowly swells and settles
-      let x = ((p.x - shift) % 1.6 + 1.6) % 1.6 - .25;
-      const X = x * w + Math.sin(t / p.per + p.ph) * p.r * w * .08, Y = p.y * h + Math.cos(t * 1.3 / p.per + p.ph) * p.r * w * .06;
-      if (X + R < 0 || X - R > w || Y + R < 0 || Y - R > h) continue;
-      cx.drawImage(L.img[p.v], X - R, Y - R, R * 2, R * 2);
-    }
-  }
-  const v = cx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .35, w / 2, h / 2, Math.max(w, h) * .75);   // soft grey vignette for depth
-  v.addColorStop(0, 'rgba(110,125,150,0)'); v.addColorStop(1, 'rgba(110,125,150,.22)'); cx.fillStyle = v; cx.fillRect(0, 0, w, h);
+  sky.addColorStop(0, '#9fbfe2'); sky.addColorStop(1, '#e4edf6'); cx.fillStyle = sky; cx.fillRect(0, 0, w, h);
+  const im = skyImg(); if (!im) return;
+  const zoom = 1.14 + .012 * Math.sin(t / 47);                                      // an almost imperceptible slow swell
+  const sc = Math.max(w / im.width, h / im.height) * zoom, dw = im.width * sc, dh = im.height * sc, ox = (dw - w) / 2, oy = (dh - h) / 2;
+  cx.drawImage(im, -ox + Math.sin(t / 90) * ox * .9, -oy + Math.cos(t / 130) * oy * .6, dw, dh);   // very slow drift, about a pixel a second
+  const v = cx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .4, w / 2, h / 2, Math.max(w, h) * .8);
+  v.addColorStop(0, 'rgba(120,135,160,0)'); v.addColorStop(1, 'rgba(120,135,160,.16)'); cx.fillStyle = v; cx.fillRect(0, 0, w, h);
 }
 
 /* ---------- drawing the board ---------- */
-const STONE_SIDE = '#6f6252', GREY = '#3a3d43';
+const STONE_SIDE = '#8e8f93', SEAM = 'rgba(38,40,46,.85)';
 function circle(cxu, cyu, r, z, n = 28){ const pts = []; for (let i = 0; i < n; i++){ const a = i / n * Math.PI * 2; pts.push(P3(cxu + Math.cos(a) * r, cyu + Math.sin(a) * r, z)); } return pts; }
 function pathOf(pts){ cx.beginPath(); pts.forEach((p, i) => i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])); cx.closePath(); }
 function flatImage(img, sz, x, y, z0, flipX, flipY, sx, sy){                 // stretch a picture over the top face of a tile (works with the perspective)
@@ -582,31 +508,56 @@ function flatImage(img, sz, x, y, z0, flipX, flipY, sx, sy){                 // 
   if (flipX) cx.transform(-1, 0, 0, 1, 1, 0); if (flipY) cx.transform(1, 0, 0, -1, 0, 1);
   cx.drawImage(img, sx, sy, sz, sz, 0, 0, 1, 1); cx.restore();
 }
+let MARBLE = null;
+function marbleTex(){                                                       // the marble photo, lightened and softened a touch to read as a calm moon-grey stone
+  if (MARBLE || !ready(IMG.marble)) return MARBLE;
+  const c = shrink(IMG.marble, 250), g = c.getContext('2d'), out = document.createElement('canvas'); out.width = c.width; out.height = c.height;
+  const o = out.getContext('2d'); o.filter = 'brightness(1.28) contrast(.78) saturate(.5)'; o.drawImage(c, 0, 0); return MARBLE = out;
+}
+function shrink(src, maxW){                                                 // halve repeatedly so a big photo stays smooth (not grainy) when drawn small
+  let w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, cur = src;
+  while (w > maxW){
+    const nw = Math.max(maxW, Math.round(w / 2)), nh = Math.round(h * nw / w), c = document.createElement('canvas'); c.width = nw; c.height = nh;
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(cur, 0, 0, nw, nh); cur = c; w = nw; h = nh;
+  }
+  if (cur === src){ const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(src, 0, 0); cur = c; }
+  return cur;
+}
+function marbleCrop(x, y, k){                                               // each tile shows its own large patch of the marble
+  const im = marbleTex(), M = Math.min(im.width, im.height), sz = Math.floor(M * .8);
+  return {im, sz, sx: Math.floor(hash2(x, y, k) * (im.width - sz)), sy: Math.floor(hash2(x, y, k + 1) * (im.height - sz))};
+}
 function sandTop(x, y, z0, alpha, cracked){
   const p00 = P3(x, y, z0), p10 = P3(x + 1, y, z0), p01 = P3(x, y + 1, z0), p11 = P3(x + 1, y + 1, z0);
-  cx.save(); pathOf([p00, p10, p11, p01]); cx.globalAlpha = alpha; cx.fillStyle = '#8b7c68'; cx.fill(); cx.clip();
+  cx.save(); pathOf([p00, p10, p11, p01]); cx.globalAlpha = alpha; cx.fillStyle = MARBLE_FALLBACK; cx.fill(); cx.clip();
   const ck = cracksImg();
   if (cracked && ck) flatImage(ck, ck.width, x, y, z0, hash2(x, y, 3) < .5, hash2(x, y, 4) < .5, 0, 0);
-  else flatImage(MOON, 128, x, y, z0, false, false, Math.floor(hash2(x, y, 1) * 380), Math.floor(hash2(x, y, 2) * 380));
+  else if (ready(IMG.marble)){ const m = marbleCrop(x, y, 1); flatImage(m.im, m.sz, x, y, z0, hash2(x, y, 5) < .5, hash2(x, y, 6) < .5, m.sx, m.sy); }
   cx.restore();
-  polygon([p00, p10, p11, p01], null, 'rgba(60,48,32,.6)', alpha);
+  cx.save(); cx.globalAlpha = alpha; cx.lineWidth = 1.7; cx.lineJoin = 'round'; pathOf([p00, p10, p11, p01]); cx.strokeStyle = SEAM; cx.stroke(); cx.restore();   // the seam between tiles
 }
-function brickFill(){
-  if (!ready(IMG.brick)) return '#a5412a';
-  const p = cx.createPattern(IMG.brick, 'repeat'), o = P3(0, 0, 0), u = P3(1, 0, 0), v = P3(0, 1, 0), N = IMG.brick.naturalWidth * 1.35;
+let GOLD = null;
+function goldTex(){                                                         // only the clean, all-gold part of the photo (its right side has silver and print)
+  if (GOLD || !ready(IMG.gold)) return GOLD;
+  const im = IMG.gold, k = im.naturalWidth / 900, c = document.createElement('canvas'); c.width = c.height = Math.round(400 * k);
+  c.getContext('2d').drawImage(im, 30 * k, 320 * k, 400 * k, 400 * k, 0, 0, c.width, c.height); return GOLD = shrink(c, 200);
+}
+function goldFill(){                                                       // the gold photo, laid flat on the board so it lines up with the tile
+  const gt = goldTex(); if (!gt) return '#c99a2e';
+  const p = cx.createPattern(gt, 'repeat'), o = P3(0, 0, 0), u = P3(1, 0, 0), v = P3(0, 1, 0), N = gt.width * 1.1;
   p.setTransform(new DOMMatrix([(u[0] - o[0]) / N, (u[1] - o[1]) / N, (v[0] - o[0]) / N, (v[1] - o[1]) / N, o[0], o[1]])); return p;
 }
-function brickPoly(pts){ polygon(pts, brickFill(), 'rgba(40,10,5,.9)'); }
-function bar(x, y, s, a){
-  const c = [x + .5, y + .5], L = .4 * s, Wd = .09 * s, dx = Math.cos(a), dy = Math.sin(a), qx = -dy, qy = dx;
-  brickPoly([[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([m, n]) => P3(c[0] + dx * L * m + qx * Wd * n, c[1] + dy * L * m + qy * Wd * n, 0)));
+function goldPoly(pts){ polygon(pts, goldFill(), 'rgba(70,45,5,.9)'); }
+function bar(x, y, a){
+  const c = [x + .5, y + .5], L = .4, Wd = .09, dx = Math.cos(a), dy = Math.sin(a), qx = -dy, qy = dx;
+  goldPoly([[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([m, n]) => P3(c[0] + dx * L * m + qx * Wd * n, c[1] + dy * L * m + qy * Wd * n, 0)));
 }
-function markerSoft(x, y, now){ const s = 1 + .2 * Math.sin(now / 260); brickPoly(circle(x + .5, y + .5, .27 * s, 0, 36)); }
-function markerHeavy(x, y, now){ const s = 1 + .2 * Math.sin(now / 260); bar(x, y, s, Math.PI / 4); bar(x, y, s, -Math.PI / 4); }
-function markerDivide(x, y, now){
-  const s = 1 + .1 * Math.sin(now / 300), c = [x + .5, y + .5], hw = .3 * s, hh = .07 * s;
-  brickPoly([[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(p => P3(c[0] + p[0], c[1] + p[1], 0)));
-  brickPoly(circle(c[0], c[1] - .22 * s, .1 * s, 0, 20)); brickPoly(circle(c[0], c[1] + .22 * s, .1 * s, 0, 20));
+function markerSoft(x, y){ goldPoly(circle(x + .5, y + .5, .27, 0, 36)); }
+function markerHeavy(x, y){ bar(x, y, Math.PI / 4); bar(x, y, -Math.PI / 4); }
+function markerDivide(x, y){
+  const c = [x + .5, y + .5], hw = .3, hh = .07;
+  goldPoly([[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(p => P3(c[0] + p[0], c[1] + p[1], 0)));
+  goldPoly(circle(c[0], c[1] - .22, .1, 0, 20)); goldPoly(circle(c[0], c[1] + .22, .1, 0, 20));
 }
 
 /* the goal: a square pit. Its four walls glow like the black hole picture, and the orange waves slowly around inside */
@@ -657,15 +608,17 @@ function drawTile(x, y, ch, now){
   const side = (pts, n) => {
     if (ch === 'G'){ const g = cx.createLinearGradient(pts[0][0], pts[0][1], pts[3][0], pts[3][1]), w = .55 + .2 * Math.sin(now / 900 + x + y); g.addColorStop(0, '#ffb347'); g.addColorStop(.35, `rgb(255,${100 + 40 * w | 0},10)`); g.addColorStop(1, '#5a1200'); polygon(pts, g, 'rgba(255,140,40,.8)', alpha); return; }
     polygon(pts, shade(STONE_SIDE, n, 1), null, alpha);
-    const ck = kind === 'cracked' && cracksImg();
-    if (ck){
-      const N = ck.width, sy = Math.floor(hash2(x, y, 7) * N * .45), sx = Math.floor(hash2(x, y, 8) * N * .3);
+    const ck = kind === 'cracked' && cracksImg(), mb = !ck && ready(IMG.marble);
+    if (ck || mb){                                                         // the same stone continues down the sides, then shaded darker
+      let im, sx, sy, sw;
+      if (ck){ im = ck; sw = ck.width * .6; sx = Math.floor(hash2(x, y, 8) * ck.width * .3); sy = Math.floor(hash2(x, y, 7) * ck.width * .45); }
+      else { const m = marbleCrop(x, y, 9 + n[0] * 2 + n[1] * 4); im = m.im; sw = m.sz; sx = m.sx; sy = m.sy; }
       cx.save(); cx.globalAlpha = alpha; pathOf(pts); cx.clip();
       cx.transform(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1], pts[3][0] - pts[0][0], pts[3][1] - pts[0][1], pts[0][0], pts[0][1]);
-      cx.drawImage(ck, sx, sy, N * .6, N * .6 * TH, 0, 0, 1, 1); cx.restore();
-      polygon(pts, '#000', null, alpha * (.14 + .12 * Math.abs(n[0])));
+      cx.drawImage(im, sx, sy, sw, sw * TH, 0, 0, 1, 1); cx.restore();
+      polygon(pts, '#000', null, alpha * (.22 + .14 * Math.abs(n[0])));
     }
-    polygon(pts, null, 'rgba(40,32,22,.5)', alpha);
+    polygon(pts, null, SEAM, alpha);
   };
   if (cam[1] > y + 1) side([P3(x, y + 1, z0), P3(x + 1, y + 1, z0), P3(x + 1, y + 1, z1), P3(x, y + 1, z1)], [0, 1, 0]);
   if (cam[1] < y) side([P3(x, y, z0), P3(x + 1, y, z0), P3(x + 1, y, z1), P3(x, y, z1)], [0, -1, 0]);
@@ -692,7 +645,7 @@ function renderBlocks(now){
   const list = [], a = anim;
   if (!a && status === 'won') return [];
   const src = (a && a.phase === 'roll') ? a.from : (a && (a.phase === 'fall' || a.phase === 'win') ? a.res.st : state);
-  const sinking = a && a.phase === 'win' ? ease(Math.min(1, (now - a.t0) / a.dur)) * 2.2 : 0;
+  const tw = a && a.phase === 'win' ? Math.min(1, (now - a.t0) / a.dur) : 0, drop = tw * tw * 2.02;   // falls with gravity, all the way through
   let dz = 0, alpha = 1;
   if (a && a.phase === 'fall'){ const t = Math.max(0, (now - a.t0 - 120) / 1000); dz = -t * t * 18; alpha = Math.max(0, 1 - t * 1.5); }
   const dropAll = a && a.phase === 'fall';
@@ -703,7 +656,10 @@ function renderBlocks(now){
     const o = {glow: src.mode === 1 && pt.active && status === 'play'};
     if (a && a.phase === 'roll' && a.movingId === pt.id){ o.d = a.d; o.th = ease(Math.min(1, (now - a.t0) / a.dur)) * Math.PI / 2; }
     if (dropAll){ o.dz = dz; o.alpha = alpha; }
-    if (sinking){ o.dz = -sinking * .8; o.alpha = Math.max(0, 1 - sinking / 2.2 * 1.1); o.scaleIn = 1 - .4 * sinking / 2.2; }
+    if (drop){                                                              // it fits the hole exactly, so only the part still above the floor is drawn
+      const top = pt.box[5] - drop; if (top <= .002) return;
+      pt.box = [pt.box[0], pt.box[1], 0, pt.box[3], pt.box[4], top];
+    }
     if (a && a.phase === 'split') o.alpha = 0;
     const col = null; o.dim = src.mode === 1 && !pt.active;
     list.push({box: pt.box, col, o, label: src.mode === 1 && !(a && a.phase === 'fall') ? pt.id + 1 : 0, depth: -(((pt.box[0] + pt.box[3]) / 2 - cam[0]) ** 2 + ((pt.box[1] + pt.box[4]) / 2 - cam[1]) ** 2)});
@@ -728,12 +684,7 @@ function frame(now){
   const early = t => !falling || t.d >= bd - .3;                           // while falling, tiles nearer the camera hide the block
   tiles.filter(early).forEach(t => drawTile(t.x, t.y, t.ch, now));
   blocks.forEach(b => {
-    if (anim && anim.phase === 'win'){                                      // while it sinks, the near rim of the pit hides the part that has gone below the floor
-      const gx = anim.res.st.x, gy = anim.res.st.y, pa = P3(gx, gy + 1, 0), pb = P3(gx + 1, gy + 1, 0), ex = scale * .5;
-      cx.save(); cx.beginPath(); cx.moveTo(pa[0] - ex, pa[1]); cx.lineTo(pb[0] + ex, pb[1]); cx.lineTo(pb[0] + ex, -50); cx.lineTo(pa[0] - ex, -50); cx.closePath(); cx.clip();
-    }
     drawBox(b.box, b.col, b.o);
-    if (anim && anim.phase === 'win') cx.restore();
     if (b.label && b.o.th === undefined && (b.o.alpha === undefined || b.o.alpha > .5) && (b.o.scaleIn === undefined || b.o.scaleIn > .9)){
       const c = P3((b.box[0] + b.box[3]) / 2, (b.box[1] + b.box[4]) / 2, b.box[5]);
       cx.font = `800 ${Math.round(scale * .5)}px "Baloo 2", sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineWidth = 4; cx.strokeStyle = 'rgba(0,0,20,.9)'; cx.fillStyle = '#fff';
@@ -764,7 +715,7 @@ function finish(){
       anim = {phase: 'fall', t0: performance.now(), dur: 900 * sp(), res}; state = res.st; bits = res.bits; moves++; ui(); return;
     }
     hist.push(a.before); state = res.st; bits = res.bits; moves++;
-    if (res.kind === 'win'){ status = 'won'; anim = {phase: 'win', t0: performance.now(), dur: 700 * sp(), res}; ui(); return; }
+    if (res.kind === 'win'){ status = 'won'; anim = {phase: 'win', t0: performance.now(), dur: 560 * sp(), res}; ui(); return; }
     if (res.kind === 'split'){ anim = {phase: 'split', t0: performance.now(), dur: 380 * sp(), res}; state = res.after; ui(); return; }
     ui(); runPending(); return;
   }
