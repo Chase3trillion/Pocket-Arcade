@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://https://chase3trillion.github.io/Pocket-Arcade//sitemap.xml
+Sitemap: https://chase3trillion.github.io/Pocket-Arcade/sitemap.xml
