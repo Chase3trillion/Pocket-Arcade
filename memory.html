@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Play Memory Match online for free | Pocket Arcade</title>
-<meta name="description" content="Play a free memory card matching game in your browser. Find all eight pairs in as few moves as you can.">
+<meta name="description" content="Play a free memory card matching game in your browser. Six levels from 12 to 36 cards: find every pair in as few moves as you can.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,12 +12,16 @@
   <div class="bar">
     <a class="btn" href="index.html">Back to games</a>
     <h1>Memory Match</h1>
-    <div class="stats"><span>Moves <strong id="mm">0</strong></span></div>
+    <div class="stats"><span>Level <strong id="mlvl">1/6</strong></span><span>Moves <strong id="mm">0</strong></span><span>Best <strong id="mbest">-</strong></span></div>
   </div>
   <div class="stage">
+    <div class="mlevels"><span>Level</span><div id="mlv" class="row"></div></div>
     <div id="mg"></div>
     <p class="status" id="mmsg" aria-live="polite"></p>
-    <button class="btn go" id="mnew">New game</button>
+    <div class="row">
+      <button class="btn go" id="mnext" hidden>Next level</button>
+      <button class="btn" id="mnew">New game</button>
+    </div>
   </div>
 </main>
 <script src="js/memory.js"></script>
