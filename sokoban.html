@@ -4,23 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Play Sokoban online for free | Pocket Arcade</title>
-<meta name="description" content="Play the classic Sokoban crate-pushing puzzle free in your browser. Push every crate onto a red X. Fifteen levels that get harder as you go, with undo and restart.">
+<meta name="description" content="Play the classic Sokoban crate-pushing puzzle free in your browser. Walk the world map through 33 levels, from the classics to ice, holes, one-way tiles and gates.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
+<main data-mode="title">
   <div class="bar">
     <a class="btn" href="index.html">Back to games</a>
     <h1>Sokoban</h1>
-    <div class="stats"><span>Level <strong id="sl">1/15</strong></span><span>Moves <strong id="sm">0</strong></span><span>Pushes <strong id="sp">0</strong></span></div>
+    <div class="stats">
+      <span class="lvl-only">Level <strong id="sl">1/33</strong></span><span class="lvl-only">Time <strong id="stime">0:00</strong></span><span class="lvl-only">Moves <strong id="sm">0</strong></span><span class="lvl-only">Pushes <strong id="sp">0</strong></span>
+      <span class="map-only">Cleared <strong id="sdone">0/33</strong></span>
+    </div>
   </div>
   <div class="stage">
-    <canvas id="sk" width="540" height="540" aria-label="Sokoban game board"></canvas>
-    <div class="row">
-      <button class="btn" id="sundo">Undo</button>
+    <div class="skwrap">
+      <canvas id="sk" width="540" height="540" aria-label="Sokoban game board"></canvas>
+      <div class="sk-ov sk-title" id="stitle">
+        <p class="jp">倉庫番</p>
+        <h2>SOKOBAN</h2>
+        <p class="sub">Push every crate home. 33 levels.</p>
+        <button class="sk-play" id="splay">Play</button>
+      </div>
+      <div class="sk-ov sk-win" id="swin" hidden></div>
+      <div class="sk-tip" id="stip" hidden></div>
+    </div>
+    <p class="sk-node map-only" id="snode">&nbsp;</p>
+    <div class="row lvl-only">
+      <button class="btn" id="sundo">Undo (1)</button>
       <button class="btn" id="srestart">Restart</button>
-      <button class="btn" id="sprev">Previous level</button>
-      <button class="btn" id="snext">Next level</button>
+      <button class="btn" id="smap">Map</button>
     </div>
     <div class="pad" aria-label="Direction buttons">
       <button class="u" data-d="up" aria-label="Up">▲</button>
@@ -28,7 +41,8 @@
       <button class="d" data-d="down" aria-label="Down">▼</button>
       <button class="r" data-d="right" aria-label="Right">▶</button>
     </div>
-    <p class="hint">Push every crate onto a red X. Arrow keys or WASD to move, Z to undo, R to restart. You can only push, never pull, so think before you shove a crate into a corner.</p>
+    <p class="hint lvl-only">Push every crate onto a red X. Arrow keys or WASD to move, R to restart, Esc for the map. You get one undo per try (Z): it takes back your last push.</p>
+    <p class="hint map-only">Walk the path with the arrow keys. Stand on a level and press Enter, or click it, to play. Clear a level to open the next one.</p>
   </div>
 </main>
 <script src="js/sokoban.js"></script>
