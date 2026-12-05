@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 const cv = $('sc'), cx = cv.getContext('2d'), N = 20, S = cv.width / N, STEP = 100;   // the snake moves one square every 100 ms
-let body, prev, dir, queue, food, score, state = 'idle', best = 0, acc = 0, last = 0, msg = '';
+const FRAME = 1000 / 20;                                                               // the picture is redrawn 20 times a second
+let body, prev, dir, queue, food, score, state = 'idle', best = 0, acc = 0, last = 0, lastDraw = -1e9, msg = '';
 
 try { best = +localStorage.getItem('snakeBest') || 0 } catch (e) {}
 $('sb').textContent = best;
@@ -17,7 +18,7 @@ function reset(){
   $('ss').textContent = 0; place(); msg = 'Press a direction to start';
 }
 
-/* drawn every screen refresh (usually 60 times a second); between moves each square glides
+/* drawn 20 times a second (twice per move); between moves each square glides
    from where it was to where it is going, so the snake slides smoothly instead of jumping */
 function draw(t){
   cx.fillStyle = '#000'; cx.fillRect(0, 0, cv.width, cv.height);
@@ -61,7 +62,7 @@ function loop(now){
     acc += dt;
     while (acc >= STEP && state === 'play'){ acc -= STEP; tick(); }
   }
-  draw(state === 'play' ? acc / STEP : 1);
+  if (now - lastDraw >= FRAME - 2){ lastDraw = now; draw(state === 'play' ? acc / STEP : 1); }   // redraw 20 times a second
   requestAnimationFrame(loop);
 }
 
