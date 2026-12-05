@@ -584,22 +584,23 @@ if (done === null) done = Math.min(15, Math.max(0, +load_('sokobanLevel', 0) || 
 done = Math.min(NL, done);
 const best = load_('sokobanBest', {});
 
-/* ---------- colour schemes: every 7th level looks a little different ---------- */
+/* ---------- colour schemes: each run of 7 levels has its own look (1-7, 8-14, 15-21, 22-28, 29-33) ---------- */
 const WOOD = {edge: '#3d220a', hi: '#f0b865', lo: '#9a5f1c', mid: '#d58f36', knot: '#bd7a28', b: ['#f2c273', '#eab863', '#f5c97d'], gap: '#a86c20', grain: '#d49a45', shine: '#fbe0a6', brace: '#6a4012', nail: '#8a5216', bolt: '#2b2b32'};
 const DARKWOOD = {edge: '#1a0d04', hi: '#a87444', lo: '#3e220d', mid: '#7a4a22', knot: '#6a3e1c', b: ['#8f5d30', '#85552b', '#996737'], gap: '#40240e', grain: '#764a22', shine: '#bb8a56', brace: '#2c180a', nail: '#3a210d', bolt: '#141418'};
 const BASE = {mortar: '#6a1020', brick: '#c8364b', brickHi: '#f0909c', brickLo: '#9b2238', brickSpot: '#de5468',
   grass: '#8fa522', grassHi: '#a4bb30', grassLo: '#7a8f19', tuftD: '#6f8416', tuftL: '#b6cc3f', crate: WOOD};
 const THEMES = {
-  7: {...BASE, mortar: '#14244f', brick: '#3a6fd8', brickHi: '#a3c2ff', brickLo: '#264d9e', brickSpot: '#5f8ff0',
+  1: {...BASE, mortar: '#14244f', brick: '#3a6fd8', brickHi: '#a3c2ff', brickLo: '#264d9e', brickSpot: '#5f8ff0',
       grass: '#d4ad35', grassHi: '#e3c04c', grassLo: '#bf9827', tuftD: '#a4801b', tuftL: '#f0d56c', crate: DARKWOOD},
-  14: {...BASE, mortar: '#2c3036', brick: '#8b9099', brickHi: '#cdd2da', brickLo: '#5e636c', brickSpot: '#7da24a',
+  2: {...BASE, mortar: '#2c3036', brick: '#8b9099', brickHi: '#cdd2da', brickLo: '#5e636c', brickSpot: '#7da24a',
       grass: '#c7752c', grassHi: '#d88a3f', grassLo: '#b0621f', tuftD: '#924d16', tuftL: '#eba65b'},
-  21: {...BASE, mortar: '#291341', brick: '#8a50c8', brickHi: '#d2abf6', brickLo: '#5f3293', brickSpot: '#a670e2',
+  3: {...BASE, mortar: '#291341', brick: '#8a50c8', brickHi: '#d2abf6', brickLo: '#5f3293', brickSpot: '#a670e2',
       grass: '#4fae8a', grassHi: '#63c29d', grassLo: '#3f9474', tuftD: '#2f7a5e', tuftL: '#88ddb9', crate: DARKWOOD},
-  28: {...BASE, mortar: '#0f0f14', brick: '#3b3b46', brickHi: '#7c7c8e', brickLo: '#25252d', brickSpot: '#e2672b',
+  4: {...BASE, mortar: '#0f0f14', brick: '#3b3b46', brickHi: '#7c7c8e', brickLo: '#25252d', brickSpot: '#e2672b',
       grass: '#8a8d84', grassHi: '#9c9f95', grassLo: '#777a71', tuftD: '#62655c', tuftL: '#b4b7ab'},
 };
 let TH = BASE;
+const themeOf = n => THEMES[Math.floor(n / 7)] || BASE;      // n counts from 0
 
 /* tips shown the first time a new kind of tile turns up */
 const TIPS = {
@@ -619,7 +620,7 @@ function setMode(m){ mode = m; document.querySelector('main').dataset.mode = m; 
 /* ---------- a level ---------- */
 function load(n){
   setMode('level'); lvl = n; L = compileS(LEVELS[n]); W = L.W; H = L.H; st = initialS(L);
-  TH = THEMES[n + 1] || BASE;
+  TH = themeOf(n);
   face = 'down'; steps = moves = pushes = 0; undoSnap = null; undosLeft = 1; won = false; t0 = tEnd = 0; anim = null;
   inside = new Uint8Array(W * H);                    // everything the player could ever reach is ground; the rest is rocks and trees
   const q = [L.start]; inside[L.start] = 1;
@@ -1047,7 +1048,7 @@ function flag(x, y){
 }
 const NODE_RING = [3, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 3];
 function node(x, y, i){
-  const locked = isLocked(i), cleared = i < done, th = THEMES[i + 1];
+  const locked = isLocked(i), cleared = i < done, th = Math.floor(i / 7) ? themeOf(i) : null;
   at(x, y, () => {
     for (let j = 0; j < 16; j++){ const a = NODE_RING[j]; P('#2a1d12', a, j, 16 - 2 * a, 1); }
     for (let j = 1; j < 15; j++){ const a = NODE_RING[j] + 1; P(th ? th.brick : '#9a8b76', a, j, 16 - 2 * a, 1); }
