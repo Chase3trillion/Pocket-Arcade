@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crappy Terd: a free (and very silly) flapping game | Pocket Arcade</title>
+<meta name="description" content="Flap a brave little poo through plungers, toilet paper and toilets. Easy to learn, hard to master, and very silly. Free in your browser.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1>Crappy Terd</h1>
+    <div class="stats"><span>Best <strong id="tdbest">0</strong></span><button class="btn mr-sound" id="tdsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="tdlayout">
+      <aside class="gi-side" id="tdside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>You are a brave little <b>terd</b> on a journey through the bathroom.</li>
+            <li><b>Click</b>, <b>tap</b> or press <b>Space</b> (or <b>↑</b>) to flap. Every flap is a little toot that pushes you up. Let go and gravity pulls you down.</li>
+            <li>Fly through the gaps between the <b>plungers</b>, <b>toilet paper</b> and <b>toilets</b>. Each gap you get through is <b>1 point</b>.</li>
+            <li>Touch anything, or hit the floor, and it's <b>SPLAT</b>. Game over.</li>
+            <li>It gets harder fast: the gaps get smaller and the bathroom speeds up. From about 18 points, some obstacles start <b>sliding up and down</b>.</li>
+            <li>Earn a rank at the end of each run, from <b>Skid Mark</b> all the way up to <b>King of the Throne</b> (50+).</li>
+            <li><b>P</b> pauses. <b>M</b> turns the sound on or off.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li><b>Tap, don't hammer.</b> Short, calm taps beat panicked mashing. Each flap gives the same little hop no matter how fast you press.</li>
+            <li>Aim to sit a little <b>below the middle</b> of the next gap. It's easier to hop up into a gap than to drop down into one.</li>
+            <li>Watch the <b>next gap</b>, not your terd. Start moving toward its height as soon as you clear the last one.</li>
+            <li>When the next gap is much lower, stop flapping early and let yourself fall. Flap once just before you get there to level out.</li>
+            <li>Find a <b>rhythm</b>. On a straight run, steady taps keep you level.</li>
+            <li>Everyone fails a lot at first. A score of 10 is good, 20 is great, and 50 makes you royalty.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="td-frame" id="tdframe">
+          <canvas id="tdgame" width="360" height="600" aria-label="Crappy Terd game screen"></canvas>
+          <div class="td-btns" id="tdbtns" hidden><button class="btn go" id="tdagain">Play again</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/terd.js"></script>
+</body>
+</html>

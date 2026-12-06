@@ -625,3 +625,11 @@ body:has(.gi-layout){overflow-x:hidden}
 .ss-btns .btn{font-size:1.1rem;padding:5px 20px}
 .game.pic.ssc{min-height:400px;background:linear-gradient(to top,rgba(4,6,10,.97) 0%,rgba(4,6,10,.72) 30%,rgba(4,6,10,0) 55%),url("scavenger-card.svg") center top/cover no-repeat;image-rendering:auto}
 .game.pic.ssc{background-image:linear-gradient(to top,rgba(4,6,10,.97) 0%,rgba(4,6,10,.72) 30%,rgba(4,6,10,0) 55%),url("scavenger-card.png")}
+
+/* Crappy Terd */
+.td-frame{position:relative;border:4px solid var(--ink);border-radius:16px;overflow:hidden;box-shadow:7px 7px 0 #8d5428;background:#cfe9ee;line-height:0}
+.td-frame canvas{display:block;touch-action:none;cursor:pointer}
+.td-btns{position:absolute;z-index:5;left:0;right:0;top:68%;display:flex;justify-content:center;line-height:1.4;animation:skpop .28s cubic-bezier(.2,1.6,.4,1)}
+.td-btns[hidden]{display:none}
+.td-btns .btn{font-size:1.2rem;padding:6px 24px}
+.game.pic.trd{min-height:400px;background:linear-gradient(to top,rgba(40,22,8,.97) 0%,rgba(40,22,8,.72) 30%,rgba(40,22,8,0) 55%),url("terd-card.png") center top/cover no-repeat;image-rendering:auto}
