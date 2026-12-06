@@ -173,10 +173,12 @@ function size(){
   board.style.setProperty('--b', Math.max(2, Math.round(cs * .1)) + 'px');
   board.style.setProperty('--u', Math.max(2, Math.round(cs * .6 / 7)) + 'px');
   board.style.setProperty('--u2', Math.max(1, Math.floor(cs * .8 / 13)) + 'px');
-  const fw = cs * W + 36, side = 250 + 28;
-  layout.classList.toggle('stack', fw + side > mainW);
-  layout.classList.toggle('even', fw + 2 * side <= mainW);
-  $('msside').style.width = fw + side > mainW ? fw + 'px' : '';
+  // the field always sits in the middle of the screen; the boxes go in the space to its left
+  // when there's room for them there, otherwise underneath
+  const fw = cs * W + 36, room = (document.documentElement.clientWidth - fw) / 2;
+  const stack = room < 250 + 28 + 16;
+  layout.classList.toggle('stack', stack);
+  $('msside').style.width = stack ? Math.min(fw, 620) + 'px' : '';
 }
 
 function place(first){
