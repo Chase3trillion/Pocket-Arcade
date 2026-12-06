@@ -22,38 +22,36 @@ const FONT = {
 };
 // pixel pictures: one letter per pixel, "." is see-through
 const ART = {
-  // wedge-shaped warship seen from above, nose up: lit left side, shaded right side, panel lines,
-  // a raised bridge tower at the back and a row of blue engines. Built row by row below.
+  // round light-grey freighter seen from above, nose up: a saucer hull with two front prongs,
+  // a cockpit tube on the right, a dish on the left and a blue engine strip along the back
   ship: (function(){
-    const W = 13, rows = [];
-    for (let r = 0; r < 13; r++){
-      const h = Math.min(6, Math.floor((r + 1) / 2));
+    const N = 15, rows = [];
+    for (let r = 0; r < N; r++){
       let s = '';
-      for (let c = 0; c < W; c++){
-        const d = c - 6;
+      for (let c = 0; c < N; c++){
+        const dx = c - 7, dy = r - 8.5, d2 = dx * dx + dy * dy;
+        const disc = d2 <= 6.4 * 6.4;
+        const prong = r <= 4 && ((c >= 4 && c <= 6) || (c >= 8 && c <= 10)) && !(r === 0 && (c === 4 || c === 10));
+        const cock = (c >= 12 && c <= 13 && r >= 3 && r <= 5) || (c === 11 && r >= 4 && r <= 5);
         let ch = '.';
-        if (Math.abs(d) <= h){
-          if (d === -h && h > 0) ch = 'w';
-          else if (d === h && h > 0) ch = 'e';
-          else if (d === 0) ch = r < 9 ? 'r' : 'g';
-          else if (r % 4 === 2 && Math.abs(d) >= 2) ch = d < 0 ? 'p' : 'q';
-          else ch = d < 0 ? 'g' : 's';
-          if (h === 0) ch = 'w';
+        if (disc || prong || cock){
+          ch = 'g';
+          if (disc && d2 > 5.3 * 5.3) ch = dx < -1 ? 'w' : dx > 1 ? 'e' : 'g';
+          if (disc && (r === 8 || c === 7) && d2 > 2.6 * 2.6 && d2 <= 5.3 * 5.3) ch = 'q';
+          if (d2 <= 2.4 * 2.4) ch = 'h';
+          if (d2 <= 1) ch = 'H';
+          if ((c - 4) * (c - 4) + (r - 11) * (r - 11) <= 1.3) ch = 'd';
+          if (prong && !disc) ch = (c === 4 || c === 8) ? 'w' : (c === 6 || c === 10) ? 'e' : 'g';
+          if (cock && !disc) ch = (c === 13 && r === 3) ? 'k' : (c === 13 ? 'e' : 'g');
+          if (disc && dy > 4 && d2 > 4.8 * 4.8 && Math.abs(dx) <= 4) ch = 'b';
         }
-        // bridge tower near the back
-        if (r === 8 && Math.abs(d) <= 1) ch = 't';
-        if (r === 9 && Math.abs(d) <= 1) ch = d < 0 ? 't' : d === 0 ? 'T' : 'u';
-        if (r === 10 && Math.abs(d) <= 1) ch = 'u';
-        if (r === 12 && Math.abs(d) < h) ch = 'q';
+        if (c === 7 && r <= 2) ch = '.';
         s += ch;
       }
       rows.push(s);
     }
-    rows.push('...b.b.b.b...');   // engines
-    return { pal:{w:'#ffffff', g:'#c3c9d2', s:'#8c94a0', e:'#5d6470', r:'#eef1f5', p:'#a3abb6', q:'#6f7783',
-      t:'#e6e9ee', T:'#ffffff', u:'#545b66', b:'#7fd8ff'}, rows };
-  })(),
-  flame: { pal:{}, rows:[] },  edger: { pal:{g:'#3cff5a', G:'#1c9c34', r:'#ff3030', k:'#08300f'}, rows:[
+    return { pal:{w:'#ffffff', g:'#c6ccd5', e:'#6a727e', q:'#959daa', h:'#dfe3e9', H:'#8a929e', d:'#f4f6f9', k:'#2a3a52', b:'#7fd8ff'}, rows };
+  })(),  flame: { pal:{}, rows:[] },  edger: { pal:{g:'#3cff5a', G:'#1c9c34', r:'#ff3030', k:'#08300f'}, rows:[
     '.g........g.',
     '.gg......gg.',
     'ggGGGGGGGGgg',
@@ -345,7 +343,7 @@ function startLevel(n){
   lvl = n; cfg = levelCfg(n); map = makeMap(n); buildCache();
   levelStartScore = score;
   ship = {x: START.x, y: START.y, dir: null, face: 0, hp: 100, inv: 0, cool: 0, hitFlash: 0};
-  pbullets = []; ebullets = []; items = []; hearts = []; fx = []; roamers = [];
+  pbullets = []; ebullets = []; items = []; hearts = []; fx = []; roamers = []; queue = [];
   timeLeft = cfg.time; got = 0; itemT = .4; heartT = 9 + Math.random() * 5; lastTick = -1; bonus = null;
   // edge ships: sides in order top, bottom, left, right, then a second on each
   const sides = [2, 0, 1, 3, 2, 0, 1, 3];   // fire direction: 2 down (top rail), 0 up (bottom), 1 right (left rail), 3 left (right rail)
@@ -390,15 +388,40 @@ function glide(o, speed, dt, choose){
     if (step >= rem - 1e-9){ o.x = Math.round(o.x); o.y = Math.round(o.y); }
   }
 }
+// every key press is remembered (up to 3) and carried out in order, even if the key was only tapped;
+// a turn into a wall waits a moment, so pressing just before a gap still works
+let queue = [];
+const QUEUE_MS = 450;
+function freshQueue(){ const now = performance.now(); queue = queue.filter(q => now - q.t < QUEUE_MS); }
+const canGo = (o, d) => open(Math.round(o.x) + DIRS[d].x, Math.round(o.y) + DIRS[d].y);
 function chooseShip(o){
+  freshQueue();
+  if (o.go){ o.go = false; if (canGo(o, o.dir)) return o.dir; }
+  if (queue.length && canGo(o, queue[0].d)){ const d = queue.shift().d; o.face = d; o.tap = true; return d; }
   const h = heldDir();
-  if (h != null){
-    o.face = h;
-    if (open(o.x + DIRS[h].x, o.y + DIRS[h].y)) return h;
-    if (o.dir != null && open(o.x + DIRS[o.dir].x, o.y + DIRS[o.dir].y)){ o.face = o.dir; return o.dir; }
-    return null;
-  }
+  o.tap = false;
+  if (!queue.length && h != null && canGo(o, h)){ o.face = h; return h; }
+  const want = queue.length ? queue[0].d : h;
+  // a turn is waiting for a gap (or a key is held): keep flying straight
+  if (want != null && o.dir != null && canGo(o, o.dir)) return o.dir;
+  if (want != null) o.face = want;   // blocked: just turn to aim that way
   return null;
+}
+// turn straight away when a key is pressed between squares: hop to the nearest square centre and go
+function steer(){
+  freshQueue();
+  const want = queue.length ? queue[0].d : heldDir();
+  if (want == null || ship.dir == null || want === ship.dir) return;
+  if (want === (ship.dir + 2) % 4){ ship.dir = want; ship.face = want; if (queue.length) queue.shift(); return; }
+  const cx = Math.round(ship.x), cy = Math.round(ship.y);
+  const off = Math.abs(ship.x - cx) + Math.abs(ship.y - cy);
+  const D = DIRS[ship.dir], ahead = (cx - ship.x) * D.x + (cy - ship.y) * D.y > 0;
+  // never hop back onto the square a tapped move just left: that move finishes first
+  if (!ahead && ship.tap) return;
+  if (off <= .45 && open(cx + DIRS[want].x, cy + DIRS[want].y)){
+    ship.x = cx; ship.y = cy; ship.dir = want; ship.face = want; ship.go = true; ship.tap = true;
+    if (queue.length) queue.shift();
+  }
 }
 function chooseRoamer(o){
   const opts = [0, 1, 2, 3].filter(k => open(o.x + DIRS[k].x, o.y + DIRS[k].y));
@@ -508,8 +531,8 @@ function play(){
   if (timeLeft <= 0){ timeLeft = 0; endLevel(false, 'TIME UP!'); return; }
 
   // your ship
-  if (ship.dir != null && heldDir() === (ship.dir + 2) % 4){ ship.dir = heldDir(); ship.face = ship.dir; }
-  glide(ship, 5.2, DT, chooseShip);
+  steer();
+  glide(ship, 6, DT, chooseShip);
   if (ship.dir != null) ship.face = ship.dir;
   if (ship.inv > 0) ship.inv -= DT;
   if (ship.hitFlash > 0) ship.hitFlash -= DT;
@@ -783,7 +806,7 @@ const MAP = {ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: '
 document.addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('input,textarea')) return;
   const k = MAP[e.key];
-  if (k){ e.preventDefault(); if (!keys[k] && k !== 'fire'){ held = held.filter(h => h !== k); held.push(k); } keys[k] = true; }
+  if (k){ e.preventDefault(); if (!keys[k] && k !== 'fire'){ held = held.filter(h => h !== k); held.push(k); if (mode === 'play' || mode === 'intro'){ queue.push({d: {up:0, right:1, down:2, left:3}[k], t: performance.now()}); if (queue.length > 3) queue.shift(); } } keys[k] = true; }
   if (e.repeat) return;
   if (mode === 'title'){
     if (k === 'left') pick = Math.max(0, pick - 1);
