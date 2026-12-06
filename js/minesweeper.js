@@ -1,70 +1,129 @@
-// Minesweeper: clear every safe square without digging up a mine.
+// Mineswiffer (our Minesweeper): clear every safe square without digging up a mine.
 // Left-click digs, right-click flags, clicking a satisfied number clears around it.
 (function(){
 'use strict';
 const $ = id => document.getElementById(id);
-const LEVELS = {
-  beginner:     {name:'Beginner',     w:9,  h:9,  m:10},
-  intermediate: {name:'Intermediate', w:16, h:16, m:40},
-  expert:       {name:'Expert',       w:30, h:16, m:99}
+
+/*@@ART*/
+// Little pixel-art pictures, drawn from rows of letters ("." = see-through).
+function pix(rows, pal, cls){
+  const h = rows.length, w = rows[0].length;
+  let s = `<svg class="${cls || ''}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true">`;
+  rows.forEach((r, y) => {
+    let x = 0;
+    while (x < w){
+      const ch = r[x];
+      if (ch === '.' || !pal[ch]){ x++; continue; }
+      let e = x; while (e < w && r[e] === ch) e++;
+      s += `<rect x="${x}" y="${y}" width="${e - x}" height="1" fill="${pal[ch]}"/>`;
+      x = e;
+    }
+  });
+  return s + '</svg>';
+}
+const GLYPH = {
+  '0':['.###.','#...#','#..##','#.#.#','##..#','#...#','.###.'],
+  '1':['..#..','.##..','#.#..','..#..','..#..','..#..','#####'],
+  '2':['.###.','#...#','....#','..##.','.#...','#....','#####'],
+  '3':['####.','....#','....#','.###.','....#','....#','####.'],
+  '4':['...#.','..##.','.#.#.','#..#.','#####','...#.','...#.'],
+  '5':['#####','#....','####.','....#','....#','#...#','.###.'],
+  '6':['..##.','.#...','#....','####.','#...#','#...#','.###.'],
+  '7':['#####','....#','...#.','..#..','.#...','.#...','.#...'],
+  '8':['.###.','#...#','#...#','.###.','#...#','#...#','.###.'],
+  '9':['.###.','#...#','#...#','.####','....#','...#.','.##..'],
+  '-':['.....','.....','.....','#####','.....','.....','.....']
 };
-const ORDER = ['beginner','intermediate','expert'];
+const MINE_ROWS = [
+  '......k......',
+  '......k......',
+  '..k.kkkkk.k..',
+  '...kkkkkkk...',
+  '..kkwwkkkkk..',
+  '..kkwgkkkkk..',
+  'kkkkkkkkkkkkk',
+  '..kkkkkkkkk..',
+  '..kkkkkkkkk..',
+  '...kkkkkkk...',
+  '..k.kkkkk.k..',
+  '......k......',
+  '......k......'];
+const MINE_PAL = {k:'#161b23', w:'#ffffff', g:'#8f9aa8', x:'#e8242f'};
+const WRONG_ROWS = MINE_ROWS.map((r, y) => r.split('').map((c, x) => (x === y || x === 12 - y) && x > 0 && x < 12 ? 'x' : c).join(''));
+const FLAG_ROWS = [
+  '.............',
+  '.....kRR.....',
+  '.....kRRRR...',
+  '.....kRRRRRR.',
+  '.....krrrr...',
+  '.....krr.....',
+  '.....k.......',
+  '.....k.......',
+  '.....k.......',
+  '...kkkkk.....',
+  '..kkkkkkk....',
+  '.............'];
+const FLAG_PAL = {k:'#232a35', R:'#ff3b3b', r:'#c8162a'};
+const RESET_ROWS = [
+  '...kkkkk...',
+  '..k.....k.k',
+  '.k.......kk',
+  'k.......kkk',
+  'k..........',
+  'k.........k',
+  'k.........k',
+  '.k.......k.',
+  '..k.....k..',
+  '...kkkkk...'];
+const MINE = pix(MINE_ROWS, MINE_PAL, 'pic');
+const WRONG = pix(WRONG_ROWS, MINE_PAL, 'pic');
+const FLAG = pix(FLAG_ROWS, FLAG_PAL, 'pic');
+const NUM = {};
+// board numbers use a bold version: each dot also fills the one to its right
+const bold = rows => rows.map(r => Array.from({length: r.length + 1}, (_, x) => r[x] === '#' || r[x - 1] === '#' ? '#' : '.').join(''));
+for (let n = 1; n <= 8; n++) NUM[n] = pix(bold(GLYPH[n]), {'#':'currentColor'}, 'num');
+// dot-matrix counter: lit dots in amber, unlit ones faintly showing
+function lcdSvg(n){
+  n = Math.max(-99, Math.min(999, n));
+  const s = n < 0 ? '-' + String(-n).padStart(2, '0') : String(n).padStart(3, '0');
+  const rows = [];
+  for (let y = 0; y < 7; y++) rows.push([0, 1, 2].map(k => GLYPH[s[k]][y].replace(/\./g, 'o')).join('.'));
+  return pix(rows, {'#':'#ffa133', 'o':'rgba(255,161,51,.1)'}, 'dots');
+}
+/*@@ARTEND*/
+
+// 10 levels: bigger fields and more mines each time
+const LEVELS = [
+  {w:8,  h:8,  m:8},
+  {w:9,  h:9,  m:10},
+  {w:10, h:10, m:14},
+  {w:12, h:12, m:22},
+  {w:14, h:14, m:32},
+  {w:16, h:16, m:40},
+  {w:20, h:16, m:56},
+  {w:24, h:16, m:72},
+  {w:30, h:16, m:99},
+  {w:30, h:20, m:130}
+];
 function get(k, d){ try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch(e){ return d; } }
 function put(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 
-const board = $('msboard'), frame = $('msframe'), face = $('msface');
+const board = $('msboard'), frame = $('msframe'), layout = $('mslayout');
 let best = get('mineBest', {});
-let lvKey = get('mineLevel', 'beginner'); if (!LEVELS[lvKey]) lvKey = 'beginner';
+let lv = get('mineLevel', 0); if (!(lv >= 0 && lv < LEVELS.length)) lv = 0;
 let W, H, M, N, mine, cnt, state, el = [];       // state: 0 hidden, 1 open, 2 flag
 let started, over, won, opened, flags, t0, timer, seq = 0;
 
-/* ---------- little pictures ---------- */
-const MINE = '<svg viewBox="0 0 20 20" aria-hidden="true"><defs><radialGradient id="msmg" cx=".36" cy=".34" r=".7"><stop offset="0" stop-color="#6b7686"/><stop offset=".45" stop-color="#262d38"/><stop offset="1" stop-color="#0b0e13"/></radialGradient></defs>'
-  + '<g fill="#1a1f27"><circle cx="10" cy="2.6" r="1.7"/><circle cx="10" cy="17.4" r="1.7"/><circle cx="2.6" cy="10" r="1.7"/><circle cx="17.4" cy="10" r="1.7"/><circle cx="4.8" cy="4.8" r="1.5"/><circle cx="15.2" cy="4.8" r="1.5"/><circle cx="4.8" cy="15.2" r="1.5"/><circle cx="15.2" cy="15.2" r="1.5"/></g>'
-  + '<circle cx="10" cy="10" r="6.3" fill="url(#msmg)"/><ellipse cx="7.9" cy="7.6" rx="1.9" ry="1.3" fill="#fff" opacity=".85" transform="rotate(-35 7.9 7.6)"/></svg>';
-const WRONG = MINE.replace('</svg>', '<path d="M3.5 3.5l13 13M16.5 3.5l-13 13" stroke="#e8242f" stroke-width="2.6" stroke-linecap="round"/></svg>');
-const FLAG = '<svg viewBox="0 0 20 20" aria-hidden="true"><defs><linearGradient id="msfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a5c"/><stop offset="1" stop-color="#d81f3a"/></linearGradient></defs>'
-  + '<path d="M5 16.6h10.4l-1.2-2H6.2z" fill="#2a3240"/><rect x="9.3" y="2.6" width="1.6" height="12.6" rx=".6" fill="#2a3240"/>'
-  + '<path d="M10.6 2.8c2.2-.9 3.6.9 6.4.3-.9 1.6-.9 3 0 4.6-2.8.6-4.2-1.2-6.4-.3z" fill="url(#msfg)" stroke="#9e1228" stroke-width=".6" stroke-linejoin="round"/></svg>';
-
-function faceSvg(kind){
-  let eyes, mouth, extra = '';
-  if (kind === 'dead'){
-    eyes = '<path d="M11 13.5l5 5M16 13.5l-5 5M24 13.5l5 5M29 13.5l-5 5" stroke="#2b1a05" stroke-width="2.2" stroke-linecap="round"/>';
-    mouth = '<path d="M13 29.5q7-6 14 0" fill="none" stroke="#2b1a05" stroke-width="2.4" stroke-linecap="round"/>';
-  } else if (kind === 'oh'){
-    eyes = '<circle cx="13.5" cy="15.5" r="2.6" fill="#2b1a05"/><circle cx="26.5" cy="15.5" r="2.6" fill="#2b1a05"/>';
-    mouth = '<ellipse cx="20" cy="27.5" rx="3.6" ry="4.2" fill="#2b1a05"/>';
-  } else if (kind === 'cool'){
-    eyes = '<path d="M7 13h26v1.6c0 3.6-2.6 5.4-5.4 5.4-3 0-4.6-1.8-5.2-4.2h-4.8c-.6 2.4-2.2 4.2-5.2 4.2C9.6 20 7 18.2 7 14.6z" fill="#14181f"/><path d="M10 14.6l3 0M24 14.6l3 0" stroke="#6fd3ff" stroke-width="1.4" stroke-linecap="round"/>';
-    mouth = '<path d="M12.5 25q7.5 7 15 0" fill="none" stroke="#2b1a05" stroke-width="2.4" stroke-linecap="round"/>';
-  } else {
-    eyes = '<ellipse cx="14" cy="15.5" rx="2.2" ry="2.8" fill="#2b1a05"/><ellipse cx="26" cy="15.5" rx="2.2" ry="2.8" fill="#2b1a05"/><circle cx="14.7" cy="14.6" r=".8" fill="#fff"/><circle cx="26.7" cy="14.6" r=".8" fill="#fff"/>';
-    mouth = '<path d="M12.5 24.5q7.5 7 15 0" fill="none" stroke="#2b1a05" stroke-width="2.4" stroke-linecap="round"/>';
-    extra = '<ellipse cx="9.5" cy="22.5" rx="2.6" ry="1.6" fill="#ff8a5c" opacity=".45"/><ellipse cx="30.5" cy="22.5" rx="2.6" ry="1.6" fill="#ff8a5c" opacity=".45"/>';
-  }
-  return '<svg viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="msfacegr" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff3a8"/><stop offset=".55" stop-color="#ffd23f"/><stop offset="1" stop-color="#e8a317"/></radialGradient></defs>'
-    + '<circle cx="20" cy="20" r="17" fill="url(#msfacegr)" stroke="#2b1a05" stroke-width="2"/>' + extra + eyes + mouth + '</svg>';
-}
-let faceNow = '';
-function setFace(kind){ if (kind !== faceNow){ faceNow = kind; face.innerHTML = faceSvg(kind); } }
-
-// glowing seven-segment display
-const SEGS = { a:[2,0,8,2], b:[10,2,2,8], c:[10,12,2,8], d:[2,20,8,2], e:[0,12,2,8], f:[0,2,2,8], g:[2,10,8,2] };
-const DIG = { '0':'abcdef','1':'bc','2':'abged','3':'abgcd','4':'fgbc','5':'afgcd','6':'afgedc','7':'abc','8':'abcdefg','9':'abcdfg','-':'g' };
-function lcd(id, n){
-  n = Math.max(-99, Math.min(999, n));
-  const s = n < 0 ? '-' + String(-n).padStart(2, '0') : String(n).padStart(3, '0');
-  let out = '<svg viewBox="-1 -1 44 24" aria-label="' + n + '">';
-  for (let k = 0; k < 3; k++){
-    const on = DIG[s[k]], ox = k * 15;
-    for (const sg in SEGS){
-      const r = SEGS[sg], lit = on.indexOf(sg) >= 0;
-      out += `<rect x="${ox + r[0] + .35}" y="${r[1] + .35}" width="${r[2] - .7}" height="${r[3] - .7}" rx=".9" class="${lit ? 'on' : 'off'}"/>`;
-    }
-  }
-  $(id).innerHTML = out + '</svg>';
-}
+$('msreset').innerHTML = pix(RESET_ROWS, {k:'#1d2530'}, 'ico') + '<span>Reset</span>';
+const lvBtns = LEVELS.map((L, k) => {
+  const b = document.createElement('button');
+  b.className = 'btn'; b.textContent = k + 1;
+  b.title = `Level ${k + 1}: ${L.w} × ${L.h}, ${L.m} mines`;
+  b.addEventListener('click', () => setLevel(k));
+  $('mslevels').appendChild(b);
+  return b;
+});
+function lcd(id, n){ $(id).innerHTML = lcdSvg(n); }
 
 /* ---------- game ---------- */
 function nb(i){
@@ -79,7 +138,7 @@ function nb(i){
 
 function newGame(){
   seq++; clearInterval(timer); timer = null;
-  const L = LEVELS[lvKey];
+  const L = LEVELS[lv];
   W = L.w; H = L.h; M = L.m; N = W * H;
   mine = new Uint8Array(N); cnt = new Uint8Array(N); state = new Uint8Array(N);
   started = over = won = false; opened = flags = 0; t0 = 0;
@@ -95,19 +154,29 @@ function newGame(){
   board.classList.remove('won', 'lost');
   frame.classList.remove('shake');
   $('mswin').hidden = true; $('mswin').innerHTML = '';
-  $('msstatus').textContent = '';
-  for (const b of document.querySelectorAll('#mslevels .btn')) b.classList.toggle('on', b.dataset.lv === lvKey);
-  $('msbest').textContent = best[lvKey] ? fmt(best[lvKey]) : '–';
-  setFace('smile'); lcd('msmines', M); lcd('mstime', 0);
+  $('msend').hidden = true;
+  lvBtns.forEach((b, k) => { b.classList.toggle('on', k === lv); b.classList.toggle('done', !!best[k + 1]); });
+  $('mslvinfo').textContent = `Level ${lv + 1} · ${W} × ${H} field · ${M} mines`;
+  $('msbest').textContent = best[lv + 1] ? fmt(best[lv + 1]) : '–';
+  lcd('msmines', M); lcd('mstime', 0);
   pressed = []; held = false;
   size();
 }
 
+// pick a square size that fits, then put the info boxes beside the field if there's room, else under it
 function size(){
-  const avail = Math.min(document.querySelector('main').clientWidth, window.innerWidth - 40) - 40;
-  let cs = Math.floor(Math.min(40, avail / W, (window.innerHeight - 290) / H));
+  const mainW = document.querySelector('main').clientWidth;
+  const avail = Math.min(mainW, window.innerWidth - 40) - 40;
+  let cs = Math.floor(Math.min(40, avail / W, (window.innerHeight - 330) / H));
   cs = Math.max(cs, 22);
   board.style.setProperty('--cs', cs + 'px');
+  board.style.setProperty('--b', Math.max(2, Math.round(cs * .1)) + 'px');
+  board.style.setProperty('--u', Math.max(2, Math.round(cs * .6 / 7)) + 'px');
+  board.style.setProperty('--u2', Math.max(1, Math.floor(cs * .8 / 13)) + 'px');
+  const fw = cs * W + 36, side = 250 + 28;
+  layout.classList.toggle('stack', fw + side > mainW);
+  layout.classList.toggle('even', fw + 2 * side <= mainW);
+  $('msside').style.width = fw + side > mainW ? fw + 'px' : '';
 }
 
 function place(first){
@@ -124,9 +193,9 @@ function place(first){
 
 function tick(){ lcd('mstime', Math.floor((performance.now() - t0) / 1000)); }
 
-// open from s, return the cells opened with their ripple distance
-function flood(s, base, out){
-  const q = [s], depth = { [s]: base };
+// open from s; collect the opened squares with how far they are from s
+function flood(s, out){
+  const q = [s], depth = { [s]: 0 };
   state[s] = 1; opened++;
   while (q.length){
     const i = q.shift();
@@ -142,10 +211,10 @@ function paint(i, pop){
   const c = el[i];
   if (state[i] === 0){ c.className = 'c'; c.innerHTML = ''; }
   else if (state[i] === 2){ c.className = 'c f'; c.innerHTML = FLAG; }
-  else { c.className = 'c o' + (cnt[i] ? ' n' + cnt[i] : '') + (pop ? ' pop' : ''); c.textContent = cnt[i] || ''; }
+  else { c.className = 'c o' + (cnt[i] ? ' n' + cnt[i] : '') + (pop ? ' pop' : ''); c.innerHTML = cnt[i] ? NUM[cnt[i]] : ''; }
 }
 
-// reveal opened cells ring by ring, so a big opening ripples outward
+// show opened squares ring by ring, so a big opening ripples outward
 function ripple(list){
   if (!list.length) return 0;
   let maxD = 0;
@@ -165,8 +234,7 @@ function dig(i){
   if (over || state[i] !== 0) return;
   if (!started){ place(i); started = true; t0 = performance.now(); tick(); timer = setInterval(tick, 200); }
   if (mine[i]) return lose(i);
-  const dur = ripple(flood(i, 0, []));
-  checkWin(dur);
+  checkWin(ripple(flood(i, [])));
 }
 
 function chord(i){
@@ -176,7 +244,7 @@ function chord(i){
   const hidden = around.filter(n => state[n] === 0);
   if (!hidden.length) return;
   if (f !== cnt[i]){
-    // not enough (or too many) flags: wobble the squares to say "not yet"
+    // wrong number of flags: wobble the squares to say "not yet"
     for (const n of hidden){ el[n].classList.remove('nope'); void el[n].offsetWidth; el[n].classList.add('nope'); }
     return;
   }
@@ -184,7 +252,7 @@ function chord(i){
   for (const n of hidden){
     if (state[n] !== 0) continue;
     if (mine[n]){ if (boom < 0) boom = n; continue; }
-    flood(n, 0, list);
+    flood(n, list);
   }
   const dur = ripple(list);
   if (boom >= 0) return lose(boom);
@@ -205,7 +273,6 @@ function lose(i){
   el[i].className = 'c o boom'; el[i].innerHTML = MINE;
   frame.classList.remove('shake'); void frame.offsetWidth; frame.classList.add('shake');
   board.classList.add('lost');
-  setFace('dead');
   const ix = i % W, iy = (i / W) | 0, rest = [];
   for (let j = 0; j < N; j++){
     if (j === i) continue;
@@ -221,18 +288,18 @@ function lose(i){
     el[j].className = 'c o ' + (mine[j] ? 'mine' : 'wrong');
     el[j].innerHTML = mine[j] ? MINE : WRONG;
   }, 250 + k * step));
-  $('msstatus').textContent = 'Boom! Click the face (or press N) to try again.';
+  setTimeout(() => { if (my === seq) $('msend').hidden = false; }, 500);
 }
 
 function checkWin(delay){
   if (opened !== N - M) return;
   over = won = true; clearInterval(timer);
-  const secs = (performance.now() - t0) / 1000;
+  const secs = (performance.now() - t0) / 1000, key = lv + 1;
   lcd('mstime', Math.floor(secs));
-  setFace('cool');
-  const my = seq, isNew = !best[lvKey] || secs < best[lvKey];
-  if (isNew){ best[lvKey] = Math.round(secs * 10) / 10; put('mineBest', best); }
-  $('msbest').textContent = fmt(best[lvKey]);
+  const my = seq, isNew = !best[key] || secs < best[key];
+  if (isNew){ best[key] = Math.round(secs * 10) / 10; put('mineBest', best); }
+  $('msbest').textContent = fmt(best[key]);
+  lvBtns[lv].classList.add('done');
   // every mine gets its flag, one after another
   const left = [];
   for (let j = 0; j < N; j++) if (mine[j] && state[j] !== 2) left.push(j);
@@ -241,16 +308,16 @@ function checkWin(delay){
   setTimeout(() => { if (my === seq){ flags = M; lcd('msmines', 0); board.classList.add('won'); } }, delay + 80 + left.length * step);
   setTimeout(() => {
     if (my !== seq) return;
-    const nx = ORDER[ORDER.indexOf(lvKey) + 1];
+    const nx = lv + 1 < LEVELS.length;
     $('mswin').innerHTML = `<div class="sk-card ms-card">
       <h2>Field cleared!</h2>
-      <p class="ms-sub">${LEVELS[lvKey].name} · ${M} mines</p>
-      <ul><li>Time: <b>${fmt(secs)}</b>${isNew ? '<i>New best!</i>' : ''}</li><li>Best: <b>${fmt(best[lvKey])}</b></li></ul>
-      <div class="row"><button class="btn${nx ? '' : ' go'}" id="msagain">Play again</button>${nx ? `<button class="btn go" id="msnext">Try ${LEVELS[nx].name}</button>` : ''}</div>
+      <p class="ms-sub">Level ${lv + 1} · ${M} mines</p>
+      <ul><li>Time: <b>${fmt(secs)}</b>${isNew ? '<i>New best!</i>' : ''}</li><li>Best: <b>${fmt(best[key])}</b></li></ul>
+      <div class="row"><button class="btn${nx ? '' : ' go'}" id="msagain">Play again</button>${nx ? `<button class="btn go" id="msnext">Level ${lv + 2}</button>` : ''}</div>
     </div>`;
     $('mswin').hidden = false;
     $('msagain').onclick = newGame;
-    if (nx) $('msnext').onclick = () => setLevel(nx);
+    if (nx) $('msnext').onclick = () => setLevel(lv + 1);
   }, delay + 1300 + left.length * step);
 }
 
@@ -261,7 +328,7 @@ function fmt(s){
   return m + ':' + (r < 10 ? '0' : '') + r.toFixed(1);
 }
 
-function setLevel(k){ lvKey = k; put('mineLevel', k); newGame(); }
+function setLevel(k){ lv = k; put('mineLevel', k); newGame(); }
 
 /* ---------- mouse, keys and touch ---------- */
 let pressed = [], held = false, chordHeld = false, hoverI = -1, touchUsed = 0;
@@ -281,7 +348,7 @@ board.addEventListener('mousedown', e => {
   e.preventDefault();
   if (e.button === 2 && !(e.buttons & 1)){ flag(i); return; }
   if (e.button === 1 || (e.buttons & 3) === 3) chordHeld = true;
-  held = true; press(i); setFace('oh');
+  held = true; press(i);
 });
 board.addEventListener('mouseover', e => { hoverI = cellOf(e.target); if (held) press(hoverI); });
 board.addEventListener('mouseleave', () => { hoverI = -1; if (held) unpress(); });
@@ -289,7 +356,6 @@ window.addEventListener('mouseup', e => {
   if (!held) return;
   held = false; unpress();
   const i = cellOf(e.target), wasChord = chordHeld; chordHeld = false;
-  if (!over) setFace('smile');
   if (i < 0) return;
   if (wasChord || state[i] === 1) chord(i); else dig(i);
 });
@@ -330,8 +396,8 @@ document.addEventListener('keydown', e => {
   }
 });
 
-face.addEventListener('click', newGame);
-for (const b of document.querySelectorAll('#mslevels .btn')) b.addEventListener('click', () => setLevel(b.dataset.lv));
+$('msreset').addEventListener('click', newGame);
+$('msplay').addEventListener('click', newGame);
 window.addEventListener('resize', size);
 newGame();
 })();

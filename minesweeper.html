@@ -3,37 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Minesweeper: free classic mine-clearing puzzle | Pocket Arcade</title>
-<meta name="description" content="Clear the field without setting off a mine. Free Minesweeper in your browser with Beginner, Intermediate and Expert boards. No download needed.">
+<title>Mineswiffer: free Minesweeper-style mine-clearing puzzle | Pocket Arcade</title>
+<meta name="description" content="Clear the field without setting off a mine. Free Minesweeper-style game in your browser with 10 levels, from a small 8x8 field to a huge 30x20 one. No download needed.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main class="wide">
   <div class="bar">
     <a class="btn" href="index.html">Back to games</a>
-    <h1>Minesweeper</h1>
+    <h1>Mineswiffer</h1>
     <div class="stats"><span>Best <strong id="msbest">–</strong></span></div>
   </div>
 
   <section class="stage">
-    <div class="row ms-levels" id="mslevels">
-      <button class="btn" data-lv="beginner">Beginner</button>
-      <button class="btn" data-lv="intermediate">Intermediate</button>
-      <button class="btn" data-lv="expert">Expert</button>
-    </div>
-    <div class="ms-wrap">
-      <div class="ms-frame" id="msframe">
-        <div class="ms-top">
-          <div class="ms-lcd" id="msmines" title="Mines left"></div>
-          <button class="ms-face" id="msface" title="New game (N)" aria-label="New game"></button>
-          <div class="ms-lcd" id="mstime" title="Time"></div>
+    <div class="ms-levels" id="mslevels"><span class="ms-lvlabel">Level</span></div>
+    <p class="ms-lvinfo" id="mslvinfo"></p>
+    <div class="ms-layout" id="mslayout">
+      <aside class="gi-side" id="msside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li><b>Goal:</b> open every square that doesn't hide a mine.</li>
+            <li><b>Left-click</b> a square to dig it up. Your first dig is always safe and opens up a patch of the field.</li>
+            <li>A <b>number</b> tells you how many mines touch that square, counting the diagonals too. An empty square has no mines around it, so its neighbours open by themselves.</li>
+            <li><b>Right-click</b> to plant a flag where you're sure a mine is. The <b>Mines left</b> counter goes down by one. Right-click again to take it away.</li>
+            <li><b>Click a number</b> that already has all its flags next to it, and every other square around it opens at once.</li>
+            <li>Shortcut: <b>Space</b> flags the square under the mouse, or clears around a number.</li>
+            <li>Dig up a mine and it's game over. <b>Reset</b> gives you a fresh field.</li>
+            <li>There are <b>10 levels</b>. Each one has a bigger field and more mines. Your best time is saved for every level.</li>
+            <li>On a phone: tap to dig, press and hold to flag.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li><b>Start at the edges</b> of the open area. That's where the numbers give you clues.</li>
+            <li>If a <b>1</b> touches only one hidden square, that square is a mine. Flag it.</li>
+            <li>If a number already has <b>as many flags as its value</b>, every other square around it is safe. Click the number to open them all.</li>
+            <li><b>1-2-1 along a wall:</b> the mines are next to the two 1s, and the square next to the 2 is safe. <b>1-2-2-1:</b> the mines are next to the two 2s.</li>
+            <li><b>Compare neighbours:</b> if a 2 and a 1 sit side by side and share most of their squares, the extra mine must be in a square that only the 2 touches.</li>
+            <li>Sometimes there's no way to know and you must <b>guess</b>. Guess early rather than late, and pick a square that will open up new clues if it's safe.</li>
+            <li>Corners are the luckiest guesses at the start, since a corner square has the fewest neighbours.</li>
+            <li><b>For speed:</b> clicking numbers to clear around them is much faster than opening squares one at a time.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="ms-col">
+        <div class="ms-wrap">
+          <div class="ms-frame" id="msframe">
+            <div class="ms-top">
+              <div class="ms-ctr"><span>Mines left</span><div class="ms-lcd" id="msmines"></div></div>
+              <button class="ms-reset" id="msreset" title="Start a new field (N)"></button>
+              <div class="ms-ctr"><span>Time</span><div class="ms-lcd" id="mstime"></div></div>
+            </div>
+            <div class="ms-board" id="msboard"></div>
+          </div>
+          <div class="sk-ov ms-win" id="mswin" hidden></div>
         </div>
-        <div class="ms-board" id="msboard"></div>
+        <div class="ms-end" id="msend" hidden><span>Boom! You hit a mine.</span><button class="btn go" id="msplay">Play again</button></div>
       </div>
-      <div class="sk-ov ms-win" id="mswin" hidden></div>
+      <div class="gi-spacer" id="msspacer" aria-hidden="true"></div>
     </div>
-    <p class="ms-status" id="msstatus"></p>
-    <p class="hint">Left-click to dig. Right-click to plant a flag on a mine. Numbers tell you how many mines touch that square.<br>Click a number once all its flags are placed to clear around it. Space = flag or clear under the mouse. N = new game.</p>
   </section>
 </main>
 <script src="js/minesweeper.js"></script>
