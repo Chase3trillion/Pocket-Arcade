@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solitaire: free classic Klondike card game | Pocket Arcade</title>
+<meta name="description" content="Play classic Klondike Solitaire free in your browser, with a retro early-2000s look. Draw 1 or draw 3, drag and drop or click to move, unlimited undo, hints and a bouncing-card victory.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1>Solitaire</h1>
+    <div class="stats"></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="sollayout">
+      <aside class="gi-side" id="solside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Goal: move all 52 cards up to the <b>four piles at the top right</b>, one pile per suit, from <b>Ace up to King</b>.</li>
+            <li>In the <b>7 columns</b>, put cards on top of each other going <b>down by one</b> and <b>switching colour</b> (a red 9 on a black 10). You can move a whole run of face-up cards together.</li>
+            <li>Only a <b>King</b> (or a run starting with a King) can go into an empty column.</li>
+            <li>When you move the last face-up card off a column, the card under it turns over.</li>
+            <li>Click the <b>deck</b> (top left) to turn over cards. When it runs out, click the empty spot to turn the pile back over and go through it again.</li>
+            <li><b>Drag</b> cards to move them, or just <b>click</b> a card and it jumps to the best place it can go.</li>
+            <li><b>Draw 1</b> turns over one card at a time (easier). <b>Draw 3</b> turns over three, and only the top one can be played (harder). Switching starts a new game.</li>
+            <li>Scoring: +10 for a card to the top piles, +5 for a card from the deck to a column, +5 for turning a card over, −15 for taking a card back down, and a penalty each time you go back through the deck.</li>
+            <li>Keys: <b>Z</b> undo, <b>H</b> hint, <b>N</b> new game, <b>D</b> deal / turn over the deck, <b>M</b> sound on or off.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li><b>Turn over face-down cards first.</b> Moves that free a hidden card in the columns are usually the best ones.</li>
+            <li>Work on the <b>columns with the most face-down cards</b>. They hide the cards you'll need later.</li>
+            <li>Don't empty a column unless you have a <b>King ready</b> to put in it.</li>
+            <li>Play Aces and Twos up right away, but think before sending higher cards up: you might need them in the columns to hold other cards.</li>
+            <li>Before clicking the deck, check the columns for moves. Every trip through the deck costs points.</li>
+            <li>Stuck? Press <b>H</b> for a hint, or <b>Undo</b> and try a different path.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="sol-win" id="solwin">
+          <div class="sol-title"><span class="sol-ico"></span>Solitaire<span class="sol-sub" id="solmode">Draw 1</span></div>
+          <div class="sol-tools">
+            <button class="sol-btn" id="solnew">New game</button>
+            <button class="sol-btn" id="solundo">Undo</button>
+            <button class="sol-btn" id="solhint">Hint</button>
+            <span class="sol-sep"></span>
+            <span class="sol-lbl">Draw:</span>
+            <button class="sol-btn sol-tog" id="sold1">1 card</button>
+            <button class="sol-btn sol-tog" id="sold3">3 cards</button>
+            <span class="sol-sep"></span>
+            <button class="sol-btn" id="solsound">Sound: on</button>
+          </div>
+          <div class="sol-board" id="solboard">
+            <canvas class="sol-fx" id="solfx"></canvas>
+          </div>
+          <div class="sol-status">
+            <span class="sol-cell">Score: <b id="solscore">0</b></span>
+            <span class="sol-cell">Time: <b id="soltime">0:00</b></span>
+            <span class="sol-cell">Moves: <b id="solmoves">0</b></span>
+            <span class="sol-cell sol-msg" id="solmsg"></span>
+          </div>
+          <div class="sol-dlgwrap" id="soldlg" hidden>
+            <div class="sol-dlg">
+              <div class="sol-title small"><span class="sol-ico"></span>Congratulations!</div>
+              <div class="sol-dlgbody">
+                <div class="sol-trophy" aria-hidden="true"></div>
+                <div>
+                  <p class="sol-dlgh">You won!</p>
+                  <ul id="soldlgstats"></ul>
+                </div>
+              </div>
+              <div class="sol-dlgbtns"><button class="sol-btn go" id="solagain">Play again</button><button class="sol-btn" id="solclose">Close</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/solitaire.js"></script>
+</body>
+</html>
