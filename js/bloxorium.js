@@ -656,12 +656,12 @@ function solve(L, limit = 3e6){
 /* ---------- level state ---------- */
 const key = K;
 const isBridge = ch => ch >= 'a' && ch <= 'd';
-let LV, ctl = 'm';                                                   // the compiled level, and which piece the arrow keys move
-function load(n){
+let LV, ctl = 'm', runT0 = 0, runT1 = 0, falls = 0;                                                   // the compiled level, and which piece the arrow keys move
+function load(n, keep){                                               // keep: after a fall the clock, moves and falls carry on
   lvl = n; def = LEVELS[n]; LV = compile(def); tile = LV.tile; tele = LV.tele;
   state = initial(LV); ctl = 'm';
   vis = {}; for (let i = 0; i < 4; i++) vis['abcd'[i]] = (state.b >> i) & 1;
-  moves = 0; hist = []; status = 'play'; anim = null; pending = null; fallCell = null;
+  if (!keep){ moves = 0; runT0 = 0; falls = 0; } hist = []; status = 'play'; anim = null; pending = null; fallCell = null;
   H = LV.H; W = LV.W;
   $('bwin').hidden = true; $('bhint').textContent = def.hint; $('btitle').textContent = def.name;
   try { localStorage.setItem('bloxoriumLevel', n); } catch (e) {}
@@ -1311,6 +1311,7 @@ function act(d){
   if (anim){ pending = d; return; }
   fixCtl();
   const res = move(LV, state, ctl, d); if (!res) return;               // something is in the way: nothing happens
+  if (!runT0) runT0 = performance.now();                                   // the clock starts with the first roll
   anim = {phase: 'roll', t0: performance.now(), dur: 170 * sp(), d, from: state, res, who: ctl, before: snapshot()};
 }
 function finish(){
@@ -1327,12 +1328,12 @@ function finish(){
     afterLand(res); return;
   }
   if (a.phase === 'drop'){ afterLand(res); return; }
-  if (a.phase === 'fall'){ load(lvl); msgUntil = performance.now() + 1400; return; }
-  if (a.phase === 'win'){ $('bwinmsg').textContent = `Solved in ${moves} moves.`; $('bwin').hidden = false; $('bwinnext').hidden = lvl === LEVELS.length - 1; $('bwinall').hidden = lvl !== LEVELS.length - 1; return; }
+  if (a.phase === 'fall'){ falls++; load(lvl, true); msgUntil = performance.now() + 1400; return; }
+  if (a.phase === 'win'){ showWin(); $('bwin').hidden = false; $('bwinnext').hidden = lvl === LEVELS.length - 1; $('bwinall').hidden = lvl !== LEVELS.length - 1; return; }
   ui(); runPending();
 }
 function afterLand(res){
-  if (res.kind === 'win'){ status = 'won'; anim = {phase: 'win', t0: performance.now(), dur: (res.st.m.k === 'b' ? 560 : 420) * sp(), res}; ui(); return; }
+  if (res.kind === 'win'){ status = 'won'; runT1 = performance.now(); anim = {phase: 'win', t0: performance.now(), dur: (res.st.m.k === 'b' ? 560 : 420) * sp(), res}; ui(); return; }
   if (res.split || res.twin){ anim = {phase: 'split', t0: performance.now(), dur: 380 * sp(), res}; ui(); return; }
   if (res.portal){ anim = {phase: 'portal', t0: performance.now(), dur: 760 * sp(), res}; ui(); return; }
   if (res.fill !== undefined){ const h = res.st.h[res.fill]; anim = {phase: 'fill', t0: performance.now(), dur: 420 * sp(), res, cell: [h[0], h[1]]}; ui(); return; }
@@ -1347,6 +1348,14 @@ function select(i){                                                     // choos
   if (status !== 'play' || anim) return;
   const ps = controls(); if (ps.length < 2) return;
   ctl = ps[((i % ps.length) + ps.length) % ps.length];
+}
+/* the level-complete box: time, moves, falls, and the fewest moves the level can be solved in */
+const MIN_MOVES = [9, 13, 15, 17, 17, 19, 20, 22, 23, 25, 26, 28, 20, 24, 25, 25, 28, 28, 30, 31, 32, 33, 33, 34, 35, 38, 38, 40, 40, 42, 46, 46, 58];   // solve(compile(LEVELS[i])).len
+const fmtTime = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function showWin(){
+  $('bwinh').textContent = `Level ${lvl + 1} complete!`;
+  $('bwinstats').innerHTML = `<li>Time <b>${fmtTime(runT0 ? runT1 - runT0 : 0)}</b></li><li>Moves <b>${moves}</b></li><li>Falls <b>${falls}</b></li>`;
+  $('bwinmin').textContent = MIN_MOVES[lvl] ? `(Least moves possible: ${MIN_MOVES[lvl]})` : '';
 }
 const next = () => lvl < LEVELS.length - 1 && load(lvl + 1);
 const prev = () => lvl > 0 && load(lvl - 1);
