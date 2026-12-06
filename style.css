@@ -865,3 +865,8 @@ h1.spd-logo{background:none;color:#ffd23f}
 .sol-dlgbtns .sol-btn{min-width:84px}
 .game.pic.sol{min-height:400px;background:linear-gradient(to top,rgba(4,40,14,.97) 0%,rgba(4,40,14,.72) 30%,rgba(4,40,14,0) 55%),url("solitaire-card.png") center top/cover no-repeat;image-rendering:auto}
 .sol-credit{margin-top:10px;font-size:.8rem;opacity:.75}
+
+/* ===== Asteroidz ===== */
+.az-h1{font-family:Orbitron,"Trebuchet MS",sans-serif;font-weight:900;letter-spacing:.08em;background:linear-gradient(#fff 0%,#bfe6ff 45%,#3f8cff 52%,#1c4fd6 65%,#9fe0ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(40,140,255,.7))}
+.az-frame{position:relative;padding:6px;border-radius:10px;background:linear-gradient(#5b6470,#2a3038 40%,#1a1e24 60%,#4a525c);box-shadow:0 0 0 1px #0b0d10,0 0 28px rgba(40,140,255,.35),0 14px 40px rgba(0,0,0,.6)}
+.az-frame canvas{display:block;border-radius:5px;background:#000;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(120,190,255,.25)}.game.pic.az{min-height:400px;background:linear-gradient(to top,rgba(2,6,22,.97) 0%,rgba(2,6,22,.72) 30%,rgba(2,6,22,0) 55%),url("asteroidz-card.png") center top/cover no-repeat;image-rendering:auto}
