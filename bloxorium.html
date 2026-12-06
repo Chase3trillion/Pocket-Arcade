@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Play Bloxorium online for free | Pocket Arcade</title>
-<meta name="description" content="Roll a black iridescent block across stone tiles floating above the clouds into the glowing pit in Bloxorium, a free 3D rolling-block puzzle. 33 levels with steps, fragile tiles, bridges, switches, portals, movable stone cubes and twin blocks.">
+<meta name="description" content="Roll a black iridescent obelisk across marble islands floating above the clouds in Bloxorium, a free 3D rolling-block puzzle. 100 levels in 10 regions: stack and climb stone blocks, cracked tiles, sockets, plates and bridges, the split obelisk and twin obelisks, all reached from a world map you roll around.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,41 +12,34 @@
   <div class="bar">
     <a class="btn" href="index.html">Back to games</a>
     <h1>Bloxorium</h1>
-    <div class="stats"><span>Level <strong id="bl">1/33</strong></span><span>Moves <strong id="bm">0</strong></span></div>
+    <div class="stats"><span>Level <strong id="bl">1/10</strong></span><span>Moves <strong id="bm">0</strong></span></div>
   </div>
   <p class="hint lvl"><strong id="btitle"></strong></p>
   <p class="hint" id="bhint"></p>
   <div class="stage">
     <div class="bxwrap">
       <canvas id="bx" width="900" height="560" aria-label="Bloxorium game board"></canvas>
-      <div id="bstart" class="bstart">
-        <div class="bstartbox">
-          <p class="bkicker">A rolling-block puzzle</p>
-          <h2>Bloxorium</h2>
-          <p>Long ago, the Obelisk stood at the heart of Bloxorium, a world of molten light beyond the sky. When the great gate shattered, the Obelisk was flung through the clouds and left stranded among floating islands of marble.</p>
-          <p>The way home is not lost. Every island hides a burning gate, and each one carries the Obelisk a step closer. Roll it across all 33 islands, through portals and over crumbling stone, until it falls home at last.</p>
-          <button class="btn go bplay" id="bplay">Play</button>
-          <p class="bcont">Continuing from island <strong id="bstartlvl">1</strong> · <button class="linkbtn" id="bfirst">start again from island 1</button></p>
-        </div>
-      </div>
       <div id="bwin" class="bwin" hidden>
         <div class="sk-card">
           <h2 id="bwinh">Level complete!</h2>
           <ul id="bwinstats"></ul>
           <p class="sk-min" id="bwinmin"></p>
-          <p id="bwinall" class="bwinall" hidden>You solved every level of Bloxorium. Nicely rolled!</p>
+          <p id="bwinall" class="bwinall" hidden>You solved all 100 levels of Bloxorium. The Obelisk is home!</p>
           <div class="row">
             <button class="btn" id="bwinredo">Play again</button>
+            <button class="btn" id="bwinmap">World map</button>
             <button class="btn go" id="bwinnext">Next level</button>
           </div>
         </div>
       </div>
     </div>
     <div class="row">
+      <button class="btn" id="bmapbtn">World map</button>
       <button class="btn" id="bundo">Undo</button>
       <button class="btn" id="brestart">Restart</button>
       <button class="btn" id="bprev">Previous level</button>
       <button class="btn" id="bnext">Next level</button>
+      <button class="btn" id="bsound">Sound: on</button>
     </div>
     <div class="dpad" aria-label="Roll buttons">
       <button class="u" data-d="U" aria-label="Roll up">▲</button>
@@ -54,7 +47,33 @@
       <button class="d" data-d="D" aria-label="Roll down">▼</button>
       <button class="r" data-d="R" aria-label="Roll right">▶</button>
     </div>
-    <p class="hint">Arrow keys or WASD roll the obelisk up, down, left and right on the screen. Stand it upright on the glowing pit to win, and don't roll off the edge. It can roll down onto lower tiles, but it can only climb a step by tipping over from standing upright. When there is more than one thing you can move (split cubes or cream stone cubes), the one you are moving stands in a ring of light: press Space or Tab, or click another piece, to switch. Z undoes, R restarts.</p>
+    <aside class="gi-side bx-info">
+      <details class="gi-box">
+        <summary>How to play</summary>
+<ul>
+          <li><b>Arrow keys</b> or <b>WASD</b> roll the piece you control up, down, left and right on the screen.</li>
+          <li>The game starts on the <b>world map</b>: roll the cube onto a numbered square to play that level. The first level of every region is always open; the others open one at a time as you solve the one before.</li>
+          <li>Stand every black <b>obelisk</b> upright on a glowing <b>pit</b> to finish the level. A piece lying down needs solid ground under <b>both</b> of its cubes: if either cube hangs over the edge, it tips off and falls. (The split obelisk needs ground under both end cubes; the gap between them can be over nothing.)</li>
+          <li><b>Cream stone blocks</b> are the same size as the obelisk. Press <b>Space</b> or <b>Tab</b> (or click a piece) to switch; the piece you switch to lights up for a few seconds. Use them as steps, bridges and stoppers.</li>
+          <li>Pieces can climb <b>one cube up</b> (onto a low stone block, or onto a block lying down) only by tipping over from standing upright. They can roll back down as long as they land flat: half on a step and half off, a piece tips over and falls. A piece with something on top of it can't move.</li>
+          <li><b>Cracked tiles</b> break if anything stands upright on one. A <b>socket</b> is a hole two deep: stand a stone block up in it to make floor.</li>
+          <li>A coloured <b>bridge</b> is out while something rests on a <b>plate</b> of the same colour. A square <b>X plate</b> needs a piece standing upright on it.</li>
+          <li>The <b>÷ tile</b> splits a standing obelisk into two cubes with a gap, still joined. It rolls as one long piece and its gap can straddle a low block. Stand on ÷ again to join it, or lay both halves over two pits.</li>
+          <li><b>Z</b> undoes, <b>R</b> restarts, <b>Esc</b> goes back to the world map, <b>M</b> turns the sound on or off.</li>
+        </ul>
+      </details>
+      <details class="gi-box">
+        <summary>Strategy tips</summary>
+        <ul>
+          <li>Work backwards: the obelisk must arrive at the pit <b>standing</b>, so find the squares it can stand up from.</li>
+          <li>Rolling around a 2x3 patch changes which way the obelisk lies without moving it far. Use it to fix its orientation.</li>
+          <li>Before moving a stone block, ask what it is for: a step to climb, a bridge over a gap, a plug for a socket, a weight for a plate, or simply something in the way.</li>
+          <li>With two obelisks, the order matters: the first one home fills a pit, which can become the floor the second one needs.</li>
+          <li>Stand the obelisk next to a block lying down, then tip it over: it climbs on top. That is often the only way up a step.</li><li>The split obelisk is 3 long lying down. Count squares before tipping it.</li>
+          <li>Stuck? Undo is free. Read the region's intro above the board again; it says what the new idea is.</li>
+        </ul>
+      </details>
+    </aside>
   </div>
 </main>
 <script src="js/bloxorium.js"></script>
