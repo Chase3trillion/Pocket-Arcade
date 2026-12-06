@@ -20,22 +20,6 @@ function noise(){
   return noiseBuf;
 }
 function env(g, t, vol, dur, att){ g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + (att || .012)); g.gain.setValueAtTime(vol, t + dur * .55); g.gain.exponentialRampToValueAtTime(.0001, t + dur); }
-function fart(dur, pitch, vol){
-  const a = ac(); if (!a || muted) return; const t = a.currentTime;
-  const o = a.createOscillator(); o.type = 'sawtooth';
-  const lfo = a.createOscillator(); lfo.frequency.value = 24 + Math.random() * 22;
-  const lg = a.createGain(); lg.gain.value = pitch * .4; lfo.connect(lg); lg.connect(o.frequency);
-  o.frequency.setValueAtTime(pitch * (1 + Math.random() * .25), t); o.frequency.exponentialRampToValueAtTime(pitch * .55, t + dur);
-  const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 750 + Math.random() * 300; f.Q.value = 5;
-  const g = a.createGain(); env(g, t, vol, dur);
-  o.connect(f); f.connect(g); g.connect(a.destination);
-  const n = a.createBufferSource(); n.buffer = noise();
-  const nf = a.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 300 + Math.random() * 200; nf.Q.value = 1.5;
-  const ng = a.createGain(); env(ng, t, vol * .7, dur);
-  n.connect(nf); nf.connect(ng); ng.connect(a.destination);
-  o.start(t); lfo.start(t); n.start(t, Math.random() * .5);
-  o.stop(t + dur + .05); lfo.stop(t + dur + .05); n.stop(t + dur + .05);
-}
 function tone(type, f0, f1, dur, vol, delay){
   const a = ac(); if (!a || muted) return; const t = a.currentTime + (delay || 0);
   const o = a.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
@@ -48,12 +32,12 @@ function hiss(dur, f0, f1, vol, q){
   const g = a.createGain(); env(g, t, vol, dur, .03); n.connect(f); f.connect(g); g.connect(a.destination); n.start(t); n.stop(t + dur + .05);
 }
 const sfx = {
-  flap(){ fart(.1 + Math.random() * .09, 85 + Math.random() * 70, .22); },
+  flap(){ hiss(.14, 700, 2400, .09, .9); },
   point(){ tone('sine', 420, 1300, .09, .22); tone('sine', 900, 1700, .07, .12, .06); },
   splat(){ hiss(.32, 1400, 160, .5, .8); tone('sine', 150, 40, .3, .5); },
   plop(){ tone('sine', 700, 140, .14, .35); hiss(.12, 900, 300, .2, 2); },
   flush(){ hiss(1.3, 500, 2600, .22, .7); hiss(1.5, 1800, 300, .12, 3); },
-  cheer(){ [523, 659, 784, 1047].forEach((f, i) => tone('square', f, f, .12, .07, i * .08)); fart(.35, 70, .18); }
+  cheer(){ [523, 659, 784, 1047].forEach((f, i) => tone('square', f, f, .12, .07, i * .08)); }
 };
 
 /* ---------------- state ---------------- */
@@ -61,7 +45,7 @@ let mode = 'title', paused = false, t = 0;
 let poo, pipes = [], made = 0, lastCy = 260, score = 0;
 let best = +localStorage.getItem('terdBest') || 0, newBest = false;
 let wallX = 0, floorX = 0, decos = [], nextDeco = 40;
-let puffs = [], bits = [], popups = [], splatMark = null;
+let flies = [], bits = [], popups = [], splatMark = null;
 let shake = 0, flash = 0, deadT = 0, bump = 0, deathWord = '', quip = '', shownScore = 0;
 
 function freshPoo(x, y){ return { x, y, vy: 0, rot: 0, sq: 0, ly: 0, lv: 0, dead: false, flat: 0 }; }
@@ -124,9 +108,23 @@ function logHits(){
 }
 function logBottom(){ return poo.y + Math.abs(Math.sin(poo.rot * .6)) * 14 + HIT_R; }
 
+// flies buzzing around the room, in the background
+for (let i = 0; i < 4; i++) flies.push({ x: 30 + Math.random() * (W - 60), y: 60 + Math.random() * 380, vx: 0, vy: 0, ph: i * 3 });
+function moveFlies(){
+  for (const f of flies){
+    f.vx += (Math.random() - .5) * .9; f.vy += (Math.random() - .5) * .9;
+    if (Math.random() < .01){ f.vx *= 4; f.vy *= 4; }                      // sudden dart
+    const sp = Math.hypot(f.vx, f.vy); if (sp > 3){ f.vx *= 3 / sp; f.vy *= 3 / sp; }
+    f.vx *= .94; f.vy *= .94;
+    if (f.x < 12 || f.x > W - 12) f.vx += f.x < 12 ? .8 : -.8;
+    if (f.y < 40 || f.y > GROUND - 30) f.vy += f.y < 40 ? .8 : -.8;
+    f.x += f.vx; f.y += f.vy;
+  }
+}
+
 /* ---------------- game flow ---------------- */
 function toReady(){
-  mode = 'ready'; pipes = []; made = 0; score = 0; lastCy = 260; puffs = []; bits = []; popups = []; splatMark = null;
+  mode = 'ready'; pipes = []; made = 0; score = 0; lastCy = 260; bits = []; popups = []; splatMark = null;
   poo = freshPoo(poo.x, 270); newBest = false; deadT = 0; shownScore = 0; $('tdbtns').hidden = true;
 }
 function flap(){
@@ -136,9 +134,7 @@ function flap(){
   if (mode === 'ready'){ mode = 'play'; addPipe(W + 110); }
   if (mode === 'play'){
     poo.vy = FLAP; poo.sq = 1; poo.lv -= 3; sfx.flap();
-    const tx = poo.x - Math.cos(poo.rot) * 22, ty = poo.y - Math.sin(poo.rot) * 22;
-    for (let i = 0; i < 4; i++) puffs.push({ x: tx + Math.random() * 4 - 2, y: ty + Math.random() * 4 - 2,
-      vx: -1.2 - Math.random() * 1.4, vy: .6 + Math.random() * 1, r: 3 + Math.random() * 3, life: 0, max: 26 + Math.random() * 14 });
+
     return;
   }
   if (mode === 'dead' && deadT > 50) toReady();
@@ -201,8 +197,7 @@ function update(){
   poo.sq *= .82;
   poo.lv += (-poo.ly * .25) - poo.lv * .2; poo.ly += poo.lv;   // googly-eye wobble
   bump *= .85; shake *= .86; flash *= .85;
-  for (const f of puffs){ f.life++; f.x += f.vx - sp * .5; f.y += f.vy; f.vy *= .94; f.r += .45; }
-  puffs = puffs.filter(f => f.life < f.max);
+  moveFlies();
   for (const b of bits){ b.life++; b.vy += .3; b.x += b.vx; b.y += b.vy; if (b.y > GROUND - 2){ b.y = GROUND - 2; b.vx *= .6; b.vy = 0; } }
   bits = bits.filter(b => b.life < 160);
   for (const p of popups) p.life++;
@@ -523,7 +518,6 @@ function bubble(c, x, y, w, h){
 }
 function drawTitle(){
   drawLogo(ctx, W / 2, 112, 178, t);
-  for (let i = 0; i < 3; i++){ const a = t * .05 + i * 2.1; drawFly(ctx, W / 2 + Math.cos(a) * (120 + i * 10), 145 + Math.sin(a * 1.7) * 50, t + i); }
   bubble(ctx, 48, 404, W - 96, 78);
   label('Click, tap or press SPACE', W / 2, 428, 15, '#341c0a');
   label('to start flapping!', W / 2, 452, 15, '#341c0a');
@@ -601,6 +595,7 @@ function draw(){
   ctx.save();
   if (shake > .3) ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
   drawWall(ctx);
+  for (const f of flies){ ctx.save(); ctx.translate(f.x, f.y); ctx.scale(1.35, 1.35); drawFly(ctx, 0, 0, t + f.ph); ctx.restore(); }
   for (const p of pipes){ const c = gapC(p); drawTop(ctx, p, c - p.gap / 2); drawBot(ctx, p, c + p.gap / 2); }
   drawFloor(ctx);
   if (splatMark){
@@ -608,15 +603,11 @@ function draw(){
     ctx.beginPath(); ctx.ellipse(splatMark.x, GROUND + 4, 26, 5, 0, 0, TAU); ctx.fill();
     for (let i = 0; i < 7; i++){ const a = splatMark.seed + i * 2.3; ctx.beginPath(); ctx.arc(splatMark.x + Math.cos(a) * 34, GROUND + 4 + Math.sin(a) * 4, 2 + (i % 3), 0, TAU); ctx.fill(); }
   }
-  for (const f of puffs){
-    const a = (1 - f.life / f.max) * .55;
-    ctx.fillStyle = `rgba(150,190,70,${a})`; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, TAU); ctx.fill();
-    ctx.fillStyle = `rgba(210,230,120,${a * .6})`; ctx.beginPath(); ctx.arc(f.x - f.r * .3, f.y - f.r * .3, f.r * .5, 0, TAU); ctx.fill();
-  }
-  if (mode !== 'dead' || true) drawStink(ctx, poo.x, poo.y, t, mode === 'play' ? .6 : 1);
+
   drawPoo(ctx, poo.x, poo.y, poo.rot, { sq: poo.sq, vy: mode === 'play' ? poo.vy : 0, ly: poo.ly, dead: poo.dead, flat: poo.flat });
-  if (mode !== 'play' && mode !== 'dying'){ const a = t * .09; drawFly(ctx, poo.x + Math.cos(a) * 28, poo.y - 14 + Math.sin(a * 1.6) * 12, t); }
-  else drawFly(ctx, poo.x - 30 + Math.sin(t * .2) * 5, poo.y - 20 + Math.cos(t * .27) * 6, t);
+  if (mode === 'dead'){   // it only starts to stink once it has splatted
+    ctx.save(); ctx.translate(poo.x, poo.y - 2); ctx.scale(1.5, 1.5); drawStink(ctx, 0, 0, t, Math.min(1, deadT / 40)); ctx.restore();
+  }
   ctx.fillStyle = '#5c3214';
   for (const b of bits){ ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, TAU); ctx.fill(); }
   ctx.restore();
