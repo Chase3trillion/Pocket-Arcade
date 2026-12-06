@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gridlock: a free block-sliding escape puzzle | Pocket Arcade</title>
+<meta name="description" content="Slide the blocks out of the way and get the gold block out of the jam. 300 free puzzles in 6 packs, from beginner to master.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide" data-mode="pick">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1>Gridlock</h1>
+    <div class="stats">
+      <span class="gl-play">Puzzle <strong id="glnum">1</strong></span><span class="gl-play">Moves <strong id="glmoves">0</strong></span><span class="gl-play">Time <strong id="gltime">0:00</strong></span>
+      <span class="gl-pick">Solved <strong id="glsolved">0/300</strong></span>
+    </div>
+  </div>
+
+  <section class="gl-pick" aria-label="Choose a puzzle">
+    <p class="gl-lead">Slide the blocks out of the way and get the <b>gold block</b> out through the gap. Blocks only slide the way they point. Solve a puzzle to open the next one in its pack.</p>
+    <div class="gl-packs" id="glpacks"></div>
+    <div class="gl-levels" id="gllevels"></div>
+  </section>
+
+  <section class="gl-play stage">
+    <div class="gl-head"><h2 id="gltitle">Beginner · Puzzle 1</h2><p id="glgoal"></p></div>
+    <div class="gl-wrap">
+      <div class="gl-board" id="glboard"><div class="gl-exit" aria-hidden="true"><i></i><i></i><i></i></div></div>
+      <div class="sk-ov gl-win" id="glwin" hidden></div>
+    </div>
+    <div class="row gl-tools">
+      <button class="btn" id="glundo">Undo</button>
+      <button class="btn" id="glrestart">Restart</button>
+      <button class="btn" id="glhint">Hint</button>
+      <button class="btn" id="gllevelsbtn">Puzzles</button>
+    </div>
+    <p class="hint">Drag a block to slide it. Or click a block and use the arrow keys. U = undo, R = restart, H = hint, Esc = back to the puzzles.</p>
+  </section>
+</main>
+<script src="js/gridlock.js"></script>
+</body>
+</html>
