@@ -335,3 +335,39 @@ kbd{display:inline-block;min-width:1.6em;padding:0 6px;border:2px solid #e8c77a;
 .bwin{background:rgba(7,13,20,.55)}
 .bwin .sk-card h2{font-size:2rem}
 .bwin .bwinall{color:var(--ink);margin:-6px 0 16px;max-width:30ch}
+
+/* ---------- Sliding Puzzle ---------- */
+[data-mode=pick] .sp-play,[data-mode=play] .sp-pick{display:none!important}
+.sp-lead{color:var(--mute);margin:0 0 18px}
+.sp-levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+.sp-card{position:relative;aspect-ratio:4/3;border:3px solid var(--ink);border-radius:12px;background:linear-gradient(to top,rgba(10,22,32,.95) 0%,rgba(10,22,32,.55) 34%,rgba(10,22,32,0) 62%),var(--pic) center/cover;color:var(--ink);text-align:left;padding:8px 11px;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;font:inherit;line-height:1.2;box-shadow:5px 5px 0 var(--sky);transition:transform .12s,box-shadow .12s}
+.sp-card:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--sky)}
+.sp-card.solved{box-shadow:5px 5px 0 var(--yellow)}
+.sp-card.solved:hover{box-shadow:7px 7px 0 var(--yellow)}
+.sp-card.locked{cursor:not-allowed;box-shadow:5px 5px 0 var(--line);filter:grayscale(.85) brightness(.55)}
+.sp-card.locked:hover{transform:none}
+.sp-num{position:absolute;left:8px;top:8px;min-width:34px;height:34px;padding:0 6px;border-radius:99px;background:var(--yellow);color:#0f2a3a;font-weight:800;font-size:1.2rem;display:flex;align-items:center;justify-content:center;border:2px solid #0f2a3a}
+.sp-card.solved .sp-num::after{content:" \2713"}
+.sp-size{font-size:.85rem;color:var(--mute);font-weight:700}
+.sp-name{font-weight:800;font-size:1.05rem}
+.sp-best{font-size:.8rem;color:var(--yellow)}
+.sp-head{text-align:center}
+.sp-head h2{margin:0;color:var(--sky);font-size:1.7rem;line-height:1.1}
+.sp-head p{margin:2px 0 0;color:var(--mute);font-size:1.15rem}
+.sp-wrap{position:relative;line-height:0}
+.sp-board{position:relative;background-color:#3b4048;border:3px solid #0a1620;border-radius:6px;box-shadow:0 12px 34px rgba(0,0,0,.45);overflow:hidden;touch-action:none;user-select:none}
+.sp-board::after{content:"";position:absolute;inset:0;background-image:var(--pic);background-size:inherit;background-position:inherit;opacity:0;transition:opacity .2s;pointer-events:none;z-index:3}
+.sp-board.peek::after{opacity:.97}
+.sp-board.done::after{opacity:1;transition:opacity .9s ease}
+.sp-board.done{animation:spglow 1.4s ease-out}
+@keyframes spglow{0%{box-shadow:0 0 0 0 rgba(255,210,63,.9),0 12px 34px rgba(0,0,0,.45)}100%{box-shadow:0 0 0 26px rgba(255,210,63,0),0 12px 34px rgba(0,0,0,.45)}}
+.sp-tile{position:absolute;left:0;top:0;transition:transform .11s ease-out;box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),inset 1px 1px 0 1px rgba(255,255,255,.16);line-height:1}
+.sp-tile.last{display:none}
+.sp-tile.can{cursor:pointer}
+.sp-tile.can:hover{filter:brightness(1.13)}
+.sp-tile b{position:absolute;left:.28em;top:.2em;color:#fff;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.9)}
+.sp-win{z-index:5;background:rgba(10,22,32,.35)}
+.sp-win .sk-card ul{margin-bottom:20px}
+.sp-credit{color:var(--mute);font-size:.85rem;margin:-6px 0 0}
+.sp-credit a{color:var(--mute)}
+.game.pic.sld{min-height:400px;background:linear-gradient(to top,rgba(10,22,32,.97) 0%,rgba(10,22,32,.72) 30%,rgba(10,22,32,0) 52%),url("sliding-card.jpg") center top/cover no-repeat;image-rendering:auto}

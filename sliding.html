@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play a Sliding Puzzle online for free | Pocket Arcade</title>
+<meta name="description" content="A free sliding tile puzzle with real photos of amazing places: Santorini, the Taj Mahal, Machu Picchu, the Matterhorn and more. 20 levels, from a numbered 3x3 board up to 8x8.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide" data-mode="pick">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1>Sliding Puzzle</h1>
+    <div class="stats">
+      <span class="sp-play">Level <strong id="sl">1/20</strong></span><span class="sp-play">Time <strong id="stime">0:00</strong></span><span class="sp-play">Moves <strong id="sm">0</strong></span>
+      <span class="sp-pick">Solved <strong id="sdone">0/20</strong></span>
+    </div>
+  </div>
+
+  <section class="sp-pick" aria-label="Choose a level">
+    <p class="sp-lead">Slide the tiles back into place to rebuild the picture. Clear a level to open the next one.</p>
+    <div class="sp-levels" id="levels"></div>
+  </section>
+
+  <section class="sp-play stage">
+    <div class="sp-head"><h2 id="stitle">Level 1</h2><p id="splace"></p></div>
+    <div class="sp-wrap">
+      <div class="sp-board" id="board"></div>
+      <div class="sk-ov sp-win" id="swin" hidden></div>
+    </div>
+    <p class="sp-credit" id="scredit"></p>
+    <div class="row">
+      <button class="btn" id="speek">Peek (hold)</button>
+      <button class="btn" id="sshuffle">Shuffle again</button>
+      <button class="btn" id="slevels">Levels</button>
+    </div>
+    <p class="hint">Click a tile next to the gap to slide it (click further along a row or column to slide several at once), or use the arrow keys. Hold Peek or the P key to see the whole picture. R shuffles again, Esc goes back to the levels.</p>
+  </section>
+</main>
+<script src="js/sliding.js"></script>
+</body>
+</html>
