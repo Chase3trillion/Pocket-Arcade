@@ -329,3 +329,4 @@ kbd{display:inline-block;min-width:1.6em;padding:0 6px;border:2px solid #e8c77a;
 .words .cur i.y{color:var(--yellow)}
 .words .cur i.n{color:#fff;background:var(--coral);border-radius:3px}
 .words .cur i.x{color:var(--coral);text-decoration:underline}
+.sk-card .sk-min{color:var(--mute);font-size:1.1rem;margin:-12px 0 16px}

@@ -575,6 +575,8 @@ const $ = id => document.getElementById(id);
 const U = 4, T = 16 * U;                             // one pixel is 4x4 screen pixels, one square is 16x16 pixels
 const cv = $('sk'), cx = cv.getContext('2d');
 const NL = LEVELS.length;
+/* fewest moves that can solve each level (found by exhaustive search in .preview/mopt.html) */
+const MIN_MOVES = [2, 18, 50, 37, 55, 61, 77, 64, 65, 83, 90, 66, 107, 104, 152, 134, 104, 116, 86, 117, 102, 77, 116, 68, 84, 149, 119, 100, 86, 127, 95, 94, 89];
 
 /* ---------- saved progress ---------- */
 const load_ = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -692,6 +694,7 @@ function showWin(){
   const last = lvl === NL - 1;
   $('swin').innerHTML = `<div class="sk-card"><h2>${last ? 'You cleared every level!' : `Level ${k} complete!`}</h2>
     <ul><li>Time <b>${fmt(time)}</b>${tag('time')}</li><li>Moves <b>${moves}</b>${tag('moves')}</li><li>Pushes <b>${pushes}</b>${tag('pushes')}</li></ul>
+    ${MIN_MOVES[lvl] ? `<p class="sk-min">(Least moves possible: ${MIN_MOVES[lvl]})</p>` : ''}
     <div class="row"><button class="btn" id="swmap">Map</button>${last ? '' : '<button class="btn go" id="swnext">Next level</button>'}</div></div>`;
   $('swin').hidden = false;
   $('swmap').onclick = toMap; if (!last) $('swnext').onclick = () => load(lvl + 1);
