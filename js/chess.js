@@ -1,0 +1,328 @@
+/* Chess Puzzles: Apocalypse Mode (3 misses) and Puzzle Race (3:33, 5 misses). Puzzles get harder as you solve them. */
+(() => {
+const $ = id => document.getElementById(id);
+
+/* ================= chess rules ================= */
+/* squares 0..63: 0 = a8, 7 = h8, 56 = a1, 63 = h1. Pieces are FEN letters, white in capitals. */
+const FILES = 'abcdefgh';
+const sqName = i => FILES[i & 7] + (8 - (i >> 3));
+const sqOf = s => (8 - +s[1]) * 8 + FILES.indexOf(s[0]);
+const isWhite = ch => ch !== '' && ch === ch.toUpperCase();
+function parseFEN(fen){
+  const [pos, turn, cas, ep] = fen.split(' '), b = Array(64).fill('');
+  let i = 0; for (const ch of pos){ if (ch === '/') continue; if (ch >= '1' && ch <= '8') i += +ch; else b[i++] = ch; }
+  return {b, w: turn === 'w', cas: cas === '-' ? '' : cas, ep: ep && ep !== '-' ? sqOf(ep) : -1};
+}
+const KN = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
+const KG = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+const RO = [[-1, 0], [1, 0], [0, -1], [0, 1]], BI = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+const at = (b, r, f) => r >= 0 && r < 8 && f >= 0 && f < 8 ? b[r * 8 + f] : null;
+/* is square sq attacked by the given side? */
+function attacked(b, sq, byWhite){
+  const r = sq >> 3, f = sq & 7, own = ch => ch && isWhite(ch) === byWhite, low = ch => ch.toLowerCase();
+  const pr = byWhite ? r + 1 : r - 1;                                   // white pawns attack upward (toward row 0)
+  for (const df of [-1, 1]){ const ch = at(b, pr, f + df); if (ch && own(ch) && low(ch) === 'p') return true; }
+  for (const [dr, df] of KN){ const ch = at(b, r + dr, f + df); if (ch && own(ch) && low(ch) === 'n') return true; }
+  for (const [dr, df] of KG){ const ch = at(b, r + dr, f + df); if (ch && own(ch) && low(ch) === 'k') return true; }
+  for (const [dirs, kinds] of [[RO, 'rq'], [BI, 'bq']]) for (const [dr, df] of dirs){
+    let rr = r + dr, ff = f + df;
+    while (rr >= 0 && rr < 8 && ff >= 0 && ff < 8){ const ch = b[rr * 8 + ff]; if (ch){ if (own(ch) && kinds.includes(low(ch))) return true; break; } rr += dr; ff += df; }
+  }
+  return false;
+}
+const kingSq = (b, white) => b.indexOf(white ? 'K' : 'k');
+const inCheck = (st, white) => attacked(st.b, kingSq(st.b, white), !white);
+function pseudo(st){
+  const out = [], b = st.b, w = st.w, add = (from, to, promo) => out.push({from, to, promo});
+  for (let i = 0; i < 64; i++){
+    const ch = b[i]; if (!ch || isWhite(ch) !== w) continue;
+    const r = i >> 3, f = i & 7, t = ch.toLowerCase();
+    const free = (rr, ff) => at(b, rr, ff) === '', enemy = (rr, ff) => { const c = at(b, rr, ff); return c && isWhite(c) !== w; };
+    if (t === 'p'){
+      const dr = w ? -1 : 1, start = w ? 6 : 1, last = w ? 0 : 7;
+      const push = (to) => { if ((to >> 3) === last) for (const p of 'qrbn') add(i, to, p); else add(i, to); };
+      if (free(r + dr, f)){ push((r + dr) * 8 + f); if (r === start && free(r + 2 * dr, f)) add(i, (r + 2 * dr) * 8 + f); }
+      for (const df of [-1, 1]){ const to = (r + dr) * 8 + f + df; if (f + df < 0 || f + df > 7) continue; if (enemy(r + dr, f + df)) push(to); else if (to === st.ep) add(i, to); }
+    } else if (t === 'n' || t === 'k'){
+      for (const [dr, df] of t === 'n' ? KN : KG){ const c = at(b, r + dr, f + df); if (c === '' || (c && isWhite(c) !== w)) add(i, (r + dr) * 8 + f + df); }
+      if (t === 'k'){
+        const home = w ? 60 : 4, K = w ? 'K' : 'k', Q = w ? 'Q' : 'q';
+        if (i === home && !attacked(b, home, !w)){
+          if (st.cas.includes(K) && !b[home + 1] && !b[home + 2] && b[home + 3] === (w ? 'R' : 'r') && !attacked(b, home + 1, !w) && !attacked(b, home + 2, !w)) add(i, home + 2);
+          if (st.cas.includes(Q) && !b[home - 1] && !b[home - 2] && !b[home - 3] && b[home - 4] === (w ? 'R' : 'r') && !attacked(b, home - 1, !w) && !attacked(b, home - 2, !w)) add(i, home - 2);
+        }
+      }
+    } else {
+      const dirs = t === 'r' ? RO : t === 'b' ? BI : RO.concat(BI);
+      for (const [dr, df] of dirs){
+        let rr = r + dr, ff = f + df;
+        while (rr >= 0 && rr < 8 && ff >= 0 && ff < 8){ const c = b[rr * 8 + ff]; if (c === ''){ add(i, rr * 8 + ff); } else { if (isWhite(c) !== w) add(i, rr * 8 + ff); break; } rr += dr; ff += df; }
+      }
+    }
+  }
+  return out;
+}
+/* play a move: a new position, plus what happened (for the animation) */
+function play(st, m){
+  const b = st.b.slice(), ch = b[m.from], t = ch.toLowerCase(), w = st.w, fx = {cap: b[m.to] !== '', rook: null, epCap: -1};
+  b[m.to] = m.promo ? (w ? m.promo.toUpperCase() : m.promo) : ch; b[m.from] = '';
+  if (t === 'p' && m.to === st.ep){ fx.epCap = m.to + (w ? 8 : -8); b[fx.epCap] = ''; fx.cap = true; }
+  if (t === 'k' && Math.abs(m.to - m.from) === 2){ const rf = m.to > m.from ? m.from + 3 : m.from - 4, rt = m.to > m.from ? m.from + 1 : m.from - 1; b[rt] = b[rf]; b[rf] = ''; fx.rook = [rf, rt]; }
+  let cas = st.cas;
+  if (t === 'k') cas = cas.replace(w ? /[KQ]/g : /[kq]/g, '');
+  const corner = {63: 'K', 56: 'Q', 7: 'k', 0: 'q'};
+  for (const s of [m.from, m.to]) if (corner[s]) cas = cas.replace(corner[s], '');
+  const ep = t === 'p' && Math.abs(m.to - m.from) === 16 ? (m.from + m.to) / 2 : -1;
+  return {st: {b, w: !w, cas, ep}, fx};
+}
+const legal = st => pseudo(st).filter(m => !inCheck(play(st, m).st, st.w));
+const uci = m => sqName(m.from) + sqName(m.to) + (m.promo || '');
+const fromUci = (st, u) => legal(st).find(m => uci(m) === u);
+const isMate = st => inCheck(st, st.w) && legal(st).length === 0;
+
+/* ================= puzzles ================= */
+/* CHESS_PUZZLES: lines of "FEN,moves,rating" (Lichess puzzle format: the first move is the opponent's) */
+const PZ = (window.CHESS_PUZZLES || '').trim().split('\n').map(l => { const [fen, moves, rating] = l.split(','); return {fen, moves: moves.split(' '), rating: +rating}; }).filter(p => p.fen).sort((a, b) => a.rating - b.rating);
+const MODES = {
+  apoc: {name: 'Apocalypse Mode', lives: 3, time: 0, start: 500, step: 60},
+  race: {name: 'Puzzle Race', lives: 5, time: 213, start: 500, step: 45}
+};
+function pickPuzzle(target, used){
+  let lo = 0, hi = PZ.length; while (lo < hi){ const mid = (lo + hi) >> 1; if (PZ[mid].rating < target) lo = mid + 1; else hi = mid; }
+  const near = []; for (let d = 0; near.length < 10 && d < PZ.length; d++){ for (const j of [lo - 1 - d, lo + d]) if (j >= 0 && j < PZ.length && !used.has(j) && !near.includes(j)) near.push(j); }
+  if (!near.length) return null;
+  near.sort((a, b) => Math.abs(PZ[a].rating - target) - Math.abs(PZ[b].rating - target));
+  const j = near[Math.floor(Math.random() * Math.min(4, near.length))]; used.add(j); return PZ[j];
+}
+
+/* ================= sound ================= */
+let muted = localStorage.getItem('chessMute') === '1', AC = null;
+function ac(){ if (muted) return null; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { return null; } return AC; }
+function knock(vol, f0){                       // a wooden "clack" for a piece being set down
+  const a = ac(); if (!a) return; const t = a.currentTime, n = a.createBufferSource(), buf = a.createBuffer(1, a.sampleRate * .06, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6);
+  const bp = a.createBiquadFilter(), g = a.createGain(); bp.type = 'bandpass'; bp.frequency.value = f0; bp.Q.value = 3; g.gain.value = vol;
+  n.buffer = buf; n.connect(bp).connect(g).connect(a.destination); n.start(t);
+}
+function tone(f, len, type, vol, delay = 0, slide = 1){
+  const a = ac(); if (!a) return; const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (slide !== 1) o.frequency.exponentialRampToValueAtTime(f * slide, t + len);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + len + .05);
+}
+const sfx = {
+  move: () => knock(.9, 1800), cap: () => { knock(1.2, 1100); knock(.6, 2600); },
+  good: () => [784, 1047, 1319].forEach((f, i) => tone(f, .22, 'sine', .08, i * .07)),
+  bad: () => { tone(220, .35, 'triangle', .1, 0, .7); tone(165, .4, 'triangle', .08, .08, .7); },
+  over: () => [523, 440, 349, 262].forEach((f, i) => tone(f, .35, 'triangle', .07, i * .14)),
+  start: () => [392, 523, 659].forEach((f, i) => tone(f, .18, 'sine', .07, i * .08))
+};
+function setSound(){ $('czsound').textContent = 'Sound: ' + (muted ? 'off' : 'on'); }
+$('czsound').onclick = e => { muted = !muted; localStorage.setItem('chessMute', muted ? '1' : '0'); setSound(); e.currentTarget.blur(); };
+
+/* ================= the board ================= */
+const board = $('czboard');
+let flip = false;                     // true: black at the bottom
+const sqEls = [], pieceEls = new Map();
+for (let i = 0; i < 64; i++){ const d = document.createElement('div'); d.className = 'cz-sq'; board.appendChild(d); sqEls.push(d); }
+const fx = document.createElement('div'); fx.className = 'cz-fxlayer'; board.appendChild(fx);
+const view = i => flip ? 63 - i : i;                 // board square -> screen cell
+function cellXY(i){ const v = view(i); return [(v & 7) * 12.5, (v >> 3) * 12.5]; }
+function layoutSquares(){
+  for (let i = 0; i < 64; i++){
+    const el = sqEls[view(i)], r = i >> 3, f = i & 7;
+    el.className = 'cz-sq ' + ((r + f) % 2 ? 'dk' : 'lt'); el.dataset.sq = i; el.innerHTML = '';
+    const vr = view(i) >> 3, vf = view(i) & 7;
+    if (vf === 0) el.insertAdjacentHTML('beforeend', `<span class="cz-rk">${8 - r}</span>`);
+    if (vr === 7) el.insertAdjacentHTML('beforeend', `<span class="cz-fl">${FILES[f]}</span>`);
+  }
+}
+function placePiece(el, i){ const [x, y] = cellXY(i); el.style.transform = `translate(${x * 8}%, ${y * 8}%)`; el.dataset.sq = i; }
+function drawPosition(st){
+  pieceEls.forEach(el => el.remove()); pieceEls.clear();
+  st.b.forEach((ch, i) => { if (!ch) return; const el = document.createElement('div'); el.className = 'cz-pc'; el.style.backgroundImage = CHESS_PIECES.url(ch); el.dataset.p = ch; placePiece(el, i); board.appendChild(el); pieceEls.set(i, el); });
+}
+/* animate a move on screen (the position itself is already updated) */
+function animateMove(m, eff, newSt){
+  const el = pieceEls.get(m.from); if (!el) return drawPosition(newSt);
+  const victim = pieceEls.get(eff.epCap >= 0 ? eff.epCap : m.to);
+  if (victim && victim !== el){ victim.classList.add('gone'); setTimeout(() => victim.remove(), 220); }
+  pieceEls.delete(m.from); if (eff.epCap >= 0) pieceEls.delete(eff.epCap); pieceEls.set(m.to, el);
+  el.classList.add('moving'); placePiece(el, m.to); setTimeout(() => el.classList.remove('moving'), 260);
+  if (m.promo) setTimeout(() => { el.style.backgroundImage = CHESS_PIECES.url(newSt.b[m.to]); }, 200);
+  if (eff.rook){ const rk = pieceEls.get(eff.rook[0]); if (rk){ pieceEls.delete(eff.rook[0]); pieceEls.set(eff.rook[1], rk); rk.classList.add('moving'); placePiece(rk, eff.rook[1]); setTimeout(() => rk.classList.remove('moving'), 260); } }
+  (eff.cap ? sfx.cap : sfx.move)();
+}
+function mark(cls, sqs){ sqEls.forEach(e => e.classList.remove(cls)); sqs.forEach(i => sqEls[view(i)].classList.add(cls)); }
+function showDots(moves){
+  sqEls.forEach(e => { e.classList.remove('dot', 'ring'); });
+  moves.forEach(m => sqEls[view(m.to)].classList.add(pos.b[m.to] ? 'ring' : 'dot'));
+}
+function flash(i, cls){ const [x, y] = cellXY(i); const d = document.createElement('div'); d.className = 'cz-flash ' + cls; d.style.left = x + '%'; d.style.top = y + '%'; fx.appendChild(d); setTimeout(() => d.remove(), 900); }
+
+/* ================= game state ================= */
+let mode = null, G = null, pos = null, pz = null, step = 0, busy = true, sel = -1, timer = 0;
+const best = (() => { try { return JSON.parse(localStorage.getItem('chessBest') || '{}'); } catch (e) { return {}; } })();
+function showMenu(){
+  mode = null; clearInterval(timer); busy = true;
+  $('czmenu').hidden = false; $('czover').hidden = true;
+  $('czbesta').textContent = best.apoc ? 'Best: ' + best.apoc + ' solved' : '';
+  $('czbestr').textContent = best.race ? 'Best: ' + best.race + ' solved' : '';
+  $('czmode').textContent = 'Chess Puzzles'; $('czclock').textContent = ''; $('czscore').textContent = '0';
+  $('czstrikes').innerHTML = ''; $('czmsg').textContent = ''; $('czrating').textContent = '';
+  flip = false; layoutSquares(); pos = parseFEN('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'); drawPosition(pos);
+  mark('last', []); mark('chk', []); showDots([]);
+}
+function begin(m){
+  ac(); sfx.start();
+  mode = m; const M = MODES[m];
+  G = {solved: 0, miss: 0, used: new Set(), t0: performance.now(), left: M.time, topRating: 0, streak: 0};
+  $('czmenu').hidden = true; $('czover').hidden = true; $('czmode').textContent = M.name;
+  drawStrikes(); $('czscore').textContent = '0';
+  clearInterval(timer);
+  if (M.time){ G.end = performance.now() + M.time * 1000; tick(); timer = setInterval(tick, 200); } else $('czclock').textContent = '';
+  nextPuzzle();
+}
+function tick(){
+  const left = Math.max(0, Math.ceil((G.end - performance.now()) / 1000));
+  $('czclock').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+  $('czclock').classList.toggle('low', left <= 30);
+  if (left <= 0) gameOver('Time!');
+}
+function drawStrikes(){
+  const M = MODES[mode]; let h = '';
+  for (let i = 0; i < M.lives; i++) h += `<span class="cz-x${i < G.miss ? ' on' : ''}">✕</span>`;
+  $('czstrikes').innerHTML = h;
+}
+function nextPuzzle(){
+  const M = MODES[mode];
+  pz = pickPuzzle(M.start + M.step * G.solved, G.used);
+  if (!pz){ gameOver('You solved them all!'); return; }
+  pos = parseFEN(pz.fen); step = 0; sel = -1;
+  flip = pos.w;                                        // the opponent moves first, so you play the other colour
+  layoutSquares(); drawPosition(pos); mark('last', []); mark('chk', []); showDots([]);
+  $('czrating').textContent = 'Puzzle rating ' + pz.rating;
+  $('czmsg').textContent = ''; busy = true;
+  setTimeout(() => { if (!mode) return; opponentMove(); }, 650);
+}
+function doMove(m){
+  const r = play(pos, m); animateMove(m, r.fx, r.st); pos = r.st;
+  mark('last', [m.from, m.to]);
+  mark('chk', inCheck(pos, pos.w) ? [kingSq(pos.b, pos.w)] : []);
+}
+function opponentMove(){
+  const m = fromUci(pos, pz.moves[step]); if (!m){ console.warn('bad puzzle', pz); nextPuzzle(); return; }
+  doMove(m); step++;
+  busy = false;
+  $('czmsg').innerHTML = `Your move: <b>${pos.w ? 'White' : 'Black'}</b> to play`;
+}
+function playerMove(m){
+  busy = true; sel = -1; showDots([]); mark('sel', []);
+  const want = pz.moves[step], u = uci(m), after = play(pos, m).st;
+  const right = u === want || (isMate(after));          // any checkmate also solves it
+  doMove(m);
+  if (right){
+    step++;
+    if (step >= pz.moves.length || isMate(pos)){ solved(m.to); return; }
+    flash(m.to, 'ok');
+    setTimeout(() => { if (!mode) return; opponentMove(); }, 420);
+  } else missed(m, want);
+}
+function solved(sq){
+  G.solved++; G.topRating = Math.max(G.topRating, pz.rating);
+  $('czscore').textContent = G.solved; $('czscore').parentNode.classList.remove('bump'); void $('czscore').offsetWidth; $('czscore').parentNode.classList.add('bump');
+  flash(sq, 'ok'); sfx.good(); $('czmsg').innerHTML = '<b class="cz-good">Correct!</b>';
+  setTimeout(() => { if (mode) nextPuzzle(); }, 900);
+}
+function missed(m, want){
+  G.miss++; drawStrikes(); sfx.bad(); flash(m.to, 'bad');
+  board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake');
+  $('czmsg').innerHTML = '<b class="cz-bad">Not the right move.</b>';
+  const back = pos;
+  setTimeout(() => {                                   // take the wrong move back and show the right one
+    if (!mode) return;
+    const prev = parseFEN(pz.fen); let st = prev;
+    for (let k = 0; k < step; k++){ st = play(st, fromUci(st, pz.moves[k])).st; }
+    pos = st; drawPosition(pos); mark('last', []); mark('chk', inCheck(pos, pos.w) ? [kingSq(pos.b, pos.w)] : []);
+    const good = fromUci(pos, want);
+    setTimeout(() => {
+      if (!mode) return;
+      if (good){ doMove(good); flash(good.to, 'show'); $('czmsg').innerHTML = 'The answer was <b>' + sqName(good.from) + ' → ' + sqName(good.to) + '</b>'; }
+      if (G.miss >= MODES[mode].lives) setTimeout(() => gameOver(mode === 'apoc' ? 'The end of the world' : 'Too many misses'), 1300);
+      else setTimeout(() => { if (mode) nextPuzzle(); }, 1700);
+    }, 350);
+  }, 750);
+}
+function gameOver(title){
+  if (!mode || $('czover').hidden === false) return;
+  clearInterval(timer); busy = true; sfx.over();
+  const k = mode, isBest = G.solved > (best[k] || 0);
+  if (isBest){ best[k] = G.solved; try { localStorage.setItem('chessBest', JSON.stringify(best)); } catch (e) {} }
+  $('czovert').textContent = title;
+  $('czres').innerHTML = `<li>Puzzles solved <b>${G.solved}</b></li><li>Hardest solved <b>${G.topRating || '–'}</b></li>` +
+    (k === 'race' ? `<li>Time used <b>${fmt(Math.min(213, (performance.now() - G.t0) / 1000))}</b></li>` : '') +
+    `<li>Best ${isBest && G.solved ? '<span class="cz-new">New best!</span>' : ''} <b>${best[k] || 0}</b></li>`;
+  $('czover').hidden = false; G.lastMode = k;
+  const btns = $('czover').querySelectorAll('button'); btns.forEach(b => b.disabled = true); setTimeout(() => btns.forEach(b => b.disabled = false), 700);
+}
+const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+$('czapoc').onclick = () => begin('apoc');
+$('czrace').onclick = () => begin('race');
+$('czagain').onclick = () => begin(G.lastMode || 'apoc');
+$('czmenubtn').onclick = showMenu;
+
+/* ================= moving pieces: drag, or click then click ================= */
+const sqAt = (x, y) => { const r = board.getBoundingClientRect(); const c = Math.floor((x - r.left) / r.width * 8), rw = Math.floor((y - r.top) / r.height * 8); if (c < 0 || c > 7 || rw < 0 || rw > 7) return -1; return flip ? 63 - (rw * 8 + c) : rw * 8 + c; };
+const mine = i => pos && pos.b[i] && isWhite(pos.b[i]) === pos.w;
+let drag = null;
+function select(i){ sel = i; mark('sel', i >= 0 ? [i] : []); showDots(i >= 0 ? legal(pos).filter(m => m.from === i) : []); }
+function tryMove(from, to){
+  const ms = legal(pos).filter(m => m.from === from && m.to === to); if (!ms.length) return false;
+  if (ms.length > 1 && ms[0].promo){ askPromo(ms, to); return true; }
+  playerMove(ms[0]); return true;
+}
+function askPromo(ms, to){
+  const p = $('czpromo'), [x, y] = cellXY(to), w = pos.w; busy = true;
+  p.innerHTML = ''; p.style.left = x + '%'; p.style.top = (y > 40 ? y - 37.5 : y) + '%'; p.hidden = false;
+  const order = y > 40 ? 'nbrq' : 'qrbn';
+  for (const k of order){ const b = document.createElement('button'); b.style.backgroundImage = CHESS_PIECES.url(w ? k.toUpperCase() : k); b.setAttribute('aria-label', {q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight'}[k]);
+    b.onclick = () => { p.hidden = true; busy = false; playerMove(ms.find(m => m.promo === k)); }; p.appendChild(b); }
+}
+board.addEventListener('pointerdown', e => {
+  if (busy || !mode) return;
+  const i = sqAt(e.clientX, e.clientY); if (i < 0) return;
+  if (sel >= 0 && sel !== i && !mine(i)){ if (tryMove(sel, i)) return; select(-1); return; }
+  if (!mine(i)){ select(-1); return; }
+  e.preventDefault(); select(i);
+  const el = pieceEls.get(i); if (!el) return;
+  drag = {i, el, x0: e.clientX, y0: e.clientY, moved: false}; board.setPointerCapture(e.pointerId);
+});
+board.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+  if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+  drag.moved = true; drag.el.classList.add('drag');
+  const r = board.getBoundingClientRect(), [x, y] = cellXY(drag.i);
+  drag.el.style.transform = `translate(calc(${x * 8}% + ${dx / (r.width / 8) * 100}%), calc(${y * 8}% + ${dy / (r.height / 8) * 100}%)) scale(1.12)`;
+});
+board.addEventListener('pointerup', e => {
+  if (!drag) return; const d = drag; drag = null; d.el.classList.remove('drag');
+  const to = sqAt(e.clientX, e.clientY);
+  if (d.moved){ if (to >= 0 && to !== d.i && tryMove(d.i, to)) return; placePiece(d.el, d.i); }
+});
+
+/* ================= sizing ================= */
+function size(){
+  const vw = document.documentElement.clientWidth, availH = window.innerHeight - 230;
+  let s = Math.min(640, availH, vw - 40);
+  const sSide = vw - 2 * (250 + 28 + 20); if (sSide >= 440) s = Math.min(s, sSide);
+  s = Math.max(280, Math.floor(s / 8) * 8);
+  $('czwrap').style.setProperty('--bs', s + 'px');
+  const stack = (vw - s) / 2 < 250 + 28 + 16;
+  $('czlayout').classList.toggle('stack', stack);
+  $('czside').style.width = stack ? Math.min(Math.max(s, 300), 640) + 'px' : '';
+}
+window.addEventListener('resize', size);
+setSound(); size(); showMenu();
+window.CZ = {parseFEN, drawPosition, legal, play, uci, fromUci, isMate, PZ, get state(){ return {mode, G, pos, pz, step, busy}; }, begin, playerMove};
+})();

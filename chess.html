@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Puzzles: Apocalypse Mode and Puzzle Race | Pocket Arcade</title>
+<meta name="description" content="Free chess puzzles in your browser. Apocalypse Mode: solve puzzle after puzzle until you miss three. Puzzle Race: solve as many as you can in 3 minutes 33 seconds. Puzzles get harder as you go.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="cz-h1">Chess Puzzles</h1>
+    <div class="stats"><button class="btn" id="czsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="czlayout">
+      <aside class="gi-side" id="czside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Each puzzle starts with your opponent's move. Then it's your turn: find the <b>best move</b>.</li>
+            <li>Drag a piece, or click it and then click where it should go. Dots show where it can move.</li>
+            <li>Some puzzles take several moves. After each right move, your opponent answers and you keep going until the puzzle is solved.</li>
+            <li>One wrong move and the puzzle counts as a miss. The right move is shown, then the next puzzle comes up.</li>
+            <li><b>Apocalypse Mode:</b> no clock. Solve puzzle after puzzle; three misses and it's over.</li>
+            <li><b>Puzzle Race:</b> 3 minutes 33 seconds to solve as many as you can. Five misses and you're out.</li>
+            <li>The puzzles start easy and get harder with every one you solve. The number under the board is the puzzle's rating: about 800 is a beginner puzzle, 2000 is expert.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li><b>Checks, captures, threats:</b> look at those moves first, in that order.</li>
+            <li>Ask what your opponent's last move changed. It often leaves something undefended.</li>
+            <li>Look for <b>forks</b> (one piece attacking two), <b>pins</b> and <b>back-rank mates</b>.</li>
+            <li>If a move gives up a piece, check what it wins in return. Puzzles love a good sacrifice.</li>
+            <li>In the race, the early puzzles are quick: play them fast and save your time for the hard ones.</li>
+            <li>In Apocalypse Mode there's no rush. Take your time on every move.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="cz-wrap" id="czwrap">
+          <div class="cz-hud" id="czhud">
+            <div class="cz-mode" id="czmode">Chess Puzzles</div>
+            <div class="cz-clock" id="czclock"></div>
+            <div class="cz-score"><span id="czscore">0</span> solved</div>
+          </div>
+          <div class="cz-frame">
+            <div class="cz-board" id="czboard"></div>
+            <div class="cz-panel" id="czmenu">
+              <div class="cz-title">Chess Puzzles</div>
+              <div class="cz-sub">Choose your game</div>
+              <button class="cz-choice" id="czapoc"><b>Apocalypse Mode</b><span>Puzzle after puzzle, no clock.<br>Three wrong and it's over.</span><i id="czbesta"></i></button>
+              <button class="cz-choice" id="czrace"><b>Puzzle Race</b><span>3:33 on the clock. Solve as many as you can.<br>Five wrong and you're out.</span><i id="czbestr"></i></button>
+            </div>
+            <div class="cz-panel" id="czover" hidden>
+              <div class="cz-title" id="czovert">Game over</div>
+              <ul class="cz-res" id="czres"></ul>
+              <div class="cz-btns"><button class="btn go" id="czagain">Play again</button><button class="btn" id="czmenubtn">Menu</button></div>
+            </div>
+            <div class="cz-promo" id="czpromo" hidden></div>
+          </div>
+          <div class="cz-foot">
+            <div class="cz-strikes" id="czstrikes"></div>
+            <div class="cz-msg" id="czmsg"></div>
+            <div class="cz-rating" id="czrating"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/chess-pieces.js"></script>
+<script src="js/chess-puzzles.js"></script>
+<script src="js/chess.js"></script>
+</body>
+</html>

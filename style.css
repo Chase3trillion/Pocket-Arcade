@@ -905,3 +905,70 @@ h1.spd-logo{background:none;color:#ffd23f}
 .bstones{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 .bstone{font-size:.82rem;padding:0;min-width:0}
 
+/* ===== Chess Puzzles (chess.html) ===== */
+.cz-h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:2.4rem!important;letter-spacing:.02em;color:#f3e6c4}
+.cz-wrap{--bs:560px;width:var(--bs);margin:0 auto;font-family:"Baloo 2",sans-serif}
+.cz-hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;margin-bottom:10px;color:#e9dcc0}
+.cz-mode{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.5rem;font-weight:700;color:#f3e6c4}
+.cz-clock{font-family:"Cormorant Garamond",Georgia,serif;font-size:2.2rem;font-weight:700;line-height:1;color:#f3e6c4;font-variant-numeric:tabular-nums}
+.cz-clock.low{color:#ff8a7a;animation:czpulse 1s ease-in-out infinite}
+@keyframes czpulse{50%{opacity:.55}}
+.cz-score{text-align:right;font-size:1.05rem;color:#cdbf9f}
+.cz-score span{font-family:"Cormorant Garamond",Georgia,serif;font-size:2rem;font-weight:700;color:#f3e6c4;margin-right:4px}
+.cz-score.bump span{display:inline-block;animation:czbump .35s ease-out}
+@keyframes czbump{40%{transform:scale(1.35);color:#9fe39a}}
+.cz-frame{position:relative;padding:calc(var(--bs) * .028);border-radius:6px;background:linear-gradient(145deg,#5a3a22,#3b2414 45%,#4d311c 70%,#2c1a0e);box-shadow:0 0 0 1px #1a0e06,inset 0 0 0 1px rgba(255,220,160,.18),inset 0 2px 6px rgba(255,220,160,.12),0 16px 40px rgba(0,0,0,.55)}
+.cz-board{position:relative;width:var(--bs);height:var(--bs);display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);touch-action:none;user-select:none;box-shadow:0 0 0 2px #c9a86a,0 0 0 4px #2c1a0e}
+.cz-sq{position:relative}
+.cz-sq.lt{background:#eedcb3}
+.cz-sq.dk{background:#b3835a}
+.cz-sq.last.lt{background:#e6d27a}
+.cz-sq.last.dk{background:#c9a84a}
+.cz-sq.sel{box-shadow:inset 0 0 0 calc(var(--bs) * .006) rgba(40,30,10,.55)}
+.cz-sq.sel.lt{background:#f2e08f}.cz-sq.sel.dk{background:#d2b25a}
+.cz-sq.chk{background:radial-gradient(circle,#ff4a3a 0%,rgba(230,40,30,.75) 35%,rgba(200,30,20,0) 72%)!important}
+.cz-sq.dot::after{content:"";position:absolute;left:37%;top:37%;width:26%;height:26%;border-radius:50%;background:rgba(40,28,12,.28)}
+.cz-sq.ring::after{content:"";position:absolute;inset:4%;border-radius:50%;border:calc(var(--bs) * .007) solid rgba(40,28,12,.32)}
+.cz-rk,.cz-fl{position:absolute;font:700 calc(var(--bs) * .021)/1 Georgia,serif;pointer-events:none}
+.cz-rk{left:4%;top:4%}.cz-fl{right:5%;bottom:4%}
+.cz-sq.lt .cz-rk,.cz-sq.lt .cz-fl{color:#a87a50}.cz-sq.dk .cz-rk,.cz-sq.dk .cz-fl{color:#f3e3c2}
+.cz-pc{position:absolute;left:0;top:0;width:12.5%;height:12.5%;background:center/100% no-repeat;pointer-events:none;z-index:2;filter:drop-shadow(0 calc(var(--bs) * .004) calc(var(--bs) * .003) rgba(0,0,0,.35))}
+.cz-pc.moving{transition:transform .22s cubic-bezier(.3,.7,.3,1)}
+.cz-pc.drag{z-index:5;transition:none;filter:drop-shadow(0 calc(var(--bs) * .014) calc(var(--bs) * .01) rgba(0,0,0,.4))}
+.cz-pc.gone{opacity:0;transform-origin:center;transition:opacity .2s}
+.cz-fxlayer{position:absolute;inset:0;pointer-events:none;z-index:4}
+.cz-flash{position:absolute;width:12.5%;height:12.5%;border-radius:4px;animation:czflash .9s ease-out forwards}
+.cz-flash.ok{box-shadow:inset 0 0 0 calc(var(--bs) * .008) #5fd068,0 0 calc(var(--bs) * .04) #5fd068;background:rgba(95,208,104,.3)}
+.cz-flash.bad{box-shadow:inset 0 0 0 calc(var(--bs) * .008) #ef4d3c,0 0 calc(var(--bs) * .04) #ef4d3c;background:rgba(239,77,60,.32)}
+.cz-flash.show{box-shadow:inset 0 0 0 calc(var(--bs) * .008) #4aa3ff,0 0 calc(var(--bs) * .04) #4aa3ff;background:rgba(74,163,255,.28);animation-duration:1.6s}
+@keyframes czflash{0%{opacity:0;transform:scale(.8)}15%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.cz-board.shake{animation:czshake .4s}
+@keyframes czshake{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.cz-panel{position:absolute;inset:calc(var(--bs) * .028);z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--bs) * .022);background:rgba(28,18,9,.82);backdrop-filter:blur(2px);color:#f3e6c4;text-align:center}
+.cz-panel[hidden]{display:none}
+.cz-title{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:calc(var(--bs) * .085);line-height:1;color:#f6e7bf;text-shadow:0 2px 0 #2c1a0e}
+.cz-sub{color:#cdbf9f;margin-top:-6px}
+.cz-choice{width:78%;display:grid;gap:2px;padding:calc(var(--bs) * .025) calc(var(--bs) * .03);border-radius:10px;border:2px solid #c9a86a;background:linear-gradient(#f4e6c4,#e2cc98);color:#2c1a0e;cursor:pointer;text-align:left;font:inherit;box-shadow:0 4px 0 #8a6a3a,0 8px 18px rgba(0,0,0,.4);transition:transform .12s}
+.cz-choice:hover{transform:translateY(-2px)}
+.cz-choice b{font-family:"Cormorant Garamond",Georgia,serif;font-size:calc(var(--bs) * .05);line-height:1.1}
+.cz-choice span{font-size:calc(var(--bs) * .026);line-height:1.3;color:#5a3f22}
+.cz-choice i{font-style:normal;font-weight:700;font-size:calc(var(--bs) * .025);color:#8a5a1a}
+.cz-res{list-style:none;padding:0;margin:0;display:grid;gap:6px;min-width:55%}
+.cz-res li{display:flex;justify-content:space-between;gap:18px;border-bottom:1px solid rgba(201,168,106,.35);padding:4px 2px;font-size:calc(var(--bs) * .032)}
+.cz-res b{font-family:"Cormorant Garamond",Georgia,serif;font-size:calc(var(--bs) * .042)}
+.cz-new{color:#ffd35a;font-weight:700;margin-left:6px}
+.cz-btns{display:flex;gap:12px}
+.cz-promo{position:absolute;z-index:9;width:12.5%;display:grid;margin:calc(var(--bs) * .028);background:#f4e6c4;border:2px solid #c9a86a;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.cz-promo[hidden]{display:none}
+.cz-promo button{aspect-ratio:1;border:0;background:center/90% no-repeat;cursor:pointer}
+.cz-promo button:hover{background-color:#e6d27a}
+.cz-foot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:10px;min-height:32px;color:#e9dcc0}
+.cz-strikes{display:flex;gap:6px}
+.cz-x{font-weight:900;font-size:1.25rem;color:rgba(233,220,192,.25)}
+.cz-x.on{color:#ef4d3c;text-shadow:0 0 8px rgba(239,77,60,.6)}
+.cz-msg{text-align:center;font-size:1.05rem}
+.cz-good{color:#8fe08f}.cz-bad{color:#ff8a7a}
+.cz-rating{text-align:right;color:#cdbf9f;font-size:.95rem}.cz-wrap{width:calc(var(--bs) * 1.056)}
+.cz-frame{width:calc(var(--bs) * 1.056);box-sizing:border-box}
+
+.game.pic.cz{min-height:400px;background:linear-gradient(to top,rgba(20,12,5,.97) 0%,rgba(20,12,5,.72) 30%,rgba(20,12,5,0) 55%),url("chess-card.png") center top/cover no-repeat}
