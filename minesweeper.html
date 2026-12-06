@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minesweeper: free classic mine-clearing puzzle | Pocket Arcade</title>
+<meta name="description" content="Clear the field without setting off a mine. Free Minesweeper in your browser with Beginner, Intermediate and Expert boards. No download needed.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1>Minesweeper</h1>
+    <div class="stats"><span>Best <strong id="msbest">–</strong></span></div>
+  </div>
+
+  <section class="stage">
+    <div class="row ms-levels" id="mslevels">
+      <button class="btn" data-lv="beginner">Beginner</button>
+      <button class="btn" data-lv="intermediate">Intermediate</button>
+      <button class="btn" data-lv="expert">Expert</button>
+    </div>
+    <div class="ms-wrap">
+      <div class="ms-frame" id="msframe">
+        <div class="ms-top">
+          <div class="ms-lcd" id="msmines" title="Mines left"></div>
+          <button class="ms-face" id="msface" title="New game (N)" aria-label="New game"></button>
+          <div class="ms-lcd" id="mstime" title="Time"></div>
+        </div>
+        <div class="ms-board" id="msboard"></div>
+      </div>
+      <div class="sk-ov ms-win" id="mswin" hidden></div>
+    </div>
+    <p class="ms-status" id="msstatus"></p>
+    <p class="hint">Left-click to dig. Right-click to plant a flag on a mine. Numbers tell you how many mines touch that square.<br>Click a number once all its flags are placed to clear around it. Space = flag or clear under the mouse. N = new game.</p>
+  </section>
+</main>
+<script src="js/minesweeper.js"></script>
+</body>
+</html>
