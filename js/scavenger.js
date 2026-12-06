@@ -22,22 +22,38 @@ const FONT = {
 };
 // pixel pictures: one letter per pixel, "." is see-through
 const ART = {
-  ship: { pal:{w:'#ffffff', c:'#3ee0ff', C:'#1478c8', y:'#ffe14a', b:'#4a66ff', B:'#2a36b0', r:'#ff4030'}, rows:[
-    '......w......',
-    '.....wcw.....',
-    '.....ccc.....',
-    '....cCyCc....',
-    '....cCyCc....',
-    '...bcCCCcb...',
-    '..bBcCCCcBb..',
-    '.bBBccCccBBb.',
-    'bBB.ccCcc.BBb',
-    'bB..c.c.c..Bb',
-    'b...r.r.r...b']},
-  flame: { pal:{o:'#ffb020', y:'#fff27a'}, rows:[
-    '....o.y.o....',
-    '......o......']},
-  edger: { pal:{g:'#3cff5a', G:'#1c9c34', r:'#ff3030', k:'#08300f'}, rows:[
+  // wedge-shaped warship seen from above, nose up: lit left side, shaded right side, panel lines,
+  // a raised bridge tower at the back and a row of blue engines. Built row by row below.
+  ship: (function(){
+    const W = 13, rows = [];
+    for (let r = 0; r < 13; r++){
+      const h = Math.min(6, Math.floor((r + 1) / 2));
+      let s = '';
+      for (let c = 0; c < W; c++){
+        const d = c - 6;
+        let ch = '.';
+        if (Math.abs(d) <= h){
+          if (d === -h && h > 0) ch = 'w';
+          else if (d === h && h > 0) ch = 'e';
+          else if (d === 0) ch = r < 9 ? 'r' : 'g';
+          else if (r % 4 === 2 && Math.abs(d) >= 2) ch = d < 0 ? 'p' : 'q';
+          else ch = d < 0 ? 'g' : 's';
+          if (h === 0) ch = 'w';
+        }
+        // bridge tower near the back
+        if (r === 8 && Math.abs(d) <= 1) ch = 't';
+        if (r === 9 && Math.abs(d) <= 1) ch = d < 0 ? 't' : d === 0 ? 'T' : 'u';
+        if (r === 10 && Math.abs(d) <= 1) ch = 'u';
+        if (r === 12 && Math.abs(d) < h) ch = 'q';
+        s += ch;
+      }
+      rows.push(s);
+    }
+    rows.push('...b.b.b.b...');   // engines
+    return { pal:{w:'#ffffff', g:'#c3c9d2', s:'#8c94a0', e:'#5d6470', r:'#eef1f5', p:'#a3abb6', q:'#6f7783',
+      t:'#e6e9ee', T:'#ffffff', u:'#545b66', b:'#7fd8ff'}, rows };
+  })(),
+  flame: { pal:{}, rows:[] },  edger: { pal:{g:'#3cff5a', G:'#1c9c34', r:'#ff3030', k:'#08300f'}, rows:[
     '.g........g.',
     '.gg......gg.',
     'ggGGGGGGGGgg',
@@ -133,10 +149,10 @@ function mk(rows, pal){
 // four facings: 0 up, 1 right, 2 down, 3 left
 function four(a){ const out = []; let r = a.rows; for (let k = 0; k < 4; k++){ out.push(mk(r, a.pal)); r = rotR(r); } return out; }
 const DIRS = [{x:0,y:-1}, {x:1,y:0}, {x:0,y:1}, {x:-1,y:0}];
-const shipRows = ART.ship.rows.concat(ART.flame.rows), shipPal = Object.assign({}, ART.ship.pal, ART.flame.pal);
+const shipRows = ART.ship.rows, shipPal = ART.ship.pal;
 const IMG = {
   ship: four({rows: shipRows, pal: shipPal}),
-  shipNoFlame: four({rows: ART.ship.rows.concat(['.............', '.............']), pal: ART.ship.pal}),
+  shipNoFlame: four({rows: ART.ship.rows, pal: Object.assign({}, ART.ship.pal, {b:'#2f6f9a'})}),
   edger: (() => { const f = four(ART.edger); return [f[2], f[3], f[0], f[1]]; })(),   // index = which way it fires
   roam: [mk(ART.roam1.rows, ART.roam1.pal), mk(ART.roam2.rows, ART.roam2.pal)],
   coin: mk(ART.coin.rows, ART.coin.pal), diamond: mk(ART.diamond.rows, ART.diamond.pal),
@@ -210,7 +226,7 @@ const sfx = {
 function setMute(m){ muted = m; put('ssMute', m); $('sssound').textContent = 'Sound: ' + (m ? 'off' : 'on'); if (master) master.gain.value = m ? 0 : .3; }
 
 /* ---------- levels ---------- */
-const NL = 20;
+const NL = 33;
 function rng(seed){ let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 const START = {x: 8, y: 6};
 // walls are mirrored left-right and top-bottom, so every level looks neat; checked so every square can be reached
@@ -263,21 +279,30 @@ function makeMap(n){
   }
   return Array.from({length: ROWS}, () => new Array(COLS).fill(0));
 }
+// difficulty climbs gently for levels 1-13, then steeply: levels 14-33 are meant to be very, very hard
 function levelCfg(n){
+  const f = n < 13 ? n / 13 * .4 : .4 + (n - 13) / 19 * .6;      // 0 at level 1, 1 at level 33
+  const L = (a, b) => a + (b - a) * f;
   return {
-    quota: 10 + Math.floor(n * .9),
+    quota: Math.round(L(10, 30)),
     time: 75,
-    edgers: n === 0 ? 2 : n === 1 ? 3 : n < 10 ? 4 : n < 15 ? 6 : 8,
-    roamers: n < 2 ? 0 : n < 5 ? 1 : n < 10 ? 2 : n < 15 ? 3 : 4,
-    edgeSpeed: 2 + n * .12,
-    fireGap: Math.max(.9, 2.6 - n * .085),
-    bulletSpeed: 5 + n * .22,
-    damage: 12 + Math.floor(n * .5),
-    itemLife: Math.max(5, 8 - n * .15),
-    roamSpeed: 2.6 + n * .07
+    edgers: n === 0 ? 2 : Math.min(8, 3 + Math.round(f * 5)),
+    roamers: n < 2 ? 0 : Math.min(6, 1 + Math.round(f * 5.5)),
+    edgeSpeed: L(2, 6.5),
+    fireGap: L(2.6, .8),
+    bulletSpeed: L(5, 12),
+    damage: Math.round(L(12, 32)),
+    itemLife: L(8, 3.6),
+    roamSpeed: L(2.6, 4.8),
+    roamHP: n < 14 ? 2 : n < 24 ? 3 : 4,
+    edgeHP: n < 19 ? 3 : 4,
+    edgeBack: L(6, 3.5),
+    heartGain: Math.round(L(30, 18)),
+    heartGap: L(11, 20),
+    maxItems: n < 13 ? 4 : 5,
+    itemGap: L(1.3, .9)
   };
 }
-
 /* ---------- game state ---------- */
 let mode = 'title', modeT = 0, frame = 0, paused = false;
 let lvl = 0, reached = Math.min(NL - 1, get('ssReached', 0)), pick = reached;
@@ -293,16 +318,15 @@ const px = x => OX + x * TS + TS / 2, py = y => OY + y * TS + TS / 2;   // squar
 function buildCache(){
   wallCache = document.createElement('canvas'); wallCache.width = W; wallCache.height = H;
   const c = wallCache.getContext('2d');
-  // blue grid floor
+  // pitch black, with a very faint green grid
   c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
-  c.fillStyle = '#05082a'; c.fillRect(OX, OY, COLS * TS, ROWS * TS);
-  c.fillStyle = '#2438ff';
+  c.fillStyle = 'rgba(40,255,100,.075)';
   for (let x = 0; x <= COLS; x++) c.fillRect(OX + x * TS, OY, 1, ROWS * TS + 1);
   for (let y = 0; y <= ROWS; y++) c.fillRect(OX, OY + y * TS, COLS * TS + 1, 1);
-  c.fillStyle = '#5a6cff';
+  c.fillStyle = 'rgba(60,255,120,.16)';
   for (let x = 0; x <= COLS; x++) for (let y = 0; y <= ROWS; y++) c.fillRect(OX + x * TS, OY + y * TS, 1, 1);
   // edge rails for the alien ships
-  c.fillStyle = '#1a1f3a';
+  c.fillStyle = '#0b1a10';
   c.fillRect(OX, OY - 9, COLS * TS, 2); c.fillRect(OX, OY + ROWS * TS + 7, COLS * TS, 2);
   c.fillRect(OX - 9, OY, 2, ROWS * TS); c.fillRect(OX + COLS * TS + 7, OY, 2, ROWS * TS);
   // grey bevelled blocks
@@ -327,7 +351,7 @@ function startLevel(n){
   const sides = [2, 0, 1, 3, 2, 0, 1, 3];   // fire direction: 2 down (top rail), 0 up (bottom), 1 right (left rail), 3 left (right rail)
   edgers = sides.slice(0, cfg.edgers).map((f, k) => {
     const horiz = f === 0 || f === 2, len = horiz ? COLS : ROWS;
-    return {fire: f, pos: k < 4 ? (len - 1) / 2 + (k % 2 ? 3 : -3) : (k % 2 ? 1 : len - 2), cd: 1.5 + Math.random() * 2 + k * .3, hp: 3, dead: 0, flash: 0};
+    return {fire: f, pos: k < 4 ? (len - 1) / 2 + (k % 2 ? 3 : -3) : (k % 2 ? 1 : len - 2), cd: 1.5 + Math.random() * 2 + k * .3, hp: cfg.edgeHP, dead: 0, flash: 0};
   });
   for (let k = 0; k < cfg.roamers; k++) roamers.push(newRoamer(2 + k * 1.5));
   hideButtons();
@@ -342,7 +366,7 @@ function placeRoamer(r){
   // warp in on a free square far from the player
   for (let k = 0; k < 60; k++){
     const x = Math.random() * COLS | 0, y = Math.random() * ROWS | 0;
-    if (open(x, y) && Math.abs(x - ship.x) + Math.abs(y - ship.y) > 7){ r.x = x; r.y = y; r.dir = null; r.alive = true; r.hp = 2; r.cd = 1.5; burst(px(x), py(y), '#ff4fd8', 14); return; }
+    if (open(x, y) && Math.abs(x - ship.x) + Math.abs(y - ship.y) > 7){ r.x = x; r.y = y; r.dir = null; r.alive = true; r.hp = cfg.roamHP; r.cd = 1.5; burst(px(x), py(y), '#ff4fd8', 14); return; }
   }
 }
 
@@ -524,7 +548,7 @@ function play(){
         const p = edgerXY(e);
         if (Math.abs(p.x - b.x) < 7 && Math.abs(p.y - b.y) < 7){
           e.hp--; e.flash = .12; gone = true;
-          if (e.hp <= 0){ e.dead = 6; burst(p.x, p.y, '#3cff5a', 24); burst(p.x, p.y, '#ffffff', 8); sfx.boom(); score += 200; popup('200', p.x - 8, p.y - 4, '#8dff9c'); shake = 5; }
+          if (e.hp <= 0){ e.dead = cfg.edgeBack; burst(p.x, p.y, '#3cff5a', 24); burst(p.x, p.y, '#ffffff', 8); sfx.boom(); score += 200; popup('200', p.x - 8, p.y - 4, '#8dff9c'); shake = 5; }
           else sfx.pop();
           break;
         }
@@ -536,7 +560,7 @@ function play(){
 
   // edge ships slide toward you and fire straight in
   for (const e of edgers){
-    if (e.dead > 0){ e.dead -= DT; if (e.dead <= 0){ e.hp = 3; e.cd = 1.5; } continue; }
+    if (e.dead > 0){ e.dead -= DT; if (e.dead <= 0){ e.hp = cfg.edgeHP; e.cd = 1.5; } continue; }
     if (e.flash > 0) e.flash -= DT;
     const horiz = e.fire === 0 || e.fire === 2, target = horiz ? ship.x : ship.y;
     const diff = target - e.pos, mv = cfg.edgeSpeed * DT;
@@ -590,7 +614,7 @@ function play(){
 
   // treasure appears and vanishes
   itemT -= DT;
-  if (itemT <= 0){ if (items.length < 4) spawnItem(); itemT = 1.3 + Math.random() * .8; }
+  if (itemT <= 0){ if (items.length < cfg.maxItems) spawnItem(); itemT = cfg.itemGap + Math.random() * .8; }
   for (let k = items.length - 1; k >= 0; k--){
     const it = items[k]; it.age += DT;
     if (it.age >= it.life){ items.splice(k, 1); burst(px(it.x), py(it.y), '#8890a8', 5); sfx.gone(); continue; }
@@ -602,13 +626,13 @@ function play(){
     }
   }
   heartT -= DT;
-  if (heartT <= 0){ if (!hearts.length) spawnHeart(); heartT = 11 + Math.random() * 6; }
+  if (heartT <= 0){ if (!hearts.length) spawnHeart(); heartT = cfg.heartGap + Math.random() * 6; }
   for (let k = hearts.length - 1; k >= 0; k--){
     const h = hearts[k]; h.age += DT;
     if (h.age >= h.life){ hearts.splice(k, 1); continue; }
     if (Math.abs(px(h.x) - sx) < 10 && Math.abs(py(h.y) - sy) < 10){
-      hearts.splice(k, 1); const gain = Math.min(30, 100 - ship.hp); ship.hp += gain;
-      burst(px(h.x), py(h.y), '#ff4870', 18); popup('+' + 30, px(h.x) - 8, py(h.y) - 10, '#ff8aa8'); sfx.heart();
+      hearts.splice(k, 1); const gain = Math.min(cfg.heartGain, 100 - ship.hp); ship.hp += gain;
+      burst(px(h.x), py(h.y), '#ff4870', 18); popup('+' + cfg.heartGain, px(h.x) - 8, py(h.y) - 10, '#ff8aa8'); sfx.heart();
     }
   }
   if (score > hi){ hi = score; $('sshigh').textContent = hi; }
