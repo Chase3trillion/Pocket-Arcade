@@ -633,3 +633,43 @@ body:has(.gi-layout){overflow-x:hidden}
 .td-btns[hidden]{display:none}
 .td-btns .btn{font-size:1.2rem;padding:6px 24px}
 .game.pic.trd{min-height:400px;background:linear-gradient(to top,rgba(40,22,8,.97) 0%,rgba(40,22,8,.72) 30%,rgba(40,22,8,0) 55%),url("terd-card.png") center top/cover no-repeat;image-rendering:auto}
+
+/* Drop Four */
+.df-col{display:flex;flex-direction:column;align-items:center;gap:12px}
+.df-opts{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.df-seg{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.df-seg .btn{font-size:.92rem;padding:3px 14px;cursor:pointer}
+.df-seg .btn.on{background:var(--yellow);color:#0f2a3a;border-color:var(--yellow)}
+.df-score{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}
+.df-chip{display:flex;align-items:center;gap:10px;padding:5px 14px;border:3px solid var(--line);border-radius:99px;background:var(--panel);transition:border-color .2s,box-shadow .2s,transform .2s}
+.df-chip b{font-size:1rem}
+.df-chip strong{font-size:1.35rem;min-width:1.2em;text-align:center}
+.df-dot{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset -3px -4px 0 rgba(0,0,0,.25),inset 2px 2px 0 rgba(255,255,255,.35)}
+.df-chip.p1 .df-dot{background:radial-gradient(circle at 35% 30%,#ffb1ad,#f4505f 55%,#9c1630)}
+.df-chip.p2 .df-dot{background:radial-gradient(circle at 35% 30%,#b4fff0,#1fc2ad 55%,#0b6e64)}
+.df-chip.p1.turn{border-color:#ff7b86;box-shadow:0 0 0 3px rgba(255,123,134,.25),0 0 18px rgba(255,123,134,.45);transform:translateY(-2px)}
+.df-chip.p2.turn{border-color:#5eead4;box-shadow:0 0 0 3px rgba(94,234,212,.25),0 0 18px rgba(94,234,212,.45);transform:translateY(-2px)}
+.df-draws{color:var(--mute)}
+.df-draws strong{color:var(--ink);font-size:1.1rem}
+.df-frame{position:relative;line-height:0}
+.df-frame canvas{display:block;cursor:pointer;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
+.df-msg{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-42%);width:min(86%,380px);line-height:1.4;text-align:center;background:var(--panel);border:3px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--yellow),0 20px 50px rgba(0,0,0,.5);padding:18px 20px 20px;animation:skpop .3s cubic-bezier(.2,1.6,.4,1)}
+.df-msg[hidden]{display:none}
+.df-msg h2{margin:0 0 6px;font-size:1.8rem}
+.df-msg h2.p1{color:#ff8a94}
+.df-msg h2.p2{color:#5eead4}
+.df-msg p{margin:0 0 14px;color:var(--mute)}
+.df-msg .btn{font-size:1.1rem;padding:5px 22px;cursor:pointer}
+.df-status{margin:0;font-weight:700;font-size:1.1rem;min-height:1.5em}
+.df-status.p1{color:#ff8a94}
+.df-status.p2{color:#5eead4}
+.df-ctrl{display:flex;gap:12px}
+.df-ctrl .btn{cursor:pointer}
+.df-ctrl .btn:disabled{opacity:.4;cursor:default}
+.game.pic.dfr{min-height:400px;background:linear-gradient(to top,rgba(8,18,26,.97) 0%,rgba(8,18,26,.72) 30%,rgba(8,18,26,0) 55%),url("dropfour-card.png") center top/cover no-repeat;image-rendering:auto}
+.df-ctrl{align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.df-ctrl .df-status{min-width:260px;max-width:360px;text-align:center;line-height:1.3}
+.df-status.done{font-weight:600;font-size:1rem}
+.df-status.done b{display:block;font-size:1.45rem}
+.df-ctrl .btn.pulse{animation:dfpulse 1.1s ease-in-out infinite}
+@keyframes dfpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,210,63,.55)}50%{box-shadow:0 0 0 8px rgba(255,210,63,0)}}

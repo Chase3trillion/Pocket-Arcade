@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drop Four: free four-in-a-row game vs a friend or the computer | Pocket Arcade</title>
+<meta name="description" content="Drop your discs and line up four in a row before your opponent does. Play a friend on the same computer, or take on the computer at four difficulty levels. Free in your browser.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1>Drop Four</h1>
+    <div class="stats"><button class="btn mr-sound" id="dfsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="dflayout">
+      <aside class="gi-side" id="dfside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Take turns dropping a disc into one of the <b>7 columns</b>. It falls to the lowest empty space.</li>
+            <li>Get <b>four of your discs in a row</b> to win: across, up and down, or diagonally.</li>
+            <li>If the board fills up and nobody has four in a row, it's a <b>draw</b>.</li>
+            <li><b>Vs Computer:</b> you are <b>Coral</b>. Pick Easy, Medium, Hard or Expert. Who goes first switches every game.</li>
+            <li><b>2 Players:</b> Coral and Mint take turns on the same computer.</li>
+            <li>Click a column to drop, or use <b>← →</b> and <b>Space</b>, or the number keys <b>1</b> to <b>7</b>.</li>
+            <li><b>Undo</b> (or <b>U</b>) takes back the last move. Against the computer it takes back your move and its reply. <b>N</b> starts a new game, <b>M</b> turns the sound on or off.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li><b>Grab the middle.</b> The centre column is part of more possible fours than any other, so take it early.</li>
+            <li>Before every move, <b>check your opponent's threats</b>. Three in a row with an open space next to it must be blocked.</li>
+            <li><b>Look one space up.</b> If your disc would let your opponent drop into a winning spot right above it, play somewhere else.</li>
+            <li>Set up <b>two threats at once</b>. Your opponent can only block one of them.</li>
+            <li>A threat that can't be filled yet (because the space under it is empty) is powerful: it forces your opponent to avoid that column for the rest of the game.</li>
+            <li>Late in the game, the player who went first usually wants threats on the <b>1st, 3rd and 5th rows</b> from the bottom, and the second player on the <b>2nd, 4th and 6th</b>.</li>
+            <li>Expert is very hard to beat. Start on Medium and work your way up.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="df-col">
+          <div class="df-opts">
+            <div class="df-seg" id="dfmodes"><button class="btn" data-mode="cpu">Vs Computer</button><button class="btn" data-mode="pvp">2 Players</button></div>
+            <div class="df-seg" id="dflevels"><button class="btn" data-lv="0">Easy</button><button class="btn" data-lv="1">Medium</button><button class="btn" data-lv="2">Hard</button><button class="btn" data-lv="3">Expert</button></div>
+          </div>
+          <div class="df-score">
+            <div class="df-chip p1" id="dfc1"><span class="df-dot"></span><b id="dfn1">You</b><strong id="dfs1">0</strong></div>
+            <div class="df-draws">Draws <strong id="dfd">0</strong></div>
+            <div class="df-chip p2" id="dfc2"><strong id="dfs2">0</strong><b id="dfn2">Computer</b><span class="df-dot"></span></div>
+          </div>
+          <div class="df-frame">
+            <canvas id="dfgame" width="604" height="618" aria-label="Drop Four board"></canvas>
+          </div>
+          <div class="df-ctrl"><button class="btn" id="dfundo">Undo</button><p class="df-status" id="dfstatus" aria-live="polite"></p><button class="btn go" id="dfnew">New game</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/dropfour.js"></script>
+</body>
+</html>
