@@ -589,3 +589,31 @@ body:has(.ms-layout){overflow-x:hidden}
 .ms-layout.stack .ms-col{grid-column:1;grid-row:1}
 .ms-layout.stack .gi-side{grid-column:1;grid-row:2;justify-self:center}
 .ms-layout{margin-left:0;flex:none}
+
+/* ---- shared centred game layout: game in the middle of the screen, info boxes in the left margin
+   (add class "stack" from JS when there isn't room, then they go underneath) ---- */
+body:has(.gi-layout){overflow-x:hidden}
+.gi-layout{display:grid;grid-template-columns:1fr auto 1fr;gap:28px;align-items:start;width:100vw;flex:none}
+.gi-layout>.gi-side{grid-column:1;grid-row:1;justify-self:end}
+.gi-layout>.gi-main{grid-column:2;grid-row:1}
+.gi-layout.stack{grid-template-columns:1fr}
+.gi-layout.stack>.gi-main{grid-column:1;grid-row:1;justify-self:center}
+.gi-layout.stack>.gi-side{grid-column:1;grid-row:2;justify-self:center;display:grid;grid-template-columns:1fr 1fr;align-items:start;max-width:calc(100vw - 32px)}
+
+/* Space Marauders: an old arcade monitor */
+.mr-sound{font-size:.9rem;padding:2px 12px;border-width:2px}
+.mr-cab{--px:3px;padding:20px;border-radius:26px;background:linear-gradient(160deg,#2a2d33,#111317 60%,#1b1d22);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -3px 0 rgba(0,0,0,.6),0 18px 40px rgba(0,0,0,.55)}
+.mr-crt{position:relative;line-height:0;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 0 0 3px #050506,0 0 0 5px #34373e}
+.mr-crt canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+#mrglow{position:absolute;inset:0;pointer-events:auto;mix-blend-mode:screen;opacity:.75;filter:blur(calc(var(--px)*1.3)) saturate(1.4)}
+/* scanlines, a soft curved-glass vignette and a faint reflection */
+.mr-crt::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) calc(var(--px)*.55),rgba(0,0,0,.32) calc(var(--px)*.55),rgba(0,0,0,.32) var(--px))}
+.mr-crt::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:18px;
+  background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 58%,rgba(0,0,0,.55) 100%),linear-gradient(155deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,0) 30%);
+  box-shadow:inset 0 0 calc(var(--px)*14) rgba(0,0,0,.8);animation:mrflick 6s steps(1) infinite}
+@keyframes mrflick{0%,100%{opacity:1}47%{opacity:.93}48%{opacity:1}}
+.mr-again{position:absolute;z-index:5;left:50%;top:56%;transform:translateX(-50%);line-height:1.4;font-size:1.2rem;padding:6px 22px;animation:skpop .28s cubic-bezier(.2,1.6,.4,1)}
+.mr-again[hidden]{display:none}
+.game.pic.mar{min-height:400px;background:linear-gradient(to top,rgba(4,6,10,.97) 0%,rgba(4,6,10,.72) 30%,rgba(4,6,10,0) 55%),url("marauders-card.svg") center top/cover no-repeat;image-rendering:auto}
+.mr-again{left:0;right:0;margin:0 auto;width:max-content;transform:none}

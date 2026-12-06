@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Space Marauders: a free retro arcade shoot-'em-up | Pocket Arcade</title>
+<meta name="description" content="Defend the ground from waves of marching space marauders in this free retro arcade shooter. Play in your browser, no download needed.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1>Space Marauders</h1>
+    <div class="stats"><span>High score <strong id="mrhigh">0</strong></span><button class="btn mr-sound" id="mrsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="mrlayout">
+      <aside class="gi-side" id="mrside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Rows of <b>marauders</b> march from side to side. Each time they reach the edge, they drop one step closer to the ground. Stop them before they land!</li>
+            <li><b>← →</b> (or <b>A D</b>) move your cannon. <b>Space</b> (or <b>↑</b>) fires.</li>
+            <li>You can only have <b>one shot</b> in the air at a time, so make it count.</li>
+            <li>Hide under the <b>shields</b>. Every shot that hits them, yours or theirs, chips a piece away.</li>
+            <li><b>Points:</b> bottom rows 10, middle rows 20, top row 30. The red <b>mothership</b> that flies across the top is worth a mystery 50 to 300.</li>
+            <li>You start with <b>3 cannons</b> and get an extra one at <b>1,500 points</b>.</li>
+            <li>If the marauders reach the ground, it's game over, no matter how many cannons you have left.</li>
+            <li>Clear a wave and the next one starts a little lower and shoots more often.</li>
+            <li><b>P</b> pauses. <b>M</b> turns the sound on or off.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li><b>Clear the side columns first.</b> A narrower formation has to march further before it drops, which buys you time.</li>
+            <li>The fewer marauders are left, the <b>faster</b> they march. The last one zips along, so lead your shot a little.</li>
+            <li><b>Duck and shoot:</b> slide out from under a shield, fire, and slide back.</li>
+            <li>Your shot can <b>knock enemy bullets</b> out of the air if you hit them head-on.</li>
+            <li>The marauders like to aim at you. <b>Keep moving</b> and don't sit in one place for long.</li>
+            <li>Don't shoot holes straight up through your own shields too early. Save them for the end of the wave.</li>
+            <li><b>Mothership secret:</b> its points depend on how many shots you've fired. Hit it with your <b>23rd shot</b>, and then every 15th shot after that, for 300 points.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="mr-cab" id="mrcab">
+          <div class="mr-crt">
+            <canvas id="mrgame" width="224" height="256" aria-label="Space Marauders game screen"></canvas>
+            <canvas id="mrglow" width="224" height="256" aria-hidden="true"></canvas>
+            <button class="btn go mr-again" id="mragain" hidden>Play again</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/marauders.js"></script>
+</body>
+</html>
