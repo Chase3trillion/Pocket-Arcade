@@ -31,8 +31,26 @@ function hiss(dur, f0, f1, vol, q){
   const f = a.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = q || 1; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
   const g = a.createGain(); env(g, t, vol, dur, .03); n.connect(f); f.connect(g); g.connect(a.destination); n.start(t); n.stop(t + dur + .05);
 }
+// a short, soft "pfft": low buzzy tone with a gentle flutter, muffled, quiet
+function toot(){
+  const a = ac(); if (!a || muted) return; const t = a.currentTime, dur = .09 + Math.random() * .05;
+  const pitch = 95 + Math.random() * 35;
+  const o = a.createOscillator(); o.type = 'sawtooth';
+  o.frequency.setValueAtTime(pitch, t); o.frequency.exponentialRampToValueAtTime(pitch * .75, t + dur);
+  const lfo = a.createOscillator(); lfo.frequency.value = 30 + Math.random() * 12;
+  const lg = a.createGain(); lg.gain.value = pitch * .18; lfo.connect(lg); lg.connect(o.frequency);
+  const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420; f.Q.value = 1.2;
+  const g = a.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.11, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(f); f.connect(g); g.connect(a.destination);
+  const n = a.createBufferSource(); n.buffer = noise();
+  const nf = a.createBiquadFilter(); nf.type = 'lowpass'; nf.frequency.value = 600;
+  const ng = a.createGain(); ng.gain.setValueAtTime(.03, t); ng.gain.exponentialRampToValueAtTime(.0001, t + dur * .8);
+  n.connect(nf); nf.connect(ng); ng.connect(a.destination);
+  o.start(t); lfo.start(t); n.start(t, Math.random() * .5);
+  o.stop(t + dur + .03); lfo.stop(t + dur + .03); n.stop(t + dur + .03);
+}
 const sfx = {
-  flap(){ hiss(.14, 700, 2400, .09, .9); },
+  flap(){ toot(); },
   point(){ tone('sine', 420, 1300, .09, .22); tone('sine', 900, 1700, .07, .12, .06); },
   splat(){ hiss(.32, 1400, 160, .5, .8); tone('sine', 150, 40, .3, .5); },
   plop(){ tone('sine', 700, 140, .14, .35); hiss(.12, 900, 300, .2, 2); },
