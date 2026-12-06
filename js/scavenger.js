@@ -22,30 +22,33 @@ const FONT = {
 };
 // pixel pictures: one letter per pixel, "." is see-through
 const ART = {
-  // round light-grey freighter seen from above, nose up: a saucer hull with two front prongs,
-  // a cockpit tube on the right, a dish on the left and a blue engine strip along the back
+  // light-grey freighter seen from above, nose up: round at the back, angling in to a V toward the
+  // front prongs, with a cockpit tube on the right, a dish on the left and a blue engine strip at the back
   ship: (function(){
-    const N = 15, rows = [];
+    const N = 15, inShape = (c, r) => {
+      if (c < 0 || r < 0 || c >= N || r >= N) return false;
+      const dx = c - 7, dy = r - 8.5, d2 = dx * dx + dy * dy;
+      const half = r >= 8 ? 6.4 : 1.6 + (r + 1) * .6;              // the front half narrows toward the nose
+      const hull = d2 <= 6.4 * 6.4 && Math.abs(dx) <= half;
+      const prong = r <= 4 && ((c >= 5 && c <= 6) || (c >= 8 && c <= 9)) && !(r === 0 && (c === 5 || c === 9));
+      const cock = (c >= 11 && c <= 12 && r >= 5 && r <= 7);
+      return (hull || prong || cock) && !(c === 7 && r <= 2);
+    };
+    const rows = [];
     for (let r = 0; r < N; r++){
       let s = '';
       for (let c = 0; c < N; c++){
+        if (!inShape(c, r)){ s += '.'; continue; }
         const dx = c - 7, dy = r - 8.5, d2 = dx * dx + dy * dy;
-        const disc = d2 <= 6.4 * 6.4;
-        const prong = r <= 4 && ((c >= 4 && c <= 6) || (c >= 8 && c <= 10)) && !(r === 0 && (c === 4 || c === 10));
-        const cock = (c >= 12 && c <= 13 && r >= 3 && r <= 5) || (c === 11 && r >= 4 && r <= 5);
-        let ch = '.';
-        if (disc || prong || cock){
-          ch = 'g';
-          if (disc && d2 > 5.3 * 5.3) ch = dx < -1 ? 'w' : dx > 1 ? 'e' : 'g';
-          if (disc && (r === 8 || c === 7) && d2 > 2.6 * 2.6 && d2 <= 5.3 * 5.3) ch = 'q';
-          if (d2 <= 2.4 * 2.4) ch = 'h';
-          if (d2 <= 1) ch = 'H';
-          if ((c - 4) * (c - 4) + (r - 11) * (r - 11) <= 1.3) ch = 'd';
-          if (prong && !disc) ch = (c === 4 || c === 8) ? 'w' : (c === 6 || c === 10) ? 'e' : 'g';
-          if (cock && !disc) ch = (c === 13 && r === 3) ? 'k' : (c === 13 ? 'e' : 'g');
-          if (disc && dy > 4 && d2 > 4.8 * 4.8 && Math.abs(dx) <= 4) ch = 'b';
-        }
-        if (c === 7 && r <= 2) ch = '.';
+        const edge = !inShape(c - 1, r) || !inShape(c + 1, r) || !inShape(c, r - 1) || !inShape(c, r + 1);
+        let ch = 'g';
+        if ((r === 8 || c === 7) && d2 > 2.6 * 2.6) ch = 'q';
+        if (edge) ch = dx < 0 ? 'w' : dx > 0 ? 'e' : 'g';
+        if (d2 <= 2.4 * 2.4) ch = 'h';
+        if (d2 <= 1) ch = 'H';
+        if ((c - 4) * (c - 4) + (r - 11) * (r - 11) <= 1.3) ch = 'd';
+        if (c === 12 && r === 5) ch = 'k';
+        if (dy > 4 && d2 > 4.8 * 4.8 && Math.abs(dx) <= 4) ch = 'b';
         s += ch;
       }
       rows.push(s);
