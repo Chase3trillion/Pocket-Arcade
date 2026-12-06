@@ -80,6 +80,7 @@ function submit(v){
   $('ti').value = '';
   if (!v) return;
   const s = $('tw').children[idx];
+  s.textContent = words[idx];
   tried++; rawChars += v.length + 1;                       // +1 for the space
   if (v === words[idx]){ okWords++; okChars += v.length + 1; s.className = 'ok'; }
   else s.className = 'no';
@@ -113,8 +114,22 @@ $('ti').addEventListener('input', () => {
   const v = $('ti').value;
   if (!started && v.trim()) start();
   if (v.endsWith(' ')) return submit(v.trim());
-  $('tw').children[idx].className = words[idx].startsWith(v) ? 'cur' : 'cur bad';
+  paint(v);
 });
+
+// show each letter of the current word as right (yellow) or wrong (red) while it's being typed
+function paint(v){
+  const s = $('tw').children[idx], w = words[idx];
+  if (!v){ s.textContent = w; return; }
+  const esc = c => c === '<' ? '&lt;' : c === '&' ? '&amp;' : c;
+  let h = '';
+  for (let i = 0; i < Math.max(w.length, v.length); i++){
+    if (i >= v.length) h += esc(w[i]);
+    else if (i >= w.length) h += `<i class="x">${esc(v[i])}</i>`;           // extra letters past the end of the word
+    else h += `<i class="${v[i] === w[i] ? 'y' : 'n'}">${esc(w[i])}</i>`;
+  }
+  s.innerHTML = h;
+}
 $('ti').addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') newTest(); });
 $('trestart').onclick = newTest;

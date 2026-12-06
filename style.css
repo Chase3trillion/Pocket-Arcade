@@ -322,3 +322,10 @@ kbd{display:inline-block;min-width:1.6em;padding:0 6px;border:2px solid #e8c77a;
 .sk-node{font-size:1.7rem;font-weight:800;color:var(--yellow);margin:-4px 0 0;line-height:1.2;text-align:center}
 .sk-node span{color:var(--ink);font-weight:600;font-size:1.1rem;margin-left:.6em}
 .sk-node em{font-style:normal;font-size:1rem;font-weight:700;color:#0f2a3a;background:var(--yellow);border-radius:99px;padding:2px 12px;margin-left:.8em;vertical-align:middle}
+
+/* typing test: finished words in yellow, current word coloured letter by letter */
+.words .ok{color:var(--yellow)}
+.words .cur i{font-style:normal}
+.words .cur i.y{color:var(--yellow)}
+.words .cur i.n{color:#fff;background:var(--coral);border-radius:3px}
+.words .cur i.x{color:var(--coral);text-decoration:underline}
