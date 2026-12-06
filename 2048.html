@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
+<main class="wide">
   <div class="bar">
     <a class="btn" href="index.html">Back to games</a>
     <h1>2048</h1>
@@ -19,6 +19,33 @@
       <button class="btn go" id="gnew">New game</button>
       <button class="btn" id="gundo">Undo</button>
     </div>
+    <div class="g48wrap">
+    <aside class="g48side">
+      <details class="g48box">
+        <summary>How to play</summary>
+        <ul>
+          <li>Press an arrow key (or W A S D) to slide <b>every</b> tile on the board as far as it can go in that direction. On a phone, swipe.</li>
+          <li>When two tiles with the <b>same number</b> bump into each other, they join into one tile worth both added together: 2 + 2 = 4, 4 + 4 = 8, and so on.</li>
+          <li>After every move, a new 2 (or sometimes a 4) appears in an empty square.</li>
+          <li>Each join adds the new tile's number to your score.</li>
+          <li>Make a <b>2048</b> tile to win! You can keep going after that for a higher score.</li>
+          <li>The game ends when the board is full and no tiles can join.</li>
+          <li>Made a mistake? Undo takes back your last move.</li>
+        </ul>
+      </details>
+      <details class="g48box">
+        <summary>Hints</summary>
+        <ul>
+          <li><b>Pick a corner</b> and keep your biggest tile in it all game long.</li>
+          <li>Mostly use just <b>two directions</b> that push toward that corner (for example Down and Left). Use the third only when you're stuck, and avoid the fourth.</li>
+          <li>Keep the row with your big tile <b>full</b>, so it can't slide out of its corner.</li>
+          <li>Line your tiles up in <b>order</b> along that row, like 128, 64, 32, 16, so they can join one after another in a chain.</li>
+          <li>Don't chase every join right away. Think about where the new tile will pop up.</li>
+          <li>Keep <b>empty squares</b> open. A crowded board fills up fast.</li>
+          <li>Small tiles stuck behind big ones are trouble, so deal with them early.</li>
+        </ul>
+      </details>
+    </aside>
     <div class="gboard" id="gboard" aria-label="2048 board">
       <div class="gbg" id="gbg"></div>
       <div class="gtiles" id="gtiles"></div>
@@ -27,6 +54,8 @@
         <p id="gmsg"></p>
         <div class="gtools"><button class="btn go" id="gkeep" hidden>Keep going</button><button class="btn go" id="gagain">New game</button></div>
       </div>
+    </div>
+    <div class="g48spacer" aria-hidden="true"></div>
     </div>
     <p class="hint">Arrow keys or WASD slide every tile. Swipe on a phone. When two tiles with the same number touch, they join into one. Reach 2048 to win!</p>
   </div>

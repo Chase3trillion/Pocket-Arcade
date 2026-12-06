@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 768" preserveAspectRatio="xMidYMin slice">
+<style>
+.win{animation:glow 1.6s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.55}to{opacity:1}}
+text{font-family:"Arial Black","Segoe UI Black",Arial,sans-serif;font-weight:900;text-anchor:middle;dominant-baseline:central}
+</style>
+<defs>
+<radialGradient id="bg" cx="50%" cy="26%" r="80%"><stop offset="0" stop-color="#2a4a62"/><stop offset=".6" stop-color="#11293a"/><stop offset="1" stop-color="#07131c"/></radialGradient>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>
+<filter id="gl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<rect width="480" height="768" fill="url(#bg)"/>
+<g transform="translate(-26,-14) scale(.95)">
+<rect x="96" y="52" width="380" height="380" rx="20" fill="#000" opacity=".5" filter="url(#sh)"/>
+<rect x="90" y="40" width="380" height="380" rx="20" fill="#2b4258" stroke="#0f2a3a" stroke-width="4"/>
+<g fill="#ffffff" fill-opacity=".08">
+<rect x="102" y="52" width="80" height="80" rx="9"/><rect x="194" y="52" width="80" height="80" rx="9"/><rect x="286" y="52" width="80" height="80" rx="9"/><rect x="378" y="52" width="80" height="80" rx="9"/>
+<rect x="102" y="144" width="80" height="80" rx="9"/><rect x="194" y="144" width="80" height="80" rx="9"/><rect x="286" y="144" width="80" height="80" rx="9"/><rect x="378" y="144" width="80" height="80" rx="9"/>
+<rect x="102" y="236" width="80" height="80" rx="9"/><rect x="194" y="236" width="80" height="80" rx="9"/><rect x="286" y="236" width="80" height="80" rx="9"/><rect x="378" y="236" width="80" height="80" rx="9"/>
+<rect x="102" y="328" width="80" height="80" rx="9"/><rect x="194" y="328" width="80" height="80" rx="9"/><rect x="286" y="328" width="80" height="80" rx="9"/><rect x="378" y="328" width="80" height="80" rx="9"/>
+</g>
+<!-- row 1 -->
+<rect x="102" y="52" width="80" height="80" rx="9" fill="#eee4da"/><text x="142" y="94" font-size="40" fill="#5b4f45">2</text>
+<rect x="194" y="52" width="80" height="80" rx="9" fill="#ede0c8"/><text x="234" y="94" font-size="40" fill="#5b4f45">4</text>
+<rect x="286" y="52" width="80" height="80" rx="9" fill="#f2b179"/><text x="326" y="94" font-size="40" fill="#fff">8</text>
+<rect x="378" y="52" width="80" height="80" rx="9" fill="#f59563"/><text x="418" y="94" font-size="36" fill="#fff">16</text>
+<!-- row 2 -->
+<rect x="194" y="144" width="80" height="80" rx="9" fill="#f67c5f"/><text x="234" y="186" font-size="36" fill="#fff">32</text>
+<rect x="286" y="144" width="80" height="80" rx="9" fill="#f65e3b"/><text x="326" y="186" font-size="36" fill="#fff">64</text>
+<rect x="378" y="144" width="80" height="80" rx="9" fill="#edcf72"/><text x="418" y="186" font-size="28" fill="#fff">128</text>
+<!-- row 3 -->
+<rect x="102" y="236" width="80" height="80" rx="9" fill="#ede0c8"/><text x="142" y="278" font-size="40" fill="#5b4f45">4</text>
+<rect x="194" y="236" width="80" height="80" rx="9" fill="#edcc61"/><text x="234" y="278" font-size="28" fill="#fff">256</text>
+<rect x="286" y="236" width="80" height="80" rx="9" fill="#edc850"/><text x="326" y="278" font-size="28" fill="#fff">512</text>
+<rect x="378" y="236" width="80" height="80" rx="9" fill="#edc53f"/><text x="418" y="278" font-size="23" fill="#fff">1024</text>
+<!-- row 4 -->
+<rect x="102" y="328" width="80" height="80" rx="9" fill="#eee4da"/><text x="142" y="370" font-size="40" fill="#5b4f45">2</text>
+<rect class="win" x="270" y="312" width="112" height="112" rx="22" fill="#ffd84a" filter="url(#gl)"/>
+<rect x="286" y="328" width="80" height="80" rx="9" fill="#edc22e"/><text x="326" y="370" font-size="23" fill="#fff">2048</text>
+</g>
+</svg>
