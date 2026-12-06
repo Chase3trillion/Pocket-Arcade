@@ -864,3 +864,4 @@ h1.spd-logo{background:none;color:#ffd23f}
 .sol-dlgbtns{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px 12px}
 .sol-dlgbtns .sol-btn{min-width:84px}
 .game.pic.sol{min-height:400px;background:linear-gradient(to top,rgba(4,40,14,.97) 0%,rgba(4,40,14,.72) 30%,rgba(4,40,14,0) 55%),url("solitaire-card.png") center top/cover no-repeat;image-rendering:auto}
+.sol-credit{margin-top:10px;font-size:.8rem;opacity:.75}

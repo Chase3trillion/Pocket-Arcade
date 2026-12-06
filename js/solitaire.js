@@ -68,9 +68,20 @@ function court(r, s){
 }
 function faceSVG(s, r){
   let body = '';
-  if (r === 1){
+  const ART = window.SOL_ART;
+  if (r >= 11 && ART && ART.court[r + '-' + s]){
+    // the classic court picture fills the card; our own corner letters go on top
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140">${CARD_DEFS}
+      <rect x=".75" y=".75" width="98.5" height="138.5" rx="6" fill="url(#gface)" stroke="#7d7d7d" stroke-width="1.5"/>
+      <svg x="0" y="0" width="100" height="140" viewBox="0 0 360 540" preserveAspectRatio="none">${ART.court[r + '-' + s]}</svg>
+      ${corner(s, r)}<g transform="rotate(180 50 70)">${corner(s, r)}</g></svg>`;
+  }
+  if (r === 1 && s === 0 && ART && ART.ace){
+    const v = ART.ace.vb.split(' ').map(Number), h = 84, w = h * v[2] / v[3];
+    body = `<svg x="${50 - w / 2}" y="${70 - h / 2}" width="${w}" height="${h}" viewBox="${ART.ace.vb}">${ART.ace.g}</svg>`;
+  } else if (r === 1){
     const big = s === 0 ? 46 : 36;
-    body = pip(s, 50, 70, big) + (s === 0 ? `<circle cx="50" cy="70" r="30" fill="none" stroke="#141414" stroke-width="1" opacity=".25"/>` : '');
+    body = pip(s, 50, 70, big);
   } else if (r <= 10){
     body = PIPS[r].map(p => pip(s, p[0], p[1], 21, p[2])).join('');
   } else {
