@@ -617,3 +617,11 @@ body:has(.gi-layout){overflow-x:hidden}
 .mr-again[hidden]{display:none}
 .game.pic.mar{min-height:400px;background:linear-gradient(to top,rgba(4,6,10,.97) 0%,rgba(4,6,10,.72) 30%,rgba(4,6,10,0) 55%),url("marauders-card.svg") center top/cover no-repeat;image-rendering:auto}
 .mr-again{left:0;right:0;margin:0 auto;width:max-content;transform:none}
+
+/* Star Scavenger: same old-monitor look as Space Marauders */
+#ssglow{position:absolute;inset:0;mix-blend-mode:screen;opacity:.7;filter:blur(calc(var(--px)*1.2)) saturate(1.5)}
+.ss-btns{position:absolute;z-index:5;left:0;right:0;top:60%;display:flex;gap:12px;justify-content:center;line-height:1.4;animation:skpop .28s cubic-bezier(.2,1.6,.4,1)}
+.ss-btns[hidden]{display:none}
+.ss-btns .btn{font-size:1.1rem;padding:5px 20px}
+.game.pic.ssc{min-height:400px;background:linear-gradient(to top,rgba(4,6,10,.97) 0%,rgba(4,6,10,.72) 30%,rgba(4,6,10,0) 55%),url("scavenger-card.svg") center top/cover no-repeat;image-rendering:auto}
+.game.pic.ssc{background-image:linear-gradient(to top,rgba(4,6,10,.97) 0%,rgba(4,6,10,.72) 30%,rgba(4,6,10,0) 55%),url("scavenger-card.png")}

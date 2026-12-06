@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Scavenger: a free retro arcade space game | Pocket Arcade</title>
+<meta name="description" content="Fly your ship around the grid, grab the treasure before it vanishes and blast the alien ships shooting at you. 20 levels of retro arcade action, free in your browser.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1>Star Scavenger</h1>
+    <div class="stats"><span>High score <strong id="sshigh">0</strong></span><button class="btn mr-sound" id="sssound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="sslayout">
+      <aside class="gi-side" id="ssside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>You fly the <b>scavenger ship</b>. Move with the <b>arrow keys</b> (or <b>W A S D</b>) and fire with <b>Space</b>. Your ship shoots the way it's facing.</li>
+            <li><b>Treasure</b> pops up around the grid: coins, diamonds, rubies and the rare crown. Each one only stays for a few seconds, then blinks and disappears, so be quick!</li>
+            <li>Collect the number of treasures shown at the top (<b>GOT</b>) before the <b>TIME</b> runs out to clear the level.</li>
+            <li><b>Alien ships</b> slide along the edges of the screen, and on later levels more of them roam inside the grid. They shoot at you, and every hit lowers your <b>shield bar</b>. Bumping into an alien hurts too.</li>
+            <li>Shoot an enemy bullet to <b>knock it out of the air</b>, or shoot an alien ship to destroy it. They come back after a while.</li>
+            <li><b>Hearts</b> appear now and then. Grab one to fill your shield back up.</li>
+            <li>If your shield runs out or the time runs out, you try the level again.</li>
+            <li>There are <b>20 levels</b>, each harder than the last. On the title screen, use <b>← →</b> to start from any level you've reached.</li>
+            <li><b>P</b> pauses. <b>M</b> turns the sound on or off.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li><b>Walls are cover.</b> Bullets can't pass through the grey blocks, so duck behind them when an edge ship lines up with you.</li>
+            <li>The edge ships only shoot <b>straight in</b> from their side. If you're not in their row or column, they can't hit you.</li>
+            <li><b>Go for the closest treasure first.</b> A far-away crown may vanish before you get there.</li>
+            <li>Rubies and crowns are worth the most points, but every treasure counts the same toward <b>GOT</b>.</li>
+            <li>Hold <b>Space</b> while you fly to keep shooting. Your bullets clear a path through incoming fire.</li>
+            <li>Take out the <b>roaming aliens</b> when you can. They chase you and shoot from close range.</li>
+            <li>Save hearts for when you need them, unless one is right on your way.</li>
+            <li>Time left over and shield left over both give <b>bonus points</b> when you clear a level.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="mr-cab" id="sscab">
+          <div class="mr-crt">
+            <canvas id="ssgame" width="320" height="240" aria-label="Star Scavenger game screen"></canvas>
+            <canvas id="ssglow" width="320" height="240" aria-hidden="true"></canvas>
+            <div class="ss-btns" id="ssbtns" hidden></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/scavenger.js"></script>
+</body>
+</html>
