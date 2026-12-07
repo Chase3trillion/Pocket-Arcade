@@ -5,6 +5,9 @@
 const fs = require('fs'), path = require('path');
 const A = require('./analyze'), {REG, need} = require('./gen');
 
+/* the difficulty range of each region: [first level, last level]. Levels with only one piece (regions 1, 2, 3 and 7) score lower
+   than levels with stone blocks or two obelisks for the same real difficulty, because a stone block adds many positions to think about. */
+const CURVE = {1: [4.0, 7.0], 2: [4.8, 7.4], 3: [5.0, 7.6], 4: [6.0, 9.5], 5: [6.5, 10.0], 6: [7.0, 10.5], 7: [5.6, 8.2], 8: [8.0, 11.5], 9: [8.5, 12.5], 10: [9.0, 12.5]};
 const cellsOf = rows => { const s = new Set(); rows.forEach((r, y) => [...r].forEach((c, x) => { if (c !== ' ') s.add(x + ',' + y); })); return s; };
 function similar(a, b){                                  // share of tiles in common, at the best of a few shifts
   const A0 = cellsOf(a), B0 = [...cellsOf(b)].map(k => k.split(',').map(Number));
@@ -18,13 +21,14 @@ function similar(a, b){                                  // share of tiles in co
 
 function choose(r){
   const cfg = REG[r], pool = JSON.parse(fs.readFileSync(path.join(__dirname, 'pools', r + '.json'), 'utf8'));
-  const picked = [];
+  const picked = [], [lo, hi] = CURVE[r];
   for (let j = 0; j < 10; j++){
-    const t = cfg.lo + (cfg.hi - cfg.lo) * j / 9, prev = picked.length ? picked[picked.length - 1].score : -1;
+    const t = lo + (hi - lo) * j / 9, prev = picked.length ? picked[picked.length - 1].score : -1;
     const minLen = 8 + 2.2 * (t - 4);
     let best = null, bq = -1e9;
-    for (const c of pool){
-      if (c.score <= prev + .15) continue;
+    for (const step of [.15, .05]) for (const c of pool){
+      if (best && step < .15) break;
+      if (c.score <= prev + step) continue;
       if (picked.some(p => similar(p.rows, c.rows) > .55)) continue;
       const q = -3 * Math.abs(c.score - t) - .025 * c.tiles + .04 * Math.min(c.detours, 15) - .3 * Math.max(0, minLen - c.len);
       if (q > bq){ bq = q; best = c; }
@@ -38,7 +42,7 @@ function choose(r){
     const why = need(r, c.rows, a);
     if (why) console.log(`region ${r}: ${c.rows.join('/')} fails the check: ${why}`);
     return {rows: c.rows, min: a.len, score: a.score, states: a.states};
-  });
+  }).sort((a, b) => a.score - b.score);
 }
 
 if (require.main === module){
@@ -52,4 +56,4 @@ if (require.main === module){
   }
   fs.writeFileSync(file, JSON.stringify(out, null, 1));
 }
-module.exports = {similar};
+module.exports = {similar, CURVE};

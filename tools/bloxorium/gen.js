@@ -9,12 +9,12 @@ const R = require('./rules'), A = require('./analyze');
 
 const REG = {
   1:  {pal: '.', mech: '', pieces: 'S', box: [10, 8], cap: 5000, lo: 4.0, hi: 7.5},
-  2:  {pal: '.', mech: 'F', pieces: 'S', box: [10, 8], cap: 5000, lo: 5.5, hi: 8.5},
-  3:  {pal: '.', mech: '#', pieces: 'S', box: [10, 8], cap: 5000, lo: 6.0, hi: 9.0},
+  2:  {pal: '.', mech: 'F', pieces: 'S', box: [11, 9], cap: 5000, lo: 5.5, hi: 8.5},
+  3:  {pal: '.', mech: '#', pieces: 'S', box: [11, 9], cap: 5000, lo: 6.0, hi: 9.0},
   4:  {pal: '.', mech: '#', pieces: 'Sh', box: [9, 7], cap: 25000, lo: 6.5, hi: 9.5},
   5:  {pal: '.', mech: 'O#', pieces: 'Sh', box: [9, 7], cap: 25000, lo: 7.0, hi: 10.0},
   6:  {pal: '.', mech: '1aX', pieces: 'Sh', box: [9, 7], cap: 25000, lo: 7.5, hi: 10.5},
-  7:  {pal: '.', mech: 'T#', pieces: 'S', box: [10, 8], cap: 8000, lo: 7.5, hi: 11.0},
+  7:  {pal: '.', mech: 'T#', pieces: 'S', box: [11, 9], cap: 8000, lo: 7.5, hi: 11.0},
   8:  {pal: '.', mech: '#F', pieces: 'SS', box: [9, 7], cap: 25000, lo: 8.0, hi: 11.5},
   9:  {pal: '.', mech: '#O', pieces: 'Shh', box: [9, 7], cap: 40000, lo: 8.5, hi: 12.0},
   10: {pal: '.', mech: 'F#OT1a', pieces: 'Sh', box: [9, 7], cap: 40000, lo: 9.0, hi: 12.5}
