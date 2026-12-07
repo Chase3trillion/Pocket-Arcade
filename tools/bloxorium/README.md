@@ -1,0 +1,52 @@
+# Bloxorium level tools
+
+These tools build and check the 100 levels in `js/bloxorium.js`. They load the game's own rules (the block between
+`@@RULES-START` and `@@RULES-END` in `js/bloxorium.js`), so they always use exactly the same physics as the game.
+They need Node.js. `playtest.js` also needs Playwright and Python 3.
+
+## How difficulty is measured (`analyze.js`)
+Move count alone is a poor measure: a 40-move corridor is easy, and a 15-move level whose obvious first move is wrong is hard.
+So every level is measured like this:
+
+1. Every position the player can reach is mapped, along with the moves between positions. Positions that can no longer lead to a win are dead ends.
+2. A simulated player solves the level 48 times. It never rolls off an edge on purpose and prefers new positions. It leans toward
+   moves that bring an obelisk closer to a pit, spots a win up to 3 moves ahead, and undoes when every move leads somewhere it has been.
+   This "simulated solver" approach comes from puzzle-difficulty research on games like Sokoban and Sudoku.
+3. **Score** = log2 of the average number of moves it needs. +1 means twice as much work. The game runs from about 4 (level 1) to about 12.5 (the last level).
+
+`node analyze.js` prints the score of every level now in the game.
+
+## How levels are made (`gen.js`)
+Search-based level design: each run starts from one of the region's current levels or a random board, then makes thousands of
+small changes. A change can add or remove a tile, move the pit or a piece, or change a tile's type. A change is kept when it brings the level
+closer to a target score with fewer tiles. A level is only accepted when the region's idea is really needed (`need()` in `gen.js`):
+
+| Region | The level must... |
+|---|---|
+| 2 Cracked Causeway | be harder than it would be if the cracked tiles were plain stone |
+| 3 Stone Steps | make the obelisk climb a step |
+| 4 Stone Garden | be impossible without moving the stone block |
+| 5 Sunken Sockets | need a stone block stood in a socket |
+| 6 Bridgeworks | be impossible without the bridges and without the plates |
+| 7 The Split | be impossible without splitting |
+| 8 Twin Spires | make the two obelisks get in each other's way, or need one to help the other |
+| 9 Tower Yard | need every one of its stone blocks |
+| 10 The Summit | need at least two different ideas |
+
+Tiles that nothing can ever touch are removed. Every level and its score go into `pools/<region>.json`, which is not committed.
+
+`node gen.js <region> <minutes> [seed]` adds to that region's pool. More minutes give more choice.
+
+## How the 100 are chosen (`pick.js`) and written (`write.js`)
+Each region has a start and end score (`lo` and `hi` in `REG` in `gen.js`). The 10 levels of a region get evenly spaced targets
+between them. Every level must be harder than the one before and must not be a near-copy of an earlier level in the region.
+Each region starts a little easier than the previous one ended, so a new idea gets a gentle start, and ends harder.
+`node pick.js` writes `chosen.json`. `node write.js` puts it into `js/bloxorium.js`.
+
+## Checking in the browser (`playtest.js`)
+`node playtest.js` serves the site locally, then plays every level's shortest solution through the game's own controls.
+It checks each level ends with the level-complete box and the right move count, and that no errors appear.
+A screenshot of each level goes to `/tmp/bx-shots`.
+
+## To change the difficulty curve
+Edit `lo` and `hi` in `REG` (in `gen.js`), then run `node pick.js && node write.js && node playtest.js`.

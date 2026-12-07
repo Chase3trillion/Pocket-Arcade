@@ -103,7 +103,7 @@ const LEVELS = [
 
 
 /* ================= Bloxorium: a rolling-block puzzle =================
-   100 levels in 10 regions of an open world. js/bloxorium.js is built from .preview/bx/ (levels.js + head.js + brules.js + draw.js + game.js) */
+   100 levels in 10 regions of an open world. The levels are made and checked by the tools in tools/bloxorium/ (see its README). */
 const SECTIONS = [
   {name: 'First Light', col: '#7cf2ff', intro: 'Roll the obelisk and stand it upright on the glowing pit. Lying down, it needs ground under both cubes, or it tips off the edge.'},
   {name: 'Cracked Causeway', col: '#ffb05c', intro: 'Cracked tiles break if anything stands upright on them. Lying down is fine.'},
@@ -134,10 +134,10 @@ const hAt = () => 0;                                                     // tile
 let lvl = 0, def, tile, state, moves, hist, status, anim, pending, vis, fallCell, msgUntil, scale, offX, offY, W, H;
 /* progress: which levels are solved, and the fewest moves for each */
 let DONE = new Set(), BEST = {};
-try { DONE = new Set(JSON.parse(localStorage.getItem('bxDone3') || '[]')); BEST = JSON.parse(localStorage.getItem('bxBest3') || '{}'); lvl = +localStorage.getItem('bxLevel') || 0; } catch (e) {}
+try { DONE = new Set(JSON.parse(localStorage.getItem('bxDone4') || '[]')); BEST = JSON.parse(localStorage.getItem('bxBest4') || '{}'); lvl = +localStorage.getItem('bxLevel') || 0; } catch (e) {}
 if (!(lvl >= 0 && lvl < LEVELS.length)) lvl = 0;
 const unlocked = i => i % 10 === 0 || DONE.has(i) || DONE.has(i - 1);
-function saveProgress(){ try { localStorage.setItem('bxDone3', JSON.stringify([...DONE])); localStorage.setItem('bxBest3', JSON.stringify(BEST)); localStorage.setItem('bxLevel', lvl); } catch (e) {} }
+function saveProgress(){ try { localStorage.setItem('bxDone4', JSON.stringify([...DONE])); localStorage.setItem('bxBest4', JSON.stringify(BEST)); localStorage.setItem('bxLevel', lvl); } catch (e) {} }
 
 /* @@RULES-START: pure game rules, shared with the level generator (.preview/gw.js loads this part) */
 /* Tiles: ' ' nothing, '.' stone, 'G' goal pit (an obelisk standing on it drops in, then it is floor), 'F' cracked (breaks under anything standing upright),
