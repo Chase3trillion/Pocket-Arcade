@@ -22,18 +22,20 @@ function similar(a, b){                                  // share of tiles in co
 function choose(r){
   const cfg = REG[r], pool = JSON.parse(fs.readFileSync(path.join(__dirname, 'pools', r + '.json'), 'utf8'));
   const picked = [], [lo, hi] = CURVE[r];
-  for (let j = 0; j < 10; j++){
-    const t = lo + (hi - lo) * j / 9, prev = picked.length ? picked[picked.length - 1].score : -1;
+  for (let j = 9; j >= 0; j--){                       // hardest first: hard levels are rarer than easy ones
+    const t = lo + (hi - lo) * j / 9, next = picked.length ? picked[picked.length - 1].score : 99;
     const minLen = 8 + 2.2 * (t - 4);
     let best = null, bq = -1e9;
     for (const step of [.15, .05]) for (const c of pool){
       if (best && step < .15) break;
-      if (c.score <= prev + step) continue;
+      if (c.score >= next - step) continue;
       if (picked.some(p => similar(p.rows, c.rows) > .55)) continue;
       const q = -3 * Math.abs(c.score - t) - .025 * c.tiles + .04 * Math.min(c.detours, 15) - .3 * Math.max(0, minLen - c.len);
       if (q > bq){ bq = q; best = c; }
     }
     if (!best){ console.log(`region ${r}: nothing left for level ${j + 1}`); break; }
+    const a = A.analyze({rows: best.rows}, {cap: 200000, runs: 12});            // make sure it still passes after tidying
+    if (!a.ok || need(r, best.rows, a)){ pool.splice(pool.indexOf(best), 1); j++; continue; }
     picked.push(best);
   }
   /* check each again, more carefully */
