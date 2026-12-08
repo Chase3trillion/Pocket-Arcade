@@ -158,27 +158,55 @@ function showDots(moves){
   sqEls.forEach(e => { e.classList.remove('dot', 'ring'); });
   moves.forEach(m => sqEls[view(m.to)].classList.add(pos.b[m.to] ? 'ring' : 'dot'));
 }
+/* puzzle solved: the last square glows faint green and a green check in a circle pops up in its corner */
+function solvedMark(i){
+  sqEls[view(i)].classList.add('won');
+  const [x, y] = cellXY(i), d = document.createElement('div');
+  d.className = 'cz-check'; d.style.left = x + '%'; d.style.top = y + '%';
+  d.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg>';
+  fx.appendChild(d);
+}
+function clearSolved(){ sqEls.forEach(e => e.classList.remove('won')); fx.querySelectorAll('.cz-check').forEach(e => e.remove()); }
 function flash(i, cls){ const [x, y] = cellXY(i); const d = document.createElement('div'); d.className = 'cz-flash ' + cls; d.style.left = x + '%'; d.style.top = y + '%'; fx.appendChild(d); setTimeout(() => d.remove(), 900); }
 
 /* ================= game state ================= */
 let mode = null, G = null, pos = null, pz = null, step = 0, busy = true, sel = -1, timer = 0;
 const best = (() => { try { return JSON.parse(localStorage.getItem('chessBest') || '{}'); } catch (e) { return {}; } })();
+/* the info panel beside the board */
+const DIFF = r => r < 800 ? 'Beginner' : r < 1200 ? 'Easy' : r < 1600 ? 'Club player' : r < 2000 ? 'Strong' : r < 2400 ? 'Expert' : 'Master';
+function setStats(){
+  $('czstreak').textContent = G && mode ? G.streak : '–';
+  $('czhard').textContent = G && mode && G.topRating ? G.topRating : '–';
+  $('czbest').textContent = mode ? (best[mode] || 0) : '–';
+}
+function drawRun(){
+  $('czrun').innerHTML = G && mode ? G.hist.map((v, i) => `<i class="${v ? '' : 'x'}${i === G.hist.length - 1 ? ' new' : ''}" title="Puzzle ${i + 1}: ${v ? 'solved' : 'missed'}"></i>`).join('') : '';
+}
+function setPuzzleInfo(){
+  if (!pz){ ['czpnum', 'czrating', 'czturn', 'czfind'].forEach(id => $(id).textContent = '–'); $('czdiff').textContent = ''; $('czdiffbar').style.width = '100%'; return; }
+  $('czpnum').textContent = '#' + (G.solved + G.miss + 1);
+  $('czrating').textContent = pz.rating; $('czdiff').textContent = DIFF(pz.rating);
+  $('czdiffbar').style.width = (100 - Math.max(3, Math.min(100, (pz.rating - 400) / 2600 * 100))) + '%';
+  $('czturn').textContent = '…'; $('czfind').textContent = Math.floor(pz.moves.length / 2);
+}
 function showMenu(){
   mode = null; clearInterval(timer); busy = true;
   $('czmenu').hidden = false; $('czover').hidden = true;
   $('czbesta').textContent = best.apoc ? 'Best: ' + best.apoc + ' solved' : '';
   $('czbestr').textContent = best.race ? 'Best: ' + best.race + ' solved' : '';
-  $('czmode').textContent = 'Chess Puzzles'; $('czclock').textContent = ''; $('czscore').textContent = '0';
-  $('czstrikes').innerHTML = ''; $('czmsg').textContent = ''; $('czrating').textContent = '';
-  flip = false; layoutSquares(); pos = parseFEN('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'); drawPosition(pos);
+  $('czmode').textContent = 'Chess Puzzles'; $('czmodesub').textContent = 'Pick a game on the board.'; $('czclock').textContent = ''; $('czclock').hidden = true; $('czscore').textContent = '0';
+  $('czstrikes').innerHTML = ''; $('czmsg').textContent = ''; pz = null; setPuzzleInfo(); setStats(); drawRun();
+  flip = false; clearSolved(); layoutSquares(); pos = parseFEN('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'); drawPosition(pos);
   mark('last', []); mark('chk', []); showDots([]);
 }
 function begin(m){
   ac(); sfx.start();
   mode = m; const M = MODES[m];
-  G = {solved: 0, miss: 0, used: new Set(), t0: performance.now(), left: M.time, topRating: 0, streak: 0};
+  G = {solved: 0, miss: 0, used: new Set(), t0: performance.now(), left: M.time, topRating: 0, streak: 0, hist: []};
   $('czmenu').hidden = true; $('czover').hidden = true; $('czmode').textContent = M.name;
-  drawStrikes(); $('czscore').textContent = '0';
+  drawStrikes(); $('czscore').textContent = '0'; setStats(); drawRun();
+  $('czmodesub').textContent = m === 'apoc' ? 'No clock. Three misses and it’s over.' : '3:33 on the clock. Five misses and you’re out.';
+  $('czclock').hidden = !M.time;
   clearInterval(timer);
   if (M.time){ G.end = performance.now() + M.time * 1000; tick(); timer = setInterval(tick, 200); } else $('czclock').textContent = '';
   nextPuzzle();
@@ -200,10 +228,10 @@ function nextPuzzle(){
   if (!pz){ gameOver('You solved them all!'); return; }
   pos = parseFEN(pz.fen); step = 0; sel = -1;
   flip = pos.w;                                        // the opponent moves first, so you play the other colour
-  layoutSquares(); drawPosition(pos); mark('last', []); mark('chk', []); showDots([]);
-  $('czrating').textContent = 'Puzzle rating ' + pz.rating;
+  clearSolved(); layoutSquares(); drawPosition(pos); mark('last', []); mark('chk', []); showDots([]);
+  setPuzzleInfo();
   $('czmsg').textContent = ''; busy = true;
-  setTimeout(() => { if (!mode) return; opponentMove(); }, 650);
+  setTimeout(() => { if (!mode) return; opponentMove(); }, 500);
 }
 function doMove(m){
   const r = play(pos, m); animateMove(m, r.fx, r.st); pos = r.st;
@@ -214,7 +242,7 @@ function opponentMove(){
   const m = fromUci(pos, pz.moves[step]); if (!m){ console.warn('bad puzzle', pz); nextPuzzle(); return; }
   doMove(m); step++;
   busy = false;
-  $('czmsg').innerHTML = `Your move: <b>${pos.w ? 'White' : 'Black'}</b> to play`;
+  $('czmsg').innerHTML = `Your move: <b>${pos.w ? 'White' : 'Black'}</b> to play`; $('czturn').textContent = pos.w ? 'White' : 'Black';
 }
 function playerMove(m){
   busy = true; sel = -1; showDots([]); mark('sel', []);
@@ -224,18 +252,17 @@ function playerMove(m){
   if (right){
     step++;
     if (step >= pz.moves.length || isMate(pos)){ solved(m.to); return; }
-    flash(m.to, 'ok');
-    setTimeout(() => { if (!mode) return; opponentMove(); }, 420);
+    opponentMove();                                    // right move: the computer answers straight away (owner asked)
   } else missed(m, want);
 }
 function solved(sq){
-  G.solved++; G.topRating = Math.max(G.topRating, pz.rating);
+  G.solved++; G.topRating = Math.max(G.topRating, pz.rating); G.streak++; G.hist.push(1); setStats(); drawRun();
   $('czscore').textContent = G.solved; $('czscore').parentNode.classList.remove('bump'); void $('czscore').offsetWidth; $('czscore').parentNode.classList.add('bump');
-  flash(sq, 'ok'); sfx.good(); $('czmsg').innerHTML = '<b class="cz-good">Correct!</b>';
-  setTimeout(() => { if (mode) nextPuzzle(); }, 900);
+  solvedMark(sq); sfx.good(); $('czmsg').innerHTML = '<b class="cz-good">Correct!</b>';
+  setTimeout(() => { if (mode) nextPuzzle(); }, 450); // short pause, then the next puzzle (owner asked for quicker)
 }
 function missed(m, want){
-  G.miss++; drawStrikes(); sfx.bad(); flash(m.to, 'bad');
+  G.miss++; G.streak = 0; G.hist.push(0); setStats(); drawRun(); drawStrikes(); sfx.bad(); flash(m.to, 'bad');
   board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake');
   $('czmsg').innerHTML = '<b class="cz-bad">Not the right move.</b>';
   const back = pos;
@@ -258,7 +285,7 @@ function gameOver(title){
   clearInterval(timer); busy = true; sfx.over();
   const k = mode, isBest = G.solved > (best[k] || 0);
   if (isBest){ best[k] = G.solved; try { localStorage.setItem('chessBest', JSON.stringify(best)); } catch (e) {} }
-  $('czovert').textContent = title;
+  setStats(); $('czovert').textContent = title;
   $('czres').innerHTML = `<li>Puzzles solved <b>${G.solved}</b></li><li>Hardest solved <b>${G.topRating || '–'}</b></li>` +
     (k === 'race' ? `<li>Time used <b>${fmt(Math.min(213, (performance.now() - G.t0) / 1000))}</b></li>` : '') +
     `<li>Best ${isBest && G.solved ? '<span class="cz-new">New best!</span>' : ''} <b>${best[k] || 0}</b></li>`;
@@ -293,9 +320,9 @@ board.addEventListener('pointerdown', e => {
   const i = sqAt(e.clientX, e.clientY); if (i < 0) return;
   if (sel >= 0 && sel !== i && !mine(i)){ if (tryMove(sel, i)) return; select(-1); return; }
   if (!mine(i)){ select(-1); return; }
-  e.preventDefault(); select(i);
+  e.preventDefault(); const was = sel === i; select(i);
   const el = pieceEls.get(i); if (!el) return;
-  drag = {i, el, x0: e.clientX, y0: e.clientY, moved: false}; board.setPointerCapture(e.pointerId);
+  drag = {i, el, x0: e.clientX, y0: e.clientY, moved: false, was}; board.setPointerCapture(e.pointerId);
 });
 board.addEventListener('pointermove', e => {
   if (!drag) return;
@@ -309,20 +336,25 @@ board.addEventListener('pointerup', e => {
   if (!drag) return; const d = drag; drag = null; d.el.classList.remove('drag');
   const to = sqAt(e.clientX, e.clientY);
   if (d.moved){ if (to >= 0 && to !== d.i && tryMove(d.i, to)) return; placePiece(d.el, d.i); }
+  else if (d.was) select(-1);                         // clicking the chosen piece again hides its moves (owner asked)
 });
 
 /* ================= sizing ================= */
-function size(){
-  const vw = document.documentElement.clientWidth, availH = window.innerHeight - 230;
-  let s = Math.min(640, availH, vw - 40);
-  const sSide = vw - 2 * (250 + 28 + 20); if (sSide >= 440) s = Math.min(s, sSide);
-  s = Math.max(280, Math.floor(s / 8) * 8);
-  $('czwrap').style.setProperty('--bs', s + 'px');
-  const stack = (vw - s) / 2 < 250 + 28 + 16;
-  $('czlayout').classList.toggle('stack', stack);
-  $('czside').style.width = stack ? Math.min(Math.max(s, 300), 640) + 'px' : '';
-}
-window.addEventListener('resize', size);
+function size(){                                       // board as big as the screen allows; info boxes left, info panel right
+  const vw = document.documentElement.clientWidth, L = $('czlayout');
+  const top = L.getBoundingClientRect().top + window.scrollY, H = (window.innerHeight - top - 46) / 1.056;
+  const SIDE = 250, GAP = 24, PAD = 40, zOf = s => Math.max(1, Math.min(1.35, s / 600));
+  const fit = (side, z) => Math.min(H, (vw - PAD - 2 * Math.max(side, 280 * z) - 2 * GAP) / 1.056);   // board centred: room for the wider column on both sides
+  let cls = '', s = fit(SIDE, 1.35); s = fit(SIDE, zOf(s));          // panel width depends on the board size
+  if (s < 440){ s = fit(0, 1.35); s = fit(0, zOf(s)); cls = 'stack-side'; }
+  if (s < 360){ s = Math.min(640, (vw - 24) / 1.056); cls = 'stack-side stack-all'; }
+  s = Math.max(256, Math.floor(s / 8) * 8);
+  L.style.setProperty('--bs', s + 'px'); $('czwrap').style.setProperty('--bs', s + 'px');
+  L.className = 'cz-layout ' + cls;
+  // the info panel grows with the board (up to 1.35x) and is as tall as the board's frame (taller only if its text needs it)
+  const info = $('czinfo'), all = cls.includes('stack-all'), z = all ? 1 : zOf(s);
+  info.style.zoom = z; info.style.height = all ? '' : 'auto'; info.style.minHeight = all ? '' : (s * 1.056 / z) + 'px';
+}window.addEventListener('resize', size);
 setSound(); size(); showMenu();
 window.CZ = {parseFEN, drawPosition, legal, play, uci, fromUci, isMate, PZ, get state(){ return {mode, G, pos, pz, step, busy}; }, begin, playerMove};
 })();
