@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aim Trainer: free mouse aim practice in your browser | Pocket Arcade</title>
+<meta name="description" content="A free aim trainer in your browser. Click 30 targets as fast as you can, or survive as long as you can while targets pop up faster and faster. No download needed.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="aim-logo"><span>AIM</span> TRAINER</h1>
+    <div class="stats"><button class="btn" id="aimsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="aimlayout">
+      <aside class="gi-side" id="aimside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Pick a mode, then click the targets with your mouse. In Survival your pointer turns into a green crosshair.</li>
+            <li><b>Count Down:</b> click the first target to start. 30 green targets appear one at a time in random spots, and the counter at the top counts down. Hit each one as fast as you can. At the end you get your <b>average time per target</b> (lower is better). Clicking empty space doesn't count against you, it just wastes time.</li>
+            <li><b>Survival:</b> after a 3-2-1 countdown, targets keep popping up. Each one grows, then shrinks and disappears. Every target that gets away costs a <b>heart</b>, and after 3 the game is over. Targets come faster and faster the longer you last.</li>
+            <li>In Survival, clicks that miss don't cost a heart, but they lower your <b>accuracy</b>.</li>
+            <li><b>Enter</b> plays again, <b>Esc</b> goes back to the modes, <b>P</b> pauses Survival, <b>M</b> turns the sound on or off. Your best scores are saved on this computer.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Move first, then click. Snap to the target in one smooth motion instead of creeping up to it.</li>
+            <li>Aim for the middle of the target. Aiming for the edge makes you slow down at the end.</li>
+            <li>Keep your eyes moving: in Count Down, look for the next target the moment you click.</li>
+            <li>In Survival, hit the <b>oldest</b> target first: the smallest, shrinking ones are about to get away.</li>
+            <li>A mouse is much faster than a laptop touchpad. Most people average about <b>450 to 550 ms</b> per target in Count Down.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="aim-arena" id="aimarena">
+          <canvas id="aimcv"></canvas>
+          <div class="aim-menu" id="aimmenu">
+            <p class="aim-pick">Pick a mode</p>
+            <div class="aim-modes">
+              <button class="aim-mode" id="aimclassic" style="--k:#3ddc84">
+                <span class="aim-ic" data-ic="classic"></span>
+                <b>Count Down</b>
+                <span class="aim-sub">One at a time. How fast can you hit them all?</span>
+                <span class="aim-mbest" id="aimbest1"></span>
+              </button>
+              <button class="aim-mode" id="aimsurv" style="--k:#ff5468">
+                <span class="aim-ic" data-ic="surv"></span>
+                <b>Survival</b>
+                <span class="aim-sub">Targets pop up faster and faster. 3 hearts.</span>
+                <span class="aim-mbest" id="aimbest2"></span>
+              </button>
+            </div>
+          </div>
+          <div class="aim-card" id="aimcard" hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/aim.js"></script>
+</body>
+</html>

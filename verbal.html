@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verbal Memory Test: have you seen this word before? | Pocket Arcade</title>
+<meta name="description" content="Free verbal memory test in your browser: words appear one at a time. Is it a word you've already seen, or a new one? You have 3 lives. How many can you get?">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="vm-logo">Verbal Memory</h1>
+    <div class="stats"><button class="btn" id="vmsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="vmlayout">
+      <aside class="gi-side" id="vmside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Words appear one at a time. For each one, decide: have you <b>seen</b> it already in this test, or is it <b>new</b>?</li>
+            <li>Click <b>Seen</b> or <b>New</b>. You can also press <b>S</b> or <b>←</b> for Seen, and <b>N</b> or <b>→</b> for New.</li>
+            <li>Every right answer scores <b>1 point</b>. A wrong answer costs one of your <b>3 lives</b>.</li>
+            <li>The game goes on until you run out of lives. The more words you've seen, the harder it gets.</li>
+            <li><b>Enter</b> starts or plays again, <b>M</b> turns the sound on or off. Your best score is saved on this computer.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Picture each word for a moment: a quick mental image sticks much better than the letters alone.</li>
+            <li>Link words into a silly story. "Rocket" then "banana"? A banana riding a rocket is hard to forget.</li>
+            <li>Don't rush. There is no timer, so take a second when a word feels "sort of" familiar.</li>
+            <li>Watch out for words that only <b>look</b> similar to ones you've seen. Similar is not the same!</li>
+            <li>Most people score somewhere around <b>40 to 60</b>.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="vm-wrap" id="vmwrap">
+          <div class="vm-hud" id="vmhud">
+            <div><span>Lives</span><b class="vm-lives" id="vmlives"></b></div>
+            <div class="vm-r"><span>Score</span><b id="vmscore">0</b></div>
+          </div>
+          <div class="vm-stage" id="vmstage">
+            <div class="vm-card" id="vmcard"><div class="vm-word" id="vmword"></div><div class="vm-tag" id="vmtag"></div></div>
+            <div class="vm-btns" id="vmbtns">
+              <button class="vm-b vm-seen" id="vmseen"><span>Seen</span><small>S / ←</small></button>
+              <button class="vm-b vm-new" id="vmnew"><span>New</span><small>N / →</small></button>
+            </div>
+            <div class="vm-panel" id="vmpanel"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/verbal.js"></script>
+</body>
+</html>

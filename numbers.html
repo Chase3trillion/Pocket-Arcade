@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Number Memory Test: how many digits can you remember? | Pocket Arcade</title>
+<meta name="description" content="Free number memory test in your browser: a number flashes up, then type it back. Each level adds a digit. How long a number can you remember?">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="nm-logo">Number Memory</h1>
+    <div class="stats"><button class="btn" id="nmsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="nmlayout">
+      <aside class="gi-side" id="nmside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>A number appears for a few seconds. Remember it!</li>
+            <li>When it disappears, <b>type the number</b> and press <b>Enter</b> (or click Submit).</li>
+            <li>Get it right and the next number is <b>one digit longer</b>. You get a little more time to look at longer numbers.</li>
+            <li>One wrong answer ends the test. Your score is the <b>longest number</b> you remembered.</li>
+            <li><b>Enter</b> also starts and goes to the next level, <b>M</b> turns the sound on or off. Your best score is saved on this computer.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li><b>Chunk it:</b> 582193 is hard, but 582 193 is just two small numbers. Group digits in threes, like a phone number.</li>
+            <li>Say the number in your head, out loud style: "five eighty-two, one ninety-three". Sound sticks better than sight.</li>
+            <li>Look for patterns: repeats (77), runs (345), or dates and ages you know.</li>
+            <li>Start typing straight away while the number is still fresh.</li>
+            <li>Most people manage about <b>7 digits</b>. 10 or more is excellent!</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="nm-wrap" id="nmwrap">
+          <div class="nm-stage" id="nmstage">
+            <div class="nm-level" id="nmlevel"></div>
+            <div class="nm-screen" id="nmscreen"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/numbers.js"></script>
+</body>
+</html>

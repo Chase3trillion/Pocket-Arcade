@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pattern Memory Test: remember which squares lit up | Pocket Arcade</title>
+<meta name="description" content="Free pattern memory test in your browser: squares light up on a grid, then click the same ones. Each level adds a square and the grid grows. How far can you get?">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="pm-logo">Pattern Memory</h1>
+    <div class="stats"><button class="btn" id="pmsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="pmlayout">
+      <aside class="gi-side" id="pmside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Some squares on the grid <b>light up</b> for a moment. Remember where they were!</li>
+            <li>When they go dark, <b>click the same squares</b>, in any order.</li>
+            <li>Find them all and you go to the next level: <b>one more square</b> lights up, and every few levels the grid gets bigger.</li>
+            <li>Clicking a wrong square is a <b>miss</b>. 3 misses in one level costs a <b>life</b>, and you try that level again with a new pattern.</li>
+            <li>You have <b>3 lives</b>. Your score is the level you reach.</li>
+            <li><b>Enter</b> starts or plays again, <b>M</b> turns the sound on or off. Your best score is saved on this computer.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Don't try to remember squares one by one. Look at the <b>whole shape</b> they make: an L, a zig-zag, a face...</li>
+            <li>Split the grid in your head into <b>corners and middle</b>, and count how many lit squares are in each part.</li>
+            <li>Click the squares you're <b>surest about first</b>, while the picture is still fresh.</li>
+            <li>A miss isn't the end: you get 2 free misses per level, so take a guess if you're stuck on the last square.</li>
+            <li>Most people reach about <b>level 9</b>. Level 13 or more is excellent!</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="pm-wrap" id="pmwrap">
+          <div class="pm-hud">
+            <div><span>Level</span><b id="pmlvl">1</b></div>
+            <div class="pm-mid"><span>Misses</span><b class="pm-miss" id="pmmiss"></b></div>
+            <div class="pm-r"><span>Lives</span><b class="pm-lives" id="pmlives"></b></div>
+          </div>
+          <div class="pm-stage" id="pmstage">
+            <div class="pm-grid" id="pmgrid"></div>
+            <div class="pm-panel" id="pmpanel"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/pattern.js"></script>
+</body>
+</html>

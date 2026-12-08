@@ -12,72 +12,123 @@
   <h1>Pocket Arcade</h1>
   <p class="lead">Quick games that run right in your browser. Pick one and play.</p>
 
+  <nav class="cats" id="cats" aria-label="Game categories">
+    <span class="cats-h">Categories</span>
+    <div class="cats-row">
+      <button class="cat on" data-f="all" style="--k:#f2f7f5"><i>★</i>All games<em></em></button>
+      <button class="cat" data-f="mind" style="--k:#c59bff"><i>🧠</i>Mind/IQ games<em></em></button>
+      <button class="cat" data-f="puzzle" style="--k:#7cc4ff"><i>🧩</i>Puzzle Games<em></em></button>
+      <button class="cat" data-f="word" style="--k:#5eead4"><i>🔤</i>Word Games<em></em></button>
+      <button class="cat" data-f="arcade" style="--k:#2bff60"><i>👾</i>Arcade Games<em></em></button>
+      <button class="cat" data-f="fun" style="--k:#ff6b8b"><i>😂</i>Just for fun lol<em></em></button>
+    </div>
+  </nav>
+
   <div class="shelf">
     <!-- To add a new game: copy one of these cards, change the colour, emoji, text and link. -->
-    <a class="game pic snk" style="--c:var(--mint)" href="snake.html">
+    <a class="game pic snk" style="--c:var(--mint)" href="snake.html" data-cat="arcade">
       <div class="txt"><h2>Snake</h2><ul><li>Follow the dots.</li><li>Eat big to get big.</li><li>Don't bite yourself, there's no antidote.</li></ul><b>Play</b></div>
     </a>
-    <a class="game pic mem" style="--c:var(--coral)" href="memory.html">
+    <a class="game pic mem" style="--c:var(--coral)" href="memory.html" data-cat="mind">
       <div class="txt"><h2>Memory Match</h2><ul><li>Flip the tiles</li><li>Make a match</li><li>Don't forget!</li></ul><b>Play</b></div>
     </a>
-    <a class="game" style="--c:var(--yellow)" href="tictactoe.html">
+    <a class="game" style="--c:var(--yellow)" href="tictactoe.html" data-cat="mind fun">
       <div class="art" aria-hidden="true">❌⭕</div>
       <div class="txt"><h2>Tic-Tac-Toe</h2><p>Beat the computer or play a friend.</p><b>Play</b></div>
     </a>
-    <a class="game pic typ" style="--c:var(--sky)" href="typing.html">
+    <a class="game pic typ" style="--c:var(--sky)" href="typing.html" data-cat="word">
       <div class="txt"><h2>Typing Speed Test</h2><p>You got 60 seconds...<br>How many words can you get?</p><b>Play</b></div>
     </a>
-    <a class="game pic" style="--c:var(--lilac)" href="sokoban.html">
+    <a class="game pic" style="--c:var(--lilac)" href="sokoban.html" data-cat="puzzle">
       <div class="txt"><h2>Sokoban</h2><p>Play the legendary Japanese puzzle solving game…SOKOBAN!</p><b>Play</b></div>
     </a>
-    <a class="game pic bx" style="--c:var(--mint)" href="bloxorium.html">
+    <a class="game pic bx" style="--c:var(--mint)" href="bloxorium.html" data-cat="puzzle">
       <div class="txt"><h2>Bloxorium</h2><p>Roll the obelisk into the black hole using your 3D puzzle abilities</p><b>Play</b></div>
     </a>
-    <a class="game pic sdk" href="sudoku.html">
+    <a class="game pic sdk" href="sudoku.html" data-cat="mind puzzle">
       <div class="txt"><h2>Sudoku</h2><p>Fill every row, column and box with 1 to 9. Three difficulty levels.</p><b>Play</b></div>
     </a>
-    <a class="game pic g48" style="--c:#edc22e" href="2048.html">
+    <a class="game pic g48" style="--c:#edc22e" href="2048.html" data-cat="mind puzzle">
       <div class="txt"><h2>2048</h2><p>The classic tile-sliding puzzle game. Can you achieve the golden 2048?</p><b>Play</b></div>
     </a>
-    <a class="game pic sld" style="--c:var(--sky)" href="sliding.html">
+    <a class="game pic sld" style="--c:var(--sky)" href="sliding.html" data-cat="puzzle">
       <div class="txt"><h2>Sliding Puzzle</h2><ul><li>Slide the tiles</li><li>Rebuild the picture</li><li>See amazing places</li></ul><b>Play</b></div>
     </a>
-    <a class="game pic grl" style="--c:#ffc531" href="gridlock.html">
+    <a class="game pic grl" style="--c:#ffc531" href="gridlock.html" data-cat="puzzle">
       <div class="txt"><h2>Gridlock</h2><ul><li>Slide the blocks</li><li>Free the gold block</li><li>300 puzzles to crack</li></ul><b>Play</b></div>
     </a>
-    <a class="game pic msw" style="--c:#ffa133" href="minesweeper.html">
+    <a class="game pic msw" style="--c:#ffa133" href="minesweeper.html" data-cat="mind puzzle">
       <div class="txt"><h2>Mineswiffer</h2><ul><li>Read the numbers</li><li>Flag the mines</li><li>Clear the field</li></ul><b>Play</b></div>
     </a>
-    <a class="game pic mar" style="--c:#2bff60" href="marauders.html">
+    <a class="game pic mar" style="--c:#2bff60" href="marauders.html" data-cat="arcade">
       <div class="txt"><h2>Space Marauders</h2><ul><li>Hold the line</li><li>Blast the marching invaders</li><li>Old-school arcade action</li></ul><b>Play</b></div>
     </a>
-    <a class="game pic ssc" style="--c:#3ee0ff" href="scavenger.html">
+    <a class="game pic ssc" style="--c:#3ee0ff" href="scavenger.html" data-cat="arcade">
       <div class="txt"><h2>Star Scavenger</h2><ul><li>Grab the treasure</li><li>Blast the alien ships</li><li>Beat the clock</li></ul><b>Play</b></div>
     </a>
-    <a class="game pic trd" style="--c:#c98a52" href="terd.html">
+    <a class="game pic trd" style="--c:#c98a52" href="terd.html" data-cat="arcade fun">
       <div class="txt"><h2>Crappy Terd</h2><p>Like that bird that was flappy or something, but, you know...</p><b>Play</b></div>
     </a>
-    <a class="game pic dfr" style="--c:#ff7b86" href="dropfour.html">
+    <a class="game pic dfr" style="--c:#ff7b86" href="dropfour.html" data-cat="mind fun">
       <div class="txt"><h2>Drop Four</h2><ul><li>Drop your discs</li><li>Line up four in a row</li><li>Beat a friend or the computer</li></ul><b>Play</b></div>
     </a>
-    <a class="game pic bgl" style="--c:#43d9bd" href="boggle.html">
+    <a class="game pic bgl" style="--c:#43d9bd" href="boggle.html" data-cat="word">
       <div class="txt"><h2>Boggle</h2><p>Connect neighbouring letters to spell words. How many can you find in three minutes?</p><b>Play</b></div>
     </a>
-    <a class="game pic spd" style="--c:#ffd23f" href="speedtests.html">
+    <a class="game pic spd" style="--c:#ffd23f" href="speedtests.html" data-cat="fun">
       <div class="txt"><h2>SPEED TESTS!!!</h2><ul><li>REACTION speed test</li><li>CLICK speed test</li><li>SPACE-BAR speed test</li></ul><b>Play</b></div>
     </a>
-    <a class="game pic sol" style="--c:#3a93ff" href="solitaire.html">
+    <a class="game pic sol" style="--c:#3a93ff" href="solitaire.html" data-cat="puzzle fun">
       <div class="txt"><h2>Solitaire</h2><ul><li>The classic card game</li><li>Build the suits from Ace to King</li><li>Just like on your grandpa's computer</li></ul><b>Play</b></div>
     </a>
-    <a class="game pic az" style="--c:#2aa3ff" href="asteroidz.html">
+    <a class="game pic az" style="--c:#2aa3ff" href="asteroidz.html" data-cat="arcade">
       <div class="txt"><h2>Asteroidz</h2><ul><li>Blast the tumbling asteroids</li><li>Dodge the enemy saucers</li><li>Classic arcade action, 2000s style</li></ul><b>Play</b></div>
     </a>
-    <a class="game pic cz" style="--c:#e0bd78" href="chess.html">
+    <a class="game pic cz" style="--c:#e0bd78" href="chess.html" data-cat="mind">
       <div class="txt"><h2>Chess Puzzles</h2><ul><li>Find the winning move</li><li>Apocalypse Mode: 3 misses and you're out</li><li>Puzzle Race: 3:33 on the clock</li></ul><b>Play</b></div>
+    </a>
+    <a class="game pic aim" style="--c:#ff5468" href="aim.html" data-cat="arcade fun">
+      <div class="txt"><h2>Aim Trainer</h2><ul><li>Click the targets, fast</li><li>Count Down: beat your average</li><li>Survival: don't let them get away</li></ul><b>Play</b></div>
+    </a>
+    <a class="game pic cb" style="--c:#f2f7f5" href="coreball.html" data-cat="arcade fun">
+      <div class="txt"><h2>Coreball</h2><ul><li>Shoot the pins into the spinning core</li><li>Don't let the balls touch</li><li>50 levels, old-school style</li></ul><b>Play</b></div>
+    </a>
+    <a class="game pic chp" style="--c:#ffd23f" href="chimp.html" data-cat="mind">
+      <div class="txt"><h2>Chimp Test</h2><ul><li>Remember where the numbers were</li><li>Click them in order</li><li>Are you smarter than a chimp?</li></ul><b>Play</b></div>
+    </a>
+    <a class="game pic vbm" style="--c:#7cc4ff" href="verbal.html" data-cat="mind word">
+      <div class="txt"><h2>Verbal Memory</h2><ul><li>One word at a time</li><li>Seen it before, or new?</li><li>3 lives. How far can you go?</li></ul><b>Play</b></div>
+    </a>
+    <a class="game pic nmm" style="--c:#c59bff" href="numbers.html" data-cat="mind">
+      <div class="txt"><h2>Number Memory</h2><ul><li>A number flashes up</li><li>Type it back from memory</li><li>Each level adds a digit</li></ul><b>Play</b></div>
+    </a>
+    <a class="game pic ptm" style="--c:#5eead4" href="pattern.html" data-cat="mind">
+      <div class="txt"><h2>Pattern Memory</h2><ul><li>Squares light up for a moment</li><li>Click the same ones</li><li>The grid keeps growing</li></ul><b>Play</b></div>
     </a>
   </div>
 
   <footer>Built with plain HTML, CSS and JavaScript.</footer>
 </main>
+<script>
+/* Category buttons: show only the games tagged with that category (data-cat on each card). Choice kept in the address (#puzzle etc.). */
+(function(){
+  var btns = [].slice.call(document.querySelectorAll('.cat')), cards = [].slice.call(document.querySelectorAll('.shelf .game'));
+  btns.forEach(function(b){ var f = b.dataset.f; b.querySelector('em').textContent = f === 'all' ? cards.length : cards.filter(function(c){ return (' ' + c.dataset.cat + ' ').indexOf(' ' + f + ' ') >= 0; }).length; });
+  function show(f, anim){
+    if (!btns.some(function(b){ return b.dataset.f === f; })) f = 'all';
+    btns.forEach(function(b){ var on = b.dataset.f === f; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    var n = 0;
+    cards.forEach(function(c){
+      var keep = f === 'all' || (' ' + c.dataset.cat + ' ').indexOf(' ' + f + ' ') >= 0;
+      c.hidden = !keep; c.classList.remove('pop');
+      if (keep && anim){ void c.offsetWidth; c.style.animationDelay = (n++ * 40) + 'ms'; c.classList.add('pop'); }
+    });
+  }
+  btns.forEach(function(b){ b.addEventListener('click', function(){
+    var f = b.dataset.f; history.replaceState(null, '', f === 'all' ? location.pathname + location.search : '#' + f); show(f, true);
+  }); });
+  show(location.hash.slice(1) || 'all', false);
+})();
+</script>
 </body>
 </html>

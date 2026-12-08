@@ -9,15 +9,15 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main class="wide">
+<main class="wide cz-page">
   <div class="bar">
     <a class="btn" href="index.html">Back to games</a>
     <h1 class="cz-h1">Chess Puzzles</h1>
-    <div class="stats"><button class="btn" id="czsound">Sound: on</button></div>
+    <div></div>
   </div>
 
   <section class="stage">
-    <div class="gi-layout" id="czlayout">
+    <div class="cz-layout" id="czlayout">
       <aside class="gi-side" id="czside">
         <details class="gi-box">
           <summary>How to play</summary>
@@ -28,7 +28,7 @@
             <li>One wrong move and the puzzle counts as a miss. The right move is shown, then the next puzzle comes up.</li>
             <li><b>Apocalypse Mode:</b> no clock. Solve puzzle after puzzle; three misses and it's over.</li>
             <li><b>Puzzle Race:</b> 3 minutes 33 seconds to solve as many as you can. Five misses and you're out.</li>
-            <li>The puzzles start easy and get harder with every one you solve. The number under the board is the puzzle's rating: about 800 is a beginner puzzle, 2000 is expert.</li>
+            <li>The puzzles start easy and get harder with every one you solve. The panel on the right shows each puzzle's rating: about 800 is a beginner puzzle, 2000 is expert.</li>
           </ul>
         </details>
         <details class="gi-box">
@@ -43,34 +43,51 @@
           </ul>
         </details>
       </aside>
-      <div class="gi-main">
-        <div class="cz-wrap" id="czwrap">
-          <div class="cz-hud" id="czhud">
-            <div class="cz-mode" id="czmode">Chess Puzzles</div>
-            <div class="cz-clock" id="czclock"></div>
-            <div class="cz-score"><span id="czscore">0</span> solved</div>
-          </div>
-          <div class="cz-frame">
-            <div class="cz-board" id="czboard"></div>
-            <div class="cz-panel" id="czmenu">
-              <div class="cz-title">Chess Puzzles</div>
-              <div class="cz-sub">Choose your game</div>
-              <button class="cz-choice" id="czapoc"><b>Apocalypse Mode</b><span>Puzzle after puzzle, no clock.<br>Three wrong and it's over.</span><i id="czbesta"></i></button>
-              <button class="cz-choice" id="czrace"><b>Puzzle Race</b><span>3:33 on the clock. Solve as many as you can.<br>Five wrong and you're out.</span><i id="czbestr"></i></button>
+      <div class="cz-wrap" id="czwrap">
+        <div class="cz-frame">
+          <div class="cz-board" id="czboard"></div>
+          <div class="cz-panel" id="czmenu">
+            <div class="cz-title">Chess Puzzles</div>
+            <div class="cz-sub">Choose your game</div>
+            <div class="cz-choices">
+              <button class="cz-choice" id="czapoc"><b>Apocalypse Mode</b><span>Puzzle after puzzle, no clock.</span><span>Three wrong and it's over.</span><i id="czbesta"></i></button>
+              <button class="cz-choice" id="czrace"><b>Puzzle Race</b><span>3:33 on the clock. Solve as many as you can.</span><span>Five wrong and you're out.</span><i id="czbestr"></i></button>
             </div>
-            <div class="cz-panel" id="czover" hidden>
-              <div class="cz-title" id="czovert">Game over</div>
-              <ul class="cz-res" id="czres"></ul>
-              <div class="cz-btns"><button class="btn go" id="czagain">Play again</button><button class="btn" id="czmenubtn">Menu</button></div>
-            </div>
-            <div class="cz-promo" id="czpromo" hidden></div>
           </div>
-          <div class="cz-foot">
-            <div class="cz-strikes" id="czstrikes"></div>
-            <div class="cz-msg" id="czmsg"></div>
-            <div class="cz-rating" id="czrating"></div>
+          <div class="cz-panel" id="czover" hidden>
+            <div class="cz-title" id="czovert">Game over</div>
+            <ul class="cz-res" id="czres"></ul>
+            <div class="cz-btns"><button class="btn go" id="czagain">Play again</button><button class="btn" id="czmenubtn">Menu</button></div>
           </div>
+          <div class="cz-promo" id="czpromo" hidden></div>
         </div>
+      </div>
+      <div class="cz-info" id="czinfo">
+        <div class="cz-i-head">
+          <div class="cz-mode" id="czmode">Chess Puzzles</div>
+          <div class="cz-modesub" id="czmodesub">Pick a game on the board.</div>
+        </div>
+        <div class="cz-i-top">
+          <div class="cz-score"><span id="czscore">0</span>solved</div>
+          <div class="cz-clock" id="czclock" hidden></div>
+        </div>
+        <div class="cz-i-row"><span>Misses</span><div class="cz-strikes" id="czstrikes"></div></div>
+        <div class="cz-run" id="czrun" aria-label="This run, puzzle by puzzle"></div>
+        <div class="cz-stats">
+          <div><b id="czstreak">–</b><span>Streak</span></div>
+          <div><b id="czhard">–</b><span>Hardest solved</span></div>
+          <div><b id="czbest">–</b><span>Your best</span></div>
+        </div>
+        <div class="cz-i-sec">This puzzle</div>
+        <div class="cz-pz">
+          <div class="cz-i-row"><span>Puzzle</span><b id="czpnum">–</b></div>
+          <div class="cz-i-row"><span>Rating</span><b><span id="czrating">–</span> <em id="czdiff"></em></b></div>
+          <div class="cz-diffbar"><i id="czdiffbar"></i></div>
+          <div class="cz-i-row"><span>To play</span><b id="czturn">–</b></div>
+          <div class="cz-i-row"><span>Moves to find</span><b id="czfind">–</b></div>
+        </div>
+        <div class="cz-msg" id="czmsg"></div>
+        <button class="btn cz-sound" id="czsound">Sound: on</button>
       </div>
     </div>
   </section>
