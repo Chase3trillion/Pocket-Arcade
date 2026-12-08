@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chimp Test: are you smarter than a chimp? | Pocket Arcade</title>
+<meta name="description" content="Free chimp test in your browser: remember where the numbers were and click them in order. Classic mode with no timer, or a timed mode where the numbers vanish on their own.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="ch-logo">Chimp Test</h1>
+    <div class="stats"><button class="btn" id="chsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="chlayout">
+      <aside class="gi-side" id="chside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Numbers appear in random squares. Remember <b>where</b> each one is, then click them in order: 1, 2, 3...</li>
+            <li><b>Classic (no timer):</b> look as long as you like. The moment you click <b>1</b>, the other numbers turn into blank squares. Get them all right and the next round has one more number. A wrong click ends the round with a <b>strike</b>; 3 strikes and the test is over. Your score is the most numbers you remembered.</li>
+            <li><b>Timed:</b> the numbers only stay up for a few seconds, then hide by themselves (watch the bar). After that, take your time. There are <b>12 levels</b> with more numbers or less time to look. You have <b>3 lives</b> for the whole game: a wrong click costs one, but you keep going.</li>
+            <li><b>Enter</b> continues or plays again, <b>Esc</b> goes back to the modes, <b>M</b> turns the sound on or off. Your best scores are saved on this computer.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Don't try to remember numbers, remember a <b>path</b>. Trace a line from 1 to 2 to 3 with your eyes, like connect-the-dots.</li>
+            <li>Split long sequences into chunks of 3 or 4 and remember each chunk as a little shape.</li>
+            <li>In Classic, take your time before clicking 1. Nothing happens until you do.</li>
+            <li>In Timed, spend the first moment on the whole pattern, then on the tricky spots where the path doubles back.</li>
+            <li>Most people manage about <b>7 to 9</b> numbers. Chimps famously do better!</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="ch-wrap" id="chwrap">
+          <div class="ch-hud" id="chhud" hidden>
+            <div class="ch-h-l" id="chhl"></div>
+            <div class="ch-h-m" id="chhm"></div>
+            <div class="ch-h-r" id="chhr"></div>
+          </div>
+          <div class="ch-board" id="chboard">
+            <div class="ch-grid" id="chgrid"></div>
+            <div class="ch-timer" id="chtimer" hidden><i></i></div>
+            <div class="ch-panel" id="chpanel"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/chimp.js"></script>
+</body>
+</html>
