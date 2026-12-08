@@ -1064,3 +1064,44 @@ main.wide.cz-page{max-width:none}
 .cat i{font-size:2rem;margin-bottom:2px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
 .cat em{position:absolute;top:6px;right:6px;font-size:.72rem;padding:0 6px;min-width:0}
 @media (max-width:760px){.cats-row{grid-template-columns:repeat(3,1fr)}}
+/* ===== Aim Trainer ===== */
+.aim-logo{font-weight:800;letter-spacing:.04em}
+.aim-logo span{color:#ff5468;text-shadow:0 0 14px rgba(255,84,104,.55)}
+.aim-arena{--u:1px;position:relative;border:3px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:7px 7px 0 #ff5468,0 18px 40px rgba(0,0,0,.45);background:#071520;user-select:none;-webkit-user-select:none}
+.aim-arena canvas{display:block;touch-action:none}
+.aim-arena.aim-hide canvas{cursor:none}
+.aim-menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(18 * var(--u));background:rgba(5,15,23,.45)}
+.aim-menu[hidden]{display:none}
+.aim-pick{margin:0;font-weight:800;font-size:calc(30 * var(--u));letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-shadow:0 3px 0 rgba(0,0,0,.5)}
+.aim-modes{display:flex;gap:calc(28 * var(--u))}
+.aim-mode{--k:var(--yellow);width:calc(280 * var(--u));aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(6 * var(--u));font:inherit;color:var(--ink);background:linear-gradient(180deg,#1d4660,#12324a);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--k);cursor:pointer;padding:calc(14 * var(--u));transition:transform .12s,box-shadow .12s}
+.aim-mode:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--k)}
+.aim-mode:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--k)}
+.aim-mode b{font-size:calc(32 * var(--u));line-height:1;color:var(--k)}
+.aim-ic canvas{width:calc(150 * var(--u));height:calc(112 * var(--u));display:block}
+.aim-mode:hover .aim-ic canvas{animation:aimbob .5s ease-in-out infinite alternate}
+@keyframes aimbob{to{transform:scale(1.07)}}
+.aim-sub{font-size:calc(17 * var(--u));color:var(--mute);line-height:1.25;max-width:20ch}
+.aim-mbest{font-size:calc(15 * var(--u));font-weight:700;color:var(--ink);background:rgba(255,255,255,.08);border-radius:99px;padding:1px calc(12 * var(--u));margin-top:calc(4 * var(--u))}
+.aim-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(440 * var(--u)),92%);background:var(--panel);border:3px solid var(--ink);border-radius:16px;box-shadow:7px 7px 0 var(--yellow),0 20px 50px rgba(0,0,0,.6);padding:calc(16 * var(--u)) calc(22 * var(--u)) calc(18 * var(--u));text-align:center;animation:aimcard .35s cubic-bezier(.2,1.4,.4,1) both}
+.aim-card[hidden]{display:none}
+@keyframes aimcard{from{opacity:0;transform:translate(-50%,-44%) scale(.9)}}
+.aim-card h2{margin:0;font-size:calc(22 * var(--u));color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.aim-lbl{margin:calc(4 * var(--u)) 0 0;color:var(--mute);font-size:calc(16 * var(--u))}
+.aim-big{margin:0;font-size:calc(64 * var(--u));font-weight:800;line-height:1.05;color:var(--yellow);text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.aim-big small{font-size:.45em;color:var(--ink)}
+.aim-rank{margin:0 0 calc(10 * var(--u));font-weight:800;font-size:calc(22 * var(--u))}
+.aim-new{display:inline-block;font-size:.7em;background:#5eead4;color:#0f2a3a;border-radius:99px;padding:0 10px;margin-left:6px;vertical-align:middle;animation:aimnew .6s ease-in-out infinite alternate}
+@keyframes aimnew{to{transform:scale(1.08)}}
+.aim-bars{display:flex;align-items:flex-end;gap:2px;height:calc(60 * var(--u));padding:4px 6px;background:rgba(0,0,0,.22);border-radius:8px;margin-bottom:calc(10 * var(--u))}
+.aim-bars i{flex:1;background:#7cc4ff;border-radius:2px 2px 0 0;opacity:.85}
+.aim-bars i.lo{background:#5eead4;opacity:1}
+.aim-bars i.hi{background:#ff5468;opacity:1}
+.aim-st{list-style:none;margin:0 0 calc(12 * var(--u));padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(120 * var(--u)),1fr));gap:calc(8 * var(--u))}
+.aim-st li{background:rgba(0,0,0,.22);border-radius:10px;padding:calc(4 * var(--u)) 6px;display:flex;flex-direction:column;font-size:calc(14 * var(--u));color:var(--mute)}
+.aim-st b{font-size:calc(19 * var(--u));color:var(--ink)}
+.aim-btns{display:flex;gap:12px;justify-content:center}
+.aim-btns .btn{font:inherit;font-weight:800;color:var(--ink);cursor:pointer}
+.aim-btns .aim-again{background:#ff5468;color:#fff}
+.aim-btns .btn:disabled{opacity:.5;cursor:default}
+.game.pic.aim{min-height:400px;background:linear-gradient(to top,rgba(5,15,23,.97) 0%,rgba(5,15,23,.72) 30%,rgba(5,15,23,0) 55%),url("aim-card.png") center top/cover no-repeat}
