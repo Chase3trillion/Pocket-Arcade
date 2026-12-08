@@ -1043,3 +1043,24 @@ h1.spd-logo{background:none;color:#ffd23f}
 .cz-layout.stack-all>.cz-info{grid-row:2}
 .cz-layout.stack-all>.gi-side{grid-column:1;grid-row:3}
 main.wide.cz-page{max-width:none}
+/* ===== Homepage categories ===== */
+.cats{margin:-8px 0 34px}
+.cats-h{display:block;font-size:.85rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
+.cats-row{display:flex;flex-wrap:wrap;gap:12px 14px}
+.cat{--k:var(--ink);display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:1.02rem;font-weight:800;color:var(--ink);background:var(--panel);border:3px solid var(--ink);border-radius:99px;padding:6px 10px 6px 12px;cursor:pointer;box-shadow:4px 4px 0 var(--k);transition:transform .12s,box-shadow .12s,background .15s,color .15s}
+.cat i{font-style:normal;font-size:1.15rem;line-height:1}
+.cat em{font-style:normal;font-size:.8rem;min-width:1.7em;padding:1px 7px;border-radius:99px;background:rgba(255,255,255,.12);text-align:center}
+.cat:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--k)}
+.cat:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--k)}
+.cat.on{background:var(--k);color:#0f2a3a;transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.cat.on em{background:rgba(15,42,58,.18)}
+.cat:focus-visible{outline:3px dashed var(--k);outline-offset:4px}
+.shelf .game[hidden]{display:none}
+.shelf .game.pop{animation:catpop .32s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes catpop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+/* categories as a row of tiles */
+.cats-row{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.cat{position:relative;flex-direction:column;justify-content:center;gap:4px;border-radius:14px;padding:12px 6px 10px;font-size:.98rem;line-height:1.15;text-align:center}
+.cat i{font-size:2rem;margin-bottom:2px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+.cat em{position:absolute;top:6px;right:6px;font-size:.72rem;padding:0 6px;min-width:0}
+@media (max-width:760px){.cats-row{grid-template-columns:repeat(3,1fr)}}
