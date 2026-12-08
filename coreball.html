@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coreball: shoot the pins into the spinning core | Pocket Arcade</title>
+<meta name="description" content="Coreball is a free old-school timing game: fire every pin into the spinning core without touching the others. 50 levels, play right in your browser.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="cb-logo">COREBALL</h1>
+    <div class="stats"><button class="btn" id="cbsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="cblayout">
+      <aside class="gi-side" id="cbside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>The core in the middle keeps spinning. Your pins wait underneath it, each with a number showing how many are left.</li>
+            <li><b>Click</b> (or press <b>Space</b>) to fire the next pin straight up into the core. It sticks there and spins along.</li>
+            <li>If a pin's ball <b>touches</b> another ball, you miss and the level starts over. Click to try again as many times as you like.</li>
+            <li>Get every pin in to clear the level. There are <b>50 levels</b>; later ones spin faster, speed up and slow down, or change direction.</li>
+            <li>On the title screen, use <b>◀ ▶</b> (or the arrow keys) to pick any level you have reached. <b>Esc</b> goes back to the title screen, <b>M</b> turns the sound on or off.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Don't watch the pin you are firing: watch the <b>gap</b> coming round to the bottom, and fire just as it arrives.</li>
+            <li>Big gaps first. Fill the widest spaces early, while there's still room to be a little off.</li>
+            <li>When the core changes speed or direction, wait a moment for it to settle before you fire.</li>
+            <li>Keep a steady rhythm on the easy levels: tap, tap, tap. Rushing causes most misses.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="cb-unit" id="cbunit">
+          <div class="cb-screen" id="cbscreen">
+            <canvas id="cbcv" width="200" height="300"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/coreball.js"></script>
+</body>
+</html>
