@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glimmer Mine: free match-3 gem puzzle game | Pocket Arcade</title>
+<meta name="description" content="Free match-3 gem game in your browser: swap gems to line up 3 or more, make special gems and combos, set off cascades, and dig through 30 levels of a glittering mine. Plus a 90-second Rush and a relaxing Zen mode.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="gm-logo">Glimmer Mine</h1>
+    <div class="stats"><button class="btn" id="gmmenu">Menu</button><button class="btn" id="gmsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="gmlayout">
+      <aside class="gi-side" id="gmside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li><b>Swap</b> two gems next to each other to line up <b>3 or more</b> of the same kind. Drag a gem, or click one and then its neighbour.</li>
+            <li>Matched gems vanish, the gems above fall, and new matches set off <b>cascades</b>.</li>
+            <li>Match <b>4</b> in a line: a <b>Line gem</b>, which clears its whole row or column.</li>
+            <li>Match in an <b>L</b> or <b>T</b> shape: a <b>Blast gem</b>, which clears the 3×3 around it.</li>
+            <li>Match <b>5</b> in a line: a <b>Prism</b>. Swap it with any gem to clear every gem of that kind.</li>
+            <li>Swap <b>two specials</b> together for a huge combo.</li>
+            <li><b>Dust</b> wears away when a gem on it is cleared. <b>Rocks</b> crack when you match next to them. <b>Chains</b> break when you match the chained gem.</li>
+            <li><b>Journey</b>: meet the goals at the top before your moves run out. Moves left over at the end turn into bonus Line gems!</li>
+            <li><b>Rush</b>: score as much as you can in 90 seconds. <b>Zen</b>: no goals, no clock, just gems.</li>
+            <li>Keyboard: arrows move the cursor, <b>Space</b> picks a gem. <b>H</b> shows a hint, <b>M</b> sound.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Make matches near the <b>bottom</b>: more gems fall, so you get more free cascades.</li>
+            <li>Before you take an easy 3, look for a <b>4, 5 or L shape</b>. One special is worth several small matches.</li>
+            <li>Save specials and swap them <b>into each other</b>: Prism + Line gem turns every gem of a colour into a Line gem!</li>
+            <li>Rocks and chains stop cascades. Clear them <b>early</b>.</li>
+            <li>Dust under the bottom rows is hardest to reach: aim specials at it.</li>
+            <li>Stuck? Wait a few seconds and a hint will sparkle, or press <b>H</b>.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="gm-wrap" id="gmwrap">
+          <div class="gm-hud">
+            <div><span id="gmlvll">Level</span><b id="gmlvl">–</b></div>
+            <div class="gm-c"><span>Score</span><b id="gmscore">0</b></div>
+            <div class="gm-r"><span id="gmmovesl">Moves</span><b id="gmmoves">–</b></div>
+          </div>
+          <div class="gm-stage" id="gmstage">
+            <canvas id="gmcv"></canvas>
+            <div class="gm-panel" id="gmpanel"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/glimmer-rules.js"></script>
+<script src="js/glimmer-levels.js"></script>
+<script src="js/glimmer.js"></script>
+</body>
+</html>
