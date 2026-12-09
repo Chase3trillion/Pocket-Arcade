@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sequence Memory Test: repeat the pattern of lights | Pocket Arcade</title>
+<meta name="description" content="Free sequence memory test in your browser: squares light up one after another, then click them back in the same order. The sequence gets one step longer every level.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="sq-logo">Sequence Memory</h1>
+    <div class="stats"><button class="btn" id="sqsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="sqlayout">
+      <aside class="gi-side" id="sqside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Squares on the grid <b>light up one after another</b>. Watch the order!</li>
+            <li>When they stop, <b>click the same squares in the same order</b>.</li>
+            <li>Get it right and the sequence plays again with <b>one more step</b> added at the end.</li>
+            <li>The same square can light up more than once, so watch carefully.</li>
+            <li>One wrong click ends the test. Your score is the level you reach.</li>
+            <li><b>Enter</b> starts or plays again, <b>M</b> turns the sound on or off. Your best score is saved on this computer.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Every level repeats the old sequence and adds just <b>one new step</b>. You only need to learn the new one!</li>
+            <li>Each square plays its <b>own note</b>. Turn the sound on and remember the tune, not just the places.</li>
+            <li>Give the squares names (corners, edges, middle) or numbers 1-9 and say the sequence in your head.</li>
+            <li>Follow the lights with your eyes or mouse while they play. Movement helps you remember.</li>
+            <li>Most people reach about <b>level 9</b>. Level 15 or more is amazing!</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="sq-wrap" id="sqwrap">
+          <div class="sq-hud">
+            <div><span>Level</span><b id="sqlvl">1</b></div>
+            <div class="sq-mid"><span id="sqmsg">&nbsp;</span><b class="sq-steps" id="sqsteps"></b></div>
+            <div class="sq-r"><span>Best</span><b id="sqbest">0</b></div>
+          </div>
+          <div class="sq-stage" id="sqstage">
+            <div class="sq-grid" id="sqgrid"></div>
+            <div class="sq-panel" id="sqpanel"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/sequence.js"></script>
+</body>
+</html>
