@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stackfall: free falling-block puzzle game | Pocket Arcade</title>
+<meta name="description" content="Free falling-block puzzle game in your browser: turn and drop the falling pieces, fill whole rows to clear them, and keep the stack from reaching the top. Marathon, 40-line Sprint and 2-minute Blitz modes.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="sf-logo">Stackfall</h1>
+    <div class="stats"><button class="btn" id="sfsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="sflayout">
+      <aside class="gi-side" id="sfside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Pieces made of 4 blocks fall into the well. <b>Move</b> and <b>turn</b> them as they fall.</li>
+            <li>Fill a whole row from wall to wall and it <b>clears</b>. Clear 4 rows at once for a <b>Quad</b>, the biggest clear.</li>
+            <li>If the stack reaches the top, the game is over.</li>
+            <li><b>←</b> <b>→</b> move, <b>↑</b> or <b>X</b> turn right, <b>Z</b> turn left, <b>A</b> turn halfway round.</li>
+            <li><b>↓</b> drops faster, <b>Space</b> drops straight down. <b>C</b> or <b>Shift</b> puts the piece on <b>Hold</b> for later.</li>
+            <li><b>P</b> pauses, <b>M</b> turns the sound on or off. On a phone, use the buttons under the well.</li>
+            <li><b>Marathon</b>: it gets faster every 10 rows. <b>Sprint</b>: clear 40 rows as fast as you can. <b>Blitz</b>: score as much as you can in 2 minutes.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Keep the stack <b>flat</b> and low. Bumps and holes are what end games.</li>
+            <li>Leave one column empty at the side and save the long piece for it: a <b>Quad</b> scores far more than 4 single rows.</li>
+            <li>Clear rows with every piece in a row for a <b>combo</b>: each one in the streak is worth more.</li>
+            <li><b>Twist</b> the T-shaped piece into a tight slot as it lands for big bonus points.</li>
+            <li>Use <b>Hold</b> to save a piece that doesn't fit yet, and check <b>Next</b> to plan two or three pieces ahead.</li>
+            <li>Watch the <b>ghost</b> outline at the bottom: it shows exactly where the piece will land.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="sf-wrap" id="sfwrap">
+          <div class="sf-hud">
+            <div><span>Score</span><b id="sfscore">0</b></div>
+            <div class="sf-c"><span>Level</span><b id="sflvl">1</b></div>
+            <div class="sf-c"><span>Rows</span><b id="sflines">0</b></div>
+            <div class="sf-c"><span id="sftimel">Time</span><b id="sftime">0:00</b></div>
+            <div class="sf-r"><span>Best</span><b id="sfbest">–</b></div>
+          </div>
+          <div class="sf-stage" id="sfstage">
+            <canvas id="sfcv"></canvas>
+            <div class="sf-panel" id="sfpanel"></div>
+          </div>
+          <div class="sf-pad" id="sfpad">
+            <button data-k="ccw" aria-label="Turn left">⟲</button>
+            <button data-k="left" aria-label="Move left">←</button>
+            <button data-k="soft" aria-label="Drop faster">↓</button>
+            <button data-k="right" aria-label="Move right">→</button>
+            <button data-k="cw" aria-label="Turn right">⟳</button>
+            <button data-k="hard" aria-label="Drop">⤓</button>
+            <button data-k="hold" aria-label="Hold">Hold</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/stackfall.js"></script>
+</body>
+</html>

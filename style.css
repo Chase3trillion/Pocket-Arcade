@@ -1682,3 +1682,41 @@ main.wide.cz-page{max-width:none}
 .fs-pips i{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d8d3c8 60%,#9d978b)}
 .fs-go{font:inherit;font-size:1.25rem;font-weight:800;padding:6px 40px;background:var(--yellow);color:#0f2a3a;cursor:pointer}
 .game.pic.fsd{min-height:400px;background:linear-gradient(to top,rgba(12,40,24,.97) 0%,rgba(12,40,24,.72) 30%,rgba(12,40,24,0) 55%),url("flipside-card.png") center top/cover no-repeat}
+/* ===== Stackfall: crisp, hard-edged, no blur ===== */
+.sf-logo{font-weight:800}
+.sf-hud{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:0 4px 10px}
+.sf-hud div{display:flex;flex-direction:column;gap:2px}
+.sf-hud .sf-c{align-items:center}.sf-hud .sf-r{align-items:flex-end}
+.sf-hud span{color:var(--mute);font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:.78rem;white-space:nowrap}
+.sf-hud b{font-size:1.5rem;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sf-stage{position:relative;border:3px solid var(--ink);border-radius:6px;overflow:hidden;box-shadow:7px 7px 0 #9b7bff;line-height:0;background:#0b1024}
+.sf-stage canvas{display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.sf-panel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(7,11,26,.72);line-height:1.4}
+.sf-panel.on{display:flex}
+.sf-card{text-align:center;padding:22px 26px;max-width:92%;background:#121a3a;border:3px solid #e8ecff;border-radius:6px;box-shadow:6px 6px 0 #9b7bff;animation:sfin .18s ease-out both}
+@keyframes sfin{from{transform:translateY(8px);opacity:0}}
+.sf-title{margin:0 0 2px;font-size:2.8rem;font-weight:800;line-height:1;color:#fff;text-shadow:3px 3px 0 #9b7bff}
+.sf-title.sf-t2{font-size:2.2rem}
+.sf-sub{margin:6px 0 14px;color:var(--mute)}
+.sf-small{margin:12px 0 0;font-size:.88rem}
+.sf-modes{display:grid;gap:10px;width:min(330px,100%);margin:0 auto}
+.sf-mode{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 10px;text-align:left;padding:8px 14px;background:#0b1024;border:2px solid #3a4785;border-radius:6px;color:var(--ink);transition:transform .08s,border-color .08s}
+.sf-mode b{font-size:1.25rem}
+.sf-mode em{font-style:normal;font-size:.85rem;color:#ffc23d;font-weight:700;white-space:nowrap}
+.sf-mode span{grid-column:1/-1;color:var(--mute);font-size:.88rem;line-height:1.3}
+.sf-mode:hover,.sf-mode:focus-visible{border-color:#e8ecff;transform:translate(-2px,-2px);box-shadow:3px 3px 0 #9b7bff}
+.sf-mode.on{border-color:#9b7bff}
+.sf-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.sf-go{font-size:1.2rem;font-weight:800;padding:5px 28px;background:var(--yellow);color:#0f2a3a}
+.sf-go:disabled{opacity:.5;cursor:default}
+.sf-lbl{margin:0;color:var(--mute);font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:.85rem}
+.sf-big{margin:0;font-size:3.4rem;font-weight:800;line-height:1.05;color:var(--yellow);font-variant-numeric:tabular-nums}
+.sf-rank{margin:2px 0;font-size:1.35rem;font-weight:800}
+.sf-newb{display:inline-block;font-size:.7em;background:#9b7bff;color:#0b1024;border-radius:4px;padding:0 8px;margin-left:6px;vertical-align:middle}
+.sf-pad{display:none;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.sf-pad.on{display:grid}
+.sf-pad button{height:56px;font-size:1.5rem;font-weight:800;background:#121a3a;color:var(--ink);border:2px solid #3a4785;border-radius:6px;touch-action:none;user-select:none;-webkit-user-select:none}
+.sf-pad button[data-k=hold]{font-size:1rem}
+.sf-pad button[data-k=hard]{background:#2a2160;border-color:#9b7bff}
+.sf-pad button.down{background:#9b7bff;color:#0b1024;border-color:#e8ecff}
+.game.pic.sfl{min-height:400px;background:linear-gradient(to top,rgba(11,16,36,.97) 0%,rgba(11,16,36,.72) 30%,rgba(11,16,36,0) 55%),url("stackfall-card.png") center top/cover no-repeat}
