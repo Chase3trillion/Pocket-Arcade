@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brick Blitz: free brick-breaking arcade game | Pocket Arcade</title>
+<meta name="description" content="Free brick-breaker arcade game in your browser: bounce the ball off your paddle, smash every brick, grab power-ups like lasers, multi-ball and fireballs.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="bb-logo">Brick Blitz</h1>
+    <div class="stats"><button class="btn" id="bbsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="bblayout">
+      <aside class="gi-side" id="bbside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Move the <b>mouse</b> (or <b>←</b> <b>→</b> / <b>A</b> <b>D</b>) to slide your paddle.</li>
+            <li><b>Click</b> or press <b>Space</b> to launch the ball. Bounce it into the bricks to smash them.</li>
+            <li>Where the ball hits your paddle sets its angle: the <b>edges</b> send it off sideways.</li>
+            <li>Silver-rimmed bricks take <b>2 hits</b>, steel bricks <b>3</b>. Gold bricks can't be broken, and you don't need to.</li>
+            <li>Break every other brick to clear the level. Miss the ball and you lose a life; you have <b>3</b>.</li>
+            <li><b>Power-ups</b> fall from some bricks. Catch them with your paddle:
+              <b>W</b> wide paddle, <b>M</b> multi-ball, <b>L</b> lasers (click/Space to shoot), <b>S</b> slow ball, <b>F</b> fireball (smashes through bricks), <b>C</b> catch (ball sticks, click to launch), <b>+</b> extra life.</li>
+            <li><b>P</b> pauses, <b>M</b> turns the sound on or off.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Aim for a gap and get the ball <b>above the bricks</b>: it will bounce around up there and clear lots for free.</li>
+            <li>Smash several bricks in a row without touching the paddle for a <b>combo</b>: every brick in the combo is worth more.</li>
+            <li>Hit the ball with the <b>edge</b> of the paddle to steer it toward the last few bricks.</li>
+            <li>Don't chase every power-up if it means losing the ball!</li>
+            <li>The ball speeds up as you keep hitting it. <b>Slow</b> buys you time when it gets wild.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="bb-wrap" id="bbwrap">
+          <div class="bb-hud">
+            <div><span>Score</span><b id="bbscore">0</b></div>
+            <div class="bb-c"><span>Level</span><b id="bblvl">1</b></div>
+            <div class="bb-c"><span>Lives</span><b class="bb-lives" id="bblives"></b></div>
+            <div class="bb-r"><span>Best</span><b id="bbbest">0</b></div>
+          </div>
+          <div class="bb-stage" id="bbstage">
+            <canvas id="bbcv"></canvas>
+            <div class="bb-panel" id="bbpanel"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/bricks.js"></script>
+</body>
+</html>

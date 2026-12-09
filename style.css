@@ -1510,3 +1510,30 @@ main.wide.cz-page{max-width:none}
 .sx-explain .sx-yours{text-align:center;font-size:1.25rem;font-weight:800;color:#e8eef5;margin-bottom:6px}
 .sx-explain .sx-yours b{color:#c99bff;font-size:1.15em}
 .sx-screen.report{height:500px}
+/* ===== Brick Blitz ===== */
+.bb-logo{font-weight:800}
+.bb-hud{display:grid;grid-template-columns:repeat(4,1fr);align-items:end;padding:0 4px 10px}
+.bb-hud div{display:flex;flex-direction:column;gap:2px}
+.bb-hud .bb-c{align-items:center}.bb-hud .bb-r{align-items:flex-end}
+.bb-hud span{color:var(--mute);font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:.78rem}
+.bb-hud b{font-size:1.6rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.bb-lives{display:flex;gap:6px;height:1.76rem;align-items:center}
+.bb-lives i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#bff3ff 45%,#3ec7ff);box-shadow:0 0 8px rgba(62,199,255,.8);animation:nmin .3s both}
+.bb-stage{position:relative;border:3px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:7px 7px 0 #3ec7ff,0 18px 40px rgba(0,0,0,.45);line-height:0;background:#070a1c}
+.bb-stage canvas{display:block;touch-action:none}
+.bb-stage canvas.nocur{cursor:none}
+.bb-panel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(7,10,28,.55);backdrop-filter:blur(2px);line-height:1.4}
+.bb-panel.on{display:flex}
+.bb-card{text-align:center;padding:24px 40px;background:linear-gradient(160deg,rgba(40,36,96,.92),rgba(14,18,48,.95));border:2px solid rgba(126,232,255,.45);border-radius:18px;box-shadow:0 16px 44px rgba(0,0,0,.55),0 0 30px rgba(62,199,255,.2),inset 0 1px 0 rgba(255,255,255,.15);animation:nmin .3s cubic-bezier(.2,1.3,.4,1) both}
+.bb-title{margin:0 0 4px;font-size:2.8rem;font-weight:900;line-height:1;background:linear-gradient(180deg,#ffffff,#8fe6ff 55%,#3ec7ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(62,199,255,.5))}
+.bb-sub{margin:6px 0 14px;color:var(--mute)}
+.bb-small{margin:12px 0 0;font-size:.9rem}
+.bb-pw{display:flex;justify-content:center;gap:6px;margin:0 0 16px}
+.bb-pw i{font-style:normal;font-weight:900;font-size:.85rem;width:32px;height:17px;line-height:17px;border-radius:9px;color:#fff;background:linear-gradient(180deg,#fff8 0%,var(--c) 45%,var(--c));box-shadow:0 0 10px var(--c);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.bb-go{font:inherit;font-size:1.3rem;font-weight:800;padding:6px 34px;background:var(--yellow);color:#0f2a3a;cursor:pointer}
+.bb-go:disabled{opacity:.5;cursor:default}
+.bb-lbl{margin:0;color:var(--mute);font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:.85rem}
+.bb-big{margin:0;font-size:3.6rem;font-weight:800;line-height:1.05;color:var(--yellow);text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.bb-rank{margin:2px 0;font-size:1.4rem;font-weight:800}
+.bb-newb{display:inline-block;font-size:.7em;background:#3ec7ff;color:#0f2a3a;border-radius:99px;padding:0 10px;margin-left:6px;vertical-align:middle;animation:aimnew .6s ease-in-out infinite alternate}
+.game.pic.bbz{min-height:400px;background:linear-gradient(to top,rgba(9,12,32,.97) 0%,rgba(9,12,32,.72) 30%,rgba(9,12,32,0) 55%),url("bricks-card.png") center top/cover no-repeat}
