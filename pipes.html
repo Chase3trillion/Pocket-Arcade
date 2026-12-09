@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipe Panic: lay the pipes before the ooze flows | Pocket Arcade</title>
+<meta name="description" content="Free pipe-laying puzzle game in your browser: place copper pipe pieces to build a long pipeline before the glowing ooze starts flowing. Don't let it spill!">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="pp-logo">Pipe Panic</h1>
+    <div class="stats"><button class="btn" id="ppsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="pplayout">
+      <aside class="gi-side" id="ppside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Green ooze is about to flow out of the <b>tank</b>. The pressure gauge shows how long you have.</li>
+            <li>Click a square to lay the <b>next pipe</b> from the rack on the left (the one at the bottom, marked NEXT). You can't turn pipes, so use them where they fit.</li>
+            <li>Build a pipeline from the tank's outlet. The ooze follows the pipes until it reaches an open end, then it <b>spills</b>.</li>
+            <li>Fill at least the number of pipes shown in <b>Pipes to go</b> before it spills to clear the level.</li>
+            <li>Click a pipe again to <b>swap</b> it for the next one (costs 50 points). Pipes with ooze in them can't be swapped. Concrete blocks can't be built on.</li>
+            <li>If it spills too early you lose a <b>wrench</b> and try the level again. Lose all 3 and the game is over.</li>
+            <li><b>Space</b> (or the button under the board) starts the flow early, or makes it flow fast for double points. <b>M</b> turns the sound on or off.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Start building straight from the <b>outlet</b> of the tank, then keep a few squares ahead of the ooze.</li>
+            <li>Pipes you can't use right now? Park them somewhere <b>out of the way</b> where they might fit later, instead of swapping.</li>
+            <li><b>Cross pipes</b> are worth a lot: when the ooze goes through both ways you get <b>+500</b>. Plan a loop that comes back through one!</li>
+            <li>Snake back and forth in long rows: it uses lots of pipes in a small space.</li>
+            <li>Pipes left unused at the end cost a few points, so don't spam them.</li>
+            <li>Once you've reached the goal, press <b>Space</b> for fast flow: every pipe after that is worth double.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="pp-wrap" id="ppwrap">
+          <div class="pp-hud">
+            <div><span>Level</span><b id="pplvl">1</b></div>
+            <div><span>Score</span><b id="ppscore">0</b></div>
+            <div><span>Pipes to go</span><b id="ppneed">0</b></div>
+            <div class="pp-r"><span>Wrenches</span><b class="pp-lives" id="pplives"></b></div>
+          </div>
+          <div class="pp-stage" id="ppstage">
+            <canvas id="ppcv"></canvas>
+            <div class="pp-panel" id="pppanel"></div>
+          </div>
+          <div class="pp-foot">
+            <div class="pp-timer"><span id="pptlabel">&nbsp;</span><div class="pp-tbar"><i id="pptbar"></i></div></div>
+            <button class="btn pp-flow" id="ppflow" disabled>Start the flow</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/pipes.js"></script>
+</body>
+</html>

@@ -1382,3 +1382,44 @@ main.wide.cz-page{max-width:none}
 .sq-rank{margin:2px 0;font-size:1.4rem;font-weight:800}
 .sq-newb{display:inline-block;font-size:.7em;background:#5eead4;color:#0f2a3a;border-radius:99px;padding:0 10px;margin-left:6px;vertical-align:middle;animation:aimnew .6s ease-in-out infinite alternate}
 .game.pic.sqm{min-height:400px;background:linear-gradient(to top,rgba(52,38,4,.97) 0%,rgba(52,38,4,.75) 30%,rgba(52,38,4,0) 55%),url("sequence-card.png") center top/cover no-repeat}
+/* ===== Pipe Panic ===== */
+.pp-logo{font-weight:800}
+.pp-hud{display:grid;grid-template-columns:repeat(4,1fr);align-items:end;padding:0 4px 10px}
+.pp-hud div{display:flex;flex-direction:column;gap:2px}
+.pp-hud div:nth-child(2),.pp-hud div:nth-child(3){align-items:center}
+.pp-hud .pp-r{align-items:flex-end}
+.pp-hud span{color:var(--mute);font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:.78rem}
+.pp-hud b{font-size:1.6rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.pp-hud b.done{color:#8cff4a;text-shadow:0 0 12px rgba(125,255,46,.6)}
+.pp-lives{display:flex;gap:4px;color:#e6cc7a;height:1.76rem;align-items:center}
+.pp-lives i{display:flex;filter:drop-shadow(0 0 4px rgba(230,204,122,.5));transition:opacity .3s,transform .3s}
+.pp-lives i.lost{opacity:.18;filter:none;transform:scale(.85) rotate(-20deg)}
+.pp-stage{position:relative;border:3px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:7px 7px 0 #7dd63a,0 18px 40px rgba(0,0,0,.45);background:#2a2f34;line-height:0}
+.pp-stage canvas{display:block;touch-action:none}
+.pp-foot{display:flex;align-items:center;gap:16px;margin-top:16px}
+.pp-timer{flex:1;display:flex;flex-direction:column;gap:5px}
+.pp-timer span{font-weight:800;font-size:1rem;color:#d9ff9e;min-height:1.4em}
+.pp-tbar{height:10px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.pp-tbar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#5fe01b,#d9ff9e);transform-origin:left;transition:background .3s}
+.pp-tbar i.hot{background:linear-gradient(90deg,#ff5a3c,#ffb347)}
+.pp-flow{font:inherit;font-weight:800;padding:6px 18px;background:#7dd63a;color:#0f2a1a;cursor:pointer;white-space:nowrap}
+.pp-flow:disabled{opacity:.45;cursor:default}
+.pp-panel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(14,18,22,.68);backdrop-filter:blur(3px);line-height:1.4}
+.pp-panel.on{display:flex}
+.pp-card{text-align:center;padding:22px 34px;background:linear-gradient(160deg,rgba(60,68,76,.92),rgba(30,35,40,.95));border:2px solid rgba(230,204,122,.55);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.15);animation:nmin .3s cubic-bezier(.2,1.3,.4,1) both;min-width:280px}
+.pp-title{margin:0 0 6px;font-size:2rem;font-weight:800;color:#e6cc7a;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+.pp-sub{margin:4px 0 16px;color:var(--mute)}
+.pp-sub b{color:var(--ink)}
+.pp-small{margin:12px 0 0;font-size:.9rem}
+.pp-go{font:inherit;font-size:1.25rem;font-weight:800;padding:6px 30px;background:var(--yellow);color:#0f2a3a;cursor:pointer}
+.pp-go:disabled{opacity:.5;cursor:default}
+.pp-tally{list-style:none;margin:6px 0 16px;padding:0;text-align:left}
+.pp-tally li{display:flex;justify-content:space-between;gap:30px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.08);animation:nmin .3s both}
+.pp-tally li:nth-child(2){animation-delay:.12s}.pp-tally li:nth-child(3){animation-delay:.24s}.pp-tally li:nth-child(4){animation-delay:.36s}.pp-tally li:nth-child(5){animation-delay:.5s}
+.pp-tally b{color:#d9ff9e}.pp-tally b.neg{color:#ff9a8a}
+.pp-tally li.tot{border:0;font-size:1.25rem;padding-top:6px}.pp-tally li.tot b{color:var(--yellow)}
+.pp-lbl{margin:0;color:var(--mute);font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:.85rem}
+.pp-big{margin:0;font-size:3.6rem;font-weight:800;line-height:1.05;color:var(--yellow);text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.pp-rank{margin:2px 0;font-size:1.4rem;font-weight:800}
+.pp-newb{display:inline-block;font-size:.7em;background:#7dd63a;color:#0f2a1a;border-radius:99px;padding:0 10px;margin-left:6px;vertical-align:middle;animation:aimnew .6s ease-in-out infinite alternate}
+.game.pic.ppn{min-height:400px;background:linear-gradient(to top,rgba(24,28,32,.97) 0%,rgba(24,28,32,.74) 30%,rgba(24,28,32,0) 55%),url("pipes-card.png") center top/cover no-repeat}
