@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Stroop Experiment: click the ink colour, not the word | Pocket Arcade</title>
+<meta name="description" content="Free Stroop test game in your browser: a colour word appears in a different ink colour. Click the colour of the ink, not what the word says. Three difficulties, 60 seconds each.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="sx-logo">The Stroop Experiment</h1>
+    <div class="stats"><button class="btn" id="sxsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="sxlayout">
+      <aside class="gi-side" id="sxside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>A colour word appears, like <b class="sx-demo-r">BLUE</b>. Click the colour of the <b>ink</b> it's written in, <b>not</b> what the word says. (That one is red!)</li>
+            <li>You have <b>60 seconds</b>. Every right answer is +1, every wrong answer is −1.</li>
+            <li><b>Easy:</b> 4 colours, the buttons are coloured in, and sometimes the word matches its ink.</li>
+            <li><b>Medium:</b> 7 colours (black and white too), the buttons only show the names.</li>
+            <li><b>Hard:</b> 7 colours, the word almost never matches its ink, the buttons are written in the wrong colours and they <b>change places</b> after every answer.</li>
+            <li>Keys: <b>1-7</b> press the buttons in order, or press a colour's letter: <b>R</b>ed, <b>B</b>lue, <b>G</b>reen, <b>Y</b>ellow, <b>P</b>urple, blac<b>K</b>, <b>W</b>hite. <b>M</b> turns the sound on or off.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Don't read the word! Look at the <b>shape of the letters</b> and notice only their colour.</li>
+            <li>Some people blur their eyes a little so the word is harder to read.</li>
+            <li>Say the ink colour in your head ("red!") before you look at the buttons.</li>
+            <li>The letter keys are fastest: you never have to hunt for the right button, even on Hard.</li>
+            <li>Being right matters more than being fast: a mistake costs you a whole point.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="sx-wrap" id="sxwrap">
+          <div class="sx-hud">
+            <div><span>Score</span><b id="sxscore">0</b></div>
+            <div class="sx-mid"><span>Trial</span><b id="sxtrial">–</b></div>
+            <div class="sx-r"><span>Time</span><b id="sxtime">60</b></div>
+          </div>
+          <div class="sx-screen" id="sxscreen">
+            <div class="sx-tbar"><i id="sxtbar"></i></div>
+            <div class="sx-label">STIMULUS</div>
+            <div class="sx-word" id="sxword"></div>
+            <div class="sx-fb" id="sxfb"></div>
+            <div class="sx-panel" id="sxpanel"></div>
+          </div>
+          <div class="sx-btns" id="sxbtns"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/stroop.js"></script>
+</body>
+</html>
