@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flipside: free disc-flipping strategy game (Reversi style) | Pocket Arcade</title>
+<meta name="description" content="Free Reversi-style board game in your browser. Trap your opponent's discs to flip them your colour. Play a friend or five computer opponents from Novice to Grandmaster.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="fs-logo">Flipside</h1>
+    <div class="stats"><button class="btn" id="fssound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="fslayout">
+      <aside class="gi-side" id="fsside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Two players, <b>Black</b> and <b>White</b>, take turns placing a disc of their colour. Black goes first.</li>
+            <li>You must place your disc so it <b>traps</b> a straight line of your opponent's discs between it and another of your discs: across, up and down, or diagonally.</li>
+            <li>Every trapped disc <b>flips over</b> to your colour. One move can flip lines in several directions at once.</li>
+            <li>The small dots show where you are allowed to play. If you have no allowed move, you <b>pass</b> and your opponent goes again.</li>
+            <li>The game ends when neither player can move (usually when the board is full). <b>Most discs wins!</b></li>
+            <li><b>Undo</b> takes back your last move (and the computer's reply). <b>M</b> turns the sound on or off.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li><b>Corners are gold.</b> A disc in a corner can never be flipped back, and it helps you hold the edges.</li>
+            <li><b>Avoid the squares right next to an empty corner</b> (especially the diagonal one). They hand the corner to your opponent.</li>
+            <li>Flipping lots of discs early is often a <b>mistake</b>: it gives your opponent more choices. Try to keep their number of moves small.</li>
+            <li>Edges are good, but only when your opponent can't squeeze in behind you.</li>
+            <li>The score only counts at the very end. Big swings near the finish are normal!</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="fs-wrap" id="fswrap">
+          <div class="fs-hud">
+            <div class="fs-pl" id="fspb"><i class="fs-chip b"></i><div><span id="fsnb">Black</span><b id="fscb">2</b></div></div>
+            <div class="fs-turn" id="fsturn">Black to move</div>
+            <div class="fs-pl r" id="fspw"><div><span id="fsnw">White</span><b id="fscw">2</b></div><i class="fs-chip w"></i></div>
+          </div>
+          <div class="fs-frame" id="fsframe">
+            <div class="fs-board" id="fsboard"></div>
+            <div class="fs-toast" id="fstoast"></div>
+            <div class="fs-panel" id="fspanel"></div>
+          </div>
+          <div class="fs-ctrl">
+            <button class="btn" id="fsnew">New game</button>
+            <button class="btn" id="fsundo">Undo</button>
+            <button class="btn" id="fshints">Hints: on</button>
+          </div>
+          <p class="fs-msg" id="fsmsg"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/flipside.js"></script>
+</body>
+</html>
