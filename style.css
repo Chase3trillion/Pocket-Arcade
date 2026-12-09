@@ -1537,3 +1537,67 @@ main.wide.cz-page{max-width:none}
 .bb-rank{margin:2px 0;font-size:1.4rem;font-weight:800}
 .bb-newb{display:inline-block;font-size:.7em;background:#3ec7ff;color:#0f2a3a;border-radius:99px;padding:0 10px;margin-left:6px;vertical-align:middle;animation:aimnew .6s ease-in-out infinite alternate}
 .game.pic.bbz{min-height:400px;background:linear-gradient(to top,rgba(9,12,32,.97) 0%,rgba(9,12,32,.72) 30%,rgba(9,12,32,0) 55%),url("bricks-card.png") center top/cover no-repeat}
+/* ===== Battle-Brigade ===== */
+.bs-logo{font-weight:800}
+.bs-wrap{margin:0 auto}
+.bs-hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;padding:0 4px 10px}
+.bs-hud div{display:flex;flex-direction:column;gap:2px}
+.bs-hud .bs-r{align-items:flex-end}
+.bs-hud span{color:var(--mute);font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:.78rem}
+.bs-hud b{font-size:1.5rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.bs-turn{font-weight:800;font-size:1.15rem;padding:6px 20px;border-radius:99px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.15);transition:background .25s,border-color .25s,color .25s}
+.bs-turn.you{background:rgba(255,90,74,.16);border-color:#ff5a4a;color:#ffd0c8;animation:bspulse 1.4s ease-in-out infinite}
+.bs-turn.cpu{background:rgba(255,210,63,.12);border-color:rgba(255,210,63,.6);color:#ffe9a8}
+@keyframes bspulse{50%{box-shadow:0 0 18px rgba(255,90,74,.55)}}
+.bs-arena{position:relative;padding:16px 0 18px;border:3px solid var(--ink);border-radius:16px;background:linear-gradient(180deg,#22303e,#141d27);box-shadow:7px 7px 0 #d2b464,0 18px 40px rgba(0,0,0,.45)}
+.bs-boards{display:flex;justify-content:center;gap:34px}
+.bs-side{display:flex;flex-direction:column;align-items:center}
+.bs-title{font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:.9rem;color:#9fd3ff;margin-bottom:2px}
+.bs-title.bs-enemy{color:#ff9b8c}
+.bs-side canvas{display:block;touch-action:none}
+.bs-side canvas.shake{animation:pmshake .35s}
+.bs-fleet{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 8px;max-width:440px;margin-top:6px}
+.bs-chip{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;font-weight:700;color:#cfe3f5;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.06);transition:opacity .4s}
+.bs-chip i{display:inline-flex;gap:2px}
+.bs-chip em{width:7px;height:7px;border-radius:2px;background:#8b97a6}
+.bs-chip em.h{background:#ff7a2a;box-shadow:0 0 5px #ff7a2a}
+.bs-chip.sunk{opacity:.5;text-decoration:line-through}
+.bs-chip.sunk em{background:#5a4a46;box-shadow:none}
+.bs-dock{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 18px;margin:12px 16px 0;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.22)}
+.bs-ships{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.bs-sb{font:inherit;font-weight:700;font-size:.85rem;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 10px;border-radius:10px;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#e6f0fa;cursor:pointer}
+.bs-sb i{display:flex;gap:2px}.bs-sb em{width:10px;height:10px;border-radius:2px;background:#9aa6b4}
+.bs-sb.sel{border-color:#ffd23f;background:rgba(255,210,63,.15);box-shadow:0 0 12px rgba(255,210,63,.35)}
+.bs-sb.placed{opacity:.45}.bs-sb.placed.sel{opacity:1}
+.bs-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.bs-tools .btn{font:inherit;font-weight:700;cursor:pointer}
+.bs-start{background:var(--yellow)!important;color:#0f2a3a!important}
+.bs-start:disabled{opacity:.45;cursor:default}
+.bs-panel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;border-radius:13px;background:rgba(8,14,22,.72);backdrop-filter:blur(3px);z-index:2}
+.bs-panel.on{display:flex}
+.bs-card{max-width:760px;text-align:center;padding:22px 30px;background:linear-gradient(160deg,#2a3a4c,#16202c);border:2px solid rgba(210,180,100,.6);border-radius:18px;box-shadow:0 16px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);animation:nmin .3s cubic-bezier(.2,1.3,.4,1) both}
+.bs-ttl{margin:0 0 2px;font-size:2.6rem;font-weight:900;line-height:1.05;color:#f1d98a;text-shadow:0 3px 0 rgba(0,0,0,.4)}
+.bs-ttl.win{color:#ffd23f}.bs-ttl.lose{color:#ff8c7a}
+.bs-sub{margin:6px 0 14px;color:var(--mute)}
+.bs-small{margin:10px 0 0;font-size:.95rem}
+.bs-ranks{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.bs-rank{font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px 10px;border-radius:14px;border:2px solid rgba(210,180,100,.45);background:linear-gradient(180deg,#1d3550,#12233a);color:#fff;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.bs-rank:hover:not(:disabled){transform:translateY(-4px);border-color:#ffd23f;box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 16px rgba(255,210,63,.3)}
+.bs-rank b{font-size:1.1rem}
+.bs-rank small{font-size:.74rem;line-height:1.25;color:#b8c8d8;min-height:3.8em}
+.bs-rank em{font-style:normal;font-size:.72rem;font-weight:800;color:#9fd3ff}
+.bs-rank.won em{color:#ffd23f}
+.bs-rank.locked{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
+.bs-ins{width:44px;height:44px;padding:4px;border-radius:10px;background:#0b1a2c;box-shadow:inset 0 0 0 2px rgba(230,204,122,.4)}
+.bs-promo{margin:0 0 12px;padding:6px 14px;border-radius:10px;background:rgba(255,210,63,.12);color:#ffe9a8;font-weight:700}
+.bs-stats{list-style:none;display:flex;justify-content:center;gap:12px;padding:0;margin:0}
+.bs-stats li{display:flex;flex-direction:column;min-width:80px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.25)}
+.bs-stats span{color:var(--mute);font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.bs-stats b{font-size:1.5rem}
+.bs-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.bs-go,.bs-alt{font:inherit;font-weight:800;padding:6px 22px;cursor:pointer}
+.bs-go{background:var(--yellow);color:#0f2a3a}
+.bs-go:disabled,.bs-alt:disabled{opacity:.5;cursor:default}
+.bs-panel.res{background:rgba(8,14,22,.35);backdrop-filter:none;align-items:flex-end;padding-bottom:20px}
+.bs-newb{display:inline-block;font-size:.8em;background:#ffd23f;color:#0f2a3a;border-radius:99px;padding:0 10px;margin-left:4px;animation:aimnew .6s ease-in-out infinite alternate}
+.game.pic.bsd{min-height:400px;background:linear-gradient(to top,rgba(10,28,52,.97) 0%,rgba(10,28,52,.72) 30%,rgba(10,28,52,0) 55%),url("battle-brigade-card.png") center top/cover no-repeat}

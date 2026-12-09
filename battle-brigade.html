@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Broadside: free naval battle game against the computer | Pocket Arcade</title>
+<meta name="description" content="Free sea battle game in your browser: hide your fleet, then take turns firing at the computer's hidden ships. Five opponents from Cadet to Admiral.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="bs-logo">Broadside</h1>
+    <div class="stats"><button class="btn" id="bssound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="bslayout">
+      <aside class="gi-side" id="bsside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Each side hides a fleet of <b>5 ships</b> on a 10 × 10 sea: Carrier (5 squares), Battleship (4), Cruiser (3), Submarine (3) and Destroyer (2).</li>
+            <li><b>Place your fleet:</b> pick a ship, then click your sea to put it down. Press <b>R</b>, right-click or use <b>Rotate</b> to turn it. Click a placed ship to pick it up again, or press <b>Random</b>.</li>
+            <li><b>Battle:</b> take turns firing. Click a square in <b>Enemy waters</b> to fire there. <b>Fire</b> means a hit, a <b>white splash</b> means a miss.</li>
+            <li>When every square of a ship is hit, it <b>sinks</b> and is shown to both sides.</li>
+            <li>Sink all 5 enemy ships before they sink yours to win!</li>
+            <li><b>Ranks:</b> beat an opponent to unlock the next one, from Cadet up to Admiral. Your fewest shots to win each rank is saved.</li>
+            <li><b>M</b> turns the sound on or off.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li><b>Hunt in a checkerboard pattern.</b> Every ship is at least 2 long, so it must cover a square of one colour of a chessboard. That halves the squares you need to search.</li>
+            <li>After a hit, try the 4 squares around it. After two hits in a row, keep going along that line.</li>
+            <li>Once the small ships are sunk, spread your shots out more: the bigger ships left can't hide in small gaps.</li>
+            <li>When hiding your fleet, don't put every ship along the edges, and don't bunch them all together.</li>
+            <li>Keep an eye on the fleet list under each sea to see which ships are still afloat.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="bs-wrap" id="bswrap">
+          <div class="bs-hud">
+            <div><span>Opponent</span><b id="bsopp">–</b></div>
+            <div class="bs-turn" id="bsturn">Choose your opponent</div>
+            <div class="bs-r"><span>Your shots</span><b id="bsshots">0</b></div>
+          </div>
+          <div class="bs-arena" id="bsarena">
+            <div class="bs-boards">
+              <div class="bs-side">
+                <div class="bs-title">Your fleet</div>
+                <canvas id="bsme"></canvas>
+                <div class="bs-fleet" id="bsmyfleet"></div>
+              </div>
+              <div class="bs-side">
+                <div class="bs-title bs-enemy">Enemy waters</div>
+                <canvas id="bsfoe"></canvas>
+                <div class="bs-fleet" id="bsfoefleet"></div>
+              </div>
+            </div>
+            <div class="bs-dock" id="bsdock">
+              <div class="bs-ships" id="bsships"></div>
+              <div class="bs-tools">
+                <button class="btn" id="bsrot">Rotate (R)</button>
+                <button class="btn" id="bsrand">Random</button>
+                <button class="btn" id="bsclear">Clear</button>
+                <button class="btn bs-start" id="bsstart" disabled>Start battle!</button>
+              </div>
+            </div>
+            <div class="bs-panel" id="bspanel"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/broadside.js"></script>
+</body>
+</html>
