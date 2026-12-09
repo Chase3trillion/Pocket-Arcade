@@ -1,0 +1,8 @@
+{
+  "name": "go-tools",
+  "private": true,
+  "description": "Checks for the Go page: rules cross-checked against @sabaki/go-board, level ladder, browser test",
+  "devDependencies": {
+    "@sabaki/go-board": "1.4.3"
+  }
+}

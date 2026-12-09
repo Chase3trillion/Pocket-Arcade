@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Go: play the ancient board game against the computer, 10 levels | Pocket Arcade</title>
+<meta name="description" content="Free Go (Weiqi, Baduk) in your browser. Play the computer on a 9×9, 13×13 or 19×19 board at 10 difficulty levels, from Pebble for brand-new players up to Sensei. Undo, pass, automatic scoring.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="go-logo">Go</h1>
+    <div class="stats"><button class="btn" id="gonew">New game</button><button class="btn" id="gosound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="golayout">
+      <aside class="gi-side" id="goside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li><b>Black</b> and <b>White</b> take turns placing one stone on an empty <b>crossing</b> of the lines. Black goes first. Stones never move.</li>
+            <li>The empty points next to a stone (up, down, left, right) are its <b>liberties</b>. Stones of one colour that touch share their liberties.</li>
+            <li>Fill the last liberty of a group of your opponent's stones to <b>capture</b> it: those stones come off the board.</li>
+            <li>You may not play where your stone would have no liberties, unless that move captures.</li>
+            <li><b>Ko:</b> you can't take back a single stone straight after it captured one of yours. Play somewhere else first.</li>
+            <li>When there's nothing useful left, <b>pass</b>. Two passes in a row end the game.</li>
+            <li><b>Score:</b> your stones on the board plus the empty points you surround. White gets <b>7.5</b> extra points (komi) for going second. Highest score wins.</li>
+            <li>At the end the computer marks stones it thinks are <b>dead</b> (they can't escape capture). Click a group to change that, then press <b>Done</b>.</li>
+            <li><b>Undo</b> takes back your last move. <b>P</b> passes, <b>M</b> turns the sound on or off.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li><b>Corners first, then sides, then the centre.</b> It takes the fewest stones to surround space in a corner.</li>
+            <li>A group needs <b>two separate eyes</b> (empty points inside it) to live forever. One eye isn't enough.</li>
+            <li>Don't crawl along the edge (the first and second lines). The <b>third and fourth lines</b> make the best territory.</li>
+            <li>When a group of yours has only <b>one liberty</b> left (atari), save it or let it go, but don't forget it!</li>
+            <li>Keep your stones <b>connected</b>, and look for places to cut your opponent's stones apart.</li>
+            <li>New to Go? Start on <b>9×9 at level 1</b> and move up a level each time you win.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="go-wrap" id="gowrap">
+          <div class="go-hud">
+            <div class="go-pl" id="gopb"><i class="go-chip b"></i><div><span id="gonb">Black</span><b><em id="gocb">0</em> <small>captured</small></b></div></div>
+            <div class="go-turn" id="goturn">Black to play</div>
+            <div class="go-pl r" id="gopw"><div><span id="gonw">White</span><b><em id="gocw">0</em> <small>captured</small></b></div><i class="go-chip w"></i></div>
+          </div>
+          <div class="go-stage" id="gostage">
+            <canvas id="gocv" aria-label="Go board"></canvas>
+            <div class="go-toast" id="gotoast"></div>
+            <div class="go-panel" id="gopanel"></div>
+          </div>
+          <div class="go-ctrl" id="goctrl">
+            <button class="btn" id="gopass">Pass</button>
+            <button class="btn" id="goundo">Undo</button>
+            <button class="btn" id="goresign">Resign</button>
+            <button class="btn go-done" id="godone">Done</button>
+          </div>
+          <p class="go-msg" id="gomsg"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/go-engine.js"></script>
+<script src="js/go.js"></script>
+</body>
+</html>
