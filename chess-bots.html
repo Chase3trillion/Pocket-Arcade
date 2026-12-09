@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess vs Bots: play 10 computer opponents with their own personalities | Pocket Arcade</title>
+<meta name="description" content="Free chess against the computer in your browser. Ten bots, each with its own personality and playing style, from Pip the sleepy kitten (rated about 250) to Zenith the final boss (about 2200). Undo, hints, draw offers, and your record against every bot.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide cz-page cv-page">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="cz-h1">Chess vs Bots</h1>
+    <div class="stats"><button class="btn" id="cbsound">Sound: on</button></div>
+  </div>
+
+  <!-- choose an opponent -->
+  <section class="stage cv-pick" id="cbpick">
+    <div class="cv-pick-in">
+      <div class="cv-grid" id="cbgrid"></div>
+      <div class="cv-detail" id="cbdetail">
+        <div class="cv-d-top">
+          <div class="cv-d-av" id="cbdav"></div>
+          <div>
+            <div class="cv-d-name" id="cbdname"></div>
+            <div class="cv-d-rate" id="cbdrate"></div>
+            <div class="cv-d-tag" id="cbdtag"></div>
+          </div>
+        </div>
+        <div class="cv-say cv-d-say" id="cbdsay"></div>
+        <p class="cv-d-bio" id="cbdbio"></p>
+        <div class="cv-d-rec" id="cbdrec"></div>
+        <div class="cv-d-lab">Play as</div>
+        <div class="cv-side-pick" id="cbcolor">
+          <button data-c="w" class="on"><i class="w"></i>White</button>
+          <button data-c="r"><i class="r"></i>Random</button>
+          <button data-c="b"><i class="b"></i>Black</button>
+        </div>
+        <button class="btn go cv-play" id="cbplay">Play</button>
+        <button class="btn cv-resume" id="cbresume" hidden>Continue your game</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- the game -->
+  <section class="stage" id="cbgame" hidden>
+    <div class="cz-layout" id="czlayout">
+      <aside class="gi-side" id="cbside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Pick a bot to play. Each one has its own personality and plays its own way. They get stronger from left to right: the number is a rough rating.</li>
+            <li>Drag a piece, or click it and then click where it should go. Dots show where it can move.</li>
+            <li>Checkmate the bot's king to win. A game is drawn by stalemate, three repetitions, the 50-move rule or too little material to mate.</li>
+            <li><b>Undo</b> takes back your last move. <b>Hint</b> shows a good move. <b>Draw</b> offers a draw (the bot decides), and <b>Resign</b> gives up.</li>
+            <li>Your game is saved: leave the page and come back to finish it.</li>
+            <li>Beat a bot and it gets a star. Can you collect all ten?</li>
+            <li>Keys: <b>U</b> undo, <b>H</b> hint, <b>F</b> flip the board, <b>M</b> sound on or off.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Start by moving a centre pawn, then bring out your knights and bishops, then <b>castle</b>.</li>
+            <li>Before every move ask: what does the bot's last move attack? Is any of my pieces undefended?</li>
+            <li>Look at <b>checks, captures and threats</b> first, for both sides.</li>
+            <li>Pieces are worth about: pawn 1, knight 3, bishop 3, rook 5, queen 9. Trade when you're ahead.</li>
+            <li>The easy bots leave pieces hanging: take them! The strong ones punish every loose piece.</li>
+            <li>Ahead in material? Swap pieces off, push a passed pawn and make a queen.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>About the bots</summary>
+          <ul>
+            <li>The bots think with <b>Stockfish</b>, the free open-source chess engine (GPL v3; <a href="js/stockfish/README.txt">source and licence</a>), running right in your browser. Each bot looks at a few good moves and picks the one that fits its personality, and the easier bots look less far ahead and make more mistakes.</li>
+            <li>Move rules come from <b>chess.js</b> (BSD licence).</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="cz-wrap cv-wrap" id="czwrap">
+        <div class="cv-pbar" id="cbtop"></div>
+        <div class="cz-frame">
+          <div class="cz-board" id="czboard"></div>
+          <div class="cz-panel" id="cbover" hidden>
+            <div class="cv-o-av" id="cboav"></div>
+            <div class="cz-title" id="cbovert">Checkmate</div>
+            <div class="cz-sub" id="cboversub"></div>
+            <div class="cv-say" id="cbosay"></div>
+            <div class="cz-btns"><button class="btn go" id="cbagain">Play again</button><button class="btn" id="cbreview">See the board</button><button class="btn" id="cbbots">Choose bot</button></div>
+          </div>
+          <div class="cz-promo" id="czpromo" hidden></div>
+        </div>
+        <div class="cv-pbar" id="cbbot"></div>
+      </div>
+      <div class="cz-info cv-info" id="czinfo">
+        <div class="cv-who">
+          <div class="cv-who-av" id="cbwav"></div>
+          <div><div class="cz-mode" id="cbwname"></div><div class="cz-modesub" id="cbwtag"></div></div>
+        </div>
+        <div class="cv-say cv-chat" id="cbchat"></div>
+        <div class="cv-status" id="cbstatus"></div>
+        <ol class="cv-moves" id="cbmoves"></ol>
+        <div class="cv-btns">
+          <button class="btn" id="cbundo" title="Take back your last move (U)">Undo</button>
+          <button class="btn" id="cbhint" title="Show a good move (H)">Hint</button>
+          <button class="btn" id="cbflip" title="Turn the board around (F)">Flip</button>
+          <button class="btn" id="cbdraw" title="Offer a draw">Draw</button>
+          <button class="btn" id="cbresign" title="Give up this game">Resign</button>
+          <button class="btn" id="cbnew" title="Back to the bots">Bots</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/chess-pieces.js"></script>
+<script src="js/chess-lib.js"></script>
+<script src="js/chess-bots.js"></script>
+<script src="js/chessbots.js"></script>
+</body>
+</html>

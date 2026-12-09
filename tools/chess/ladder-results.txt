@@ -1,0 +1,11 @@
+Bot ladder: each bot plays the one below it, 20 games, colours alternating (tools/chess/ladder.sh 20).
+
+TOTAL Bubbles 15 - 5 Pip
+TOTAL Sir Clank 15 - 5 Bubbles
+TOTAL Granny Rook 16.5 - 3.5 Sir Clank
+TOTAL Blaze 14 - 6 Granny Rook
+TOTAL Professor Hoot 15 - 5 Blaze
+TOTAL Captain Fork 15.5 - 4.5 Professor Hoot
+TOTAL Mirage 14 - 6 Captain Fork
+TOTAL Iron Wall 19 - 1 Mirage
+TOTAL Zenith 19.5 - 0.5 Iron Wall
