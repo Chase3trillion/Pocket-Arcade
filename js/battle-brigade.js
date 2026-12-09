@@ -1,4 +1,4 @@
-/* Broadside: our own naval battle game against the computer. Five ranks of opponent, Cadet to Admiral. */
+/* Battle-Brigade: our own naval battle game against the computer. Five ranks of opponent, Cadet to Admiral. */
 (() => {
 const $ = id => document.getElementById(id);
 const N = 10;
@@ -420,7 +420,7 @@ function menu(){
   phase = 'menu'; me = newBoard(); foe = newBoard(); randomFleet(me); dockUI(); fleetUI(); hud();
   const p = $('bspanel');
   p.innerHTML = `<div class="bs-card">
-    <p class="bs-ttl">Broadside</p>
+    <p class="bs-ttl">Battle-Brigade</p>
     <p class="bs-sub">Hide your fleet, find theirs, and sink every ship. Choose your opponent:</p>
     <div class="bs-ranks">${RANKS.map((r, i) => {
       const open = unlocked(i), won = done.includes(r.k);
