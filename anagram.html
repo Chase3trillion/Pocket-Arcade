@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anagrams: free word unscramble game | Pocket Arcade</title>
+<meta name="description" content="Unscramble 7 letters and find every hidden word. A calm 3-minute timer, or play relaxed with no clock. Free in your browser.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="an-logo">Anagrams</h1>
+    <div class="stats"><button class="btn" id="ansound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="anlayout">
+      <aside class="gi-side" id="anside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>You get <b>7 scrambled letters</b>. Find as many words as you can that use <b>3 or more</b> of them.</li>
+            <li>Type the letters (or click the tiles) and press <b>Enter</b>. Each tile can be used once per word.</li>
+            <li>The boxes show every everyday word hiding in the letters, sorted by length. Other real words still score, as <b>bonus words</b>.</li>
+            <li>Points: 3 letters <b>30</b>, 4 <b>60</b>, 5 <b>100</b>, 6 <b>150</b>, all 7 <b>250</b>.</li>
+            <li><b>Timed:</b> 3 minutes per round. Find a word that uses <b>all 7 letters</b>, or <b>half the words</b>, to go on to the next round.</li>
+            <li><b>Relaxed:</b> no clock and no game over. Take as long as you like.</li>
+            <li><b>Hint</b> writes one letter into a word you haven't found (costs 10 points).</li>
+            <li><b>Space</b> shuffles, <b>Backspace</b> takes a letter back, <b>Esc</b> clears.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Shuffle often. A new order shows you new words.</li>
+            <li>Found a word? Try adding <b>S</b>, <b>ED</b>, <b>ER</b> or <b>ING</b>, or swapping one letter.</li>
+            <li>Look for common pairs: <b>TH</b>, <b>ST</b>, <b>CH</b>, <b>ER</b>, <b>RE</b>, <b>IN</b>.</li>
+            <li>Collect the easy 3 and 4 letter words first, then hunt the long ones.</li>
+            <li>The 7-letter word is usually an everyday word. Think of common endings like <b>-ER</b>, <b>-ED</b>, <b>-ING</b> and <b>-ION</b>.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="an-wrap" id="anwrap">
+          <div class="an-paper">
+            <div class="an-head">
+              <div class="an-seg" id="anmode"><button data-m="timed">Timed</button><button data-m="relax">Relaxed</button></div>
+              <div class="an-stat"><span>Round</span><b id="anround">1</b></div>
+              <div class="an-stat"><span>Score</span><b id="anscore">0</b></div>
+              <div class="an-stat an-time" id="antimebox"><span>Time</span><b id="antime">3:00</b></div>
+            </div>
+            <div class="an-bar"><i id="anbar"></i></div>
+            <div class="an-goal" id="angoal"></div>
+            <div class="an-found" id="anfound"></div>
+            <p class="an-bonus" id="anbonus"></p>
+            <div class="an-play">
+              <div class="an-msg" id="anmsg"></div>
+              <div class="an-input" id="aninput"></div>
+              <div class="an-tiles" id="antiles"></div>
+              <div class="an-btns">
+                <button class="an-btn" id="anshuf">Shuffle</button>
+                <button class="an-btn" id="anclear">Clear</button>
+                <button class="an-btn" id="anhint">Hint <small>−10</small></button>
+                <button class="an-btn" id="andone">Finish round</button>
+                <button class="an-btn go" id="anenter">Enter</button>
+              </div>
+            </div>
+            <div class="an-panel" id="anpanel"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/boggle-words.js"></script>
+<script src="js/wordless-words.js"></script>
+<script src="js/anagram.js"></script>
+</body>
+</html>

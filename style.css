@@ -2112,3 +2112,87 @@ i.w{background:#f6efe0}i.b{background:#2a2018}i.r{background:linear-gradient(90d
 .hm-board .hm-streak b{color:var(--chalk);font-weight:400;font-size:1.4rem}
 .hm-slot::after{filter:none;height:3px;opacity:.75;box-shadow:0 0 3px rgba(255,255,255,.25)}
 .game.pic.hmg{min-height:400px;background:linear-gradient(to top,rgba(27,45,35,.97) 0%,rgba(27,45,35,.72) 30%,rgba(27,45,35,0) 55%),url("hangman-card.png") center top/cover no-repeat}
+/* ===== Anagrams ===== */
+.an-logo{font-family:"Fraunces",Georgia,serif;font-weight:700;letter-spacing:.01em}
+.an-wrap{margin:0 auto;--ink:#1c2a4a;--ink2:#2c3d66;--gold:#b98b2e;--paper:#f8f4ea}
+.an-paper{position:relative;padding:18px 24px 22px;border-radius:16px;color:var(--ink);background:radial-gradient(ellipse at 50% 0%,#fffdf6,var(--paper) 60%,#efe8d8);box-shadow:0 0 0 1px #d9cfb8,0 0 0 7px #fbf8f0,0 0 0 8px #cdbf9f,0 18px 40px rgba(0,0,0,.45)}
+.an-head{display:flex;align-items:center;gap:18px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.an-seg{display:inline-flex;gap:2px;padding:3px;border-radius:99px;border:1.5px solid var(--ink);margin-right:auto}
+.an-seg button{font:inherit;font-weight:800;font-size:.9rem;padding:5px 14px;border-radius:99px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.an-seg button.on{background:var(--ink);color:var(--paper)}
+.an-stat{display:flex;flex-direction:column;align-items:center;min-width:62px}
+.an-stat span{font-size:.68rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8a7f66}
+.an-stat b{font-family:"Fraunces",Georgia,serif;font-size:1.55rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.an-time.low b{color:#b23a2e;animation:anpulse 1s ease-in-out infinite}
+@keyframes anpulse{50%{opacity:.55}}
+.an-wrap.relax .an-time{opacity:.3}
+.an-bar{height:4px;margin-top:3px;background:rgba(28,42,74,.1)}
+.an-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#d8ad55,var(--gold));transition:width .25s linear}
+.an-wrap.relax .an-bar i{background:rgba(28,42,74,.15)}
+.an-goal{margin:10px 0 0;text-align:center;font-size:.92rem;color:#6d6450}
+.an-goal b{color:var(--ink)}
+.an-goal em{font-style:normal;opacity:.75}
+.an-goal .ok{color:#2f7d4f;font-weight:800}
+.an-found{--rows:5;display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--rows),auto);justify-content:center;gap:6px 22px;margin:14px 0 0;padding:16px 10px;border-top:1px solid #ddd3bd;border-bottom:1px solid #ddd3bd;min-height:150px}
+.an-w{display:flex;gap:3px}
+.an-w i{width:21px;height:24px;border-bottom:2px solid rgba(28,42,74,.35);font-style:normal;font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:1.05rem;line-height:24px;text-align:center;text-transform:uppercase;color:var(--ink)}
+.an-w.got i{border-color:var(--gold);animation:anink .35s ease-out both}
+@keyframes anink{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.an-w i.hint{color:var(--gold)}
+.an-w.given i{color:var(--gold);border-color:var(--gold)}
+.an-w.missed i{color:#b23a2e;font-style:italic;font-weight:500;opacity:.8}
+.an-w.flash{animation:anflash .6s}
+@keyframes anflash{30%{background:rgba(185,139,46,.25);transform:scale(1.08)}}
+.an-bonus{margin:8px 0 0;min-height:1.3em;text-align:center;font-size:.88rem;color:#8a7f66}
+.an-bonus b{font-family:"Fraunces",Georgia,serif;color:var(--ink);text-transform:uppercase;letter-spacing:.04em}
+.an-play{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:10px}
+.an-input{display:flex;gap:7px;cursor:pointer;min-height:50px}
+.an-input.shake{animation:pmshake .35s}
+.an-slot{width:46px;height:50px;display:flex;align-items:center;justify-content:center;border-bottom:3px solid rgba(28,42,74,.25);font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:2rem;text-transform:uppercase;color:var(--ink)}
+.an-slot.on{border-color:var(--ink)}
+.an-slot.pop{animation:wlpop .14s ease-out}
+.an-tiles{display:flex;gap:10px;perspective:600px}
+.an-tile{width:66px;height:70px;border-radius:12px;border:0;font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:2.3rem;text-transform:uppercase;color:#fbf6e8;cursor:pointer;background:linear-gradient(180deg,var(--ink2),var(--ink));box-shadow:inset 0 0 0 2px rgba(216,173,85,.55),inset 0 0 0 5px var(--ink),inset 0 1px 0 6px rgba(255,255,255,.04),0 4px 0 #0e1630,0 9px 18px rgba(28,42,74,.35);transition:transform .08s,opacity .15s}
+.an-tile:hover{transform:translateY(-2px)}
+.an-tile:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px rgba(216,173,85,.55),inset 0 0 0 5px var(--ink),0 1px 0 #0e1630}
+.an-tile.used{opacity:.14;transform:scale(.92);pointer-events:none}
+.an-tile.turn{animation:anturn .34s ease-out both}
+@keyframes anturn{from{transform:rotateY(90deg)}to{transform:none}}
+.an-tile.deal{animation:andeal .45s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes andeal{from{opacity:0;transform:translateY(24px) scale(.8)}to{opacity:1;transform:none}}
+.an-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.an-btn{font:inherit;font-weight:800;font-size:.92rem;padding:7px 15px;border-radius:99px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;transition:background .15s,color .15s}
+.an-btn:hover{background:rgba(28,42,74,.08)}
+.an-btn small{opacity:.6;font-size:.75rem}
+.an-btn.go{background:var(--ink);color:var(--paper);padding:7px 24px}
+.an-btn.go:hover{background:var(--ink2)}
+.an-msg{position:absolute;top:-30px;left:50%;transform:translate(-50%,6px);padding:3px 14px;border-radius:99px;font-weight:800;font-size:.95rem;background:var(--ink);color:var(--paper);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .2s,transform .2s;z-index:3}
+.an-msg.on{opacity:1;transform:translate(-50%,0)}
+.an-msg.bad{background:#b23a2e}.an-msg.good{background:#2f7d4f}.an-msg.seven{background:var(--gold)}.an-msg.hint{background:#8a7f66}
+.an-msg.stay{background:none;pointer-events:auto;top:40px}
+.an-panel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;border-radius:16px;background:rgba(248,244,234,.82);backdrop-filter:blur(3px);z-index:6}
+.an-panel.on{display:flex}
+.an-card{width:min(92%,520px);text-align:center;padding:24px 26px;border-radius:14px;background:#fffdf7;border:1px solid #d9cfb8;box-shadow:0 0 0 5px #fbf8f0,0 0 0 6px #cdbf9f,0 20px 44px rgba(28,42,74,.25);animation:nmin .3s cubic-bezier(.2,1.3,.4,1) both}
+.an-kicker{margin:0;font-size:.72rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.an-rt{margin:2px 0 4px;font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:2.4rem;line-height:1.1;color:var(--ink)}
+.an-rs{margin:0 0 14px;color:#6d6450;line-height:1.45}
+.an-rs b{color:var(--ink);font-family:"Fraunces",Georgia,serif;letter-spacing:.06em}
+.an-nums{list-style:none;display:flex;justify-content:center;gap:0;padding:0;margin:0 0 12px;border-top:1px solid #e3dac6;border-bottom:1px solid #e3dac6}
+.an-nums li{flex:1;display:flex;flex-direction:column;padding:8px 4px}
+.an-nums li+li{border-left:1px solid #e3dac6}
+.an-nums b{font-family:"Fraunces",Georgia,serif;font-size:1.5rem;color:var(--ink)}
+.an-nums b small{font-size:.9rem;opacity:.55}
+.an-nums span{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a7f66}
+.an-best{margin:0 0 12px;color:var(--gold);font-weight:800}
+.an-best b{color:var(--ink)}
+.an-cbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.an-go{font:inherit;font-weight:800;background:var(--ink);color:var(--paper);border-color:var(--ink);cursor:pointer}
+.an-go:hover{background:var(--ink2)}
+.an-alt{font:inherit;font-weight:800;cursor:pointer;background:transparent;color:var(--ink);border-color:var(--ink)}
+.an-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
+.an-mode{display:flex;flex-direction:column;gap:4px;padding:12px 12px;border-radius:12px;border:1.5px solid #d9cfb8;background:#fbf8f0;color:var(--ink);text-align:left;cursor:pointer;font:inherit;transition:border-color .15s,box-shadow .15s}
+.an-mode b{font-family:"Fraunces",Georgia,serif;font-size:1.25rem}
+.an-mode span{font-size:.82rem;color:#6d6450;line-height:1.35}
+.an-mode.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.an-msg.stay{top:-6px}
+.game.pic.anm{min-height:400px;background:linear-gradient(to top,rgba(28,42,74,.97) 0%,rgba(28,42,74,.75) 30%,rgba(28,42,74,0) 55%),url("anagram-card.png") center top/cover no-repeat}
