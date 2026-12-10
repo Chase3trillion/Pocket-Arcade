@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wordless: free word guessing game (3 to 6 letters) | Pocket Arcade</title>
+<meta name="description" content="Free word guessing game in your browser: find the hidden word in 6 tries. Pick 3, 4, 5 or 6 letter words, with a new daily word for each, plus unlimited play.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="wl-logo">Wordless</h1>
+    <div class="stats"><button class="btn" id="wlsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="wllayout">
+      <aside class="gi-side" id="wlside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Find the hidden word in <b>6 tries</b>. Pick how long the word is: <b>3, 4, 5 or 6 letters</b> (5 is the classic).</li>
+            <li>Type a real word (or click the letters) and press <b>Enter</b>.</li>
+            <li>The tiles then change colour:
+              <br><span class="wl-ex c">A</span> <b>Green:</b> right letter, right spot.
+              <br><span class="wl-ex p">A</span> <b>Gold:</b> the letter is in the word, but in a different spot.
+              <br><span class="wl-ex a">A</span> <b>Grey:</b> the letter isn't in the word.</li>
+            <li>A letter can appear more than once in the hidden word.</li>
+            <li><b>Daily</b> has one word per day (the same for everyone). <b>Unlimited</b> gives you a new word every game.</li>
+            <li><b>Hard mode:</b> every green and gold letter you've found must be used in your next guesses.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Start with a word full of common letters, like <b>CRANE</b>, <b>SLATE</b> or <b>AUDIO</b>.</li>
+            <li>Your second guess can try <b>all new letters</b> to rule out as much as possible.</li>
+            <li>Watch the keyboard: grey keys are letters you can forget about.</li>
+            <li>Remember letters can repeat: <b>SPELL</b>, <b>EERIE</b>, <b>FLUFF</b>...</li>
+            <li>Stuck? Think of common endings like <b>-IGHT</b>, <b>-OUND</b>, <b>-ATCH</b> and common starts like <b>SH-</b>, <b>CH-</b>, <b>ST-</b>.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="wl-wrap" id="wlwrap">
+          <div class="wl-top">
+            <div class="wl-seg wl-len" id="wllen" title="Word length"><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button></div>
+            <div class="wl-seg" id="wlmode"><button data-m="daily">Daily</button><button data-m="free">Unlimited</button></div>
+            <label class="wl-hard"><input type="checkbox" id="wlhard"> Hard mode</label>
+            <button class="btn wl-statbtn" id="wlstats">Stats</button>
+          </div>
+          <div class="wl-stage" id="wlstage">
+            <div class="wl-board" id="wlboard"></div>
+            <div class="wl-toast" id="wltoast"></div>
+            <div class="wl-panel" id="wlpanel"></div>
+          </div>
+          <div class="wl-keys" id="wlkeys"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/wordless-words.js"></script>
+<script src="js/wordless.js"></script>
+</body>
+</html>
