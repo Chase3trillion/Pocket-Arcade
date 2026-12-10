@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crossword: free daily crossword puzzle | Pocket Arcade</title>
+<meta name="description" content="Play a free crossword in your browser: a new daily puzzle for everyone, plus endless new puzzles in three sizes. Check and reveal when you're stuck.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Libre+Franklin:wght@400;600;800&family=Libre+Baskerville:ital@0;1&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="cw-logo">Crossword</h1>
+    <div class="stats"><button class="btn" id="cwsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="cwlayout">
+      <aside class="gi-side" id="cwside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Read a clue and type the answer into the grid. Each answer goes <b>Across</b> (left to right) or <b>Down</b> (top to bottom), starting at its number.</li>
+            <li>Click a square to choose it. Click it again (or press <b>Space</b>) to switch between Across and Down.</li>
+            <li>Click a clue in the lists to jump to it. <b>Tab</b> or <b>Enter</b> goes to the next clue, <b>Shift+Tab</b> to the one before.</li>
+            <li>Arrow keys move around; <b>Backspace</b> deletes.</li>
+            <li><b>Check</b> shows wrong letters in red. <b>Reveal</b> fills in a letter, a word or the whole puzzle.</li>
+            <li><b>Daily</b> is the same puzzle for everyone today. <b>New puzzle</b> makes a fresh one in the size you pick.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Start with the clues you're sure of. Every letter you write helps with the crossing words.</li>
+            <li>Count the squares: the length of the answer is a big hint.</li>
+            <li>Short answers (3 or 4 letters) are usually the quickest to get.</li>
+            <li>Stuck? Skip it and come back. Crossing letters often make it obvious.</li>
+            <li>Try <b>Check word</b> before <b>Reveal</b>: it tells you what's wrong without giving it away.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="cw-wrap" id="cwwrap">
+          <div class="cw-paper">
+            <div class="cw-mast">
+              <p class="cw-name">The Pocket Crossword</p>
+              <p class="cw-dateline" id="cwdate"></p>
+            </div>
+            <div class="cw-tools">
+              <div class="cw-seg" id="cwmode"><button data-m="daily">Daily</button><button data-m="free">New puzzle</button></div>
+              <div class="cw-seg cw-size" id="cwsize"><button data-s="mini">Mini</button><button data-s="reg">Regular</button><button data-s="big">Big</button></div>
+              <div class="cw-time" id="cwtime">0:00</div>
+              <div class="cw-menu"><button class="cw-tbtn" data-menu="check">Check ▾</button>
+                <div class="cw-drop" id="cwcheck"><button data-a="check-cell">Letter</button><button data-a="check-word">Word</button><button data-a="check-all">Puzzle</button></div></div>
+              <div class="cw-menu"><button class="cw-tbtn" data-menu="reveal">Reveal ▾</button>
+                <div class="cw-drop" id="cwreveal"><button data-a="reveal-cell">Letter</button><button data-a="reveal-word">Word</button><button data-a="reveal-all">Puzzle</button></div></div>
+              <button class="cw-tbtn" id="cwnew">New ↻</button>
+            </div>
+            <div class="cw-body">
+              <div class="cw-left">
+                <div class="cw-bar" id="cwbar"><b id="cwbarnum"></b><span id="cwbartext"></span></div>
+                <div class="cw-gridbox"><div class="cw-grid" id="cwgrid"></div></div>
+              </div>
+              <div class="cw-right">
+                <div class="cw-list"><p class="cw-lh">Across</p><ol id="cwacross"></ol></div>
+                <div class="cw-list"><p class="cw-lh">Down</p><ol id="cwdown"></ol></div>
+              </div>
+            </div>
+            <div class="cw-toast" id="cwtoast"></div>
+            <div class="cw-panel" id="cwpanel"></div>
+            <input class="cw-kbd" id="cwkbd" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Type letters">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/crossword-clues.js"></script>
+<script src="js/crossword.js"></script>
+</body>
+</html>
