@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spelling Bee: free spelling game, hear the word and spell it | Pocket Arcade</title>
+<meta name="description" content="A free spelling bee game: hear each word spoken aloud, read its definition, and type the spelling before time runs out. Easy, Medium and Hard words.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="sb-logo">Spelling Bee</h1>
+    <div class="stats"><button class="btn" id="sbsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="sblayout">
+      <aside class="gi-side" id="sbside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Turn your sound on. Each word is <b>spoken aloud</b>.</li>
+            <li>Type the word in the box and press <b>Enter</b> before the ring around the speaker runs out.</li>
+            <li>Click the <b>speaker</b> (or press the <b>↑</b> arrow key) to hear the word again, or <b>Say it slowly</b> for a slow version.</li>
+            <li>The <b>definition</b> under the box tells you which word it is.</li>
+            <li>A wrong spelling or running out of time costs one of your <b>3 bees</b>. Lose all three and the contest is over.</li>
+            <li>Points: 10 per letter, plus 5 for every second left. Spell 5 in a row for a streak bonus.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Listen to the word slowly and split it into sounds (syllables): <i>Wed-nes-day</i>.</li>
+            <li>Check the definition: it tells you if you've got the right word in mind.</li>
+            <li>Watch for silent letters: <b>k</b>nee, thum<b>b</b>, <b>w</b>rong, <b>p</b>sychology.</li>
+            <li>"I before E, except after C" helps for words like rec<b>ei</b>ve and bel<b>ie</b>ve, but there are exceptions such as w<b>ei</b>rd.</li>
+            <li>Many hard words have double letters: a<b>cc</b>o<b>mm</b>odate, e<b>mb</b>a<b>rr</b>a<b>ss</b>, mi<b>ll</b>e<b>nn</b>ium.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="sb-wrap" id="sbwrap">
+          <div class="sb-stagebox">
+            <div class="sb-curtain l"></div><div class="sb-curtain r"></div><div class="sb-valance"></div>
+            <div class="sb-light"></div>
+            <div class="sb-hud">
+              <div class="sb-plac"><span>Word</span><b id="sbnum">1</b></div>
+              <div class="sb-plac"><span>Score</span><b id="sbscore">0</b></div>
+              <div class="sb-plac"><span>Streak</span><b id="sbstreak">0</b></div>
+              <div class="sb-lives" id="sblives"></div>
+            </div>
+            <div class="sb-center">
+              <div class="sb-spk">
+                <svg class="sb-ring" viewBox="0 0 140 140"><circle class="bg" cx="70" cy="70" r="64"/><circle class="fg" id="sbring" cx="70" cy="70" r="64"/></svg>
+                <button class="sb-say" id="sbsay" title="Hear the word again" aria-label="Hear the word again">
+                  <svg viewBox="0 0 48 48"><path d="M8 18h8l11-9v30l-11-9H8z" fill="currentColor"/><path class="w1" d="M32 17c3 2 4 4.5 4 7s-1 5-4 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path class="w2" d="M36.5 11.5c5 3.5 7 8 7 12.5s-2 9-7 12.5" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+                </button>
+                <div class="sb-secs" id="sbsecs"></div>
+              </div>
+              <button class="sb-slow" id="sbslow">🐢 Say it slowly</button>
+            </div>
+            <div class="sb-form">
+              <input class="sb-input" id="sbinput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="24" placeholder="type the word" aria-label="Type the word">
+              <button class="sb-go" id="sbgo">Spell it</button>
+            </div>
+            <div class="sb-msg" id="sbmsg"></div>
+            <div class="sb-def" id="sbdef"><p class="sb-dh">Definition <i id="sbpos"></i></p><p class="sb-dt" id="sbdt"></p></div>
+            <div class="sb-panel" id="sbpanel"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/spelling-words.js"></script>
+<script src="js/spelling.js"></script>
+</body>
+</html>
