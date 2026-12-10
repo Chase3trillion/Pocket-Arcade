@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hangman: free classic word game | Pocket Arcade</title>
+<meta name="description" content="Play Hangman free in your browser: guess the word one letter at a time before the man is hanged. 8 categories, 3 difficulties, or 2 players.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@700&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="hm-logo">Hangman</h1>
+    <div class="stats"><button class="btn" id="hmsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="hmlayout">
+      <aside class="gi-side" id="hmside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Guess the hidden word <b>one letter at a time</b>. Click a letter or type it on your keyboard.</li>
+            <li>If the letter is in the word, it's written into every spot where it appears.</li>
+            <li>If it isn't, another part of the man is drawn: head, body, two arms, two legs.</li>
+            <li><b>6 wrong guesses</b> and he's hanged. Find the whole word first to save him.</li>
+            <li><b>Hint</b> writes in one letter for you, but costs a wrong guess.</li>
+            <li>Pick a <b>category</b> and <b>difficulty</b>, or play <b>2 Players</b>: one person types a secret word, the other guesses it.</li>
+            <li>Win in a row to build your <b>streak</b>.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Start with vowels: <b>E</b> and <b>A</b> are in most words, then <b>O</b> and <b>I</b>.</li>
+            <li>The most common consonants are <b>R, T, N, S</b> and <b>L</b>.</li>
+            <li>Look at the shape: a word ending in <b>_ _ N G</b> is often <b>-ING</b>.</li>
+            <li>Think about the category: what words of that length could it be?</li>
+            <li>Save rare letters like <b>J, Q, X</b> and <b>Z</b> until you have a good idea of the word.</li>
+            <li>Hard words are short with unusual letters, so fewer of your guesses will hit.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="hm-wrap" id="hmwrap">
+          <div class="hm-top">
+            <div class="hm-seg" id="hmmode"><button data-m="cpu">Vs Computer</button><button data-m="two">2 Players</button></div>
+            <select class="hm-sel" id="hmcat" aria-label="Category"></select>
+            <div class="hm-seg" id="hmlevel"><button data-l="easy">Easy</button><button data-l="medium">Medium</button><button data-l="hard">Hard</button></div>
+          </div>
+          <div class="hm-board" id="hmboard">
+            <svg class="hm-draw" id="hmsvg" viewBox="0 0 260 320" aria-hidden="true">
+              <defs>
+                <filter id="hmchalk" x="-10%" y="-10%" width="120%" height="120%">
+                  <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3" result="n"/>
+                  <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="d"/>
+                  <feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="1" seed="8" result="g"/>
+                  <feColorMatrix in="g" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -2.6 2.15" result="ga"/>
+                  <feComposite in="d" in2="ga" operator="in"/>
+                </filter>
+              </defs>
+              <g filter="url(#hmchalk)" class="hm-ink">
+                <path class="hm-g" style="--d:0s" pathLength="1" d="M18 302 L214 300"/>
+                <path class="hm-g" style="--d:.18s" pathLength="1" d="M58 301 L60 24"/>
+                <path class="hm-g" style="--d:.36s" pathLength="1" d="M52 26 L190 24"/>
+                <path class="hm-g" style="--d:.5s" pathLength="1" d="M60 70 L104 26"/>
+                <g id="hmman">
+                  <path class="hm-g" style="--d:.64s" pathLength="1" d="M172 24 L172 62"/>
+                  <path class="hm-rope-knot" d="M165 60 L179 64 M165 66 L179 70"/>
+                  <circle class="hm-p" id="hmp0" pathLength="1" cx="172" cy="88" r="23" transform="rotate(-90 172 88)"/>
+                  <g class="hm-face" id="hmface">
+                    <g id="hmeyes"><circle cx="164" cy="84" r="2.6" class="dot"/><circle cx="180" cy="84" r="2.6" class="dot"/></g>
+                    <g id="hmdead"><path d="M159 79 L168 88 M168 79 L159 88 M176 79 L185 88 M185 79 L176 88"/></g>
+                    <g id="hmhappy"><path d="M159 86 Q164 79 169 86 M175 86 Q180 79 185 86"/></g>
+                    <path id="hmmouth" d="M164 98 L180 98"/>
+                    <path id="hmtongue" d="M175 100 Q178 108 182 102"/>
+                    <path id="hmsweat" d="M195 76 Q191 83 195 86 Q199 83 195 76 Z"/>
+                  </g>
+                  <path class="hm-p" id="hmp1" pathLength="1" d="M172 111 L172 196"/>
+                  <path class="hm-p" id="hmp2" pathLength="1" d="M172 128 L140 168"/>
+                  <path class="hm-p" id="hmp3" pathLength="1" d="M172 128 L204 168"/>
+                  <path class="hm-p" id="hmp4" pathLength="1" d="M172 195 L146 252"/>
+                  <path class="hm-p" id="hmp5" pathLength="1" d="M172 195 L198 252"/>
+                </g>
+              </g>
+            </svg>
+            <div class="hm-right">
+              <p class="hm-cat" id="hmcatname"></p>
+              <div class="hm-word" id="hmword"></div>
+              <div class="hm-info" id="hminfo">
+                <p class="hm-miss">Wrong: <span id="hmmiss"></span></p>
+                <p class="hm-left" id="hmleft"></p>
+                <button class="hm-hint" id="hmhint">Hint <small>(costs a guess)</small></button>
+              </div>
+              <div class="hm-result" id="hmresult"></div>
+            </div>
+            <div class="hm-streak" id="hmstreak"></div>
+            <div class="hm-panel" id="hmpanel"></div>
+            <div class="hm-ledge"><i class="hm-stick"></i><i class="hm-eraser"></i></div>
+          </div>
+          <div class="hm-keys" id="hmkeys"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/hangman-words.js"></script>
+<script src="js/hangman.js"></script>
+</body>
+</html>

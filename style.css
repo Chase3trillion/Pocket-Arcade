@@ -2000,3 +2000,115 @@ i.w{background:#f6efe0}i.b{background:#2a2018}i.r{background:linear-gradient(90d
 #wlmode button{padding:6px 13px}
 .wl-key{height:50px}
 .wl-key.wl-enter{height:52px}
+/* ===== Hangman ===== */
+.hm-logo{font-family:"Cabin Sketch","Baloo 2",sans-serif;font-weight:700;font-size:2.4rem;letter-spacing:.03em}
+.hm-wrap{margin:0 auto;--chalk:#f3f0e4}
+.hm-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.hm-seg{display:inline-flex;gap:3px;padding:4px;border-radius:99px;background:rgba(0,0,0,.28)}
+.hm-seg button{font:inherit;font-weight:800;padding:6px 13px;border-radius:99px;border:0;background:transparent;color:#cfe3f5;cursor:pointer}
+.hm-seg button.on{background:#e9e4cf;color:#24382c}
+.hm-sel{font:inherit;font-weight:800;padding:7px 12px;border-radius:99px;border:0;background:rgba(0,0,0,.28);color:#e8f1f8;cursor:pointer}
+.hm-sel option{background:#1d2c35;color:#fff}
+.hm-wrap.two #hmcat,.hm-wrap.two #hmlevel{display:none}
+.hm-streak{margin-left:auto;font-weight:700;color:var(--mute)}
+.hm-streak b{color:#fff;font-size:1.15rem}
+.hm-streak span{opacity:.5;margin:0 3px}
+.hm-board{position:relative;display:grid;grid-template-columns:270px 1fr;gap:10px;padding:22px 26px 40px;border-radius:12px;
+  background:radial-gradient(ellipse 40% 30% at 25% 30%,rgba(255,255,255,.05),transparent 70%),radial-gradient(ellipse 45% 25% at 75% 70%,rgba(255,255,255,.045),transparent 70%),radial-gradient(ellipse 30% 20% at 60% 20%,rgba(255,255,255,.03),transparent 70%),linear-gradient(170deg,#30493b,#243a2e 60%,#1f3328);
+  border:14px solid #7a4e2c;border-image:linear-gradient(135deg,#9a6638,#6b4222 30%,#8a5a31 55%,#5e3a1d 80%,#865631) 1;
+  box-shadow:inset 0 0 40px rgba(0,0,0,.45),inset 0 0 0 2px rgba(0,0,0,.3),0 14px 34px rgba(0,0,0,.45)}
+.hm-board.jolt{animation:hmjolt .3s}
+@keyframes hmjolt{25%{transform:translateX(-4px)}55%{transform:translateX(3px)}80%{transform:translateX(-1px)}}
+.hm-draw{width:270px;height:332px;overflow:visible}
+.hm-ink path,.hm-ink circle{fill:none;stroke:var(--chalk);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.hm-g,.hm-p{stroke-dasharray:1;stroke-dashoffset:1}
+.hm-draw.ready .hm-g{stroke-dashoffset:0;transition:stroke-dashoffset .22s ease-out var(--d)}
+.hm-p.on{stroke-dashoffset:0;transition:stroke-dashoffset .45s ease-out}
+.hm-rope-knot{stroke-width:4!important;opacity:0;transition:opacity .2s .8s}
+.hm-draw.ready .hm-rope-knot{opacity:.85}
+.hm-face{opacity:0;transition:opacity .3s .35s}
+.hm-draw:not([data-m="0"]) .hm-face{opacity:1}
+.hm-face path,.hm-face circle{stroke-width:3.4!important}
+.hm-face .dot{fill:var(--chalk)!important;stroke:none!important}
+#hmdead,#hmhappy,#hmtongue,#hmsweat{opacity:0;transition:opacity .25s}
+#hmsweat{fill:rgba(160,210,255,.85)!important;stroke:none!important}
+.hm-draw[data-m="4"] #hmsweat,.hm-draw[data-m="5"] #hmsweat{opacity:1;animation:hmsweat 1.4s ease-in infinite}
+@keyframes hmsweat{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(16px);opacity:0}}
+.hm-draw.dead #hmeyes,.hm-draw.saved #hmeyes{opacity:0}
+.hm-draw.dead #hmdead,.hm-draw.dead #hmtongue{opacity:1}
+.hm-draw.dead #hmtongue{stroke:#ff8f9c!important}
+.hm-draw.dead #hmsweat,.hm-draw.saved #hmsweat{opacity:0!important;animation:none}
+.hm-draw.saved #hmhappy{opacity:1}
+#hmman{transform-box:view-box;transform-origin:172px 24px}
+.hm-draw.dead #hmman{animation:hmdrop 3.4s cubic-bezier(.3,.6,.4,1) forwards}
+@keyframes hmdrop{0%{transform:translateY(0) rotate(0)}8%{transform:translateY(9px) rotate(0)}12%{transform:translateY(6px) rotate(0)}30%{transform:translateY(7px) rotate(5deg)}50%{transform:translateY(7px) rotate(-3.5deg)}68%{transform:translateY(7px) rotate(2deg)}84%{transform:translateY(7px) rotate(-1deg)}100%{transform:translateY(7px) rotate(0)}}
+.hm-draw.saved #hmman{animation:hmhop .5s ease-out 2}
+@keyframes hmhop{40%{transform:translateY(-8px)}}
+.hm-right{display:flex;flex-direction:column;justify-content:center;min-width:0;padding-left:6px}
+.hm-cat{margin:0 0 18px;font-family:"Patrick Hand",cursive;font-size:1.45rem;color:rgba(243,240,228,.72)}
+.hm-cat b{color:#ffe58a;font-weight:400}
+.hm-word{--sw:44px;display:flex;flex-wrap:wrap;gap:8px;min-height:80px;align-items:flex-end;margin-bottom:22px}
+.hm-slot{position:relative;width:var(--sw);height:calc(var(--sw) * 1.45);display:flex;align-items:flex-end;justify-content:center;font-family:"Patrick Hand",cursive;font-size:calc(var(--sw) * 1.15);line-height:1;color:var(--chalk);text-transform:uppercase;text-shadow:0 0 1px rgba(255,255,255,.6),0 0 6px rgba(255,255,255,.15)}
+.hm-slot::after{content:"";position:absolute;left:4%;right:4%;bottom:-6px;height:4px;border-radius:3px;background:var(--chalk);opacity:.85;filter:url(#hmchalk)}
+.hm-slot.gap{width:calc(var(--sw) * .55)}
+.hm-slot.gap::after,.hm-slot.sym::after{display:none}
+.hm-slot i{font-style:normal;visibility:hidden}
+.hm-slot.show i{visibility:visible;animation:hmwrite .35s ease-out}
+@keyframes hmwrite{from{clip-path:inset(0 100% 0 0);transform:translateY(-3px) rotate(-4deg)}to{clip-path:inset(0 0 0 0)}}
+.hm-slot.lost i{color:#ff9aa6}
+.hm-info{font-family:"Patrick Hand",cursive;font-size:1.3rem;color:rgba(243,240,228,.8);transition:opacity .3s}
+.hm-info.off{display:none}
+.hm-info p{margin:0 0 8px}
+.hm-miss b{display:inline-block;margin:0 5px;font-weight:400;font-size:1.6rem;color:#ff9aa6;text-transform:uppercase;position:relative}
+.hm-miss b::after{content:"";position:absolute;left:-4px;right:-4px;top:52%;height:2.5px;background:#ff9aa6;transform:rotate(-14deg);border-radius:2px}
+.hm-miss em{opacity:.55}
+.hm-left{display:flex;align-items:center;gap:6px}
+.hm-left .tally{width:4px;height:24px;border-radius:2px;background:var(--chalk);transform:rotate(4deg)}
+.hm-left .tally.used{opacity:.15}
+.hm-left span{margin-left:8px}
+.hm-hint{font-family:"Patrick Hand",cursive;font-size:1.2rem;margin-top:8px;padding:4px 16px;border-radius:9px;border:2px dashed rgba(243,240,228,.55);background:transparent;color:var(--chalk);cursor:pointer}
+.hm-hint:hover:not(:disabled){background:rgba(255,255,255,.07)}
+.hm-hint:disabled{opacity:.35;cursor:not-allowed}
+.hm-hint small{opacity:.7;font-size:.9rem}
+.hm-result{display:none}
+.hm-result.on{display:block;animation:nmin .35s cubic-bezier(.2,1.3,.4,1) both}
+.hm-rt{margin:0;font-family:"Cabin Sketch",sans-serif;font-weight:700;font-size:2.3rem;line-height:1.1}
+.hm-rt.win{color:#9ff0b9}.hm-rt.lose{color:#ff9aa6}
+.hm-rs{margin:6px 0 14px;font-family:"Patrick Hand",cursive;font-size:1.35rem;color:rgba(243,240,228,.85)}
+.hm-rs b{color:#fff;font-weight:400;letter-spacing:.05em}
+.hm-again{font:inherit;font-weight:800;background:var(--yellow);color:#0f2a3a;cursor:pointer}
+.hm-again:disabled{opacity:.5}
+.hm-ledge{position:absolute;left:-14px;right:-14px;bottom:-14px;height:24px;background:linear-gradient(180deg,#a06b3b,#6e4524);box-shadow:0 5px 10px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.18)}
+.hm-stick{position:absolute;left:62%;top:2px;width:38px;height:8px;border-radius:4px;background:linear-gradient(180deg,#fffdf4,#d9d4c0);transform:rotate(-3deg);box-shadow:0 2px 2px rgba(0,0,0,.3)}
+.hm-eraser{position:absolute;left:72%;top:-6px;width:62px;height:16px;border-radius:3px;background:linear-gradient(180deg,#5c3a24 0 45%,#3a3a3a 45%);box-shadow:0 2px 3px rgba(0,0,0,.35)}
+.hm-panel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:5;background:linear-gradient(170deg,#30493b,#243a2e 60%,#1f3328)}
+.hm-panel.on{display:flex}
+.hm-form{display:flex;flex-direction:column;gap:10px;width:min(90%,380px);font-family:"Patrick Hand",cursive;color:var(--chalk);animation:nmin .3s both}
+.hm-ft{margin:0;font-family:"Cabin Sketch",sans-serif;font-weight:700;font-size:2.2rem;text-align:center}
+.hm-fs{margin:0 0 4px;font-size:1.25rem;text-align:center;opacity:.8}
+.hm-form label{display:flex;flex-direction:column;gap:3px;font-size:1.2rem}
+.hm-form label small{opacity:.6}
+.hm-form input[type=password],.hm-form input[type=text]{font:inherit;font-family:"Patrick Hand",cursive;font-size:1.5rem;padding:5px 12px;border-radius:8px;border:2px solid rgba(243,240,228,.5);background:rgba(0,0,0,.2);color:#fff;outline:none}
+.hm-form input:focus{border-color:#ffe58a}
+.hm-form .hm-peek{flex-direction:row;align-items:center;gap:8px;font-size:1.1rem;opacity:.85;cursor:pointer}
+.hm-ferr{margin:0;min-height:1.3em;color:#ff9aa6;font-size:1.15rem}
+.hm-form .hm-again{align-self:center}
+.hm-keys{display:flex;flex-direction:column;gap:8px;margin-top:20px;user-select:none}
+.hm-krow{display:flex;justify-content:center;gap:6px}
+.hm-key{flex:1;max-width:54px;height:52px;border-radius:9px;border:0;font-family:"Patrick Hand",cursive;font-size:1.7rem;line-height:1;text-transform:uppercase;color:#f3f0e4;background:linear-gradient(180deg,#3a5446,#2c4337);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 0 #162219;cursor:pointer;position:relative;transition:background .25s,opacity .25s}
+.hm-key:hover:not(:disabled){background:linear-gradient(180deg,#46624f,#34503f)}
+.hm-key:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 0 #162219}
+.hm-key:disabled{cursor:default}
+.hm-key.hit{background:linear-gradient(180deg,#4f9a6c,#3c7f56);color:#fff}
+.hm-key.miss{opacity:.45;color:#ff9aa6}
+.hm-key.miss::after{content:"";position:absolute;left:18%;right:18%;top:50%;height:3px;background:#ff9aa6;border-radius:2px;transform:rotate(-30deg)}
+.hm-key.nudge{animation:pmshake .3s}
+.hm-wrap.narrow .hm-board{grid-template-columns:1fr;justify-items:center;padding:16px 14px 36px}
+.hm-wrap.narrow .hm-draw{width:200px;height:246px}
+.hm-wrap.narrow .hm-right{align-items:center;text-align:center;padding:0}
+.hm-wrap.narrow .hm-word{justify-content:center}
+.hm-wrap.narrow .hm-key{font-size:1.2rem;height:44px}
+.hm-board .hm-streak{position:absolute;top:12px;right:18px;margin:0;font-family:"Patrick Hand",cursive;font-weight:400;font-size:1.25rem;color:rgba(243,240,228,.6)}
+.hm-board .hm-streak b{color:var(--chalk);font-weight:400;font-size:1.4rem}
+.hm-slot::after{filter:none;height:3px;opacity:.75;box-shadow:0 0 3px rgba(255,255,255,.25)}
+.game.pic.hmg{min-height:400px;background:linear-gradient(to top,rgba(27,45,35,.97) 0%,rgba(27,45,35,.72) 30%,rgba(27,45,35,0) 55%),url("hangman-card.png") center top/cover no-repeat}
