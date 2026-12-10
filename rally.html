@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neon Rally: free paddle ball game for phone and computer | Pocket Arcade</title>
+<meta name="description" content="Neon Rally is a free glowing paddle-and-ball game. Play the computer on four levels or a friend on the same screen, on your phone or computer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Russo+One&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="nr-logo">Neon Rally</h1>
+    <div class="stats"><button class="btn" id="nrsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="nrlayout">
+      <aside class="gi-side" id="nrside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Hit the ball back with your paddle. If it gets past you, the other side scores. <b>First to 7</b> wins.</li>
+            <li><b>Computer:</b> move the mouse, or use <b>W/S</b> or the <b>↑/↓</b> keys.</li>
+            <li><b>Phone:</b> drag your thumb anywhere on your half of the table (yours is the bottom).</li>
+            <li>Where the ball hits your paddle changes its angle: the edges send it off sharply.</li>
+            <li><b>Spin:</b> move your paddle as you hit the ball and it curves through the air.</li>
+            <li>The ball gets faster on every hit, so long rallies get wild.</li>
+            <li><b>2 Players:</b> left player W/S, right player ↑/↓. On a phone each player drags on their own half.</li>
+            <li><b>P</b> or <b>Esc</b> pauses, <b>M</b> mutes.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Hit with the edge of your paddle to send the ball at a steep angle the computer has to chase.</li>
+            <li>Add spin by flicking your paddle as the ball arrives: the curve fools the computer.</li>
+            <li>After you hit, drift back to the middle so you can reach either side.</li>
+            <li>Bounces off the walls are easy to read: watch where the ball will come off the wall, not where it is now.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="nr-wrap" id="nrwrap">
+          <canvas id="nrcv"></canvas>
+          <button class="nr-pause" id="nrpause" aria-label="Pause">❚❚</button>
+          <div class="nr-panel" id="nrpanel"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/rally.js"></script>
+</body>
+</html>

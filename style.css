@@ -2383,3 +2383,39 @@ i.w{background:#f6efe0}i.b{background:#2a2018}i.r{background:linear-gradient(90d
 .sb-cb{display:flex;gap:10px;justify-content:center}
 .game.pic.sbz{min-height:400px;background:linear-gradient(to top,rgba(42,15,20,.97) 0%,rgba(42,15,20,.75) 30%,rgba(42,15,20,0) 55%),url("spelling-card.png") center top/cover no-repeat}
 .sb-stagebox,.sb-card{font-variant-numeric:lining-nums}
+/* ===== Neon Rally ===== */
+.nr-logo{font-family:"Orbitron",sans-serif;font-weight:900;font-size:30px;letter-spacing:2px;color:#fff;text-shadow:0 0 10px #36f2ff,0 0 24px rgba(255,59,212,.6)}
+.nr-wrap{position:relative;margin:0 auto;border-radius:16px;overflow:hidden;background:#060a1c;box-shadow:0 0 0 2px #2a3270,0 18px 44px rgba(0,0,0,.6),0 0 60px rgba(90,110,255,.18);touch-action:none;user-select:none;-webkit-user-select:none}
+.nr-wrap canvas{display:block;touch-action:none;cursor:none}
+.nr-wrap .nr-panel.on~canvas,.nr-wrap:has(.nr-panel.on) canvas{cursor:default}
+.nr-pause{position:absolute;top:10px;right:10px;z-index:5;width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(160,170,255,.5);background:rgba(10,14,40,.6);color:#cdd3ff;font-size:13px;letter-spacing:-2px;cursor:pointer}
+.nr-pause:hover{background:rgba(40,50,120,.7)}
+.nr-wrap:not(.port) .nr-pause{top:auto;bottom:10px;right:50%;transform:translateX(50%)}
+.nr-panel{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(4,6,20,.55);backdrop-filter:blur(2px)}
+.nr-panel.on{display:flex;animation:cwfade .25s}
+.nr-card{width:min(420px,88%);padding:22px 22px 18px;border-radius:16px;text-align:center;color:#e6e9ff;font-family:"Orbitron",sans-serif;background:linear-gradient(180deg,rgba(22,28,72,.95),rgba(10,13,38,.95));box-shadow:0 0 0 1.5px rgba(140,150,255,.55),0 0 34px rgba(90,110,255,.35),0 20px 40px rgba(0,0,0,.5);animation:cwcard .35s cubic-bezier(.2,1.4,.4,1)}
+.nr-title{margin:0 0 4px;font-weight:900;font-size:34px;letter-spacing:3px;color:#fff;text-shadow:0 0 12px #36f2ff,0 0 26px rgba(255,59,212,.7)}
+.nr-sub{margin:0 0 14px;font-size:12px;letter-spacing:2px;color:#9aa3d8;text-transform:uppercase}
+.nr-sub:empty{display:none}
+.nr-seg{display:flex;gap:8px;margin-bottom:10px}
+.nr-seg button,.nr-levels button{flex:1;font-family:"Orbitron",sans-serif;border-radius:10px;border:1.5px solid rgba(140,150,255,.4);background:rgba(255,255,255,.04);color:#cdd3ff;cursor:pointer;transition:transform .1s,background .15s,box-shadow .15s}
+.nr-seg button{padding:10px 4px;font-size:14px;font-weight:800}
+.nr-seg button:hover,.nr-levels button:hover{background:rgba(255,255,255,.09)}
+.nr-seg button.on{border-color:#36f2ff;color:#fff;background:rgba(54,242,255,.14);box-shadow:0 0 14px rgba(54,242,255,.45)}
+.nr-levels{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.nr-levels button{padding:8px 4px;display:flex;flex-direction:column;gap:3px;align-items:center}
+.nr-levels button b{font-size:14px}
+.nr-levels button span{font-family:Arial,sans-serif;font-size:11px;color:#8a92c6}
+.nr-levels button.on{border-color:#ff3bd4;color:#fff;background:rgba(255,59,212,.14);box-shadow:0 0 14px rgba(255,59,212,.45)}
+.nr-2p{margin:0 0 12px;font-family:Arial,sans-serif;font-size:13px;color:#aab2e6}
+.nr-go,.nr-alt{display:block;width:100%;margin-top:8px;padding:12px;border-radius:12px;font-family:"Orbitron",sans-serif;font-weight:900;font-size:18px;letter-spacing:2px;cursor:pointer;border:0}
+.nr-go{color:#061018;background:linear-gradient(90deg,#36f2ff,#a46bff,#ff3bd4);box-shadow:0 0 22px rgba(120,120,255,.55);animation:nrglow 1.8s ease-in-out infinite}
+.nr-go:active,.nr-alt:active{transform:scale(.97)}
+@keyframes nrglow{50%{box-shadow:0 0 34px rgba(160,120,255,.85)}}
+.nr-alt{background:transparent;color:#cdd3ff;border:1.5px solid rgba(140,150,255,.45);font-size:14px}
+.nr-best{margin:12px 0 0;font-family:Arial,sans-serif;font-size:12.5px;color:#8a92c6}
+.nr-best b{color:#fff}
+.nr-score{margin:4px 0 6px;font-family:"Russo One",sans-serif;font-weight:400;font-size:44px;letter-spacing:4px}
+body.nr-phone main.wide>.bar{margin-bottom:6px}
+body.nr-phone .nr-logo{font-size:20px}
+.game.pic.nrl{min-height:400px;background:linear-gradient(to top,rgba(6,10,28,.97) 0%,rgba(6,10,28,.75) 30%,rgba(6,10,28,0) 55%),url("rally-card.png") center top/cover no-repeat}
