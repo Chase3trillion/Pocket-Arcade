@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Mental Math Test: how fast can you do sums in your head? | Pocket Arcade</title>
+<meta name="description" content="Free mental math test in your browser: solve sums in your head as fast as you can. 60-second Sprint, Survival and Practice modes, from easy adding to genius two-step problems.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="mm-logo">The Mental Math Test</h1>
+    <div class="stats"><button class="btn" id="mmsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="mmlayout">
+      <aside class="gi-side" id="mmside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>A sum appears. Type the answer on your <b>keyboard</b>. No need to press Enter: as soon as you've typed as many digits as the answer has, it's checked.</li>
+            <li><b>Sprint:</b> 60 seconds, as many as you can. Answer right in a row to build a <b>streak</b>: every 5 in a row adds ×1 to your points (up to ×5). A wrong answer or a skip resets it.</li>
+            <li><b>Survival:</b> every sum has its own timer, and it gets shorter as you go. A wrong answer or running out of time costs one of <b>3 lives</b>.</li>
+            <li><b>Practice:</b> no clock, no pressure. Press <b>Esc</b> (or Done) when you've had enough.</li>
+            <li>Pick a level (Easy, Medium, Hard, Genius) and which of <b>+ − × ÷</b> to practise. Genius mixes two-step sums, squares and percentages.</li>
+            <li><b>Backspace</b> fixes a typo, <b>S</b> or Tab skips, <b>P</b> pauses, <b>M</b> mutes, <b>Esc</b> ends the round.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li><b>Adding:</b> go left to right. 47 + 38 = 70 + 15 = 85.</li>
+            <li><b>Taking away:</b> count up. 82 − 47: 47 → 50 is 3, 50 → 82 is 32, so 35.</li>
+            <li><b>Times 9:</b> times 10, then take one away. 9 × 23 = 230 − 23 = 207.</li>
+            <li><b>Bigger times:</b> split one number. 17 × 6 = 10 × 6 + 7 × 6 = 60 + 42 = 102.</li>
+            <li><b>Squares near 50 or 100:</b> 48² = (50 − 2)² = 2500 − 200 + 4 = 2304.</li>
+            <li><b>Percentages:</b> 25% is a quarter, 75% is three quarters, 10% just moves the decimal.</li>
+            <li>Keep your fingers on the number keys and don't double-check: speed builds streaks.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="mm-stage" id="mmstage">
+          <div class="mm-bar" id="mmbar"><i></i></div>
+          <div class="mm-hud" id="mmhud">
+            <div><span>Time</span><b id="mmtime">-</b></div>
+            <div><span id="mmscorel">Score</span><b id="mmscore">0</b></div>
+            <div><span>Streak</span><b id="mmstreak">0</b></div>
+          </div>
+          <div class="mm-play" id="mmplay">
+            <p class="mm-sum" id="mmsum"></p>
+            <div class="mm-ans" id="mmans"><span id="mmtyped"></span><i class="mm-caret"></i></div>
+            <p class="mm-fix" id="mmfix"></p>
+            <div class="mm-hist" id="mmhist"></div>
+            <div class="mm-pad" id="mmpad"></div>
+          </div>
+          <div class="mm-pops" id="mmpops"></div>
+          <div class="mm-panel" id="mmpanel"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/mathtest.js"></script>
+</body>
+</html>
