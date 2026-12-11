@@ -232,7 +232,7 @@ function makeCloud(seed){
   const puffs = []; for (let i = 0; i < 16; i++) puffs.push([w / 2 + (r() - .5) * w * .58, h / 2 + (r() - .5) * h * .34, 22 + r() * 30]);
   for (const [x, y, s] of puffs){ const gr = g.createRadialGradient(x, y + 6, 0, x, y + 6, s); gr.addColorStop(0, 'rgba(150,165,185,.5)'); gr.addColorStop(1, 'rgba(150,165,185,0)'); g.fillStyle = gr; g.fillRect(x - s, y + 6 - s, s * 2, s * 2); }
   for (const [x, y, s] of puffs){ const gr = g.createRadialGradient(x - s * .2, y - s * .25, 0, x, y, s); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.55, 'rgba(245,248,252,.75)'); gr.addColorStop(1, 'rgba(240,244,250,0)'); g.fillStyle = gr; g.fillRect(x - s, y - s, s * 2, s * 2); }
-  return {img: retro(c, {ditherAlpha: true, alphaMul: .8, pal: [[252, 252, 252], [214, 224, 236], [168, 182, 204]]}), w, h};
+  return {img: retro(c, {ditherAlpha: true, alphaMul: .45, pal: [[252, 252, 252], [226, 234, 244]]}), w, h};
 }
 const ISLANDS = Array.from({length: 7}, (_, i) => makeIsland(101 + i * 37));
 const CLOUDS = Array.from({length: 5}, (_, i) => makeCloud(500 + i * 13));
@@ -430,7 +430,7 @@ function bossDamage(d){
 function updateWorld(){
   scrollY += SCROLL;
   if (--islandT <= 0){ const im = pick(ISLANDS); islands.push({im, x: rand(-20, W + 20), y: -im.h / 2}); islandT = rand(260, 620); }
-  if (--cloudT <= 0){ const im = pick(CLOUDS); clouds.push({im, x: rand(0, W), y: -im.h / 2, vx: rand(-.15, .15), s: rand(.8, 1.25)}); cloudT = rand(240, 560); }
+  if (--cloudT <= 0){ const im = pick(CLOUDS); clouds.push({im, x: rand(0, W), y: -im.h / 2, vx: rand(-.15, .15), s: rand(.7, 1)}); cloudT = rand(600, 1100); }
   for (const i of islands) i.y += SCROLL; islands = islands.filter(i => i.y - i.im.h / 2 < H);
   for (const c of clouds){ c.y += SCROLL * 1.9; c.x += c.vx; } clouds = clouds.filter(c => c.y - c.im.h * c.s / 2 < H);
 }
@@ -777,7 +777,7 @@ function draw(){
   if (mode !== 'title'){
     for (const p of parts) if (p.k === 'foam') drawPart(p);
     for (const e of enemies) if (e.type === 'ship') drawEnemy(e);
-    for (const c of clouds) put(c.im.img, c.im.w, c.im.h, c.x, c.y, 0, c.s, c.s);
+    for (const c of clouds) put(c.im.img, c.im.w, c.im.h, c.x, c.y, 0, c.s, c.s, .45);
     for (const e of enemies) if (e.air) shadowOf(e.sp, e.x, e.y, e.type === 'fighter' ? dir16(e.h + PI / 2) : PI);
     for (const p of pows) drawPow(p);
     for (const e of enemies) if (e.air) drawEnemy(e);
@@ -834,7 +834,25 @@ function frame(now){
 const KEYS = {ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', ' ': 'fire', z: 'fire', Z: 'fire', j: 'fire', J: 'fire'};
 const ROLLKEYS = new Set(['x', 'X', 'k', 'K', 'Shift']);
 function toGame(e){ const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
-function begin(){ if (mode === 'title' || (mode === 'over' && overT > 70)){ ac(); newGame(); } }
+/* full screen: the real browser full screen where allowed, otherwise the game box fills the window */
+const frameEl = $('paframe');
+const nativeFull = () => (document.fullscreenElement || document.webkitFullscreenElement) === frameEl;
+const isFull = () => nativeFull() || document.body.classList.contains('pa-max');
+function goFull(){
+  if (isFull()) return;
+  const req = frameEl.requestFullscreen || frameEl.webkitRequestFullscreen;
+  const fallback = () => { document.body.classList.add('pa-max'); size(); };
+  if (!req) return fallback();
+  try { const r = req.call(frameEl, {navigationUI: 'hide'}); if (r && r.catch) r.catch(fallback); } catch (e){ fallback(); }
+}
+function exitFull(){
+  if (nativeFull()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+  document.body.classList.remove('pa-max'); size();
+}
+$('paexit').addEventListener('click', e => { e.stopPropagation(); exitFull(); if (mode === 'play') paused = true; });
+$('paexit').addEventListener('pointerdown', e => e.stopPropagation());
+document.addEventListener('fullscreenchange', () => size()); document.addEventListener('webkitfullscreenchange', () => size());
+function begin(){ if (mode === 'title' || (mode === 'over' && overT > 70)){ ac(); goFull(); newGame(); } }
 cv.addEventListener('pointerdown', e => {
   ac();
   const isTouch = e.pointerType === 'touch'; if (isTouch && !touchUI) touchUI = true;
@@ -861,6 +879,7 @@ document.addEventListener('keydown', e => {
   }
   if (e.key === ' ' || e.key.startsWith('Arrow')) e.preventDefault();
   if (e.key === 'Enter'){ e.preventDefault(); if (paused) paused = false; else begin(); }
+  else if (e.key === 'Escape' && document.body.classList.contains('pa-max')){ exitFull(); if (mode === 'play') paused = true; }
   else if ((e.key === 'p' || e.key === 'P' || e.key === 'Escape') && mode === 'play') paused = !paused;
   else if (e.key === 'm' || e.key === 'M') toggleMute();
 });
@@ -871,10 +890,11 @@ window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; p
 function size(){
   const vw = document.documentElement.clientWidth, bar = document.querySelector('main .bar'), mainTop = parseFloat(getComputedStyle(bar.parentNode).paddingTop) || 0;
   const availH = Math.max(380, window.innerHeight - mainTop - bar.offsetHeight - parseFloat(getComputedStyle(bar).marginBottom) - 24);
-  const s = Math.min((vw - 28) / W, availH / H, 1.5), dpr = Math.min(3, window.devicePixelRatio || 1);
+  const full = isFull();
+  const s = full ? Math.min(window.innerWidth / W, window.innerHeight / H) : Math.min((vw - 28) / W, availH / H, 1.5), dpr = Math.min(3, window.devicePixelRatio || 1);
   const kd = Math.floor(s * PX * dpr);                 // whole screen pixels per game pixel keeps the pixels even
   let w = LW * kd / dpr, h = LH * kd / dpr;
-  if (kd < 1 || w < W * s * .85){ w = W * s; h = H * s; }
+  if (kd < 1 || w < W * s * (full ? .93 : .85)){ w = W * s; h = H * s; }
   w = Math.round(w); h = Math.round(h);
   cv.style.width = w + 'px'; cv.style.height = h + 'px';
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); overlay = crt(cv.width, cv.height);
