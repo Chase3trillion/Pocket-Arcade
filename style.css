@@ -2607,3 +2607,146 @@ body.nr-phone .nr-logo{font-size:20px}
 .scr-studio{font-size:12px;color:#1f1f2b;font-weight:bold;margin:8px 0 0}
 .game.pic.scs{background:linear-gradient(to top,rgba(11,44,112,.97) 0%,rgba(11,44,112,.75) 30%,rgba(11,44,112,0) 55%),url("scribble-card.png") center top/cover no-repeat}
 .scr-over>*{zoom:var(--k,1)}
+
+/* ===== Vault Cracker ===== */
+.vc-logo{font-family:"Saira Stencil One",Impact,sans-serif;font-weight:400;letter-spacing:2px;margin:0;font-size:clamp(24px,3vw,36px);background:linear-gradient(#fff6cf,#e9c25a 50%,#a8781c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #3a2a08)}
+.vc-wrap{position:relative;margin:0 auto;width:max-content;font-family:"Barlow Semi Condensed",Arial,sans-serif;user-select:none;-webkit-user-select:none}
+.vc-frame{position:relative;padding:16px;border-radius:30px;overflow:hidden;perspective:1700px;
+  background:radial-gradient(circle at 50% 0,rgba(255,255,255,.12),transparent 60%),repeating-linear-gradient(45deg,#2b2f35 0 6px,#272a30 6px 12px);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.15),inset 0 0 0 3px #15171a,inset 0 0 26px rgba(0,0,0,.8),0 18px 44px rgba(0,0,0,.55)}
+/* the room behind the door */
+.vc-vault{position:absolute;inset:16px;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#4a3a1c,#1c160c 60%,#0c0a06);box-shadow:inset 0 0 40px rgba(0,0,0,.9)}
+.vc-shelves{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-around;padding:26px 30px}
+.vc-shelf{display:flex;justify-content:space-between;align-items:flex-end;padding:0 10px;border-bottom:12px solid #5a4020;box-shadow:0 10px 0 #2e200e,0 18px 18px rgba(0,0,0,.6)}
+.vc-stack{display:flex;flex-direction:column-reverse;align-items:center}
+.vc-brow{display:flex;gap:3px;margin-top:2px}
+.vc-bar{display:block;width:58px;height:22px;clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);background:linear-gradient(#fff4b8,#ffd23f 35%,#d99a0c 70%,#8f5f00);box-shadow:inset 0 2px 0 #fff}
+.vc-spark{position:absolute;width:14px;height:14px;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:vc-tw 2s ease-in-out infinite;opacity:0}
+@keyframes vc-tw{50%{opacity:1;transform:scale(1.3) rotate(20deg)}}
+/* the door */
+.vc-door{--p:4;position:relative;z-index:2;display:flex;gap:18px;padding:18px 22px 18px 26px;border-radius:18px;transform-origin:0 50%;transition:transform 1.25s cubic-bezier(.55,0,.25,1);
+  background:radial-gradient(ellipse at 30% 0,rgba(255,255,255,.35),transparent 55%),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,rgba(0,0,0,.035) 1px 3px),linear-gradient(160deg,#b4bcc6,#7d8792 38%,#98a2ad 62%,#5f6873);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -3px 0 rgba(0,0,0,.35),inset 0 0 0 4px #4b535c,inset 0 0 0 6px #aab3bd,0 0 0 2px #101214}
+/* rivets */
+.vc-door::before{content:"";position:absolute;inset:12px;pointer-events:none;border-radius:10px;
+  background:radial-gradient(circle at 5px 5px,#eef2f5 1px,#7c8590 4px,transparent 5.5px) 0 0/calc(100% - 10px) calc(100% - 10px) no-repeat,
+  radial-gradient(circle at 5px 5px,#eef2f5 1px,#7c8590 4px,transparent 5.5px) 100% 0/10px 10px no-repeat,
+  radial-gradient(circle at 5px 5px,#eef2f5 1px,#7c8590 4px,transparent 5.5px) 0 100%/10px 10px no-repeat,
+  radial-gradient(circle at 5px 5px,#eef2f5 1px,#7c8590 4px,transparent 5.5px) 100% 100%/10px 10px no-repeat}
+.vc-frame.open .vc-door{transform:rotateY(86deg)}
+.vc-bolts{position:absolute;right:-16px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-around;padding:60px 0;pointer-events:none}
+.vc-bolts i{display:block;width:26px;height:22px;border-radius:0 6px 6px 0;background:linear-gradient(#e8edf2,#8d97a2 50%,#4b535c);box-shadow:0 2px 3px rgba(0,0,0,.6);transition:transform .3s}
+.vc-frame.unbolt .vc-bolts i{transform:translateX(-20px)}
+.vc-shine{position:absolute;inset:0;border-radius:18px;pointer-events:none;overflow:hidden}
+.vc-shine::after{content:"";position:absolute;top:-20%;bottom:-20%;width:30%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-15deg)}
+.vc-frame.win .vc-shine::after{animation:vc-sweep 1s .2s ease-out}
+@keyframes vc-sweep{to{left:120%}}
+/* left side: plate, hidden code, rows */
+.vc-left{display:flex;flex-direction:column;gap:8px}
+.vc-plate{align-self:center;padding:4px 18px;border-radius:6px;font-family:"Saira Stencil One",Impact,sans-serif;font-size:17px;letter-spacing:2px;color:#3a2a08;background:linear-gradient(#fff1b8,#e3b84c 45%,#b08424);border:2px solid #5c4210;box-shadow:inset 0 1px 0 #fff,0 2px 0 rgba(0,0,0,.4)}
+.vc-plate b{font-weight:400;color:#7a1010}
+.vc-code,.vc-row{display:flex;align-items:center;gap:10px;padding:5px 10px 5px 6px;border-radius:12px}
+.vc-code{background:linear-gradient(#1b1f24,#2c3239);box-shadow:inset 0 3px 8px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.4);margin-bottom:4px}
+.vc-rows{display:flex;flex-direction:column;gap:3px;padding:7px 0;border-radius:14px;background:linear-gradient(#262b31,#1c2025);box-shadow:inset 0 3px 10px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.4)}
+.vc-row{margin:0 6px;transition:background .2s,box-shadow .2s}
+.vc-row.done{cursor:pointer}
+.vc-row.done:hover{background:rgba(255,255,255,.05)}
+.vc-row.cur{background:linear-gradient(90deg,rgba(255,210,63,.18),rgba(255,210,63,.06));box-shadow:inset 0 0 0 2px rgba(255,210,63,.7),0 0 14px rgba(255,210,63,.25)}
+.vc-rn{width:22px;text-align:center;font-family:"Share Tech Mono",monospace;font-size:15px;color:#7d8794}
+.vc-row.cur .vc-rn{color:#ffd23f}
+.vc-slots{display:flex;gap:6px}
+.vc-slot{position:relative;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#0b0d10,#1e2328 70%,#363d45);box-shadow:inset 0 3px 5px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.12)}
+.vc-slot.full{background:radial-gradient(circle at 50% 40%,#14171b,#262c33)}
+.vc-row.cur .vc-slot{cursor:pointer}
+.vc-row.cur .vc-slot.sel{box-shadow:inset 0 3px 5px rgba(0,0,0,.9),0 0 0 2px #ffd23f,0 0 10px rgba(255,210,63,.7)}
+.vc-row.cur .vc-slot.sel:not(.full)::after{content:"";width:10px;height:10px;border-radius:50%;background:rgba(255,210,63,.5);animation:vc-blink 1s ease-in-out infinite}
+@keyframes vc-blink{50%{opacity:.2}}
+.vc-gem{width:34px;height:34px;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+.vc-slot.pop .vc-gem{animation:vc-pop .22s cubic-bezier(.3,1.8,.5,1)}
+@keyframes vc-pop{from{transform:scale(.4)}}
+.vc-cs{overflow:hidden}
+.vc-cs::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;font-family:"Saira Stencil One",Impact,sans-serif;font-size:20px;color:#3d454e;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),linear-gradient(#aab3bd,#6b747e);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(0,0,0,.3);transition:transform .35s cubic-bezier(.5,0,.3,1)}
+.vc-cs:not(.shut)::after{transform:translateY(-105%)}
+.vc-leds{display:grid;grid-template-columns:repeat(calc((var(--p) + 1) / 2),12px);grid-template-rows:repeat(2,12px);gap:4px 5px;padding:4px 6px;border-radius:7px;background:#121417;box-shadow:inset 0 1px 3px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.12)}
+.vc-door.p5 .vc-leds{grid-template-columns:repeat(3,12px)}
+.vc-code .vc-leds{visibility:hidden}
+.vc-led{display:block;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#4a525b,#22272c);box-shadow:inset 0 1px 2px rgba(0,0,0,.7)}
+.vc-led.on.g{background:radial-gradient(circle at 40% 35%,#eaffef,#38ff7a 45%,#0c9e3b);box-shadow:0 0 8px #38ff7a,0 0 2px #fff;animation:vc-ledon .25s}
+.vc-led.on.y{background:radial-gradient(circle at 40% 35%,#fff7de,#ffb020 45%,#b86a00);box-shadow:0 0 8px #ffb020,0 0 2px #fff;animation:vc-ledon .25s}
+.vc-led.on.n{background:radial-gradient(circle at 40% 35%,#3a4047,#1a1d21)}
+@keyframes vc-ledon{from{transform:scale(1.6);filter:brightness(1.8)}}
+.vc-row.shake{animation:vc-shake .35s}
+@keyframes vc-shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+/* right side: wheel, readouts, gem buttons */
+.vc-right{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:222px}
+.vc-wheel{width:170px;height:170px;align-self:center;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+.vc-wheel svg{width:100%;height:100%;display:block}
+#vcspin{transform-origin:80px 80px;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.vc-frame.win #vcspin{transition:transform 1s cubic-bezier(.4,0,.2,1)}
+.vc-info{display:grid;grid-template-columns:1fr 1.3fr;gap:6px}
+.vc-info div{display:flex;flex-direction:column;align-items:center;padding:4px 4px 3px;border-radius:8px;background:#0d1210;box-shadow:inset 0 2px 5px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.5)}
+.vc-info span{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#7f8a83}
+.vc-info b{font-family:"Share Tech Mono",monospace;font-weight:400;font-size:22px;line-height:1.1;color:#ffb020;text-shadow:0 0 8px rgba(255,176,32,.7)}
+.vc-pal{--n:3;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:7px}
+.vc-pg{position:relative;display:grid;place-items:center;aspect-ratio:1;padding:0;border-radius:12px;cursor:pointer;border:2px solid #2e343b;background:radial-gradient(circle at 50% 30%,#4a525c,#252a30);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #15181b;transition:transform .08s}
+.vc-pg .vc-gem{width:72%;height:72%;transition:transform .12s}
+.vc-pg:hover .vc-gem{transform:scale(1.12) rotate(-4deg)}
+.vc-pg:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 0 #15181b}
+.vc-pg span{position:absolute;right:4px;bottom:1px;font-family:"Share Tech Mono",monospace;font-size:11px;color:#9aa4ae}
+.vc-btns{display:grid;grid-template-columns:1fr 1.4fr;gap:7px}
+.vc-b{font-family:inherit;font-weight:800;font-size:16px;letter-spacing:.5px;padding:8px 6px;border-radius:10px;cursor:pointer;color:#1d2126;border:2px solid #2e343b;background:linear-gradient(#f2f5f8,#b9c2cb 55%,#9aa4ae);box-shadow:inset 0 1px 0 #fff,0 3px 0 #2e343b}
+.vc-b:hover{filter:brightness(1.07)}
+.vc-b:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #fff,0 1px 0 #2e343b}
+.vc-try{color:#3a2a08;background:linear-gradient(#fff1b8,#e3b84c 50%,#b8892a);border-color:#5c4210;box-shadow:inset 0 1px 0 #fff,0 3px 0 #5c4210}
+.vc-try.ready{animation:vc-ready 1.2s ease-in-out infinite}
+@keyframes vc-ready{50%{box-shadow:inset 0 1px 0 #fff,0 3px 0 #5c4210,0 0 16px rgba(255,210,63,.9)}}
+.vc-legend{display:flex;flex-direction:column;gap:3px;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.18);font-size:13px;font-weight:700;color:#1d2126}
+.vc-legend span{display:flex;align-items:center;gap:7px}
+/* alarm and toast */
+.vc-alarm{position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:30px;opacity:0;background:radial-gradient(ellipse at center,rgba(255,0,0,.1),rgba(255,0,0,.55));box-shadow:inset 0 0 0 6px #ff2a2a}
+.vc-frame.alarm .vc-alarm{animation:vc-alarm .38s steps(2) 4}
+@keyframes vc-alarm{0%{opacity:1}100%{opacity:0}}
+.vc-toast{position:absolute;left:50%;top:22px;z-index:6;transform:translate(-50%,-20px);opacity:0;pointer-events:none;padding:7px 16px;border-radius:99px;font-weight:700;font-size:16px;color:#fff;background:rgba(15,18,22,.92);border:2px solid #ffd23f;transition:.2s;white-space:nowrap}
+.vc-toast.on{opacity:1;transform:translate(-50%,0)}
+/* menu, hint and results cards */
+.vc-panel{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:20px;border-radius:30px;background:rgba(8,10,14,.62);backdrop-filter:blur(3px)}
+.vc-panel.on{display:flex}
+.vc-res{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .5s}
+.vc-res.on{opacity:1;pointer-events:auto;z-index:3}
+.vc-res.on .vc-card{animation:vc-in .5s cubic-bezier(.3,1.5,.5,1)}
+.vc-card{width:min(500px,100%);max-height:100%;overflow:auto;padding:20px 24px;border-radius:18px;text-align:center;color:#eef2f5;background:linear-gradient(#2e353d,#1a1e23);border:3px solid #b08424;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 2px #000,0 20px 50px rgba(0,0,0,.7);animation:vc-in .3s ease-out}
+.vc-card.small{width:min(560px,100%)}
+@keyframes vc-in{from{transform:scale(.85);opacity:0}}
+.vc-title,.vc-rt,.vc-ct{font-family:"Saira Stencil One",Impact,sans-serif;margin:0;letter-spacing:2px;background:linear-gradient(#fff6cf,#e9c25a 50%,#a8781c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vc-title{font-size:44px;line-height:1.1}
+.vc-rt{font-size:38px}.vc-rt.red{background:linear-gradient(#ffd0c8,#ff3b2f 50%,#a30d0d);-webkit-background-clip:text;background-clip:text}
+.vc-ct{font-size:28px}
+.vc-sub{margin:2px 0 14px;color:#b9c2cb;font-size:17px;font-weight:600}
+.vc-daily,.vc-lv{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;font-family:inherit;cursor:pointer;border-radius:12px;padding:10px 12px;color:#3a2a08;border:2px solid #5c4210;background:linear-gradient(#fff1b8,#e3b84c 50%,#b8892a);box-shadow:inset 0 1px 0 #fff,0 4px 0 #5c4210;transition:transform .1s,filter .1s}
+.vc-daily b{font-size:22px}.vc-daily span{font-size:14px;font-weight:600}.vc-daily em{font-style:normal;font-weight:800;font-size:14px;color:#7a1010}
+.vc-daily:hover,.vc-lv:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.vc-lvls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.vc-lv{color:#1d2126;border-color:#2e343b;background:linear-gradient(#f2f5f8,#b9c2cb 55%,#9aa4ae);box-shadow:inset 0 1px 0 #fff,0 4px 0 #2e343b}
+.vc-lv b{font-size:20px}.vc-lv span{font-size:13px;font-weight:600;color:#3d454e}.vc-lv em{font-style:normal;font-size:13px;font-weight:800;color:#0c6e2e}
+.vc-cnote{margin:14px 0 0;font-size:13px;color:#8f99a3}.vc-cnote b{color:#ffd23f;font-family:"Share Tech Mono",monospace;font-weight:400;font-size:15px}
+.vc-hn{margin:4px 0 10px;font-size:17px;color:#cfd6dd}.vc-hn b{font-family:"Share Tech Mono",monospace;font-weight:400;font-size:24px;color:#ffb020}
+.vc-hgrid{display:flex;justify-content:center;gap:8px}
+.vc-hcol{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:10px;background:#121417;box-shadow:inset 0 2px 5px rgba(0,0,0,.8)}
+.vc-hcol span{font-size:12px;font-weight:700;color:#8f99a3;margin-bottom:2px}
+.vc-hcol i{display:block}.vc-hcol .vc-gem{width:28px;height:28px}
+.vc-hcol i.no{opacity:.14;filter:grayscale(1)}
+.vc-hwhy{margin:10px 0 0;font-size:15px;color:#cfd6dd}.vc-hwhy b{color:#fff}
+.vc-cbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+.vc-go{font-family:inherit;font-weight:800;font-size:18px;padding:9px 20px;border-radius:99px;cursor:pointer;color:#3a2a08;border:2px solid #5c4210;background:linear-gradient(#fff1b8,#e3b84c 50%,#b8892a);box-shadow:inset 0 1px 0 #fff,0 3px 0 #5c4210}
+.vc-go.alt{color:#1d2126;border-color:#2e343b;background:linear-gradient(#f2f5f8,#b9c2cb 55%,#9aa4ae);box-shadow:inset 0 1px 0 #fff,0 3px 0 #2e343b}
+.vc-go:hover{filter:brightness(1.08)}.vc-go:active{transform:translateY(2px)}
+.vc-big{margin:4px 0 0;font-family:"Share Tech Mono",monospace;font-size:72px;line-height:1;color:#ffd23f;text-shadow:0 0 18px rgba(255,210,63,.6)}
+.vc-big span{font-family:"Barlow Semi Condensed",sans-serif;font-size:22px;font-weight:700;color:#cfd6dd;text-shadow:none;margin-left:8px}
+.vc-rank{margin:4px 0;font-size:22px;font-weight:800;color:#fff}
+.vc-new{margin:2px 0;font-weight:800;font-size:18px;color:#ffd23f;animation:vc-blink 1s ease-in-out infinite}
+.vc-nums{list-style:none;display:flex;gap:8px;padding:0;margin:12px 0 0}
+.vc-nums li{flex:1;display:flex;flex-direction:column;padding:6px 4px;border-radius:10px;background:#0d1210;box-shadow:inset 0 2px 5px rgba(0,0,0,.9)}
+.vc-nums b{font-family:"Share Tech Mono",monospace;font-weight:400;font-size:22px;color:#ffb020}.vc-nums span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#8f99a3}
+.vc-why{margin:6px 0 10px;font-size:17px;color:#cfd6dd}
+.vc-reveal{display:flex;justify-content:center;gap:8px}.vc-reveal .vc-gem{width:44px;height:44px}
+.game.pic.vlt{background:linear-gradient(to top,rgba(20,23,28,.97) 0%,rgba(20,23,28,.75) 30%,rgba(20,23,28,0) 55%),url("vault-card.png") center top/cover no-repeat}

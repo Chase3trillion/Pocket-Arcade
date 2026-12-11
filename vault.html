@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vault Cracker: crack the secret gem code | Pocket Arcade</title>
+<meta name="description" content="Free code-breaking logic game in your browser: guess the vault's secret gem code, read the green and yellow lights, and crack it before the alarm goes off. Daily vault plus Easy to Master levels.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="vc-logo">Vault Cracker</h1>
+    <div class="stats"><button class="btn" id="vcsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="vclayout">
+      <aside class="gi-side" id="vcside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>The vault is locked with a secret code of <b>gems</b> in a row. Your job: work out the code before you run out of tries.</li>
+            <li>Click gems (or press <b>1</b>-<b>8</b>) to fill the slots in the glowing row, then press <b>Try code</b> (or <b>Enter</b>). Click a filled slot to take the gem out, or press <b>Backspace</b>.</li>
+            <li>Each try gets lights:<br><b style="color:#38ff7a">Green</b> = a right gem in the right spot.<br><b style="color:#ffb020">Yellow</b> = a right gem, but in the wrong spot.<br>Dark = that gem isn't in the code (or not that many of it).</li>
+            <li>The lights <b>don't say which</b> gems they mean, only how many. That's the puzzle!</li>
+            <li><b>Easy:</b> 4 gems from 6 kinds, never the same gem twice. <b>Medium:</b> 4 gems, repeats allowed. <b>Hard:</b> 5 gems from 8 kinds. <b>Master:</b> 6 gems from 8 kinds.</li>
+            <li>The <b>Daily vault</b> (Medium rules) has the same code for everyone today.</li>
+            <li><b>Hint</b> shows which gems can still be in each spot, and can fill in a good guess. Your best score only counts games won without hints.</li>
+            <li>Click an older row to copy that guess into your current row. <b>Esc</b> opens the vault list, <b>M</b> mutes.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Start with pairs, like <b>🔴🔴🔵🔵</b>. The lights tell you about two colours at once.</li>
+            <li>Every new guess should <b>fit all the lights so far</b>. Ask: "If this were the code, would my old rows light up the same way?"</li>
+            <li>Change one thing at a time when you're close, so you know which change made the difference.</li>
+            <li>Zero lights is great news: none of those gems are in the code at all.</li>
+            <li>Watch the <b>Possible codes</b> counter: a good guess makes it drop a lot.</li>
+            <li>Medium can always be cracked in <b>5 tries</b> or fewer with perfect logic.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="vc-wrap" id="vcwrap">
+          <div class="vc-frame" id="vcframe">
+            <div class="vc-vault" id="vcvault">
+              <div class="vc-shelves" id="vcshelves"></div>
+              <div class="vc-res" id="vcres"></div>
+            </div>
+            <div class="vc-door" id="vcdoor">
+              <div class="vc-bolts"><i></i><i></i><i></i></div>
+              <div class="vc-left">
+                <div class="vc-plate" id="vcplate">VAULT</div>
+                <div class="vc-code" id="vccode"></div>
+                <div class="vc-rows" id="vcrows"></div>
+              </div>
+              <div class="vc-right">
+                <div class="vc-wheel" id="vcwheel"></div>
+                <div class="vc-info">
+                  <div><span>Tries</span><b id="vctries">0/10</b></div>
+                  <div><span>Possible codes</span><b id="vcposs">1296</b></div>
+                </div>
+                <div class="vc-pal" id="vcpal"></div>
+                <div class="vc-btns">
+                  <button class="vc-b" id="vcclear" title="Take out the last gem (Backspace)">⌫ Undo</button>
+                  <button class="vc-b vc-try" id="vctry" title="Enter">Try code</button>
+                </div>
+                <div class="vc-btns">
+                  <button class="vc-b" id="vchint" title="H">Hint</button>
+                  <button class="vc-b" id="vcmenu" title="Esc">Vaults</button>
+                </div>
+                <div class="vc-legend"><span><i class="vc-led on g"></i>right gem, right spot</span><span><i class="vc-led on y"></i>right gem, wrong spot</span></div>
+              </div>
+              <div class="vc-shine"></div>
+            </div>
+            <div class="vc-alarm" id="vcalarm"></div>
+            <div class="vc-toast" id="vctoast"></div>
+            <div class="vc-panel" id="vcpanel"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/vault.js"></script>
+</body>
+</html>
