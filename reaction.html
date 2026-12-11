@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reaction Time Test: how fast are your reflexes? | Pocket Arcade</title>
+<meta name="description" content="Free reaction time test: wait for the box to turn green, then click as fast as you can. Five tries, your average in milliseconds, and a rank for your reflexes.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-test="react">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="spd-logo"><span class="w">REACTION TIME TEST</span><span class="x">!!!</span></h1>
+    <div class="stats"><button class="btn" id="spsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="splayout">
+      <aside class="gi-side" id="spside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Click the box (or press <b>Space</b>) to start. Wait for it to turn <b>green</b>, then click as fast as you can.</li>
+            <li>Clicking while it's still red counts as <b>too soon</b>: you redo that try, and a red <b>+10</b> appears over each of your times so far, which gets added on a few seconds later. There's no penalty on your very first try.</li>
+            <li>You get <b>5 tries</b>, and your score is the average in milliseconds (ms). Lower is faster.</li>
+            <li>Your best average is saved on this computer. <b>Enter</b> tries again, <b>M</b> turns the sound on or off.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Keep your finger resting on the mouse button and your eyes on the middle of the box.</li>
+            <li>Don't guess: the wait is random every time, and clicking early costs you.</li>
+            <li>Most people react in about <b>250 to 300 ms</b>. Under 200 is very fast.</li>
+            <li>Tired? Your reactions slow down. Try again after a break and see the difference.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="spd-col" id="spcol">
+          <div class="spd-test" id="sptest">
+            <div class="spd-head">
+              <h2 id="sptitle"></h2>
+              <div class="spd-dur" hidden id="spdur"><span>Time:</span><button class="btn" data-s="5">5 s</button><button class="btn" data-s="10">10 s</button><button class="btn" data-s="30">30 s</button></div>
+            </div>
+            <div class="spd-arena" id="sparena">
+              <div class="spd-streaks"></div>
+              <div class="spd-timer" id="sptimer"><i></i></div>
+              <div class="spd-center" id="spcenter"></div>
+              <div class="spd-fx" id="spfx"></div>
+              <div class="spd-card" id="spcard" hidden></div>
+            </div>
+            <p class="spd-best" id="spbest"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/speedtests.js"></script>
+</body>
+</html>

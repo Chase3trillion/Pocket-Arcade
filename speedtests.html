@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SPEED TESTS!!! Reaction time, click speed and space bar tests | Pocket Arcade</title>
-<meta name="description" content="Three free speed tests in your browser: test your reaction time, see how many times you can click in 5, 10 or 30 seconds, and find out how fast you can hit the space bar.">
+<title>Click Speed Test: how many clicks per second? (CPS test) | Pocket Arcade</title>
+<meta name="description" content="Free click speed test: see how many times you can click in 5, 10 or 30 seconds, and your clicks per second. Switch to the space bar to test how fast you can hit it.">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-test="click">
 <main class="wide">
   <div class="bar">
     <a class="btn" href="index.html">Back to games</a>
-    <h1 class="spd-logo"><span class="w">SPEED TESTS</span><span class="x">!!!</span></h1>
+    <h1 class="spd-logo"><span class="w">CLICK SPEED TEST</span><span class="x">!!!</span></h1>
     <div class="stats"><button class="btn" id="spsound">Sound: on</button></div>
   </div>
 
@@ -21,36 +21,28 @@
         <details class="gi-box">
           <summary>How to play</summary>
           <ul>
-            <li>Pick a test. Press <b>1</b>, <b>2</b> or <b>3</b> to jump straight to one, and <b>Esc</b> to go back to the list.</li>
-            <li><b>Reaction Time:</b> click the box (or press <b>Space</b>) to start. Wait for it to turn <b>green</b>, then click as fast as you can. Clicking while it's still red counts as too soon: you redo that try, and a red <b>+10</b> appears over each of your times so far, which gets added on a few seconds later (no penalty on your very first try). You get <b>5 tries</b>, and your score is the average.</li>
-            <li><b>Click Speed:</b> choose <b>5, 10 or 30 seconds</b>. Your first click starts the clock. Click inside the box as many times as you can before time runs out.</li>
-            <li><b>Space Bar Speed:</b> choose a time, then hit the <b>Space bar</b> as many times as you can. Holding it down only counts once.</li>
-            <li>Your best score for each test (and each time length) is saved on this computer. <b>Enter</b> tries again, <b>M</b> turns the sound on or off.</li>
+            <li>Choose <b>5, 10 or 30 seconds</b>. Your first click starts the clock. Click inside the box as many times as you can before time runs out.</li>
+            <li>Want to test your thumb instead? Switch <b>Use</b> to <b>Space bar</b> and hit the <b>Space bar</b> as many times as you can. Holding it down only counts once.</li>
+            <li>You see your total and your <b>clicks per second</b> at the end, with a speed rank from <b>Sloth mode</b> to <b>Machine mode!</b></li>
+            <li>Your best score for each time length, for both the mouse and the space bar, is saved on this computer. <b>Enter</b> tries again, <b>M</b> turns the sound on or off.</li>
           </ul>
         </details>
         <details class="gi-box">
           <summary>Strategy tips</summary>
           <ul>
-            <li><b>Reaction:</b> keep your finger resting on the mouse button and your eyes on the middle of the box. Don't guess: the wait is random every time.</li>
-            <li>Most people react in about <b>250 to 300 ms</b>. Under 200 is very fast.</li>
-            <li><b>Clicking:</b> keep your hand relaxed and tap with the tip of your finger. Tensing up your whole arm makes you slower and tires you out.</li>
+            <li>Keep your hand relaxed and tap with the tip of your finger. Tensing up your whole arm makes you slower and tires you out.</li>
             <li>For the 30-second test, find a pace you can keep. Going flat out at the start often means a big slowdown at the end.</li>
             <li><b>Space bar:</b> tap with your thumb and let the key spring back up each time. A short, light tap is faster than a hard press.</li>
+            <li>Most people manage about <b>6 clicks per second</b>. Over 9 is lightning fast.</li>
           </ul>
         </details>
       </aside>
       <div class="gi-main">
         <div class="spd-col" id="spcol">
-          <!-- the list of tests -->
-          <div class="spd-hub" id="sphub">
-            <p class="spd-pick">Pick a test. How fast are you?</p>
-            <div class="spd-tiles" id="sptiles"></div>
-          </div>
-          <!-- one test -->
-          <div class="spd-test" id="sptest" hidden>
+          <div class="spd-test" id="sptest">
             <div class="spd-head">
-              <button class="btn" id="spback">← All tests</button>
               <h2 id="sptitle"></h2>
+              <div class="spd-input" id="spinput"><span>Use:</span><button class="btn" data-m="click">🖱️ Mouse</button><button class="btn" data-m="space">␣ Space bar</button></div>
               <div class="spd-dur" id="spdur"><span>Time:</span><button class="btn" data-s="5">5 s</button><button class="btn" data-s="10">10 s</button><button class="btn" data-s="30">30 s</button></div>
             </div>
             <div class="spd-arena" id="sparena">

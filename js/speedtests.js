@@ -1,6 +1,10 @@
-/* SPEED TESTS!!!: reaction time, click speed and space bar speed */
+/* Speed games: used by two pages.
+   reaction.html (body data-test="react"): the Reaction Time Test.
+   speedtests.html (body data-test="click"): the Click Speed Test, which can also be played with the space bar. */
 (() => {
 const $ = id => document.getElementById(id);
+const PAGE = document.body.dataset.test === 'react' ? 'react' : 'click';
+if (PAGE === 'click' && location.hash === '#reaction'){ location.replace('reaction.html'); return; }   // old link to the reaction test
 const arena = $('sparena'), center = $('spcenter'), fx = $('spfx'), card = $('spcard'), timerBar = $('sptimer').firstElementChild;
 
 /* ---------- pictures ---------- */
@@ -71,34 +75,22 @@ const bestText = id => {
   return b ? `Best (${DUR[id]} s): <b>${b}</b> · ${(b / DUR[id]).toFixed(1)} per second` : `No score yet for ${DUR[id]} s`;
 };
 
-function buildHub(){
-  $('sptiles').innerHTML = TESTS.map((t, i) => `
-    <button class="spd-tile" data-t="${t.id}" style="--tc:${t.col}">
-      <span class="spd-key">${i + 1}</span>
-      <span class="spd-ico">${ICON[t.id]}</span>
-      <strong>${t.name}</strong>
-      <span class="spd-blurb">${t.blurb}</span>
-      <span class="spd-tbest">${bestText(t.id)}</span>
-      <span class="spd-play">Play</span>
-    </button>`).join('');
-  $('sptiles').querySelectorAll('.spd-tile').forEach(b => b.addEventListener('click', () => open(b.dataset.t)));
-}
-
 function open(id, fromHash){
   stopAll();
   mode = id;
-  if (!fromHash){ const h = id ? '#' + byId(id).hash : ' '; if (location.hash !== h) history.replaceState(null, '', id ? h : location.pathname); }
-  $('sphub').hidden = !!id; $('sptest').hidden = !id;
+  if (PAGE === 'click' && !fromHash){ const h = id === 'space' ? '#spacebar' : ''; if (location.hash !== h) history.replaceState(null, '', location.pathname + h); }
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  if (!id){ buildHub(); size(); return; }
   const t = byId(id);
+  if (PAGE === 'click'){ try { localStorage.setItem('spdInput', id); } catch (e) {} inputBtns(); }
   $('sptitle').textContent = t.name; $('sptest').style.setProperty('--tc', t.col);
   arena.dataset.t = id;
   $('spdur').hidden = id === 'react';
   if (id === 'react') rReset(); else mReset();
   size();
 }
-$('spback').addEventListener('click', () => open(null));
+/* the Mouse / Space bar switch on the Click Speed Test */
+function inputBtns(){ const box = $('spinput'); if (box) box.querySelectorAll('button').forEach(b => { const on = b.dataset.m === mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.disabled = M.phase === 'run'; }); }
+if ($('spinput')) $('spinput').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (M.phase !== 'run' && b.dataset.m !== mode) open(b.dataset.m); b.blur(); }));
 
 function stopAll(){
   clearTimeout(R.to); cancelAnimationFrame(M.raf);
@@ -134,13 +126,13 @@ function showCard(o){
     <p class="spd-rank">${o.rank}</p>
     <ul>${o.stats.map(s => `<li><span>${s[0]}</span><b>${s[1]}</b></li>`).join('')}</ul>
     ${o.isBest ? '<p class="spd-new">★ New best! ★</p>' : `<p class="spd-old">${o.bestLine}</p>`}
-    <div class="row"><button class="btn" id="spcmenu">All tests</button><button class="btn go" id="spcagain">Try again</button></div>
+    <div class="row">${PAGE === 'click' ? `<button class="btn" id="spcswap">${mode === 'space' ? 'Try with mouse clicks' : 'Try with the Space bar'}</button>` : ''}<button class="btn go" id="spcagain">Try again</button></div>
   </div>`;
   card.hidden = false; arena.classList.add('done');
   cardReady = performance.now() + 900;            // a moment before the buttons work, so frantic clicking doesn't hit them
   card.classList.add('wait'); setTimeout(() => card.classList.remove('wait'), 900);
   $('spcagain').addEventListener('click', again);
-  $('spcmenu').addEventListener('click', () => open(null));
+  if ($('spcswap')) $('spcswap').addEventListener('click', () => { if (performance.now() >= cardReady) open(mode === 'space' ? 'click' : 'space'); });
   pop(card.querySelector('.spd-big'), 1.3);
   if (o.isBest){ sfx.best(); const r = arena.getBoundingClientRect(); for (let i = 0; i < 4; i++) setTimeout(() => burst(r.width * (.2 + Math.random() * .6), r.height * (.2 + Math.random() * .3), 12, ['#ffd23f', '#5eead4', '#ff6b8b', '#7cc4ff'][i]), i * 140); }
   else sfx.end();
@@ -238,7 +230,7 @@ function mReset(){
     ${sp ? '<div class="spd-spacekey" id="spkey"><span>SPACE</span></div>' : '<p class="spd-sub">Your first click starts the clock</p>'}`;
   showBest();
 }
-function durBtns(){ $('spdur').querySelectorAll('button').forEach(b => { b.classList.toggle('on', +b.dataset.s === DUR[mode]); b.disabled = M.phase === 'run'; }); }
+function durBtns(){ $('spdur').querySelectorAll('button').forEach(b => { b.classList.toggle('on', +b.dataset.s === DUR[mode]); b.disabled = M.phase === 'run'; }); inputBtns(); }
 $('spdur').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
   if (M.phase === 'run') return;
   DUR[mode] = +b.dataset.s; save(); b.blur(); stopAll(); mReset();
@@ -309,9 +301,7 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (k === 'Enter' && mode && !card.hidden){ e.preventDefault(); again(); return; }
-  if (k === 'Escape' && mode){ open(null); return; }
   if (k === 'm' || k === 'M'){ toggleMute(); return; }
-  if (!mode && '123'.includes(k) && k.length === 1) open(TESTS[+k - 1].id);
 });
 document.addEventListener('keyup', e => {
   if (e.key === ' ' || e.key === 'Spacebar'){ if (mode) e.preventDefault(); const key = $('spkey'); if (key) key.classList.remove('down'); }
@@ -329,7 +319,11 @@ function size(){
 window.addEventListener('resize', size);
 
 /* ---------- start ---------- */
-function fromHash(){ const t = TESTS.find(t => '#' + t.hash === location.hash); open(t ? t.id : null, true); }
+function fromHash(){
+  if (PAGE === 'react') return open('react', true);
+  let saved = 'click'; try { saved = localStorage.getItem('spdInput') || 'click'; } catch (e) {}
+  open(location.hash === '#spacebar' ? 'space' : location.hash === '#clicks' ? 'click' : saved === 'space' ? 'space' : 'click', true);
+}
 window.addEventListener('hashchange', fromHash);
 setSoundBtn(); fromHash();
 })();

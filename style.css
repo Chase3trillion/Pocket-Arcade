@@ -712,6 +712,11 @@ body:has(.gi-layout){overflow-x:hidden}
 .spd-dur span{color:var(--mute);font-weight:700;margin-right:2px}
 .spd-dur .btn{padding:2px 12px}
 .spd-dur .btn.on{background:var(--tc);color:#0f2a3a}
+.spd-input{display:flex;align-items:center;gap:6px}
+.spd-input span{color:var(--mute);font-weight:700;margin-right:2px}
+.spd-input .btn{padding:2px 12px}
+.spd-input .btn.on{background:var(--tc);color:#0f2a3a}
+.spd-head .btn:disabled{opacity:.55;cursor:default}
 .spd-best{text-align:center;color:var(--mute);font-size:1rem;min-height:1.4em}
 
 .spd-arena{--heat:0;position:relative;height:440px;border:3px solid var(--ink);border-radius:20px;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;
@@ -794,7 +799,8 @@ body:has(.gi-layout){overflow-x:hidden}
 h1.spd-logo{background:none;color:#ffd23f}
 .spd-logo>span{display:inline-block;background:linear-gradient(180deg,#fff8c4 0%,#ffd23f 50%,#ff9b25 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.12em}
 .spd-logo span.w{animation:none}
-.game.pic.spd{min-height:400px;background:linear-gradient(to top,rgba(7,22,31,.97) 0%,rgba(7,22,31,.72) 30%,rgba(7,22,31,0) 55%),url("speedtests-card.svg") center top/cover no-repeat;image-rendering:auto}
+.game.pic.spd{min-height:400px;background:linear-gradient(to top,rgba(7,22,31,.97) 0%,rgba(7,22,31,.72) 30%,rgba(7,22,31,0) 55%),url("clickspeed-card.svg") center top/cover no-repeat;image-rendering:auto}
+.game.pic.rxt{min-height:400px;background:linear-gradient(to top,rgba(7,22,31,.97) 0%,rgba(7,22,31,.72) 30%,rgba(7,22,31,0) 55%),url("reaction-card.svg") center top/cover no-repeat;image-rendering:auto}
 .spd-center h3{max-width:30ch}
 /* speed tests: too-soon penalty */
 .spd-pen{font-size:1.3rem;font-weight:800;color:#fff;background:rgba(120,20,0,.45);border-radius:99px;padding:2px 16px;animation:spdpen .45s cubic-bezier(.2,1.6,.4,1)}
