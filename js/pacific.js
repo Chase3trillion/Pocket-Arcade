@@ -2,8 +2,9 @@
    Every picture (planes, ships, islands, clouds, the ocean) is drawn here in code when the page loads. */
 (() => {
 const $ = id => document.getElementById(id);
-const W = 540, H = 720, TAU = Math.PI * 2, PI = Math.PI;
-const PX = 2, LW = W / PX, LH = H / PX;   // the game is drawn at 270x360 real pixels, then blown up with hard edges like an old arcade screen
+let W = 540;                 // the playfield is 540 wide, and widens to fill the screen in full-screen mode
+const H = 720, TAU = Math.PI * 2, PI = Math.PI;
+const PX = 2, LH = H / PX; let LW = W / PX;   // the game is drawn at 270x360 real pixels, then blown up with hard edges like an old arcade screen
 const FONT = '"Press Start 2P", "Courier New", monospace';
 const cv = $('pagame'), dx = cv.getContext('2d');
 const SCROLL = 1;             // ocean speed, pixels per frame
@@ -462,7 +463,7 @@ function update(){
   else if (phase === 'intro'){ if (phaseT > 170){ phase = 'fly'; phaseT = 0; } }
   else if (phase === 'fly'){
     stageT++;
-    const dens = 1 + .12 * (lvl() - 1);
+    const dens = (1 + .12 * (lvl() - 1)) * Math.sqrt(W / 540);   // a wider screen gets more planes
     if (--dir.f <= 0){ spawnGroup(); dir.f = rand(85, 140) / dens; }
     if (--dir.r <= 0){ spawnRed(); dir.r = rand(620, 780); }
     if (--dir.b <= 0){ spawnBomber(); dir.b = rand(950, 1300) / dens; }
@@ -817,6 +818,14 @@ function crt(w, h){       // scanlines and a dark screen edge, like an old arcad
   vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.38)'); g.fillStyle = vg; g.fillRect(0, 0, w, h);
   return o;
 }
+function setWidth(nw){
+  if (nw === W) return;
+  W = nw; LW = W / PX; buf.width = LW; buf.height = LH;
+  cx.setTransform(1 / PX, 0, 0, 1 / PX, 0, 0); cx.imageSmoothingEnabled = false;
+  RB.x = W - 60;
+  if (P){ P.x = clamp(P.x, 22, W - 22); }
+  clouds = clouds.filter(c => c.x < W + 100); islands = islands.filter(i => i.x < W + 150);
+}
 function present(){ dx.imageSmoothingEnabled = false; dx.drawImage(buf, 0, 0, cv.width, cv.height); if (overlay) dx.drawImage(overlay, 0, 0); }
 
 /* ================= main loop ================= */
@@ -851,6 +860,7 @@ function exitFull(){
 }
 $('paexit').addEventListener('click', e => { e.stopPropagation(); exitFull(); if (mode === 'play') paused = true; });
 $('paexit').addEventListener('pointerdown', e => e.stopPropagation());
+$('pafull').addEventListener('click', () => { ac(); $('pafull').blur(); goFull(); });
 document.addEventListener('fullscreenchange', () => size()); document.addEventListener('webkitfullscreenchange', () => size());
 function begin(){ if (mode === 'title' || (mode === 'over' && overT > 70)){ ac(); goFull(); newGame(); } }
 cv.addEventListener('pointerdown', e => {
@@ -882,6 +892,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Escape' && document.body.classList.contains('pa-max')){ exitFull(); if (mode === 'play') paused = true; }
   else if ((e.key === 'p' || e.key === 'P' || e.key === 'Escape') && mode === 'play') paused = !paused;
   else if (e.key === 'm' || e.key === 'M') toggleMute();
+  else if (e.key === 'f' || e.key === 'F'){ if (isFull()) exitFull(); else goFull(); }
 });
 document.addEventListener('keyup', e => { const k = KEYS[e.key]; if (k) keys[k] = false; });
 window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; ptr.on = false; if (mode === 'play') paused = true; });
@@ -890,11 +901,13 @@ window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; p
 function size(){
   const vw = document.documentElement.clientWidth, bar = document.querySelector('main .bar'), mainTop = parseFloat(getComputedStyle(bar.parentNode).paddingTop) || 0;
   const availH = Math.max(380, window.innerHeight - mainTop - bar.offsetHeight - parseFloat(getComputedStyle(bar).marginBottom) - 24);
-  const full = isFull();
-  const s = full ? Math.min(window.innerWidth / W, window.innerHeight / H) : Math.min((vw - 28) / W, availH / H, 1.5), dpr = Math.min(3, window.devicePixelRatio || 1);
+  const full = isFull(), iw = window.innerWidth, ih = window.innerHeight;
+  // full screen: stretch the playfield sideways so the game fills the whole screen, with no black bars
+  setWidth(full ? clamp(Math.round(H * iw / ih / PX) * PX, 400, 1280) : 540);
+  const s = full ? Math.min(iw / W, ih / H) : Math.min((vw - 28) / W, availH / H, 1.5), dpr = Math.min(3, window.devicePixelRatio || 1);
   const kd = Math.floor(s * PX * dpr);                 // whole screen pixels per game pixel keeps the pixels even
   let w = LW * kd / dpr, h = LH * kd / dpr;
-  if (kd < 1 || w < W * s * (full ? .93 : .85)){ w = W * s; h = H * s; }
+  if (full || kd < 1 || w < W * s * .85){ w = W * s; h = H * s; }
   w = Math.round(w); h = Math.round(h);
   cv.style.width = w + 'px'; cv.style.height = h + 'px';
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); overlay = crt(cv.width, cv.height);
