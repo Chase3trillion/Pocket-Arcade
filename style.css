@@ -2924,3 +2924,15 @@ body.nr-phone .nr-logo{font-size:20px}
 /* card height + smooth pictures for the newest homepage cards */
 .game.pic.vlt,.game.pic.mmt,.game.pic.fwt{min-height:400px;image-rendering:auto}
 .game.pic.mmt{background:linear-gradient(to top,rgba(8,48,47,.97) 0%,rgba(8,48,47,.85) 38%,rgba(8,48,47,0) 62%),url("mathtest-card.png") center top/cover no-repeat}
+
+/* ---- Pacific Aces ---- */
+.pa-h1{font-family:"Black Ops One",Impact,sans-serif;font-weight:400;letter-spacing:.06em;background:linear-gradient(#fff6c8 0%,#ffc93a 45%,#d9781a 56%,#ffdd7a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #3a1a08) drop-shadow(0 0 10px rgba(255,170,40,.35))}
+.pa-frame{position:relative;padding:6px;border-radius:10px;background:linear-gradient(#6b6a4a,#3a3a26 40%,#26261a 60%,#5a5a3c);box-shadow:0 0 0 1px #0d0d08,0 0 26px rgba(255,190,60,.25),0 14px 40px rgba(0,0,0,.6)}
+.pa-frame canvas{display:block;border-radius:5px;background:#10406e;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.game.pic.pa{min-height:400px;background:linear-gradient(to top,rgba(4,16,30,.97) 0%,rgba(4,16,30,.72) 30%,rgba(4,16,30,0) 55%),url("pacific-card.png") center top/cover no-repeat}
+@media (max-width:640px){
+  main.pa-page{padding-top:10px}
+  main.pa-page>.bar{flex-wrap:nowrap;margin-bottom:8px;gap:8px}
+  main.pa-page>.bar .btn{font-size:.8rem;padding:2px 10px;border-width:2px;white-space:nowrap}
+  main.pa-page .pa-h1{font-size:1.3rem;white-space:nowrap}
+}

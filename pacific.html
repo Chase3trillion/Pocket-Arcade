@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pacific Aces: free WWII plane shooter arcade game | Pocket Arcade</title>
+<meta name="description" content="Fly over the Pacific in Pacific Aces, a free vertical-scrolling WWII plane shooter. Shoot down enemy squadrons, grab power-ups, loop-the-loop to dodge, and take down giant bombers. Play in your browser, no download.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide pa-page">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="pa-h1">Pacific Aces</h1>
+    <div class="stats"><button class="btn" id="pasound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="palayout">
+      <aside class="gi-side" id="paside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Fly your fighter up the Pacific and shoot down the enemy planes. Watch out for their bullets: <b>one hit</b> costs a plane.</li>
+            <li><b>Keyboard:</b> <b>arrow keys</b> or <b>WASD</b> to fly, hold <b>Space</b> (or <b>Z</b>) to fire.</li>
+            <li><b>Mouse:</b> hold the button and drag to fly. You fire automatically while holding.</li>
+            <li><b>Phone:</b> drag your finger anywhere to fly; you fire automatically. Tap the <b>LOOP</b> button (or touch with a second finger) to loop.</li>
+            <li><b>Loop-the-loop:</b> press <b>X</b> (or <b>Shift</b>, or right-click). Your plane flips up and over and <b>nothing can hit you</b> for a second. You get 3 loops per plane.</li>
+            <li>Shoot down a whole <b>red squadron</b> (all 5 planes) to make a power-up appear. Big bombers and ships sometimes drop them too.</li>
+            <li>Power-ups: <b>POW</b> more guns (up to 4 levels), <b>S</b> two wingmen who fly and shoot beside you, <b>B</b> a bomb that wipes the screen, <b>L</b> an extra loop, <b>1UP</b> an extra plane.</li>
+            <li>Gray-blue planes sneak up <b>from behind</b>! A red <b>!</b> at the bottom warns you where they will appear.</li>
+            <li>Each stage ends with a giant <b>heavy bomber</b>. Destroy it to clear the stage. Your <b>shoot-down rate</b> earns a bonus, and 100% gets an extra 10,000.</li>
+            <li>Extra plane at 30,000 points, then every 50,000. <b>P</b> pauses, <b>M</b> turns the sound on or off.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li><b>Stay low on the screen.</b> You get more time to see bullets coming.</li>
+            <li>Save your loops for emergencies, like a wall of bullets or a plane about to crash into you.</li>
+            <li>Red squadrons fly in a line. Sit in their path and keep firing to catch all five.</li>
+            <li>Losing a plane takes away one level of firepower and your wingmen, so play carefully once you're powered up.</li>
+            <li>Wingmen can soak up a bullet for you. Keep them alive as long as you can.</li>
+            <li>When a <b>!</b> shows at the bottom, slide sideways out of that lane.</li>
+            <li>Against the heavy bomber, keep moving side to side and watch for the ring of bullets from its tail gun.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="pa-frame" id="paframe">
+          <canvas id="pagame" width="540" height="720" aria-label="Pacific Aces game screen"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/pacific.js"></script>
+</body>
+</html>
