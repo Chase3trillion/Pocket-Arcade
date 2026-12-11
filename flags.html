@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flags of the World Test: name 15 flags | Pocket Arcade</title>
+<meta name="description" content="Free flags of the world quiz: name 15 country flags by typing the country. Stuck on the spelling? Pick it from the A to Z list of all 195 countries. Play the whole world or one continent.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="fw-logo">Flags of the World Test</h1>
+    <div class="stats"><button class="btn" id="fwsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="fwlayout">
+      <aside class="gi-side" id="fwside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>You get <b>15 flags</b>, one at a time. Type the country's name and press <b>Enter</b> (or Guess).</li>
+            <li>Not sure how to spell it? Find it in the <b>A to Z list</b> of all 195 countries on the right and click it: it's filled into the box for you. Then press Enter.</li>
+            <li>The list shrinks to matching names as you type. Click a letter to jump to it.</li>
+            <li>If you type something that isn't a country, it doesn't count: fix it and try again. A real country that's wrong counts as a miss, and you're shown the right answer.</li>
+            <li>Don't know it? Press <b>Skip</b> (or Esc) to see the answer.</li>
+            <li>Common other names work too: USA, UK, Holland, Ivory Coast, Czech Republic, Burma...</li>
+            <li>Play the whole world or one continent. Your best score for each is saved on this computer.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Look for the odd one out: a symbol, a coat of arms, a star or a crescent usually narrows it down a lot.</li>
+            <li><b>Lookalikes:</b> Chad and Romania are almost the same (Chad's blue is darker). Indonesia is red over white, Poland is white over red, Monaco is like Indonesia but squarer.</li>
+            <li>Ireland is green, white, orange; Ivory Coast is the same backwards: orange, white, green.</li>
+            <li>Lots of African flags use red, yellow and green (the Pan-African colours). Many Arab flags use red, white, black and green.</li>
+            <li>Nordic countries (Denmark, Sweden, Norway, Finland, Iceland) all use a sideways cross.</li>
+            <li>Read your result review: the flags you missed are the ones to learn next.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="fw-wrap" id="fwwrap">
+          <div class="fw-stage" id="fwstage">
+            <div class="fw-hud">
+              <div><span>Flag</span><b id="fwnum">-</b></div>
+              <div class="fw-dots" id="fwdots"></div>
+              <div><span>Score</span><b id="fwscore">0</b></div>
+              <div><span>Time</span><b id="fwtime">0:00</b></div>
+            </div>
+            <div class="fw-flagbox" id="fwflagbox"><img id="fwflag" alt="Which country's flag is this?"><i class="fw-sheen"></i></div>
+            <p class="fw-msg" id="fwmsg">Which country's flag is this?</p>
+            <form class="fw-form" id="fwform" autocomplete="off">
+              <input id="fwin" type="text" placeholder="Type the country..." spellcheck="false" autocomplete="off" aria-label="Country name">
+              <button type="submit" class="fw-go" id="fwguess">Guess</button>
+              <button type="button" class="fw-go alt" id="fwskip">Skip</button>
+            </form>
+            <div class="fw-panel" id="fwpanel"></div>
+          </div>
+          <div class="fw-list">
+            <div class="fw-lh"><b>All countries</b><span id="fwcount">195</span></div>
+            <div class="fw-az" id="fwaz"></div>
+            <div class="fw-items" id="fwitems"></div>
+          </div>
+        </div>
+        <p class="fw-credit">Flag pictures: <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a> by Panayiotis Lipiridis (MIT licence).</p>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/flags-data.js"></script>
+<script src="js/flags.js"></script>
+</body>
+</html>
