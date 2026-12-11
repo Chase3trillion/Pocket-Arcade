@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minotaur's Lair: free retro maze puzzle, outwit the Minotaur | Pocket Arcade</title>
+<meta name="description" content="Minotaur's Lair: 12 retro arcade maze puzzles. The Minotaur takes two steps for every one of yours. Preview its moves, lure it behind walls and escape.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="mt-body">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="mt-logo">MINOTAUR'S LAIR</h1>
+    <div class="stats"><button class="btn" id="mtsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="mtlayout">
+      <aside class="gi-side" id="mtside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Reach the flashing <b>EXIT</b> before the Minotaur catches you. Move with the <b>arrow keys</b> or <b>WASD</b>.</li>
+            <li>The Minotaur takes <b>2 steps</b> for every 1 of yours.</li>
+            <li>Each step it tries to get closer <b>sideways first</b>. If a wall is in the way (or it's already in your column), it goes <b>up or down</b>. If that's blocked too, it's <b>stuck</b> and stays put.</li>
+            <li><b>Preview:</b> point the mouse at a square next to you, or hold <b>Shift</b> and press an arrow, to see what the Minotaur would do. On a phone, tap a square once to preview and again to move.</li>
+            <li><b>Space</b> waits a turn. <b>Z</b> undoes, <b>R</b> restarts, <b>H</b> shows how it moves, <b>Esc</b> goes to the level list.</li>
+            <li>Match the fewest moves possible for ★★★.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Get a wall between you and the Minotaur on its row: it keeps trying to go sideways and gets stuck.</li>
+            <li>Waiting (Space) is often the clever move: let it walk itself into a corner, then run.</li>
+            <li>Use the preview before every risky move. It shows both of its steps.</li>
+            <li>The straight route to the exit is rarely safe. Look for loops you can lead it around.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="mt-wrap" id="mtwrap">
+          <div class="mt-map" id="mtmap"></div>
+          <div class="mt-play" id="mtplay">
+            <div class="mt-hud">
+              <div class="mt-st"><span>LEVEL</span><b id="mtlvl">01</b></div>
+              <div class="mt-st"><span>MOVES</span><b id="mtmoves">000</b></div>
+              <div class="mt-st"><span>PAR</span><b id="mtpar">000</b></div>
+              <div class="mt-st"><span>TIME</span><b id="mttime">0:00</b></div>
+              <div class="mt-btns"><button class="mt-b" id="mtundo">UNDO</button><button class="mt-b" id="mtreset">RESTART</button><button class="mt-b" id="mthow">HOW IT MOVES</button><button class="mt-b" id="mtlevels">LEVELS</button></div>
+            </div>
+            <div class="mt-screen" id="mtscreen"><canvas id="mtcv"></canvas><div class="mt-scan"></div></div>
+            <div class="mt-think" id="mtthink"></div>
+            <div class="mt-panel" id="mtpanel"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/minotaur.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Labyrinth: free maze puzzle game with fog, keys and a Minotaur | Pocket Arcade</title>
+<meta name="description" content="Escape The Labyrinth: 50 maze puzzles across 5 regions. Plain halls, fog you must memorise, keys and doors, shifting rune walls, and a Minotaur to outwit.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="lb-logo">The Labyrinth</h1>
+    <div class="stats"><button class="btn" id="lbsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="lblayout">
+      <aside class="gi-side" id="lbside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Find your way to the <b>golden stairs</b>. Move with the <b>arrow keys</b> or <b>WASD</b> (or swipe).</li>
+            <li><b>Z</b> undoes a move, <b>R</b> restarts, <b>Esc</b> opens the map.</li>
+            <li>Every level shows the <b>fewest moves possible</b>. Match it for ★★★.</li>
+            <li><b>The Misty Halls:</b> you see the maze for a moment, then only what your lantern lights. Press <b>C</b> to chalk a mark on the floor.</li>
+            <li><b>The Locked Halls:</b> pick up a key to open every door of its colour.</li>
+            <li><b>The Shifting Halls:</b> blue and amber rune stones swap places every move: one colour is up, the other down. <b>Space</b> waits a turn.</li>
+            <li><b>The Minotaur's Lair:</b> the Minotaur takes <b>2 steps</b> for each of yours. Each step it tries to get closer <b>sideways first</b>, then up or down. If a wall is in the way, it stays put. <b>Space</b> waits.</li>
+            <li>Finish 5 levels in a region to open the next one.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Plain mazes: follow one wall with your hand (always turn the same way) and you'll never get lost.</li>
+            <li>Fog: during the glimpse, trace the route from the stairs back to you. It's easier to remember backwards.</li>
+            <li>Keys: look at which doors block the way, then work out which key to fetch first.</li>
+            <li>Shifting walls: count ahead. Sometimes waiting one turn is the shortest way.</li>
+            <li>Minotaur: it always tries sideways first, so lure it behind a wall where it gets stuck, then run.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="lb-wrap" id="lbwrap">
+          <div class="lb-map" id="lbmap"></div>
+          <div class="lb-play" id="lbplay">
+            <div class="lb-hud">
+              <div class="lb-where"><b id="lbregion"></b><span id="lblevel"></span></div>
+              <div class="lb-stat"><span>Moves</span><b id="lbmoves">0</b></div>
+              <div class="lb-stat"><span>Fewest</span><b id="lbmin">0</b></div>
+              <div class="lb-stat"><span>Time</span><b id="lbtime">0:00</b></div>
+              <div class="lb-btns"><button class="lb-b" id="lbundo" title="Undo (Z)">↶ Undo</button><button class="lb-b" id="lbreset" title="Restart (R)">⟲ Restart</button><button class="lb-b" id="lbtomap" title="Map (Esc)">Map</button></div>
+            </div>
+            <div class="lb-board" id="lbboard"><canvas id="lbcv"></canvas><div class="lb-tip" id="lbtip"></div><div class="lb-panel" id="lbpanel"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/labyrinth.js"></script>
+</body>
+</html>
