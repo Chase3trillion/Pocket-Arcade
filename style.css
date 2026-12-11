@@ -2920,3 +2920,7 @@ body.nr-phone .nr-logo{font-size:20px}
 .fw-review li.ok span{color:#86efac}.fw-review li.bad span{color:#ffb3c3}
 .fw-btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
 .game.pic.fwt{background:linear-gradient(to top,rgba(11,37,70,.97) 0%,rgba(11,37,70,.75) 30%,rgba(11,37,70,0) 55%),url("flags-card.png") center top/cover no-repeat}
+
+/* card height + smooth pictures for the newest homepage cards */
+.game.pic.vlt,.game.pic.mmt,.game.pic.fwt{min-height:400px;image-rendering:auto}
+.game.pic.mmt{background:linear-gradient(to top,rgba(8,48,47,.97) 0%,rgba(8,48,47,.85) 38%,rgba(8,48,47,0) 62%),url("mathtest-card.png") center top/cover no-repeat}
