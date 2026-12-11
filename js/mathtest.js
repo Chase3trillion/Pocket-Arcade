@@ -284,6 +284,14 @@ document.addEventListener('keydown', e => {
 });
 window.addEventListener('blur', () => { if (phase === 'play' && mode !== 'practice') pause(); });
 
+/* help boxes go under the test when there is no room beside it */
+function fit(){
+  const vw = document.documentElement.clientWidth, side = 250 + 28 + 16, w = Math.min(760, vw - 32);
+  const stack = vw - 2 * side < w;
+  $('mmlayout').classList.toggle('stack', stack);
+  $('mmside').style.width = stack ? Math.min(620, vw - 32) + 'px' : '';
+}
+window.addEventListener('resize', fit); fit();
 showMenu();
 window.MM = {make, start, showMenu, finish, typeDigit, get R(){ return R; }, get prob(){ return prob; }, get phase(){ return phase; }, set mode(v){ mode = v; }, set level(v){ level = v; }};
 })();
