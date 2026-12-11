@@ -2606,3 +2606,4 @@ body.nr-phone .nr-logo{font-size:20px}
 .scr-pc{font-family:"Arial Black",sans-serif;font-size:18px;margin:10px 0 2px;color:#fff;-webkit-text-stroke:1px #141428}
 .scr-studio{font-size:12px;color:#1f1f2b;font-weight:bold;margin:8px 0 0}
 .game.pic.scs{background:linear-gradient(to top,rgba(11,44,112,.97) 0%,rgba(11,44,112,.75) 30%,rgba(11,44,112,0) 55%),url("scribble-card.png") center top/cover no-repeat}
+.scr-over>*{zoom:var(--k,1)}

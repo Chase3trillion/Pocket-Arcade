@@ -420,6 +420,7 @@ function layout(){
   cv.style.width = w + 'px'; cv.style.height = w * H / W + 'px';
   cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
   $('scrwrap').style.width = w + 'px';
+  over.style.setProperty('--k', Math.min(1, (w * H / W) / 470).toFixed(3));   // menus shrink to fit small game areas
 }
 window.addEventListener('resize', layout);
 
