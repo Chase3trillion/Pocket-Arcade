@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scribble Sprint: free stick man endless runner | Pocket Arcade</title>
+<meta name="description" content="Scribble Sprint is a free endless runner. Steve the stick man is running across a maths notebook to escape a giant eraser. Jump, duck and grab the stars!">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Permanent+Marker&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="scr-logo">Scribble Sprint</h1>
+    <div class="stats"><button class="btn" id="scrsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="scrlayout">
+      <aside class="gi-side" id="scrside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Steve runs by himself. Keep him ahead of the <b>eraser</b>!</li>
+            <li><b>Jump:</b> Space, ↑, W, a mouse click or a tap. <b>Hold</b> it to jump higher. Press again in the air to <b>double jump</b>.</li>
+            <li><b>Duck:</b> ↓ or S (or swipe down). Dangling spiders and paper planes can only be ducked under (or jumped very high over, for planes).</li>
+            <li>Bumping into anything lets the eraser creep closer. Bump <b>3 times</b> close together and you're rubbed out. Run cleanly for a while and it falls back.</li>
+            <li>Falling down a gap in the page is the end, unless you have a shield.</li>
+            <li>Stars are worth 10 points. The <b>ink shield</b> takes one bump (or saves a fall), the <b>magnet</b> pulls stars in for 10 seconds.</li>
+            <li><b>P</b> pauses, <b>M</b> mutes.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Duck early: you can hold ↓ before you reach a spider.</li>
+            <li>Jump late at the edge of a gap to fly further. Keep your double jump for when you're short.</li>
+            <li>Tap for small hops over ink blots, hold for wide gaps and tall crayon boxes.</li>
+            <li>You can land on crayon boxes.</li>
+            <li>When the eraser is close, play safe for a bit: it backs off after you run cleanly.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="scr-wrap" id="scrwrap">
+          <canvas id="scrcv"></canvas>
+          <div class="scr-over" id="scrover"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/scribble.js"></script>
+</body>
+</html>

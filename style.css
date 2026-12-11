@@ -2568,3 +2568,41 @@ body.nr-phone .nr-logo{font-size:20px}
 .game.pic.mtr{background:linear-gradient(to top,rgba(5,3,12,.97) 0%,rgba(5,3,12,.78) 30%,rgba(5,3,12,0) 55%),url("minotaur-card.png") center top/cover no-repeat}
 .mt-play{position:relative}
 .mt-play>.mt-panel{border-radius:22px;background:rgba(0,0,0,.7)}
+
+/* ===== Scribble Sprint (2000s Flash-game look) ===== */
+.scr-logo{font-family:"Arial Black","Arial Bold",Gadget,sans-serif;font-weight:900;font-size:clamp(22px,3vw,34px);margin:0;letter-spacing:1px;color:#ffd23f;-webkit-text-stroke:1.5px #141428;text-shadow:0 3px 0 #ff7b00,0 5px 0 #141428,0 8px 12px rgba(0,0,0,.4)}
+.scr-wrap{position:relative;margin:0 auto;border-radius:10px;overflow:hidden;border:4px solid #141428;box-shadow:0 0 0 4px #8fb6e8,0 0 0 7px #141428,0 16px 36px rgba(0,0,0,.5);line-height:0;user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer;background:#fbf8ee}
+.scr-wrap canvas{display:block}
+.scr-over{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:radial-gradient(ellipse at center,rgba(20,20,40,.15),rgba(20,20,40,.55));line-height:1.25;font-family:Verdana,Tahoma,Geneva,sans-serif;cursor:default}
+.scr-over.on{display:flex}
+.scr-card{position:relative;width:min(470px,100%);max-height:100%;overflow:auto;padding:20px 24px 18px;border-radius:18px;text-align:center;color:#fff;background:linear-gradient(#3d8ef0,#123f99 60%,#0b2c70);border:3px solid #141428;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 0 0 3px rgba(255,255,255,.18),0 8px 0 #141428,0 18px 40px rgba(0,0,0,.45);animation:scr-in .45s cubic-bezier(.2,1.7,.4,1)}
+.scr-card::before{content:"";position:absolute;left:8px;right:8px;top:6px;height:42%;border-radius:14px 14px 50% 50%/14px 14px 24px 24px;background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0));pointer-events:none}
+.scr-card.small{width:min(320px,100%)}
+@keyframes scr-in{from{transform:scale(.3) rotate(-6deg);opacity:0}}
+.scr-t{position:relative;margin:2px 0 4px;font-family:"Arial Black","Arial Bold",Gadget,sans-serif;font-weight:900;font-size:52px;line-height:.92;letter-spacing:1px;transform:rotate(-3deg);background:linear-gradient(#fff7a0,#ffd23f 50%,#ffae00 51%,#ff6a00);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #141428;filter:drop-shadow(0 4px 0 #141428) drop-shadow(0 8px 10px rgba(0,0,0,.4));animation:scr-wob 2.4s ease-in-out infinite}
+@keyframes scr-wob{50%{transform:rotate(2deg) scale(1.04)}}
+.scr-tag{position:relative;display:inline-block;margin:8px 0 10px;padding:3px 14px;border-radius:999px;background:#ff2b4f;border:2px solid #141428;font-weight:bold;font-size:14px;text-transform:uppercase;letter-spacing:1px;box-shadow:0 3px 0 #141428;transform:rotate(2deg)}
+.scr-story{position:relative;list-style:none;padding:10px 14px;margin:6px 0 14px;text-align:left;background:#fbf8ee;color:#1f1f2b;border:2px solid #141428;border-radius:8px;font-family:"Gochi Hand","Comic Sans MS",cursive;font-size:20px;line-height:1.3;background-image:repeating-linear-gradient(transparent 0 25px,rgba(120,165,220,.5) 25px 26px);box-shadow:inset 3px 0 0 rgba(230,110,110,.6)}
+.scr-story b{color:#1257b8}.scr-story b.er{color:#e8264f}
+.scr-go{position:relative;font-family:"Arial Black","Arial Bold",Gadget,sans-serif;font-weight:900;font-size:21px;padding:12px 30px;border-radius:999px;color:#fff;cursor:pointer;border:3px solid #141428;background:linear-gradient(#9df05a,#3fbf1f 50%,#2a9a0e 51%,#46c81f);text-shadow:0 2px 0 #141428,0 -1px 0 #141428,1px 0 0 #141428,-1px 0 0 #141428;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 5px 0 #141428;transition:transform .1s,filter .1s}
+.scr-go:hover:not(:disabled){transform:scale(1.07);filter:brightness(1.12)}
+.scr-go:active:not(:disabled){transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 2px 0 #141428}
+.scr-go:disabled{filter:grayscale(.7);opacity:.7;cursor:default}
+.scr-note{position:relative;font-size:12px;color:#cfe3ff;margin:12px 0 0}
+.scr-best{position:relative;font-size:14px;font-weight:bold;margin:10px 0 2px;color:#fff}.scr-best b{color:#ffd23f}
+.scr-go-t{position:relative;margin:0;font-family:"Arial Black","Arial Bold",Gadget,sans-serif;font-weight:900;font-size:44px;background:linear-gradient(#ffb0a0,#ff5a3c 50%,#e8261c 51%,#b80d0d);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #141428;filter:drop-shadow(0 4px 0 #141428)}
+.scr-why{position:relative;font-size:14px;font-weight:bold;color:#ffe9b8;margin:4px 0 8px}
+.scr-big{position:relative;font-family:"Arial Black","Arial Bold",Gadget,sans-serif;font-weight:900;font-size:54px;line-height:1;margin:4px 0;color:#ffd23f;-webkit-text-stroke:2px #141428;text-shadow:0 4px 0 #141428}
+.scr-big span{display:block;font-family:Verdana,sans-serif;font-size:13px;color:#cfe3ff;-webkit-text-stroke:0;text-shadow:none;margin-top:6px;letter-spacing:2px;text-transform:uppercase}
+.scr-new{position:relative;font-family:"Arial Black",sans-serif;font-weight:900;font-size:22px;color:#ffd23f;-webkit-text-stroke:1px #141428;margin:6px 0;animation:scr-pulse .6s ease-in-out infinite}
+@keyframes scr-pulse{50%{transform:scale(1.12) rotate(-2deg)}}
+.scr-nums{position:relative;list-style:none;display:flex;gap:8px;padding:0;margin:10px 0 16px}
+.scr-nums li{flex:1;display:flex;flex-direction:column;gap:3px;padding:8px 4px;border-radius:10px;background:linear-gradient(#0b2c70,#123f99);border:2px solid #141428;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.scr-nums b{font-family:"Arial Black",sans-serif;font-size:17px;color:#fff}.scr-nums span{font-size:11px;color:#9fc4f5;font-weight:bold;text-transform:uppercase}
+.scr-load{width:min(380px,100%);text-align:center;color:#fff}
+.scr-lt{font-family:"Arial Black",sans-serif;font-size:30px;margin:0 0 12px;color:#ffd23f;-webkit-text-stroke:1.5px #141428;text-shadow:0 3px 0 #141428}
+.scr-bar{height:26px;border-radius:999px;border:3px solid #141428;background:#0b2c70;overflow:hidden;box-shadow:0 4px 0 #141428}
+.scr-bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,#9df05a 0 14px,#46c81f 14px 28px);box-shadow:inset 0 6px 0 rgba(255,255,255,.4);transition:width .07s linear}
+.scr-pc{font-family:"Arial Black",sans-serif;font-size:18px;margin:10px 0 2px;color:#fff;-webkit-text-stroke:1px #141428}
+.scr-studio{font-size:12px;color:#1f1f2b;font-weight:bold;margin:8px 0 0}
+.game.pic.scs{background:linear-gradient(to top,rgba(11,44,112,.97) 0%,rgba(11,44,112,.75) 30%,rgba(11,44,112,0) 55%),url("scribble-card.png") center top/cover no-repeat}
