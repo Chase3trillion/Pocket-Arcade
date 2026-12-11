@@ -2,10 +2,10 @@
    Every picture (planes, ships, islands, clouds, the ocean) is drawn here in code when the page loads. */
 (() => {
 const $ = id => document.getElementById(id);
-const cv = $('pagame'), cx = cv.getContext('2d');
 const W = 540, H = 720, TAU = Math.PI * 2, PI = Math.PI;
-const FONT = '"Black Ops One", Impact, "Arial Black", sans-serif';
-const SS = 2;                 // sprites are drawn at twice their size so they stay sharp on hi-res screens
+const PX = 2, LW = W / PX, LH = H / PX;   // the game is drawn at 270x360 real pixels, then blown up with hard edges like an old arcade screen
+const FONT = '"Press Start 2P", "Courier New", monospace';
+const cv = $('pagame'), dx = cv.getContext('2d');
 const SCROLL = 1;             // ocean speed, pixels per frame
 const LOOP_T = 60;            // frames a loop-the-loop lasts
 
@@ -15,12 +15,44 @@ const R = Math.random, rand = (a, b) => a + R() * (b - a), clamp = (v, a, b) => 
 const pick = a => a[Math.floor(R() * a.length)];
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
 const el = (g, x, y, rx, ry) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); };
+
+/* the old-arcade look: a limited 1940s palette, hard edges, dithering and dark outlines */
+const hx = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const PAL = ['#0c0c10', '#2a2a30', '#4a4c52', '#7a7e86', '#aab0b8', '#dce0e4', '#fcfcfc',
+  '#2c3418', '#4a5a24', '#6e7e36', '#98a458', '#c8b878', '#ecdcaa', '#6a4a24', '#9a6a34',
+  '#14401c', '#22682a', '#3e9238', '#74bc4c', '#0c2450', '#18428a', '#2a64b4', '#4c90dc', '#8cc4f4',
+  '#6a1410', '#b4281c', '#ec4c2c', '#fc8c5c', '#d89414', '#fcc824', '#fcec8c', '#1c5a6a', '#38a0a8', '#8ce0d4'].map(hx);
+const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
+function nearest(pal, cache, r, g, b){
+  const k = (r >> 2) << 12 | (g >> 2) << 6 | b >> 2; let v = cache.get(k); if (v) return v;
+  let best = 1e9; for (const q of pal){ const d = (q[0] - r) ** 2 * .3 + (q[1] - g) ** 2 * .59 + (q[2] - b) ** 2 * .11; if (d < best){ best = d; v = q; } }
+  cache.set(k, v); return v;
+}
+function retro(c, o = {}){
+  const pal = o.pal || PAL, cache = new Map(), g = c.getContext('2d'), w = c.width, h = c.height, im = g.getImageData(0, 0, w, h), D = im.data, dith = o.dither || 0, am = o.alphaMul || 1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+    const i = (y * w + x) * 4, b = BAY[(y & 3) * 4 + (x & 3)], a = D[i + 3] / 255 * am;
+    if (o.ditherAlpha ? a <= b : a < .45){ D[i + 3] = 0; continue; }
+    D[i + 3] = 255; const j = dith ? (b - .5) * dith : 0;
+    const q = nearest(pal, cache, clamp(D[i] + j, 0, 255), clamp(D[i + 1] + j, 0, 255), clamp(D[i + 2] + j, 0, 255));
+    D[i] = q[0]; D[i + 1] = q[1]; D[i + 2] = q[2];
+  }
+  if (o.outline){
+    const ol = hx(o.outline), A = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) A[i] = D[i * 4 + 3];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+      const i = y * w + x; if (A[i]) continue;
+      if ((x > 0 && A[i - 1]) || (x < w - 1 && A[i + 1]) || (y > 0 && A[i - w]) || (y < h - 1 && A[i + w])){ D[i * 4] = ol[0]; D[i * 4 + 1] = ol[1]; D[i * 4 + 2] = ol[2]; D[i * 4 + 3] = 255; }
+    }
+  }
+  g.putImageData(im, 0, 0); return c;
+}
 const store = { get(k){ try { return localStorage.getItem(k); } catch (e){ return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch (e){} } };
 
 /* A sprite is drawn nose-up around (0,0). We keep a plain copy, a shadow copy, a white "hit flash" copy and a dark underside copy. */
 function sprite(w, h, draw){
-  const c = mk(w * SS, h * SS), g = c.getContext('2d');
-  g.scale(SS, SS); g.translate(w / 2, h / 2); g.lineJoin = 'round'; draw(g);
+  const cw = Math.ceil(w / PX) + 2, ch = Math.ceil(h / PX) + 2, c = mk(cw, ch), g = c.getContext('2d');
+  g.translate(cw / 2, ch / 2); g.scale(1 / PX, 1 / PX); g.lineJoin = 'round'; draw(g);
+  retro(c, {outline: '#101418'}); w = cw * PX; h = ch * PX;
   const tint = col => { const t = mk(c.width, c.height), q = t.getContext('2d'); q.drawImage(c, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, t.width, t.height); return t; };
   return {img: c, sh: tint('rgba(0,20,45,.36)'), wh: tint('#fff'), dk: tint('#1b2230'), w, h};
 }
@@ -31,7 +63,8 @@ function put(img, w, h, x, y, ang, sx = 1, sy = sx, a = 1){
 const drawSp = (sp, x, y, ang, sx, sy, a) => put(sp.img, sp.w, sp.h, x, y, ang, sx, sy, a);
 
 /* ================= sprites ================= */
-const PLANE = sprite(70, 56, g => {
+const planeArt = bank => g => {
+  g.save(); g.translate(-bank * 1.5, 0); g.scale(1 - .2 * Math.abs(bank), 1);
   const wg = g.createLinearGradient(0, -5, 0, 8); wg.addColorStop(0, '#f3f6f8'); wg.addColorStop(.5, '#b9c3ca'); wg.addColorStop(1, '#7b868e');
   const metal = (a, b) => { const q = g.createLinearGradient(a, 0, b, 0); q.addColorStop(0, '#6f7a82'); q.addColorStop(.42, '#f0f4f6'); q.addColorStop(1, '#5f6a72'); return q; };
   g.lineWidth = .8; g.strokeStyle = '#323a40';
@@ -53,7 +86,10 @@ const PLANE = sprite(70, 56, g => {
   const cg = g.createLinearGradient(-2, -10, 2, 0); cg.addColorStop(0, '#d9f3ff'); cg.addColorStop(1, '#2f6f9c');
   g.fillStyle = cg; el(g, 0, -5, 2.7, 6.2); g.fill(); g.strokeStyle = 'rgba(20,30,40,.6)'; g.stroke();
   g.fillStyle = '#222'; g.fillRect(-1.2, -17.8, .8, 1.2); g.fillRect(.4, -17.8, .8, 1.2);
-});
+  g.restore();
+  if (bank){ g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(0,10,40,${.34 * Math.abs(bank)})`; g.fillRect(bank > 0 ? 3 : -63, -40, 60, 80); g.globalCompositeOperation = 'source-over'; }
+};
+const PLANES = [-1, -.5, 0, .5, 1].map(b => sprite(70, 56, planeArt(b))), PLANE = PLANES[2];
 
 function fighterSprite([lt, bs, dk]){
   return sprite(44, 40, g => {
@@ -131,14 +167,14 @@ const SHIP = sprite(36, 126, g => {
 });
 
 /* glows, bullets, smoke */
-function glow(r, stops){ const c = mk(r * 2, r * 2), g = c.getContext('2d'), gr = g.createRadialGradient(r, r, 0, r, r, r); stops.forEach(([o, col]) => gr.addColorStop(o, col)); g.fillStyle = gr; g.fillRect(0, 0, r * 2, r * 2); return c; }
+function glow(r, stops, o = {ditherAlpha: true}){ const n = Math.ceil(r / PX), c = mk(n * 2, n * 2), g = c.getContext('2d'), gr = g.createRadialGradient(n, n, 0, n, n, n); stops.forEach(([q, col]) => gr.addColorStop(q, col)); g.fillStyle = gr; g.fillRect(0, 0, n * 2, n * 2); return retro(c, o); }
 const EB = glow(24, [[0, '#fff'], [.22, '#fff6c8'], [.38, '#ff9a3c'], [.62, 'rgba(255,60,30,.45)'], [1, 'rgba(255,40,20,0)']]);
 const FIRE = glow(32, [[0, 'rgba(255,255,230,1)'], [.25, 'rgba(255,214,90,.95)'], [.55, 'rgba(255,110,30,.6)'], [1, 'rgba(200,40,10,0)']]);
 const SMOKE = glow(32, [[0, 'rgba(70,70,74,.85)'], [.6, 'rgba(60,60,64,.4)'], [1, 'rgba(50,50,54,0)']]);
 const FOAM = glow(16, [[0, 'rgba(255,255,255,.9)'], [1, 'rgba(255,255,255,0)']]);
-const PB = (() => { const c = mk(12 * SS, 28 * SS), g = c.getContext('2d'); g.scale(SS, SS);
+const PB = (() => { const c = mk(12 / PX, 28 / PX), g = c.getContext('2d'); g.scale(1 / PX, 1 / PX);
   const gr = g.createLinearGradient(0, 0, 0, 28); gr.addColorStop(0, 'rgba(255,255,220,1)'); gr.addColorStop(.35, 'rgba(255,220,90,.95)'); gr.addColorStop(1, 'rgba(255,140,30,0)');
-  g.fillStyle = 'rgba(255,200,60,.35)'; el(g, 6, 11, 5, 11); g.fill(); g.fillStyle = gr; el(g, 6, 12, 2.2, 11); g.fill(); return c; })();
+  g.fillStyle = 'rgba(255,200,60,.35)'; el(g, 6, 11, 5, 11); g.fill(); g.fillStyle = gr; el(g, 6, 12, 2.4, 11); g.fill(); return retro(c); })();
 
 /* ================= ocean, islands, clouds ================= */
 const THEMES = [
@@ -150,7 +186,7 @@ const THEMES = [
 const OT = 200; const TILES = {};
 function oceanTile(i){
   if (TILES[i]) return TILES[i];
-  const th = THEMES[i], N = OT * SS, c = mk(N, N), g = c.getContext('2d'), img = g.createImageData(N, N), D = img.data;
+  const th = THEMES[i], N = OT / PX, c = mk(N, N), g = c.getContext('2d'), img = g.createImageData(N, N), D = img.data;
   const r = rng(9), comps = [];
   for (let k = 0; k < 7; k++) comps.push([(1 + Math.floor(r() * 3)) * (r() < .5 ? -1 : 1), 1 + Math.floor(r() * 4), r() * TAU, .6 + r() * .4]);
   for (let k = 0; k < 6; k++) comps.push([(4 + Math.floor(r() * 8)) * (r() < .5 ? -1 : 1), 6 + Math.floor(r() * 10), r() * TAU, .18 + r() * .12]);
@@ -162,19 +198,20 @@ function oceanTile(i){
     D[o] = th.deep[0] + (th.light[0] - th.deep[0]) * t + sp * 160; D[o + 1] = th.deep[1] + (th.light[1] - th.deep[1]) * t + sp * 170; D[o + 2] = th.deep[2] + (th.light[2] - th.deep[2]) * t + sp * 170; D[o + 3] = 255;
   }
   g.putImageData(img, 0, 0);
-  return TILES[i] = c;
+  const pal = [0, .33, .66, 1].map(t => th.deep.map((d, k) => d + (th.light[k] - d) * t)); pal.push(th.light.map(v => Math.min(255, v + 90)));
+  return TILES[i] = retro(c, {pal, dither: 22});
 }
-const GLINT = (() => { const N = OT * SS, c = mk(N, N), g = c.getContext('2d'), r = rng(5); g.scale(SS, SS); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineCap = 'round';
-  for (let i = 0; i < 46; i++){ const x = r() * OT, y = r() * OT, l = 3 + r() * 7; g.lineWidth = .7 + r() * .8;
+const GLINT = (() => { const N = OT / PX, c = mk(N, N), g = c.getContext('2d'), r = rng(5); g.scale(1 / PX, 1 / PX); g.strokeStyle = '#fff'; g.lineCap = 'butt';
+  for (let i = 0; i < 30; i++){ const x = r() * OT, y = r() * OT, l = 3 + r() * 6; g.lineWidth = 2;
     for (const dx of [-OT, 0, OT]) for (const dy of [-OT, 0, OT]){ g.beginPath(); g.moveTo(x + dx - l, y + dy); g.quadraticCurveTo(x + dx, y + dy - 1.6, x + dx + l, y + dy); g.stroke(); } }
-  return c; })();
+  return retro(c, {pal: [[220, 240, 255]]}); })();
 
 function makeIsland(seed){
   const r = rng(seed), base = 42 + r() * 62, ex = .7 + r() * .55, harm = [];
   for (let k = 2; k <= 7; k++) harm.push([k, r() * .34 / k * 1.6, r() * TAU]);
   const rf = th => { let v = 1; for (const [k, a, p] of harm) v += a * Math.sin(k * th + p); return base * v; };
-  const S = base * 4.4, c = mk(S * ex * SS + 20, S * SS + 20), g = c.getContext('2d');
-  const w = c.width / SS, h = c.height / SS; g.scale(SS, SS); g.translate(w / 2, h / 2);
+  const S = base * 4.4, c = mk((S * ex + 20) / PX, (S + 20) / PX), g = c.getContext('2d');
+  const w = c.width * PX, h = c.height * PX; g.scale(1 / PX, 1 / PX); g.translate(w / 2, h / 2);
   const shape = (k, j = 0) => { g.beginPath(); for (let i = 0; i <= 96; i++){ const th = i / 96 * TAU, rr = rf(th) * k + (j ? Math.sin(th * 23 + seed) * j : 0); g.lineTo(Math.cos(th) * rr * ex, Math.sin(th) * rr); } g.closePath(); };
   for (let i = 0; i < 9; i++){ g.fillStyle = 'rgba(150,235,225,.075)'; shape(1.48 - i * .05); g.fill(); }
   g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2.2; shape(1.06, 1.2); g.stroke();
@@ -188,14 +225,14 @@ function makeIsland(seed){
     if (pass === 0){ g.fillStyle = 'rgba(10,40,10,.35)'; el(g, x + 2, y + 2.5, s, s); g.fill(); }
     else { g.fillStyle = pick(['#2f6b2a', '#3a7c30', '#468b37', '#2a5f27']); el(g, x, y, s, s); g.fill(); g.fillStyle = 'rgba(160,210,110,.25)'; el(g, x - s * .3, y - s * .3, s * .45, s * .45); g.fill(); }
   }
-  return {img: c, w, h};
+  return {img: retro(c, {ditherAlpha: true}), w, h};
 }
 function makeCloud(seed){
-  const r = rng(seed), w = 220 + r() * 120, h = 130 + r() * 50, c = mk(w, h), g = c.getContext('2d');
+  const r = rng(seed), w = 220 + r() * 120, h = 130 + r() * 50, c = mk(w / PX, h / PX), g = c.getContext('2d'); g.scale(1 / PX, 1 / PX);
   const puffs = []; for (let i = 0; i < 16; i++) puffs.push([w / 2 + (r() - .5) * w * .58, h / 2 + (r() - .5) * h * .34, 22 + r() * 30]);
   for (const [x, y, s] of puffs){ const gr = g.createRadialGradient(x, y + 6, 0, x, y + 6, s); gr.addColorStop(0, 'rgba(150,165,185,.5)'); gr.addColorStop(1, 'rgba(150,165,185,0)'); g.fillStyle = gr; g.fillRect(x - s, y + 6 - s, s * 2, s * 2); }
   for (const [x, y, s] of puffs){ const gr = g.createRadialGradient(x - s * .2, y - s * .25, 0, x, y, s); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.55, 'rgba(245,248,252,.75)'); gr.addColorStop(1, 'rgba(240,244,250,0)'); g.fillStyle = gr; g.fillRect(x - s, y - s, s * 2, s * 2); }
-  return {img: c, w, h};
+  return {img: retro(c, {ditherAlpha: true, alphaMul: .8, pal: [[252, 252, 252], [214, 224, 236], [168, 182, 204]]}), w, h};
 }
 const ISLANDS = Array.from({length: 7}, (_, i) => makeIsland(101 + i * 37));
 const CLOUDS = Array.from({length: 5}, (_, i) => makeCloud(500 + i * 13));
@@ -251,7 +288,7 @@ const bulletSpeed = () => 2.7 + .22 * (lvl() - 1);
 const later = (t, fn) => pending.push({t, fn});
 
 function newGame(){
-  P = {x: W / 2, y: H + 40, dead: false, respawn: 0, enter: 50, inv: 150, roll: 0, rolls: 3, weapon: 1, wing: [false, false], cd: 0};
+  P = {x: W / 2, y: H + 40, vx: 0, vy: 0, bank: 0, dead: false, respawn: 0, enter: 50, inv: 150, roll: 0, rolls: 3, weapon: 1, wing: [false, false], cd: 0};
   enemies = []; pbul = []; ebul = []; parts = []; pows = []; texts = []; warns = []; pending = []; boss = null;
   score = 0; lives = 2; stage = 1; nextLife = 30000; newHigh = false; overT = 0; paused = false;
   startStage(); mode = 'play';
@@ -331,7 +368,7 @@ function explode(x, y, s = 1){
   for (let i = 0; i < 9 * s; i++){ const a = R() * TAU, v = rand(3, 8); parts.push({k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, L: rand(10, 20)}); }
 }
 function sparks(x, y){ for (let i = 0; i < 3; i++){ const a = -PI / 2 + rand(-1.2, 1.2), v = rand(2, 5); parts.push({k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, L: rand(6, 12)}); } }
-function popText(x, y, s, c = '#fff', big = false){ const m = big ? s.length * 6.5 + 10 : 24; texts.push({x: clamp(x, m, W - m), y: clamp(y, 60, H - 60), s, c, t: 0, big}); }
+function popText(x, y, s, c = '#fff', big = false){ const m = s.length * 8 + 10; texts.push({x: clamp(x, m, W - m), y: clamp(y, 60, H - 60), s, c, t: 0, big}); }
 function addScore(n){
   score += n;
   if (score >= nextLife){ nextLife += 50000; lives++; SFX.life(); popText(W / 2, H / 2 + 40, 'EXTRA PLANE!', '#ffd35a', true); }
@@ -488,22 +525,28 @@ function updatePlayer(){
   if (P.dead){
     if (--P.respawn <= 0){
       if (lives <= 0){ mode = 'over'; overT = 0; if (score > high){ high = score; newHigh = true; store.set('pa-high', high); } return; }
-      lives--; Object.assign(P, {dead: false, x: W / 2, y: H + 40, enter: 50, inv: 150, roll: 0, rolls: 3, cd: 0}); ebul = [];
+      lives--; Object.assign(P, {dead: false, x: W / 2, y: H + 40, vx: 0, vy: 0, bank: 0, enter: 50, inv: 150, roll: 0, rolls: 3, cd: 0}); ebul = [];
     }
     return;
   }
   if (P.enter > 0){ P.enter--; P.y += (H - 120 - P.y) * .09; if (P.enter === 0 && ptr.on){ ptr.ox = P.x - ptr.x; ptr.oy = P.y - ptr.y; } return; }
   if (P.inv > 0) P.inv--;
   if (P.roll > 0) P.roll--;
-  let dx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0), dy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
-  if (dx || dy){ const l = Math.hypot(dx, dy), v = 4.8; P.x += dx / l * v; P.y += dy / l * v; }
+  // the plane has momentum: it eases up to speed, glides to a stop, and banks its wings into turns
+  const VMAX = 5.4, kx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0), ky = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+  let tvx = 0, tvy = 0, k = .1;
+  if (kx || ky){ const l = Math.hypot(kx, ky); tvx = kx / l * VMAX; tvy = ky / l * VMAX; k = .14; }
   if (ptr.on){
-    const tx = ptr.x + ptr.ox, ty = ptr.y + ptr.oy, ex = tx - P.x, ey = ty - P.y, d = Math.hypot(ex, ey), mx = 11;
-    if (d > mx){ P.x += ex / d * mx; P.y += ey / d * mx; } else { P.x = tx; P.y = ty; }
+    const tx = clamp(ptr.x + ptr.ox, 22, W - 22), ty = clamp(ptr.y + ptr.oy, 60, H - 30);
+    tvx = (tx - P.x) * .2; tvy = (ty - P.y) * .2; const m = Math.hypot(tvx, tvy); if (m > 10){ tvx *= 10 / m; tvy *= 10 / m; } k = .3;
   }
+  P.vx += (tvx - P.vx) * k; P.vy += (tvy - P.vy) * k;
+  P.x += P.vx; P.y += P.vy;
   const cx0 = clamp(P.x, 22, W - 22), cy0 = clamp(P.y, 60, H - 30);
-  if (ptr.on && (cx0 !== P.x || cy0 !== P.y)){ ptr.ox += cx0 - P.x; ptr.oy += cy0 - P.y; }   // keep the finger offset sensible at the edges
+  if (cx0 !== P.x){ P.vx *= .3; if (ptr.on) ptr.ox += cx0 - P.x; }
+  if (cy0 !== P.y){ P.vy *= .3; if (ptr.on) ptr.oy += cy0 - P.y; }
   P.x = cx0; P.y = cy0;
+  P.bank += (clamp(P.vx / VMAX, -1, 1) - P.bank) * .12;
   if (P.cd > 0) P.cd--;
   if ((keys.fire || ptr.on) && P.roll === 0 && P.cd === 0){ playerShoot(); P.cd = P.weapon >= 4 ? 5 : 7; }
 }
@@ -567,9 +610,14 @@ function updateBoss(){
 }
 
 /* ================= drawing ================= */
-function txt(s, x, y, size, fill, align = 'center', lw){
-  cx.font = `${size}px ${FONT}`; cx.textAlign = align; cx.textBaseline = 'middle'; cx.lineJoin = 'round';
-  cx.lineWidth = lw || Math.max(3, size * .2); cx.strokeStyle = 'rgba(8,14,22,.85)'; cx.strokeText(s, x, y); cx.fillStyle = fill; cx.fillText(s, x, y);
+function txt(s, x, y, size, fill, align = 'center', lw, maxW = W - 20){
+  size = size < 21 ? 16 : size < 31 ? 24 : size < 45 ? 32 : 48;          // the pixel font is sharpest at multiples of 8 real pixels
+  cx.font = `${size}px ${FONT}`; const wd = cx.measureText(s).width;
+  if (wd > maxW){ size = Math.floor(size * maxW / wd / PX) * PX; cx.font = `${size}px ${FONT}`; }
+  cx.textAlign = align; cx.textBaseline = 'middle';
+  x = Math.round(x / PX) * PX; y = Math.round(y / PX) * PX; const d = size >= 32 ? 2 * PX : PX;
+  cx.fillStyle = '#0a0c10'; cx.fillText(s, x + d, y + d); cx.fillText(s, x - PX / 2, y); cx.fillText(s, x, y - PX / 2);
+  cx.fillStyle = fill; cx.fillText(s, x, y);
 }
 function drawOcean(){
   const ti = mode === 'title' ? 0 : theme(), tile = oceanTile(ti), off = scrollY % OT;
@@ -597,8 +645,9 @@ function drawTurret(x, y, a, s = 1){
   cx.fillStyle = '#6f7a84'; el(cx, -1, -1, 3 * s, 3 * s); cx.fill(); cx.restore();
 }
 const shadowOf = (sp, x, y, ang, s = 1, k = 1) => put(sp.sh, sp.w, sp.h, x + 18 * k, y + 30 * k, ang, s * .82);
+const dir16 = a => Math.round(a / (TAU / 16)) * (TAU / 16);
 function drawEnemy(e){
-  const ang = e.type === 'fighter' ? e.h + PI / 2 : PI;
+  const ang = e.type === 'fighter' ? dir16(e.h + PI / 2) : PI;
   drawSp(e.sp, e.x, e.y, ang);
   if (e.flash) put(e.sp.wh, e.sp.w, e.sp.h, e.x, e.y, ang, 1, 1, .75);
   if (e.type === 'ship') drawTurret(e.x, e.y + 30, e.ta, .9);
@@ -607,10 +656,11 @@ function drawPlayer(){
   if (P.dead) return;
   if (P.inv > 0 && P.enter === 0 && (frameN >> 2) % 2) cx.globalAlpha = .4;
   const p = P.roll > 0 ? 1 - P.roll / LOOP_T : 0, sc = 1 + .5 * Math.sin(p * PI), sy = Math.cos(p * TAU);
+  const S = PLANES[clamp(Math.round((P.bank || 0) * 2.4), -2, 2) + 2];
   const planeAt = (x, y, k) => {
-    put(PLANE.sh, PLANE.w, PLANE.h, x + 18 * sc * sc, y + 30 * sc * sc, 0, .82 * k * sc, .82 * k * sc * Math.abs(sy));
-    put(PLANE.img, PLANE.w, PLANE.h, x, y, 0, k * sc, k * sc * sy);
-    if (sy < 0) put(PLANE.dk, PLANE.w, PLANE.h, x, y, 0, k * sc, k * sc * sy, .45 * -sy);
+    put(S.sh, S.w, S.h, x + 18 * sc * sc, y + 30 * sc * sc, 0, .82 * k * sc, .82 * k * sc * Math.abs(sy));
+    put(S.img, S.w, S.h, x, y, 0, k * sc, k * sc * sy);
+    if (sy < 0) put(S.dk, S.w, S.h, x, y, 0, k * sc, k * sc * sy, .45 * -sy);
   };
   planeAt(P.x, P.y, 1);
   for (let i = 0; i < 2; i++) if (P.wing[i]) planeAt(P.x + (i ? 36 : -36) * sc, P.y + 6, .55);
@@ -637,14 +687,14 @@ function drawPow(p){
 function drawHUD(){
   const grd = cx.createLinearGradient(0, 0, 0, 44); grd.addColorStop(0, 'rgba(5,12,22,.7)'); grd.addColorStop(1, 'rgba(5,12,22,0)');
   cx.fillStyle = grd; cx.fillRect(0, 0, W, 44);
-  txt('SCORE', 14, 13, 11, '#ff8a6a', 'left', 3); txt(String(score).padStart(7, '0'), 14, 30, 19, '#fff', 'left');
-  txt('HIGH', W / 2, 13, 11, '#ff8a6a', 'center', 3); txt(String(Math.max(high, score)).padStart(7, '0'), W / 2, 30, 19, '#ffd35a');
-  txt('STAGE', W - 14, 13, 11, '#ff8a6a', 'right', 3); txt(String(stage), W - 14, 30, 19, '#fff', 'right');
+  txt('SCORE', 14, 12, 11, '#ff8a6a', 'left', 3); txt(String(score).padStart(7, '0'), 14, 32, 19, '#fff', 'left');
+  txt('HIGH', W / 2, 12, 11, '#ff8a6a', 'center', 3); txt(String(Math.max(high, score)).padStart(7, '0'), W / 2, 32, 19, '#ffd35a');
+  txt('STAGE', W - 14, 12, 11, '#ff8a6a', 'right', 3); txt(String(stage), W - 14, 32, 19, '#fff', 'right');
   // lives
   for (let i = 0; i < Math.min(lives, 6); i++) put(PLANE.img, PLANE.w, PLANE.h, 22 + i * 26, H - 20, 0, .36);
   if (lives > 6) txt('+' + (lives - 6), 22 + 6 * 26, H - 20, 13, '#fff', 'left', 3);
   // loops
-  txt('LOOPS', W - 14, H - 34, 11, '#8dff9a', 'right', 3);
+  txt('LOOPS', W - 14, H - 42, 11, '#8dff9a', 'right', 3);
   for (let i = 0; i < Math.min(P.rolls, 9); i++){ const x = W - 22 - i * 16, y = H - 16; cx.strokeStyle = '#8dff9a'; cx.lineWidth = 2.4; cx.beginPath(); cx.arc(x, y, 5.5, -PI * .2, PI * 1.5); cx.stroke(); cx.fillStyle = '#8dff9a'; cx.beginPath(); cx.moveTo(x + 2, y - 9); cx.lineTo(x + 6, y - 5); cx.lineTo(x + 1, y - 2.5); cx.fill(); }
   // firepower pips
   txt('POWER', W / 2 - 30, H - 16, 11, '#ffd35a', 'right', 3);
@@ -687,9 +737,9 @@ function drawPhaseText(){
   }
 }
 function logo(y){
-  cx.save(); cx.font = `74px ${FONT}`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-  for (const [line, yy, sz] of [['PACIFIC', y - 38, 74], ['ACES', y + 34, 86]]){
-    cx.font = `${sz}px ${FONT}`;
+  cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  for (const [line, yy, sz0] of [['PACIFIC', y - 42, 70], ['ACES', y + 30, 78]]){
+    cx.font = `${sz0}px "Black Ops One", Impact, sans-serif`; const sz = Math.min(sz0, sz0 * (W - 60) / cx.measureText(line).width); cx.font = `${sz}px "Black Ops One", Impact, sans-serif`;
     const gr = cx.createLinearGradient(0, yy - sz / 2, 0, yy + sz / 2); gr.addColorStop(0, '#fff6c8'); gr.addColorStop(.45, '#ffc93a'); gr.addColorStop(.55, '#d9781a'); gr.addColorStop(1, '#ffdd7a');
     cx.lineJoin = 'round'; cx.lineWidth = 12; cx.strokeStyle = '#1a1208'; cx.strokeText(line, W / 2, yy);
     cx.lineWidth = 4; cx.strokeStyle = '#7a1e10'; cx.strokeText(line, W / 2, yy);
@@ -704,8 +754,8 @@ function drawTitle(){
   const bob = Math.sin(frameN * .04) * 6;
   put(PLANE.sh, PLANE.w, PLANE.h, W / 2 + 40, 360 + bob + 70, 0, 1.6); drawSp(PLANE, W / 2, 330 + bob, 0, 2);
   cx.globalAlpha = .55 + .45 * Math.sin(frameN * .08); txt(touchUI ? 'TAP TO PLAY' : 'PRESS ENTER OR CLICK TO PLAY', W / 2, 438, 22, '#fff'); cx.globalAlpha = 1;
-  const rows = touchUI ? [['DRAG', 'FLY (AUTO-FIRE)'], ['LOOP BUTTON', 'DODGE'], ['2ND FINGER', 'LOOP TOO']]
-    : [['ARROWS / WASD', 'FLY'], ['SPACE / Z', 'FIRE (HOLD)'], ['X / SHIFT', 'LOOP-THE-LOOP'], ['OR MOUSE', 'HOLD + DRAG TO FLY & FIRE'], ['P / M', 'PAUSE / SOUND']];
+  const rows = touchUI ? [['DRAG', 'FLY + FIRE'], ['LOOP BTN', 'DODGE'], ['2 FINGERS', 'LOOP TOO']]
+    : [['ARROWS/WASD', 'FLY'], ['SPACE/Z', 'FIRE'], ['X/SHIFT', 'LOOP'], ['MOUSE', 'DRAG+FIRE'], ['P/M', 'PAUSE/SOUND']];
   rows.forEach(([k, v], i) => { txt(k, W / 2 - 10, 490 + i * 26, 14, '#ffd35a', 'right', 3); txt(v, W / 2 + 10, 490 + i * 26, 14, '#e6f0ff', 'left', 3); });
   if (high) txt('HIGH SCORE  ' + high, W / 2, H - 30, 17, '#ffd35a');
 }
@@ -727,7 +777,8 @@ function draw(){
   if (mode !== 'title'){
     for (const p of parts) if (p.k === 'foam') drawPart(p);
     for (const e of enemies) if (e.type === 'ship') drawEnemy(e);
-    for (const e of enemies) if (e.air) shadowOf(e.sp, e.x, e.y, e.type === 'fighter' ? e.h + PI / 2 : PI);
+    for (const c of clouds) put(c.im.img, c.im.w, c.im.h, c.x, c.y, 0, c.s, c.s);
+    for (const e of enemies) if (e.air) shadowOf(e.sp, e.x, e.y, e.type === 'fighter' ? dir16(e.h + PI / 2) : PI);
     for (const p of pows) drawPow(p);
     for (const e of enemies) if (e.air) drawEnemy(e);
     drawBoss();
@@ -737,7 +788,7 @@ function draw(){
     if (mode === 'play') drawPlayer();
     for (const p of parts) if (p.k !== 'foam') drawPart(p);
   }
-  for (const c of clouds) put(c.im.img, c.im.w, c.im.h, c.x, c.y, 0, c.s, c.s, mode === 'title' ? .85 : .6);
+  if (mode === 'title') for (const c of clouds) put(c.im.img, c.im.w, c.im.h, c.x, c.y, 0, c.s, c.s);
   if (mode !== 'title'){
     const s = 1 + .12 * Math.sin(frameN * .3);
     for (const b of ebul) cx.drawImage(EB, b.x - 9 * s, b.y - 9 * s, 18 * s, 18 * s);
@@ -755,13 +806,26 @@ function draw(){
   if (paused && mode === 'play'){ cx.fillStyle = 'rgba(4,10,20,.55)'; cx.fillRect(0, 0, W, H); txt('PAUSED', W / 2, H / 2 - 16, 52, '#ffd35a'); txt(touchUI ? 'TAP TO CARRY ON' : 'PRESS P OR CLICK TO CARRY ON', W / 2, H / 2 + 34, 17, '#fff'); }
 }
 
+/* ================= screen ================= */
+const buf = mk(LW, LH), cx = buf.getContext('2d');
+cx.setTransform(1 / PX, 0, 0, 1 / PX, 0, 0); cx.imageSmoothingEnabled = false;
+let overlay = null;
+function crt(w, h){       // scanlines and a dark screen edge, like an old arcade monitor
+  const o = mk(w, h), g = o.getContext('2d'), ph = h / LH;
+  if (ph >= 2.5){ g.fillStyle = 'rgba(0,0,0,.24)'; const t = Math.max(1, Math.round(ph / 3.5)); for (let i = 1; i <= LH; i++) g.fillRect(0, Math.round(i * ph) - t, w, t); }
+  const vg = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .38, w / 2, h / 2, Math.hypot(w, h) * .55);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.38)'); g.fillStyle = vg; g.fillRect(0, 0, w, h);
+  return o;
+}
+function present(){ dx.imageSmoothingEnabled = false; dx.drawImage(buf, 0, 0, cv.width, cv.height); if (overlay) dx.drawImage(overlay, 0, 0); }
+
 /* ================= main loop ================= */
 let last = 0, acc = 0;
 function frame(now){
   if (!last) last = now;
   acc += Math.min(100, now - last); last = now;
   while (acc >= 1000 / 60){ update(); acc -= 1000 / 60; }
-  draw();
+  draw(); present();
   const cur = mode === 'play' && !paused ? 'none' : 'pointer'; if (cv.style.cursor !== cur) cv.style.cursor = cur;
   requestAnimationFrame(frame);
 }
@@ -807,12 +871,13 @@ window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; p
 function size(){
   const vw = document.documentElement.clientWidth, bar = document.querySelector('main .bar'), mainTop = parseFloat(getComputedStyle(bar.parentNode).paddingTop) || 0;
   const availH = Math.max(380, window.innerHeight - mainTop - bar.offsetHeight - parseFloat(getComputedStyle(bar).marginBottom) - 24);
-  const s = Math.min((vw - 28) / W, availH / H, 1.25);
-  const w = Math.round(W * s), h = Math.round(H * s);
+  const s = Math.min((vw - 28) / W, availH / H, 1.5), dpr = Math.min(3, window.devicePixelRatio || 1);
+  const kd = Math.floor(s * PX * dpr);                 // whole screen pixels per game pixel keeps the pixels even
+  let w = LW * kd / dpr, h = LH * kd / dpr;
+  if (kd < 1 || w < W * s * .85){ w = W * s; h = H * s; }
+  w = Math.round(w); h = Math.round(h);
   cv.style.width = w + 'px'; cv.style.height = h + 'px';
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
-  cx.imageSmoothingQuality = 'high';
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); overlay = crt(cv.width, cv.height);
   const stack = (vw - w) / 2 < 250 + 28 + 16;
   $('palayout').classList.toggle('stack', stack);
   $('paside').style.width = stack ? Math.min(Math.max(w, 300), 640) + 'px' : '';
@@ -821,10 +886,10 @@ window.addEventListener('resize', size);
 if (window.matchMedia && matchMedia('(pointer: coarse)').matches) touchUI = true;
 
 setSoundBtn(); size();
-P = {x: W / 2, y: H - 120, dead: false, rolls: 3, weapon: 1, wing: [false, false], roll: 0, enter: 0, inv: 0};
+P = {x: W / 2, y: H - 120, vx: 0, vy: 0, bank: 0, dead: false, rolls: 3, weapon: 1, wing: [false, false], roll: 0, enter: 0, inv: 0};
 enemies = []; pbul = []; ebul = []; parts = []; pows = []; texts = []; warns = []; pending = []; score = 0; lives = 2; stage = 1;
 for (let i = 0; i < 3; i++){ const im = pick(ISLANDS); islands.push({im, x: rand(0, W), y: rand(0, H)}); }
-if (document.fonts && document.fonts.load) document.fonts.load(`20px "Black Ops One"`).catch(() => {});
+if (document.fonts && document.fonts.load) Promise.all([document.fonts.load(`20px "Black Ops One"`), document.fonts.load(`16px "Press Start 2P"`)]).catch(() => {});
 requestAnimationFrame(frame);
 window.PA = {get state(){ return {mode, phase, phaseT, stage, stageT, score, lives, P, enemies, boss, ebul, pows}; }, newGame, keys, spawnBoss, spawnRed, spawnBomber, spawnShip, dropPow,
   skipTo(ph){ if (ph === 'boss'){ stageT = stageLen(); phase = 'fly'; } }, god(on){ P.inv = on ? 1e9 : 0; }, setStage(n){ stage = n; startStage(); }};
