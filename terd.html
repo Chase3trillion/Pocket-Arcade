@@ -23,9 +23,10 @@
           <ul>
             <li>You are a brave little <b>terd</b> on a journey through the bathroom.</li>
             <li><b>Click</b>, <b>tap</b> or press <b>Space</b> (or <b>↑</b>) to flap. Every flap gives you a little hop up. Let go and gravity pulls you down.</li>
-            <li>Fly through the gaps between the <b>plungers</b>, <b>toilet paper</b> and <b>toilets</b>. Each gap you get through is <b>1 point</b>.</li>
+            <li>Fly through the gaps between the <b>plungers</b>, <b>toilet paper</b> and <b>toilets</b>. Each gap you get through is <b>1 point</b>. Your score is shown on the floor at the bottom.</li>
             <li>Touch anything, or hit the floor, and it's <b>SPLAT</b>. Game over.</li>
             <li>It gets harder fast: the gaps get smaller and the bathroom speeds up. From about 18 points, some obstacles start <b>sliding up and down</b>.</li>
+            <li><b>Pick your fart!</b> Before every run, choose the sound your terd makes each time it flaps, from a classic toot to <b>Bad Chinese Food</b>, <b>Beans on Beans on Beans</b> or <b>Sloppy Wet</b>. Click one to hear it first. <b>Surprise Me!</b> plays a different one every flap.</li>
             <li>Earn a rank at the end of each run, from <b>Skid Mark</b> all the way up to <b>King of the Throne</b> (50+).</li>
             <li><b>P</b> pauses. <b>M</b> turns the sound on or off.</li>
           </ul>
@@ -45,7 +46,11 @@
       <div class="gi-main">
         <div class="td-frame" id="tdframe">
           <canvas id="tdgame" width="360" height="600" aria-label="Crappy Terd game screen"></canvas>
-          <div class="td-btns" id="tdbtns" hidden><button class="btn go" id="tdagain">Play again</button></div>
+          <div class="td-menu" id="tdmenu" hidden>
+            <div class="td-mh">Pick your fart sound</div>
+            <div class="td-list" id="tdlist"></div>
+            <button class="btn go td-play" id="tdplay">Let's go!</button>
+          </div>
         </div>
       </div>
     </div>

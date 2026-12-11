@@ -2,6 +2,7 @@
 (function(){
 'use strict';
 const W = 360, H = 600, GROUND = 516, TAU = Math.PI * 2;
+const FLOOR_MID = (GROUND + 12 + H) / 2;
 const G = .46, FLAP = -7.4, MAXV = 10.5, PW = 66, SPACING = 196, POO_X = 96, HIT_R = 7.2;
 const $ = id => document.getElementById(id);
 const cv = $('tdgame');
@@ -31,26 +32,114 @@ function hiss(dur, f0, f1, vol, q){
   const f = a.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = q || 1; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
   const g = a.createGain(); env(g, t, vol, dur, .03); n.connect(f); f.connect(g); g.connect(a.destination); n.start(t); n.stop(t + dur + .05);
 }
-// a short, soft "pfft": low buzzy tone with a gentle flutter, muffled, quiet
-function toot(){
-  const a = ac(); if (!a || muted) return; const t = a.currentTime, dur = .09 + Math.random() * .05;
-  const pitch = 95 + Math.random() * 35;
-  const o = a.createOscillator(); o.type = 'sawtooth';
-  o.frequency.setValueAtTime(pitch, t); o.frequency.exponentialRampToValueAtTime(pitch * .75, t + dur);
-  const lfo = a.createOscillator(); lfo.frequency.value = 30 + Math.random() * 12;
-  const lg = a.createGain(); lg.gain.value = pitch * .18; lfo.connect(lg); lg.connect(o.frequency);
-  const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420; f.Q.value = 1.2;
-  const g = a.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.11, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  o.connect(f); f.connect(g); g.connect(a.destination);
-  const n = a.createBufferSource(); n.buffer = noise();
-  const nf = a.createBiquadFilter(); nf.type = 'lowpass'; nf.frequency.value = 600;
-  const ng = a.createGain(); ng.gain.setValueAtTime(.03, t); ng.gain.exponentialRampToValueAtTime(.0001, t + dur * .8);
-  n.connect(nf); nf.connect(ng); ng.connect(a.destination);
-  o.start(t); lfo.start(t); n.start(t, Math.random() * .5);
-  o.stop(t + dur + .03); lfo.stop(t + dur + .03); n.stop(t + dur + .03);
+/* ---------------- the fart engine ----------------
+   Each fart is built sample by sample: a buzzing "lip" pulse whose pitch wanders, plus air, plus wet crackle,
+   shaped by an envelope and optional sputters. Every option is just a different set of knobs. */
+const FARTS = [
+  {k: 'classic',  e: '💨', n: 'The Classic Toot',        dur: [.22, .34], f0: [85, 120], shape: 'fall', rough: .25, duty: .3, lp: 900, vol: .8},
+  {k: 'chinese',  e: '🥡', n: 'Bad Chinese Food',         dur: [.9, 1.2], f0: [60, 85], shape: 'fall', wob: .22, wobF: 3, rough: .45, duty: .32, wet: .15, wetEnd: .9, lp: 750, vol: .9},
+  {k: 'beans',    e: '🫘', n: 'Beans on Beans on Beans',  dur: [.55, .75], f0: [95, 130], shape: 'flat', rough: .3, duty: .28, bursts: [5, 8], lp: 950, vol: .85},
+  {k: 'sloppy',   e: '💦', n: 'Sloppy Wet',               dur: [.4, .55], f0: [50, 75], shape: 'fall', rough: .7, duty: .4, wet: 1, air: .08, lp: 1400, vol: .85},
+  {k: 'squeak',   e: '⛪', n: 'Squeaky Church Pew',       dur: [.35, .5], f0: [330, 470], shape: 'rise', rough: .08, duty: .22, lp: 3200, vol: .5},
+  {k: 'grandpa',  e: '👴', n: "Grandpa's Recliner",       dur: [1.1, 1.4], f0: [36, 50], shape: 'flat', wob: .15, wobF: 1.3, rough: .6, duty: .25, lp: 650, vol: .9},
+  {k: 'sbd',      e: '🤫', n: 'Silent But Deadly',        dur: [.6, .8], f0: [400, 520], shape: 'rise', buzz: .1, air: .55, rough: .1, duty: .2, lp: 2600, vol: .4, squeakEnd: true},
+  {k: 'bubbles',  e: '🛁', n: 'Bathtub Bubbles',          dur: [.5, .7], kind: 'bubbles', lp: 1800, vol: .8},
+  {k: 'tuba',     e: '🎺', n: 'Tuba Solo',                dur: [.6, .8], f0: [52, 62], shape: 'fall', rough: .04, duty: .5, jit: .2, lp: 420, vol: .95},
+  {k: 'thunder',  e: '⛈️', n: 'Thunder From Down Under',  dur: [1, 1.3], f0: [38, 52], shape: 'fall', rough: .75, duty: .35, wet: .2, lp: 380, vol: 1, echo: .32},
+  {k: 'burrito',  e: '🌯', n: 'Gas Station Burrito',      dur: [.75, 1], f0: [65, 100], shape: 'wobble', wob: .25, wobF: 5, rough: .55, duty: .33, wet: .6, bursts: [3, 4], lp: 1100, vol: .9},
+  {k: 'whoopee',  e: '🎈', n: 'Whoopee Cushion',          dur: [.4, .55], f0: [95, 140], shape: 'risefall', rough: .2, duty: .22, lp: 1500, vol: .85},
+  {k: 'echo',     e: '🚻', n: 'Public Restroom Echo',     dur: [.3, .45], f0: [80, 110], shape: 'fall', rough: .3, duty: .3, lp: 1000, vol: .85, echo: .45},
+  {k: 'mouse',    e: '🐭', n: 'Tiny Mouse Toot',          dur: [.07, .11], f0: [240, 320], shape: 'fall', rough: .1, duty: .25, lp: 2800, vol: .45},
+  {k: 'taco',     e: '🌮', n: 'Spicy Taco Tuesday',       dur: [.6, .8], f0: [70, 95], shape: 'squealdrop', rough: .35, duty: .28, wet: .25, lp: 1600, vol: .85},
+  {k: 'duck',     e: '🦆', n: 'Stepped on a Duck',        dur: [.4, .55], f0: [280, 360], shape: 'flat', rough: .15, duty: .14, bursts: [2, 3], lp: 2400, vol: .6},
+  {k: 'balloon',  e: '🎊', n: 'Let Go of a Balloon',      dur: [.8, 1.1], f0: [380, 600], shape: 'wobble', wob: .28, wobF: 9, rough: .05, duty: .2, lp: 3500, vol: .45},
+  {k: 'coffee',   e: '☕', n: 'Morning Coffee Express',   dur: [.8, 1], f0: [75, 105], shape: 'flat', rough: .35, duty: .3, wet: .3, pattern: [.1, .1, .1, .45], lp: 1000, vol: .9},
+  {k: 'random',   e: '🎲', n: 'Surprise Me!'}
+];
+let fartKey = localStorage.getItem('terdFart') || 'classic';
+if (!FARTS.some(f => f.k === fartKey)) fartKey = 'classic';
+const fartCache = {};
+const rr = a => a[0] + Math.random() * (a[1] - a[0]);
+function contour(shape, u){
+  switch (shape){
+    case 'fall': return 1.18 - .45 * u;
+    case 'rise': return .75 + .55 * u;
+    case 'risefall': return .8 + .55 * Math.sin(Math.PI * Math.min(1, u * 1.2));
+    case 'squealdrop': return u < .22 ? 3.2 - u * 4 : .95 - .25 * (u - .22);
+    default: return 1;
+  }
+}
+function makeGate(p, dur){       // sputters: which bits of the fart are "on"
+  if (p.pattern){ const tot = p.pattern.reduce((a, b) => a + b, 0) + p.pattern.length * .05; let x = 0; return p.pattern.map(l => { const seg = [x / tot, (x + l) / tot]; x += l + .05; return seg; }); }
+  if (!p.bursts) return null;
+  const n = Math.round(rr(p.bursts)), segs = []; let x = 0;
+  for (let i = 0; i < n; i++){ const l = (1 / n) * rr([.45, .8]); segs.push([x, x + l]); x += 1 / n + (Math.random() - .5) * .04; }
+  return segs;
+}
+function synth(p){
+  const a = AC, sr = a.sampleRate, dur = rr(p.dur), N = Math.floor(sr * dur), buf = a.createBuffer(1, N, sr), d = buf.getChannelData(0);
+  if (p.kind === 'bubbles'){
+    let t0 = 0;
+    while (t0 < dur - .05){
+      const L = .03 + Math.random() * .06, f0 = 140 + Math.random() * 220, s0 = Math.floor(t0 * sr), n = Math.floor(L * sr);
+      let ph = 0;
+      for (let i = 0; i < n && s0 + i < N; i++){ const u = i / n; ph += (f0 * (1 + 2.2 * u)) / sr; d[s0 + i] += Math.sin(TAU * ph) * Math.pow(1 - u, 2) * Math.min(1, i / 60); }
+      t0 += L * (.5 + Math.random() * .9);
+    }
+  } else {
+    const f0 = rr(p.f0), gate = makeGate(p, dur), duty = p.duty || .3, rough = p.rough || 0, wob = p.wob || 0, wobF = p.wobF || 0;
+    const buzz = p.buzz === undefined ? 1 : p.buzz, air = p.air || 0, jitK = p.jit === undefined ? 1 : p.jit;
+    let ph = 0, jit = 0, amp = 1, bub = 0, press = 0, pv = 0;
+    for (let i = 0; i < N; i++){
+      const t = i / sr, u = t / dur;
+      jit += (Math.random() - .5) * .02 * jitK; jit *= .9993;
+      press += pv; pv += (Math.random() - .5) * .00004 - press * .00002; pv *= .999;     // slowly wandering pressure
+      let f = f0 * contour(p.shape, u) * (1 + jit) * (1 + wob * Math.sin(TAU * wobF * t)) * (1 + press * .5);
+      if (p.squeakEnd && u < .8) f *= .25;
+      ph += Math.max(15, f) / sr;
+      if (ph >= 1){ ph -= 1; amp = 1 - rough * Math.random(); if (Math.random() < rough * .12) amp *= .2; }
+      const w = ph < duty ? Math.sin(Math.PI * ph / duty) : 0;
+      let s = (w - duty * .64) * amp * buzz * (p.squeakEnd && u < .8 ? .15 : 1);
+      s += (Math.random() * 2 - 1) * air;
+      const wet = (p.wet || 0) + (p.wetEnd || 0) * Math.max(0, u - .55) * 2.2;
+      if (wet && Math.random() < wet * .0025) bub = .6 + Math.random() * .6;
+      s += bub * (Math.random() * 2 - 1) * wet; bub *= .992;
+      let env = Math.min(1, t / .012) * Math.min(1, (dur - t) / Math.min(.08, dur * .3));
+      if (gate){ let g = 0; for (const [s0, s1] of gate){ if (u >= s0 && u <= s1){ const e = Math.min(u - s0, s1 - u) * dur; g = Math.min(1, e / .008); break; } } env *= g; }
+      d[i] = s * env;
+    }
+  }
+  let pk = 0; for (let i = 0; i < N; i++) pk = Math.max(pk, Math.abs(d[i]));
+  if (pk > 0){ const k = .95 / pk; for (let i = 0; i < N; i++) d[i] *= k; }
+  return buf;
+}
+function fartBuf(p){
+  const list = fartCache[p.k] || (fartCache[p.k] = []);
+  if (list.length < 4){ const b = synth(p); list.push(b); return b; }
+  return list[Math.random() * list.length | 0];
+}
+let curFart = null;
+function fart(key, preview){
+  const a = ac(); if (!a || muted) return;
+  let p = FARTS.find(f => f.k === (key || fartKey));
+  if (!p || p.k === 'random'){ const opts = FARTS.filter(f => f.k !== 'random'); p = opts[Math.random() * opts.length | 0]; }
+  const t = a.currentTime;
+  if (curFart){ try { curFart.g.gain.cancelScheduledValues(t); curFart.g.gain.setValueAtTime(curFart.g.gain.value, t); curFart.g.gain.linearRampToValueAtTime(0, t + .04); curFart.src.stop(t + .05); } catch (e){} }
+  const src = a.createBufferSource(); src.buffer = fartBuf(p); src.playbackRate.value = .92 + Math.random() * .16;
+  const hp = a.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 28;
+  const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = p.lp || 1000; lp.Q.value = .9;
+  const body = a.createBiquadFilter(); body.type = 'peaking'; body.frequency.value = 180; body.gain.value = 5; body.Q.value = 1.1;
+  const g = a.createGain(); g.gain.value = (p.vol || .8) * .42;
+  src.connect(hp); hp.connect(lp); lp.connect(body); body.connect(g); g.connect(a.destination);
+  if (p.echo){
+    const dl = a.createDelay(1); dl.delayTime.value = .17; const fb = a.createGain(); fb.gain.value = p.echo; const ef = a.createBiquadFilter(); ef.type = 'lowpass'; ef.frequency.value = 900;
+    g.connect(dl); dl.connect(ef); ef.connect(fb); fb.connect(dl); ef.connect(a.destination);
+  }
+  src.start(t);
+  curFart = preview ? null : {src, g};
 }
 const sfx = {
-  flap(){ toot(); },
+  flap(){ fart(); },
   point(){ tone('sine', 420, 1300, .09, .22); tone('sine', 900, 1700, .07, .12, .06); },
   splat(){ hiss(.32, 1400, 160, .5, .8); tone('sine', 150, 40, .3, .5); },
   plop(){ tone('sine', 700, 140, .14, .35); hiss(.12, 900, 300, .2, 2); },
@@ -143,7 +232,19 @@ function moveFlies(){
 /* ---------------- game flow ---------------- */
 function toReady(){
   mode = 'ready'; pipes = []; made = 0; score = 0; lastCy = 260; bits = []; popups = []; splatMark = null;
-  poo = freshPoo(poo.x, 270); newBest = false; deadT = 0; shownScore = 0; $('tdbtns').hidden = true;
+  poo = freshPoo(poo.x, 270); newBest = false; deadT = 0; shownScore = 0; showMenu(false);
+}
+/* the fart menu: shown on the title screen and after every race */
+function buildMenu(){
+  $('tdlist').innerHTML = FARTS.map(f => `<button class="td-chip" data-k="${f.k}" aria-pressed="false"><span class="td-e">${f.e}</span><span>${f.n}</span></button>`).join('');
+  $('tdlist').querySelectorAll('.td-chip').forEach(b => b.addEventListener('click', () => { fartKey = b.dataset.k; localStorage.setItem('terdFart', fartKey); markMenu(); fart(fartKey, true); }));
+  markMenu();
+}
+function markMenu(){ $('tdlist').querySelectorAll('.td-chip').forEach(b => { const on = b.dataset.k === fartKey; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+function showMenu(on){
+  $('tdmenu').hidden = !on;
+  $('tdmenu').classList.toggle('tall', mode === 'title');
+  if (on){ $('tdplay').textContent = mode === 'title' ? "Let's go!" : 'Play again'; const sel = $('tdlist').querySelector('.on'); if (sel) sel.scrollIntoView({block: 'nearest'}); }
 }
 function flap(){
   ac();
@@ -204,7 +305,7 @@ function update(){
   } else if (mode === 'dead'){
     deadT++;
     if (deadT === 34){ sfx.flush(); }
-    if (deadT === 50) $('tdbtns').hidden = false;
+    if (deadT === 50) showMenu(true);
     if (deadT > 30 && shownScore < score) shownScore = Math.min(score, shownScore + Math.max(1, score / 30));
   }
   // nose up when rising, dive when falling
@@ -536,10 +637,7 @@ function bubble(c, x, y, w, h){
 }
 function drawTitle(){
   drawLogo(ctx, W / 2, 112, 178, t);
-  bubble(ctx, 48, 404, W - 96, 78);
-  label('Click, tap or press SPACE', W / 2, 428, 15, '#341c0a');
-  label('to start flapping!', W / 2, 452, 15, '#341c0a');
-  label('BEST: ' + best, W / 2, 380, 18, '#ffd23f', '#341c0a', 6);
+  label('BEST: ' + best, W / 2, 232, 18, '#ffd23f', '#341c0a', 6);
 }
 function drawReady(){
   label('GET READY!', W / 2, 140, 42, '#ffd23f', '#341c0a', 10);
@@ -604,7 +702,6 @@ function drawGameOver(){
     ctx.fillStyle = '#e0245e'; rrect(ctx, -22, -10, 44, 20, 6); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#341c0a'; ctx.stroke();
     label('NEW!', 0, 1, 12, '#ffffff'); ctx.restore();
   }
-  if (deadT > 50) label('or press SPACE', W / 2, 474, 13, '#ffffff', '#341c0a', 4);
 }
 
 /* ---------------- draw ---------------- */
@@ -630,15 +727,17 @@ function draw(){
   for (const b of bits){ ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, TAU); ctx.fill(); }
   ctx.restore();
 
+  // the score and the funny messages live down on the checkered floor, out of the terd's way
+  const pop = popups.length ? popups[popups.length - 1] : null;
+  const pk = pop ? Math.min(1, pop.life / 8, (110 - pop.life) / 12) : 0;
   if (mode === 'play' || mode === 'dying'){
-    ctx.save(); ctx.translate(W / 2, 62); ctx.scale(1 + bump * .3, 1 + bump * .3);
-    label(String(score), 0, 0, 52, '#ffffff', '#341c0a', 10); ctx.restore();
+    ctx.save(); ctx.translate(W / 2, FLOOR_MID + 15 * pk); const sc = (1 - .3 * pk) * (1 + bump * .3); ctx.scale(sc, sc);
+    label(String(score), 0, 0, 42, '#ffffff', '#341c0a', 9); ctx.restore();
   }
-  for (const p of popups){
-    const k = p.life / 110, s = p.life < 12 ? .4 + p.life / 12 * .75 : 1.15 - Math.min(.15, (p.life - 12) / 60);
-    ctx.save(); ctx.globalAlpha = k > .75 ? (1 - k) / .25 : 1; ctx.translate(W / 2, 150 - k * 30); ctx.scale(s, s); ctx.rotate(Math.sin(p.life * .2) * .04);
-    const ls = wrap(p.text, W - 70, 28);
-    ls.forEach((l, i) => label(l, 0, (i - (ls.length - 1) / 2) * 32, 28, '#9be15d', '#1f3a0a', 8));
+  if (pop){
+    const s = pop.life < 10 ? .5 + pop.life / 10 * .6 : 1.1 - Math.min(.1, (pop.life - 10) / 40);
+    ctx.save(); ctx.globalAlpha = Math.max(0, pk); ctx.translate(W / 2, GROUND + 27); ctx.scale(s, s); ctx.rotate(Math.sin(pop.life * .2) * .03);
+    label(pop.text, 0, 0, 18, '#9be15d', '#1f3a0a', 6);
     ctx.restore();
   }
   if (mode === 'title') drawTitle();
@@ -674,7 +773,8 @@ window.addEventListener('keydown', e => {
 });
 cv.addEventListener('mousedown', e => { e.preventDefault(); flap(); });
 cv.addEventListener('touchstart', e => { e.preventDefault(); flap(); }, { passive: false });
-$('tdagain').addEventListener('click', () => { ac(); toReady(); });
+$('tdplay').addEventListener('click', e => { ac(); e.currentTarget.blur(); toReady(); });
+buildMenu(); showMenu(true);
 $('tdsound').addEventListener('click', e => { toggleMute(); e.currentTarget.blur(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') paused = true; });
 $('tdbest').textContent = best; setSoundBtn();
