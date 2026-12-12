@@ -3908,3 +3908,16 @@ body.pa-max .pa-exit{display:block}
 .game.pic.cgt{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(15,13,28,.98) 0%,rgba(15,13,28,.9) 44%,rgba(15,13,28,.5) 56%,rgba(15,13,28,0) 68%),url("colourgate-card.jpg") center top/cover no-repeat}
 .game.pic.stbr{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(26,15,32,.98) 0%,rgba(26,15,32,.9) 44%,rgba(26,15,32,.5) 56%,rgba(26,15,32,0) 68%),url("stickbridge-card.jpg") center top/cover no-repeat}
 .game.pic.zzg{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(5,6,26,.98) 0%,rgba(5,6,26,.9) 44%,rgba(5,6,26,.5) 56%,rgba(5,6,26,0) 68%),url("zigzag-card.jpg") center top/cover no-repeat}
+
+/* ===== Homepage search box (top right, Dec 2026) ===== */
+main.home{position:relative}
+.find{position:absolute;top:40px;right:20px;width:280px;display:flex;align-items:center;gap:8px;background:var(--panel);border:3px solid var(--ink);border-radius:99px;padding:6px 10px 6px 14px;box-shadow:4px 4px 0 var(--yellow);transition:box-shadow .15s,transform .15s;z-index:2}
+.find:focus-within{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--yellow)}
+.find svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}
+.find input{flex:1;min-width:0;font:inherit;font-size:1.02rem;font-weight:700;color:var(--ink);background:none;border:0;outline:0;padding:2px 0}
+.find input::placeholder{color:var(--mute);opacity:1}
+.find input::-webkit-search-cancel-button{filter:invert(1) brightness(1.6);cursor:pointer}
+.find kbd{flex:none;font:inherit;font-size:.8rem;font-weight:800;color:var(--mute);border:2px solid var(--line);border-radius:6px;padding:0 6px;line-height:1.4}
+.find:focus-within kbd{display:none}
+.find-none{color:var(--mute);font-size:1.05rem;text-align:center;margin:10px 0 0}
+@media (max-width:760px){.find{position:static;width:100%;margin:0 0 22px}.find kbd{display:none}}

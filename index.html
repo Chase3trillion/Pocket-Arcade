@@ -8,7 +8,12 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
+<main class="home">
+  <form class="find" role="search" onsubmit="return false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+    <input id="find" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" spellcheck="false">
+    <kbd>/</kbd>
+  </form>
   <h1>Pocket Arcade</h1>
   <p class="lead">Quick games that run right in your browser. Pick one and play.</p>
 
@@ -246,9 +251,46 @@
     });
   }
   btns.forEach(function(b){ b.addEventListener('click', function(){
+    if (find && find.value){ find.value = ''; none.hidden = true; }
     var f = b.dataset.f; history.replaceState(null, '', f === 'all' ? location.pathname + location.search : '#' + f); show(f, true);
   }); });
   show(location.hash.slice(1) || 'all', false);
+
+  /* Search box: matches every word typed against the game's name, its bullet text, its page name and its categories. */
+  var find = document.getElementById('find'), none = document.createElement('p');
+  none.className = 'find-none'; none.hidden = true; if (shelf) shelf.parentNode.insertBefore(none, shelf.nextSibling);
+  var CATWORDS = {mind: 'mind iq brain memory test', strategy: 'strategy board logic', puzzle: 'puzzle', word: 'word words letters spelling', geo: 'geography countries country world map flags capitals', arcade: 'arcade action', fun: 'fun funny'};
+  /* extra words people might search for that a card's own text doesn't mention */
+  var EXTRA = {solitaire: 'cards card klondike patience', memory: 'cards pairs matching', asteroidz: 'space asteroids rocks shooter', scavenger: 'space ship dodger', marauders: 'space invaders aliens shooter', pacific: 'plane planes war shooter', zigzag: 'space', bricks: 'breakout ball paddle', rally: 'pong tennis ball paddle', minesweeper: 'minesweeper mines', dropfour: 'connect four 4 in a row', flipside: 'flipside', gridlock: 'rush hour unblock blocks cars', terd: 'poo poop flappy bird toilet', typing: 'keyboard type wpm', '2048': 'numbers tiles merge', 'chess-bots': 'computer', 'battle-brigade': 'battleship ships navy', vault: 'mastermind code safe', wordless: 'wordle', sliding: 'photos tiles', reaction: 'reflex speed', speedtests: 'reaction click clicks space bar speed', quickdraw: 'cowboy western duel shoot', pipes: 'pipe dream plumber water', stackfall: 'tetris blocks', tictactoe: 'noughts crosses x o', hangman: 'guess letters', aim: 'mouse click targets'};
+  var squash = function(s){ return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' '); };
+  cards.forEach(function(c){
+    var h = c.querySelector('h2');
+    c._name = squash(h ? h.textContent : '');
+    var pg = c.getAttribute('href').replace('.html', ''); c._text = squash(c.textContent + ' ' + pg + ' ' + (EXTRA[pg] || '') + ' ' + (c.dataset.cat || '').split(' ').map(function(k){ return CATWORDS[k] || k; }).join(' '));
+  });
+  function search(){
+    var q = squash(find.value).trim(), words = q ? q.split(' ') : [];
+    if (!words.length){ none.hidden = true; var cur = btns.filter(function(b){ return b.classList.contains('on'); })[0]; show(cur ? cur.dataset.f : 'all', false); return; }
+    btns.forEach(function(b){ b.classList.toggle('on', b.dataset.f === 'all'); });
+    if (shelf) arrange('all');
+    var hits = cards.filter(function(c){ return words.every(function(w){ return c._text.indexOf(w) >= 0; }); });
+    // games whose name matches come first
+    hits.sort(function(a, b){ return (b._name.indexOf(words[0]) >= 0) - (a._name.indexOf(words[0]) >= 0); });
+    hits.forEach(function(c){ shelf.appendChild(c); });
+    cards.forEach(function(c){ c.hidden = hits.indexOf(c) < 0; c.classList.remove('pop'); });
+    none.hidden = hits.length > 0;
+    none.textContent = 'No games found for "' + find.value.trim() + '". Try another word, like "cards", "memory" or "space".';
+  }
+  if (find){
+    find.addEventListener('input', search);
+    find.addEventListener('keydown', function(e){
+      if (e.key === 'Escape'){ find.value = ''; search(); find.blur(); }
+      if (e.key === 'Enter'){ var first = cards.filter(function(c){ return !c.hidden; })[0]; if (find.value.trim() && first) location.href = first.getAttribute('href'); }
+    });
+    document.addEventListener('keydown', function(e){
+      if (e.key === '/' && document.activeElement !== find && !e.ctrlKey && !e.metaKey){ e.preventDefault(); find.focus(); }
+    });
+  }
 })();
 </script>
 </body>
