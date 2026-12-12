@@ -3921,3 +3921,19 @@ main.home{position:relative}
 .find:focus-within kbd{display:none}
 .find-none{color:var(--mute);font-size:1.05rem;text-align:center;margin:10px 0 0}
 @media (max-width:760px){.find{position:static;width:100%;margin:0 0 22px}.find kbd{display:none}}
+
+/* ===== "If you like X, you might also like..." under every game (js/related.js, Dec 2026) ===== */
+.rec{clear:both;width:100%;max-width:1000px;margin:64px auto 8px;padding:26px 0 0;border-top:2px dashed var(--line);font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;color:var(--ink);text-align:left}
+.rec-h{font-size:clamp(1.25rem,2.6vw,1.6rem);font-weight:800;line-height:1.2;margin:0 0 18px;color:var(--ink);letter-spacing:0;text-transform:none;font-family:inherit;text-shadow:none;background:none}
+.rec-h b{color:var(--yellow)}
+.rec-row{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.rec-card{--c:var(--yellow);display:flex;flex-direction:column;background:var(--panel);border:3px solid var(--ink);border-radius:18px;overflow:hidden;color:var(--ink);text-decoration:none;box-shadow:6px 6px 0 var(--c);transition:transform .15s,box-shadow .15s}
+.rec-card:hover,.rec-card:focus-visible{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--c)}
+.rec-card:active{transform:translate(2px,2px);box-shadow:3px 3px 0 var(--c)}
+.rec-pic{display:block;aspect-ratio:4/3;background:#0b1e2a center top/100% auto no-repeat;border-bottom:3px solid var(--ink)}
+.rec-ttt{display:flex;align-items:center;justify-content:center;font-size:2.6rem;font-weight:800;letter-spacing:.1em;color:var(--yellow);background:radial-gradient(circle at 50% 40%,#21506b,#0f2a3a)}
+.rec-name{display:block;padding:10px 14px 0;font-size:1.08rem;font-weight:800;line-height:1.15}
+.rec-go{align-self:flex-end;margin:6px 12px 12px auto;font-size:.88rem;font-weight:800;color:#14121f;background:var(--c);border-radius:99px;padding:2px 12px}
+.rec-all{display:inline-block;margin-top:20px;color:var(--mute);font-weight:700;font-size:.98rem;text-decoration:underline;text-underline-offset:3px}
+.rec-all:hover{color:var(--ink)}
+@media (max-width:760px){.rec-row{grid-template-columns:repeat(2,1fr);gap:16px}}
