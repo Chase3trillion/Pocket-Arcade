@@ -1,4 +1,4 @@
-# Pocket Arcade
+# ThinkLab Arcade
 
 A static games website. No build step: open index.html in a browser to try it.
 

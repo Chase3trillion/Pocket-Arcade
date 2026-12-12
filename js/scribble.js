@@ -687,7 +687,7 @@ function frame(now){
 function loader(){
   // a short Flash-style loading screen, just for the feel
   reset(); E.lv = 1; E.x = ERASE_X[1];
-  showOver('<div class="scr-load"><p class="scr-lt">LOADING...</p><div class="scr-bar"><i id="scrbar"></i></div><p class="scr-pc" id="scrpc">0%</p><p class="scr-studio">a Pocket Arcade game</p></div>');
+  showOver('<div class="scr-load"><p class="scr-lt">LOADING...</p><div class="scr-bar"><i id="scrbar"></i></div><p class="scr-pc" id="scrpc">0%</p><p class="scr-studio">a ThinkLab Arcade game</p></div>');
   let p = 0; const t = setInterval(() => { p = Math.min(100, p + rnd(5, 16)); $('scrbar').style.width = p + '%'; $('scrpc').textContent = Math.floor(p) + '%'; if (p >= 100){ clearInterval(t); setTimeout(title, 260); } }, 70);
 }
 layout(); loader(); requestAnimationFrame(frame);

@@ -604,7 +604,7 @@ function drawLoading(){
 function drawTitle(){
   cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(0, 0, W, H);
   logo(H / 2 - 150);
-  glowText('A POCKET ARCADE SPACE SHOOTER', W / 2, H / 2 - 88, 15, '#8fc9ff', 'rgba(40,150,255,.6)', 'center', 500);
+  glowText('A THINKLAB ARCADE SPACE SHOOTER', W / 2, H / 2 - 88, 15, '#8fc9ff', 'rgba(40,150,255,.6)', 'center', 500);
   drawShip(W / 2, H / 2 - 10, -Math.PI / 2 + Math.sin(frameN * .03) * .25, 1, true, 1.6);
   const pulse = .55 + .45 * Math.sin(frameN * .08);
   cx.globalAlpha = pulse; glowText('PRESS ENTER OR CLICK TO PLAY', W / 2, H / 2 + 66, 24, '#ffffff', 'rgba(40,150,255,.95)', 'center', 700); cx.globalAlpha = 1;

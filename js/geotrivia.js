@@ -162,7 +162,7 @@ function buildRound(){
 const book = $('gtbook'), cover = $('gtcover'), panel = $('gtpanel');
 function drawCover(){
   cover.innerHTML = `<div class="gt-cv-in">
-    <p class="gt-cv-kicker">Pocket Arcade · Passport · Passeport</p>
+    <p class="gt-cv-kicker">ThinkLab Arcade · Passport · Passeport</p>
     <svg class="gt-globe" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2">
       <circle cx="50" cy="50" r="40"/><ellipse cx="50" cy="50" rx="17" ry="40"/><ellipse cx="50" cy="50" rx="32" ry="40"/>
       <path d="M10 50h80M15 30h70M15 70h70M50 10v80"/></g>

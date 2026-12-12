@@ -152,7 +152,7 @@ function menu(){
   if (TTS) speechSynthesis.cancel();
   const p = $('sbpanel');
   p.innerHTML = `<div class="sb-card">
-    <p class="sb-kick">Pocket Arcade presents</p>
+    <p class="sb-kick">ThinkLab Arcade presents</p>
     <p class="sb-title">The Spelling Bee</p>
     <p class="sb-sub">Listen to the word, read the definition, and spell it before time runs out.</p>
     <div class="sb-levels">${Object.keys(LEVELS).map(k => `<button data-l="${k}" class="${k === level ? 'on' : ''}"><b>${LEVELS[k].label}</b><span>${LEVELS[k].blurb} · ${LEVELS[k].time}s</span><i>${best[k] ? 'Best ' + best[k].score : 'No best yet'}</i></button>`).join('')}</div>

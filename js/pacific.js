@@ -754,7 +754,7 @@ function logo(y){         // flat arcade lettering: solid gold face, dark outlin
 function drawTitle(){
   cx.fillStyle = 'rgba(4,12,26,.35)'; cx.fillRect(0, 0, W, H);
   logo(150);
-  txt('A POCKET ARCADE AIR COMBAT GAME', W / 2, 238, 14, '#cfe6ff', 'center', 3);
+  txt('A THINKLAB ARCADE AIR COMBAT GAME', W / 2, 238, 14, '#cfe6ff', 'center', 3);
   const bob = Math.sin(frameN * .04) * 6;
   put(PLANE.sh, PLANE.w, PLANE.h, W / 2 + 40, 360 + bob + 70, 0, 1.6); drawSp(PLANE, W / 2, 330 + bob, 0, 2);
   cx.globalAlpha = .55 + .45 * Math.sin(frameN * .08); txt(touchUI ? 'TAP TO PLAY' : 'PRESS ENTER OR CLICK TO PLAY', W / 2, 438, 22, '#fff'); cx.globalAlpha = 1;

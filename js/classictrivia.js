@@ -103,7 +103,7 @@ function menu(){
   stopTimer(); G.phase = 'menu'; setScreen('menu');
   const bs = k => best[k] ? `<em>Best ${best[k].score}</em>` : '<em>No best yet</em>';
   $('ctmenu').innerHTML = `
-    <p class="ct-tag">★ Live from Pocket Arcade ★</p>
+    <p class="ct-tag">★ Live from ThinkLab Arcade ★</p>
     <h2 class="ct-title"><span>Classic</span><span>Trivia</span></h2>
     <p class="ct-sub">Six categories · questions get harder as you go · how much do you know?</p>
     <button type="button" class="ct-mode big" id="ctspinmode"><b>🎡 Spin the Wheel</b><small>18 questions from every category, easy to hard</small>${bs('spin')}</button>
