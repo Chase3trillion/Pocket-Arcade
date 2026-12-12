@@ -737,14 +737,15 @@ function drawPhaseText(){
     cx.globalAlpha = 1;
   }
 }
-function logo(y){
-  cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'middle';
-  for (const [line, yy, sz0] of [['1945', y - 22, 118], ['PACIFIC ACES', y + 50, 40]]){
+function logo(y){         // flat arcade lettering: solid gold face, dark outline, chunky bronze 3-D block underneath
+  cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineJoin = 'round';
+  for (const [line, yy, sz0] of [['1945', y - 22, 118], ['PACIFIC ACES', y + 52, 40]]){
     cx.font = `${sz0}px "Black Ops One", Impact, sans-serif`; const sz = Math.min(sz0, sz0 * (W - 60) / cx.measureText(line).width); cx.font = `${sz}px "Black Ops One", Impact, sans-serif`;
-    const gr = cx.createLinearGradient(0, yy - sz / 2, 0, yy + sz / 2); gr.addColorStop(0, '#fff6c8'); gr.addColorStop(.45, '#ffc93a'); gr.addColorStop(.55, '#d9781a'); gr.addColorStop(1, '#ffdd7a');
-    cx.lineJoin = 'round'; cx.lineWidth = Math.max(7, sz * .15); cx.strokeStyle = '#1a1208'; cx.strokeText(line, W / 2, yy);
-    cx.lineWidth = Math.max(3, sz * .05); cx.strokeStyle = '#7a1e10'; cx.strokeText(line, W / 2, yy);
-    cx.fillStyle = gr; cx.fillText(line, W / 2, yy);
+    const depth = Math.max(4, Math.round(sz * .14)), ow = Math.max(5, sz * .085);
+    cx.lineWidth = ow;
+    for (let d = depth; d >= 1; d--){ cx.fillStyle = cx.strokeStyle = d === depth ? '#1a1208' : '#9a5414'; cx.strokeText(line, W / 2 + d * .7, yy + d); cx.fillText(line, W / 2 + d * .7, yy + d); }
+    cx.strokeStyle = '#1a1208'; cx.strokeText(line, W / 2, yy);
+    cx.fillStyle = '#ffc93a'; cx.fillText(line, W / 2, yy);
   }
   cx.restore();
 }
