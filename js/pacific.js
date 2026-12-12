@@ -169,7 +169,9 @@ const SHIP = sprite(36, 126, g => {
 
 /* glows, bullets, smoke */
 function glow(r, stops, o = {ditherAlpha: true}){ const n = Math.ceil(r / PX), c = mk(n * 2, n * 2), g = c.getContext('2d'), gr = g.createRadialGradient(n, n, 0, n, n, n); stops.forEach(([q, col]) => gr.addColorStop(q, col)); g.fillStyle = gr; g.fillRect(0, 0, n * 2, n * 2); return retro(c, o); }
-const EB = glow(24, [[0, '#fff'], [.22, '#fff6c8'], [.38, '#ff9a3c'], [.62, 'rgba(255,60,30,.45)'], [1, 'rgba(255,40,20,0)']]);
+const EB = (() => { const n = Math.ceil(24 / PX), c = mk(n * 2, n * 2), g = c.getContext('2d');
+  g.fillStyle = '#ff2848'; el(g, n, n, n * .72, n * .72); g.fill(); g.fillStyle = '#ffd9df'; el(g, n, n, n * .42, n * .42); g.fill(); g.fillStyle = '#ff2848'; el(g, n, n, n * .2, n * .2); g.fill();
+  return retro(c, {outline: '#5a0a14'}); })();
 const FIRE = glow(32, [[0, 'rgba(255,255,230,1)'], [.25, 'rgba(255,214,90,.95)'], [.55, 'rgba(255,110,30,.6)'], [1, 'rgba(200,40,10,0)']]);
 const SMOKE = glow(32, [[0, 'rgba(70,70,74,.85)'], [.6, 'rgba(60,60,64,.4)'], [1, 'rgba(50,50,54,0)']]);
 const FOAM = glow(16, [[0, 'rgba(255,255,255,.9)'], [1, 'rgba(255,255,255,0)']]);
@@ -179,28 +181,28 @@ const PB = (() => { const c = mk(12 / PX, 28 / PX), g = c.getContext('2d'); g.sc
 
 /* ================= ocean, islands, clouds ================= */
 const THEMES = [
-  {name: 'MORNING PATROL', deep: [16, 78, 132], light: [52, 140, 192], tint: null},
-  {name: 'SUNSET STRIKE', deep: [26, 56, 104], light: [104, 116, 150], tint: 'rgba(255,130,50,.14)'},
-  {name: 'CORAL SEA', deep: [8, 102, 124], light: [46, 182, 178], tint: null},
-  {name: 'NIGHT RAID', deep: [6, 18, 40], light: [22, 48, 80], tint: 'rgba(8,16,52,.32)'},
+  {name: 'MORNING PATROL', deep: [24, 88, 188], light: [38, 106, 204], tint: null},
+  {name: 'SUNSET STRIKE', deep: [44, 74, 160], light: [62, 92, 176], tint: 'rgba(255,130,50,.12)'},
+  {name: 'CORAL SEA', deep: [14, 120, 168], light: [30, 142, 186], tint: null},
+  {name: 'NIGHT RAID', deep: [12, 30, 74], light: [20, 42, 92], tint: 'rgba(8,16,52,.25)'},
 ];
 const OT = 200; const TILES = {};
 function oceanTile(i){
   if (TILES[i]) return TILES[i];
   const th = THEMES[i], N = OT / PX, c = mk(N, N), g = c.getContext('2d'), img = g.createImageData(N, N), D = img.data;
   const r = rng(9), comps = [];
-  for (let k = 0; k < 7; k++) comps.push([(1 + Math.floor(r() * 3)) * (r() < .5 ? -1 : 1), 1 + Math.floor(r() * 4), r() * TAU, .6 + r() * .4]);
+  for (let k = 0; k < 7; k++) comps.push([(1 + Math.floor(r() * 3)) * (r() < .5 ? -1 : 1), 1 + Math.floor(r() * 4), r() * TAU, .12 + r() * .1]);
   for (let k = 0; k < 6; k++) comps.push([(4 + Math.floor(r() * 8)) * (r() < .5 ? -1 : 1), 6 + Math.floor(r() * 10), r() * TAU, .18 + r() * .12]);
   let sum = 0; comps.forEach(q => sum += q[3]);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){
     let n = 0; for (const q of comps) n += q[3] * Math.sin(TAU * (q[0] * x + q[1] * y) / N + q[2]);
-    n = n / sum * 1.7; const t = clamp(.5 + n * .5, 0, 1), o = (y * N + x) * 4;
-    const sp = n > .78 ? (n - .78) * 1.6 : 0;
+    n = n / sum * 1.7; const t = clamp(.5 + n * .5 + (r() - .5) * .35, 0, 1), o = (y * N + x) * 4;
+    const sp = 0;
     D[o] = th.deep[0] + (th.light[0] - th.deep[0]) * t + sp * 160; D[o + 1] = th.deep[1] + (th.light[1] - th.deep[1]) * t + sp * 170; D[o + 2] = th.deep[2] + (th.light[2] - th.deep[2]) * t + sp * 170; D[o + 3] = 255;
   }
   g.putImageData(img, 0, 0);
   const pal = [0, .33, .66, 1].map(t => th.deep.map((d, k) => d + (th.light[k] - d) * t)); pal.push(th.light.map(v => Math.min(255, v + 90)));
-  return TILES[i] = retro(c, {pal, dither: 22});
+  return TILES[i] = retro(c, {pal, dither: 6});
 }
 const GLINT = (() => { const N = OT / PX, c = mk(N, N), g = c.getContext('2d'), r = rng(5); g.scale(1 / PX, 1 / PX); g.strokeStyle = '#fff'; g.lineCap = 'butt';
   for (let i = 0; i < 30; i++){ const x = r() * OT, y = r() * OT, l = 3 + r() * 6; g.lineWidth = 2;
@@ -624,7 +626,7 @@ function drawOcean(){
   const ti = mode === 'title' ? 0 : theme(), tile = oceanTile(ti), off = scrollY % OT;
   for (let y = off - OT; y < H; y += OT) for (let x = 0; x < W; x += OT) cx.drawImage(tile, x, y, OT, OT);
   const off2 = (scrollY * 1.15) % OT;
-  cx.globalAlpha = .35 + .25 * Math.sin(frameN * .03);
+  cx.globalAlpha = .08 + .05 * Math.sin(frameN * .03);
   for (let y = off2 - OT; y < H; y += OT) for (let x = -40; x < W; x += OT) cx.drawImage(GLINT, x + Math.sin(frameN * .01) * 8, y, OT, OT);
   cx.globalAlpha = 1;
   for (const i of islands) cx.drawImage(i.im.img, i.x - i.im.w / 2, i.y - i.im.h / 2, i.im.w, i.im.h);
@@ -737,13 +739,13 @@ function drawPhaseText(){
     cx.globalAlpha = 1;
   }
 }
-function logo(y){         // flat arcade lettering: solid gold face, dark outline, chunky bronze 3-D block underneath
+function logo(y){         // flat arcade lettering: solid gold face, dark outline, chunky red 3-D block underneath
   cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineJoin = 'round';
   for (const [line, yy, sz0] of [['1945', y - 22, 118], ['PACIFIC ACES', y + 52, 40]]){
     cx.font = `${sz0}px "Black Ops One", Impact, sans-serif`; const sz = Math.min(sz0, sz0 * (W - 60) / cx.measureText(line).width); cx.font = `${sz}px "Black Ops One", Impact, sans-serif`;
     const depth = Math.max(4, Math.round(sz * .14)), ow = Math.max(5, sz * .085);
     cx.lineWidth = ow;
-    for (let d = depth; d >= 1; d--){ cx.fillStyle = cx.strokeStyle = d === depth ? '#1a1208' : '#9a5414'; cx.strokeText(line, W / 2 + d * .7, yy + d); cx.fillText(line, W / 2 + d * .7, yy + d); }
+    for (let d = depth; d >= 1; d--){ cx.fillStyle = cx.strokeStyle = d === depth ? '#1a1208' : '#c8281e'; cx.strokeText(line, W / 2 + d * .7, yy + d); cx.fillText(line, W / 2 + d * .7, yy + d); }
     cx.strokeStyle = '#1a1208'; cx.strokeText(line, W / 2, yy);
     cx.fillStyle = '#ffc93a'; cx.fillText(line, W / 2, yy);
   }
@@ -793,7 +795,7 @@ function draw(){
   if (mode === 'title') for (const c of clouds) put(c.im.img, c.im.w, c.im.h, c.x, c.y, 0, c.s, c.s);
   if (mode !== 'title'){
     const s = 1 + .12 * Math.sin(frameN * .3);
-    for (const b of ebul) cx.drawImage(EB, b.x - 9 * s, b.y - 9 * s, 18 * s, 18 * s);
+    for (const b of ebul) cx.drawImage(EB, b.x - 11 * s, b.y - 11 * s, 22 * s, 22 * s);
   }
   cx.restore();
   const th = THEMES[mode === 'title' ? 0 : theme()];
@@ -814,9 +816,9 @@ cx.setTransform(1 / PX, 0, 0, 1 / PX, 0, 0); cx.imageSmoothingEnabled = false;
 let overlay = null;
 function crt(w, h){       // scanlines and a dark screen edge, like an old arcade monitor
   const o = mk(w, h), g = o.getContext('2d'), ph = h / LH;
-  if (ph >= 2.5){ g.fillStyle = 'rgba(0,0,0,.24)'; const t = Math.max(1, Math.round(ph / 3.5)); for (let i = 1; i <= LH; i++) g.fillRect(0, Math.round(i * ph) - t, w, t); }
+  if (false){ g.fillStyle = 'rgba(0,0,0,.24)'; const t = Math.max(1, Math.round(ph / 3.5)); for (let i = 1; i <= LH; i++) g.fillRect(0, Math.round(i * ph) - t, w, t); }
   const vg = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .38, w / 2, h / 2, Math.hypot(w, h) * .55);
-  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.38)'); g.fillStyle = vg; g.fillRect(0, 0, w, h);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.12)'); g.fillStyle = vg; g.fillRect(0, 0, w, h);
   return o;
 }
 function setWidth(nw){
