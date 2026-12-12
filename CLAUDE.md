@@ -8,6 +8,7 @@ Static browser-games site in plain HTML, CSS and JavaScript (no build step, no f
 
 ## Who works on this (two people, each with their own Claude)
 - **The owner** (Chase3trillion) runs the site. **A close friend** (added as a GitHub collaborator, Dec 2026) also makes changes and improvements to games; they play these games more than anyone. Neither is a developer: Claude makes the edits, commits and pushes, and explains things in plain language. Tell whoever you're working with to press Ctrl+F5 to see published changes.
+- Where the workflow rules below talk about "the owner" (showing visual changes for approval before pushing, asking when something is ambiguous), that means whoever you are working with: the friend approves their own changes.
 - The decisions in these notes were made by the owner. If the friend wants to undo one (for example a look the owner chose or rejected), point that out and suggest checking with the owner first; otherwise the friend's requests are fine to do.
 - Both push to `main`. To avoid stepping on each other:
   - Before starting work and again right before pushing, get the latest: `git pull --rebase origin main`. Never force-push, never rewrite pushed history.
