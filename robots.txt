@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://chase3trillion.github.io/Pocket-Arcade/sitemap.xml
+Sitemap: https://thinklabarcade.com/sitemap.xml
