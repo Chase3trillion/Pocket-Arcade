@@ -1,4 +1,4 @@
-/* Flipside: our own Reversi-style disc-flipping game. Vs computer (5 named levels) or 2 players. */
+/* Othello (Reversi) (was named Flipside): disc-flipping game. Vs computer (5 named levels) or 2 players. */
 (() => {
 const $ = id => document.getElementById(id);
 const D = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
@@ -295,7 +295,7 @@ function menu(){
   const p = $('fspanel');
   const sc = k => { const s = scores[k]; return s ? `W ${s.w} · L ${s.l}` : ''; };
   p.innerHTML = `<div class="fs-card">
-    <p class="fs-ttl">Flipside</p>
+    <p class="fs-ttl">Othello <span style="font-size:.6em;opacity:.8">(Reversi)</span></p>
     <div class="fs-seg" id="fsmode"><button data-m="cpu">Vs Computer</button><button data-m="2p">2 Players</button></div>
     <div id="fscpu">
       <div class="fs-levels">${LEVELS.map((l, i) => `<button class="fs-lv" data-l="${i}"><span class="fs-pips">${'<i></i>'.repeat(i + 1)}</span><b>${l.n}</b><small>${l.d}</small><em>${sc(l.k)}</em></button>`).join('')}</div>
