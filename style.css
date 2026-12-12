@@ -3324,3 +3324,5 @@ body.pa-max .pa-exit{display:block}
 .gt-book.over .gt-page{min-height:620px}
 .gt-res{padding-top:14px}
 .game.pic.gtv{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(14,22,52,.98) 0%,rgba(14,22,52,.92) 44%,rgba(14,22,52,.55) 56%,rgba(14,22,52,0) 68%),url("geotrivia-card.png") center top/cover no-repeat}
+@media (max-width:1330px){#gtlayout{grid-template-columns:1fr}#gtlayout>.gi-main{grid-column:1;grid-row:1;justify-self:center;max-width:calc(100vw - 24px)}#gtlayout>.gi-side{grid-column:1;grid-row:2;justify-self:center;display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:14px;width:min(800px,calc(100vw - 32px))}}
+@media (max-width:640px){#gtlayout>.gi-side{grid-template-columns:1fr}}
