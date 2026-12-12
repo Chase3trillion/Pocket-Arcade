@@ -3867,3 +3867,19 @@ body.pa-max .pa-exit{display:block}
 .ps-logo{font-family:"Audiowide","Segoe UI",sans-serif;font-weight:400;color:#7df9ff;text-shadow:0 0 14px rgba(125,249,255,.6),3px 3px 0 #ff4fa3}
 .ps-screen{--oa:#ffd23f;--ob:#ff4fa3;--obg:#120a2e;--osh:#ff4fa3;--of:"Audiowide","Segoe UI",sans-serif}
 .ps-screen .ob-over{background:radial-gradient(circle at 50% 50%,rgba(18,10,46,.5),rgba(7,6,26,.9))}
+
+/* ===== Colour Gate (Dec 2026) ===== */
+.cg-logo{font-family:"Fredoka","Segoe UI",sans-serif;font-weight:700;color:#fff}
+.cg-logo span:nth-child(4n+1),.cg-ttl span:nth-child(4n+1){color:#ff4f8b}
+.cg-logo span:nth-child(4n+2),.cg-ttl span:nth-child(4n+2){color:#ffc93c}
+.cg-logo span:nth-child(4n+3),.cg-ttl span:nth-child(4n+3){color:#22d6b4}
+.cg-logo span:nth-child(4n),.cg-ttl span:nth-child(4n){color:#8c6bff}
+.cg-screen{--oa:#ffc93c;--ob:#ff4f8b;--obg:#15122a;--osh:#8c6bff;--of:"Fredoka","Segoe UI",sans-serif}
+.cg-ttl{color:#fff;font-weight:700;font-size:clamp(2.6rem,8vw,3.6rem)}
+.cg-pick{display:flex;align-items:center;gap:16px}
+.cg-pick div{display:flex;flex-direction:column;align-items:center;min-width:80px}
+.cg-pick small{font-weight:800;letter-spacing:.15em;opacity:.6;font-size:.75rem}
+.cg-pick b{font-family:"Fredoka","Segoe UI",sans-serif;font-size:3rem;line-height:1}
+.cg-arr{width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:none;color:#fff;font-size:1.1rem;cursor:pointer}
+.cg-arr:disabled{opacity:.2;cursor:default}
+.cg-screen .ob-mode{min-width:150px}

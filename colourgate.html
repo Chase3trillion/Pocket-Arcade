@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colour Gate: hop through the matching colour | Pocket Arcade</title>
+<meta name="description" content="Colour Gate is a free one-button arcade game: tap to hop your ball up through spinning gates, but only through the part that matches your colour. Numbered levels and a daily run.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="cg-logo"><span>C</span><span>o</span><span>l</span><span>o</span><span>u</span><span>r</span> Gate</h1>
+    <div class="stats"><button class="btn" id="cgsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="cglayout">
+      <aside class="gi-side" id="cgside">
+        <details class="gi-box" open>
+          <summary>How to play</summary>
+          <ul>
+            <li>Press <b>Space</b>, <b>↑</b> or <b>click</b> to make your ball hop up. Stop pressing and it falls.</li>
+            <li>Spinning gates block the way. You can only pass through the part that is the <b>same colour as your ball</b>. Touch any other colour and you pop.</li>
+            <li>Grab a <b>prism</b> ◆ to change your ball's colour.</li>
+            <li>Reach the chequered <b>finish line</b> to clear the level. Levels get faster and trickier, and there's no last level.</li>
+            <li>Falling off the bottom of the screen pops you too. Retry as often as you like.</li>
+            <li><b>Daily run:</b> one endless run of gates, the same for everyone today. How many gates can you get through?</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Small, steady taps keep you hovering. Wait under a gate until your colour comes round, then tap a few times quickly.</li>
+            <li>A ring has to be passed twice: at its bottom and again at its top. Check both before you go.</li>
+            <li>Look at the next gate before you grab a prism: you don't know which colour you'll get.</li>
+            <li>Don't hop too high. If you're stuck right under a gate, you can't wait.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="ob-screen cg-screen" id="cgscreen">
+          <canvas id="cgcv" width="420" height="700"></canvas>
+          <div class="ob-over" id="cgmenu">
+            <h2 class="ob-ttl cg-ttl"><span>C</span><span>o</span><span>l</span><span>o</span><span>u</span><span>r</span><br>Gate</h2>
+            <div class="cg-pick">
+              <button class="cg-arr" id="cgprev" aria-label="Previous level">◀</button>
+              <div><small>LEVEL</small><b id="cglvl">1</b></div>
+              <button class="cg-arr" id="cgnext" aria-label="Next level">▶</button>
+            </div>
+            <div class="ob-modes">
+              <button class="ob-mode" id="cgplay"><b>Play</b><small id="cgreach">Cleared 0</small></button>
+              <button class="ob-mode alt" id="cgdailyb"><b id="cgdayname">Daily run</b><small id="cgdayinfo">Same for everyone today</small></button>
+            </div>
+            <p class="ob-keys">Hop: <b>Space</b>, <b>↑</b> or <b>click</b></p>
+          </div>
+          <div class="ob-over" id="cgend" hidden>
+            <p class="ob-sub" id="cgmode"></p>
+            <div class="ob-big" id="cgscore">0</div>
+            <p class="ob-rank" id="cgrank"></p>
+            <p class="ob-sub" id="cginfo"></p>
+            <div class="ob-btns"><button class="ob-btn" id="cgagain">Play again</button><button class="ob-btn alt" id="cgmenub">Menu</button></div>
+          </div>
+        </div>
+        <div class="dc-brag" id="cgbrag" hidden></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/daily.js"></script>
+<script src="js/colourgate.js"></script>
+</body>
+</html>
