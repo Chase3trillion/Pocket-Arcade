@@ -1,0 +1,164 @@
+<!doctype html><meta charset="utf-8"><body style="background:#111;color:#ddd;font:13px monospace"><pre id="out"></pre>
+<script src="srules.js"></script>
+<script>
+(async () => {
+  const src = await (await fetch('/js/sokoban.js?' + Date.now())).text();
+  window.OLD = new Function(src.slice(0, src.indexOf('const $ =')) + '; return LEVELS;')();
+  document.getElementById('out').textContent = 'loaded ' + OLD.length;
+})();
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+/* a level as a grid of terrain chars + separate lists: g = {W, H, t: [[...]], boxes: [[x,y]], player: [x,y]} ; terrain: '#',' ','.','~','_','^','v','<','>','p','g' */
+const clone = g => JSON.parse(JSON.stringify(g));
+function toRows(g){
+  const rows = g.t.map(r => r.slice());
+  g.boxes.forEach(([x, y]) => rows[y][x] = rows[y][x] === '.' ? '*' : '$');
+  const [px, py] = g.player; rows[py][px] = rows[py][px] === '.' ? '+' : '@';
+  return rows.map(r => r.join(''));
+}
+function solveG(g, cap){ try { return solveS(compileS(toRows(g)), cap); } catch (e) { return {pushes: -1, states: 0, err: e.message}; } }
+const floorCount = g => g.t.flat().filter(c => c !== '#').length;
+const cellsWhere = (g, f) => { const out = []; for (let y = 1; y < g.H - 1; y++) for (let x = 1; x < g.W - 1; x++) if (f(g.t[y][x], x, y)) out.push([x, y]); return out; };
+const occupied = (g, x, y) => g.boxes.some(b => b[0] === x && b[1] === y) || (g.player[0] === x && g.player[1] === y);
+function init(spec, rnd){
+  const {W, H} = spec, ri = n => Math.floor(rnd() * n);
+  const g = {W, H, t: Array.from({length: H}, (_, y) => Array.from({length: W}, (_, x) => x === 0 || y === 0 || x === W - 1 || y === H - 1 || rnd() < .18 ? '#' : ' ')), boxes: [], player: [1, 1]};
+  const free = () => { const c = cellsWhere(g, (ch, x, y) => ch === ' ' && !occupied(g, x, y)); return c[ri(c.length)]; };
+  const m = spec.mech || {};
+  for (let i = 0; i < (m.ice || 0); i++){ const c = free(); g.t[c[1]][c[0]] = '~'; }
+  for (let i = 0; i < (m.holes || 0); i++){ const c = free(); g.t[c[1]][c[0]] = '_'; }
+  for (let i = 0; i < (m.arrows || 0); i++){ const c = free(); g.t[c[1]][c[0]] = '^v<>'[ri(4)]; }
+  for (let i = 0; i < (m.plates || 0); i++){ const c = free(); g.t[c[1]][c[0]] = 'p'; }
+  for (let i = 0; i < (m.gates || 0); i++){ const c = free(); g.t[c[1]][c[0]] = 'g'; }
+  const goals = spec.boxes - (m.holes || 0) - (m.plates || 0);
+  for (let i = 0; i < goals; i++){ const c = free(); g.t[c[1]][c[0]] = '.'; }
+  for (let i = 0; i < spec.boxes; i++){ const c = free(); g.boxes.push(c); }
+  g.player = free();
+  return g;
+}
+function mutate(g, spec, rnd){
+  const h = clone(g), ri = n => Math.floor(rnd() * n), pick = a => a.length ? a[ri(a.length)] : null, op = rnd();
+  const plainFree = () => pick(cellsWhere(h, (ch, x, y) => ch === ' ' && !occupied(h, x, y)));
+  if (op < .45){ const c = pick(cellsWhere(h, (ch, x, y) => (ch === '#' || ch === ' ') && !occupied(h, x, y))); if (c) h.t[c[1]][c[0]] = h.t[c[1]][c[0]] === '#' ? ' ' : '#'; }
+  else if (op < .6){ const i = ri(h.boxes.length), c = plainFree(); if (c) h.boxes[i] = c; }
+  else if (op < .72){ const a = pick(cellsWhere(h, ch => ch === '.')), c = plainFree(); if (a && c){ h.t[a[1]][a[0]] = ' '; h.t[c[1]][c[0]] = '.'; } }
+  else if (op < .8){ const c = plainFree(); if (c) h.player = c; }
+  else {                                                             // move or reshape a special tile
+    const sp = pick(cellsWhere(h, ch => '~_^v<>pg'.includes(ch)));
+    if (!sp) return h;
+    const ch = h.t[sp[1]][sp[0]];
+    if (ch === '~' && rnd() < .5){ const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [sp[0] + dx, sp[1] + dy]).filter(([x, y]) => h.t[y][x] === ' ' && !occupied(h, x, y)); const c = pick(nb); if (c) h.t[c[1]][c[0]] = '~'; else if (cellsWhere(h, q => q === '~').length > 1) h.t[sp[1]][sp[0]] = ' '; return h; }
+    if ('^v<>'.includes(ch) && rnd() < .4){ h.t[sp[1]][sp[0]] = '^v<>'[ri(4)]; return h; }
+    const c = plainFree(); if (c){ h.t[sp[1]][sp[0]] = ' '; h.t[c[1]][c[0]] = ch; }
+  }
+  return h;
+}
+/* the special tiles must matter: turned into plain floor, the puzzle plays differently */
+function necessity(g, spec, r){
+  const m = spec.mech || {}; let bad = 0;
+  const flatOut = chars => { const h = clone(g); h.t = h.t.map(row => row.map(c => chars.includes(c) ? ' ' : c)); return h; };
+  const differs = chars => { const q = solveG(flatOut(chars), spec.cap || 1e5); return q.pushes !== r.pushes || q.capped; };
+  if (m.ice && (!cellsWhere(g, c => c === '~').length || !differs('~'))) bad++;
+  if (m.holes){ const n = cellsWhere(g, c => c === '_').length; if (n !== m.holes) bad++;
+    else { const h = clone(g); h.t = h.t.map(row => row.map(c => c === '_' ? '#' : c)); const q = solveG(h, spec.cap || 1e5); if (q.pushes === r.pushes && !q.capped) bad++; } }
+  if (m.arrows && (!cellsWhere(g, c => '^v<>'.includes(c)).length || !differs('^v<>'))) bad++;
+  if (m.plates){
+    if (!cellsWhere(g, c => c === 'g').length) bad++;
+    else { const h = clone(g); h.t = h.t.map(row => row.map(c => c === 'g' ? '#' : c)); const q = solveG(h, spec.cap || 1e5); if (q.pushes >= 0 || q.capped) bad++; }
+  }
+  // every crate has to be moved at least once in the solution
+  if (r.path){
+    const L = compileS(toRows(g));
+    const orig = L.boxes.slice(); let s2 = initialS(L); const touched = new Set();
+    for (const d of r.path){ const o = stepS(L, s2, d); if (!o) break; if (o.push && orig.includes(o.from) && !touched.has('x' + o.from)) { touched.add(o.from); } s2 = o.st; }
+    if (orig.some(b => !touched.has(b))) bad++;
+  }
+  if (spec.minPushes && r.pushes < spec.minPushes) bad++;
+  return bad;
+}
+function score(g, spec){
+  const r = solveG(g, spec.cap || 1e5);
+  if (r.pushes < 0) return {s: -1e9, r};
+  const [lo, hi] = spec.target;
+  let s = Math.min(r.pushes, hi) * 10 - Math.max(0, r.pushes - hi) * 5 + Math.min(r.moves, hi * 3) * .8 + Math.log(r.states) * 6 - floorCount(g) * (spec.floorW || .6);
+  const bad = necessity(g, spec, r); s -= bad * 500;
+  return {s, r, bad};
+}
+function prune(g, spec, cur){
+  let changed = true;
+  while (changed){
+    changed = false;
+    for (const [x, y] of cellsWhere(g, (ch, x, y) => '~^v<>'.includes(ch) || (ch === ' ' && !occupied(g, x, y)))){
+      const h = clone(g); h.t[y][x] = h.t[y][x] === ' ' ? '#' : ' ';
+      const sc = score(h, spec); if (sc.r.pushes >= cur.r.pushes && !sc.bad && sc.s >= cur.s - 5){ g = h; cur = sc; changed = true; }
+    }
+  }
+  return [g, cur];
+}
+function trim(g){
+  g = clone(g);                                                      // pockets the player can never reach become wall
+  const seen = new Set([g.player.join()]), q = [g.player];
+  for (let h = 0; h < q.length; h++){ const [x, y] = q[h]; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = x + dx, ny = y + dy; if (g.t[ny] && g.t[ny][nx] && g.t[ny][nx] !== '#' && !seen.has(nx + ',' + ny)){ seen.add(nx + ',' + ny); q.push([nx, ny]); } } }
+  for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++) if (!seen.has(x + ',' + y) && !g.boxes.some(b => b[0] === x && b[1] === y)) g.t[y][x] = '#';
+  let x0 = g.W, x1 = 0, y0 = g.H, y1 = 0;
+  for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++){
+    const inner = g.t[y][x] !== '#' || [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].some(([dx, dy]) => g.t[y + dy] && g.t[y + dy][x + dx] && g.t[y + dy][x + dx] !== '#');
+    if (inner && g.t[y][x] !== '#'){ x0 = Math.min(x0, x - 1); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y - 1); y1 = Math.max(y1, y + 1); }
+  }
+  // walls that touch nothing walkable become empty space (drawn as trees and rocks)
+  const full = toRows(g).map(r => [...r]);
+  const near = (x, y) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].some(([dx, dy]) => full[y + dy] && full[y + dy][x + dx] && full[y + dy][x + dx] !== '#');
+  const rows = [];
+  for (let y = y0 - 1; y <= y1 + 1; y++){ let r = ''; for (let x = x0 - 1; x <= x1 + 1; x++){ const c = full[y] && full[y][x]; r += !c ? ' ' : c === '#' && !near(x, y) ? ' ' : c; } rows.push(r); }
+  return rows;
+}
+function gen(spec){
+  const rnd = rng(spec.seed || 1), t0 = performance.now(); let best = null;
+  for (let s = 0; s < (spec.starts || 4); s++){
+    let g = init(spec, rnd), cur = score(g, spec), tries = 0;
+    while (cur.r.pushes < 0 && tries++ < 40){ g = init(spec, rnd); cur = score(g, spec); }
+    if (cur.r.pushes < 0) continue;
+    for (let i = 0; i < (spec.iters || 400); i++){
+      const h = mutate(g, spec, rnd), sc = score(h, spec);
+      if (sc.s >= cur.s){ g = h; cur = sc; }
+      if (performance.now() - t0 > spec.ms) break;
+    }
+    [g, cur] = prune(g, spec, cur);
+    if (!best || cur.s > best.cur.s) best = {g, cur};
+    if (performance.now() - t0 > spec.ms) break;
+  }
+  if (!best) return null;
+  return {rows: trim(best.g), pushes: best.cur.r.pushes, moves: best.cur.r.moves, states: best.cur.r.states, bad: best.cur.bad};
+}
+window.SPECS = {
+ 4: {W:9,H:9,boxes:3,target:[22,30]},
+ 16: {W:9,H:8,boxes:2,mech:{ice:4},target:[18,26]},
+ 17: {W:10,H:9,boxes:3,mech:{ice:6},target:[26,36]},
+ 18: {W:10,H:10,boxes:3,mech:{ice:8},target:[32,44]},
+ 19: {W:9,H:9,boxes:3,mech:{holes:1},target:[24,32]},
+ 20: {W:10,H:9,boxes:4,mech:{holes:2},target:[30,40]},
+ 21: {W:10,H:9,boxes:3,mech:{ice:4,holes:1},target:[30,42]},
+ 22: {W:9,H:9,boxes:3,mech:{arrows:3},target:[26,34]},
+ 23: {W:10,H:9,boxes:3,mech:{arrows:5},target:[32,42]},
+ 24: {W:10,H:10,boxes:3,mech:{arrows:3,ice:4},target:[36,46]},
+ 25: {W:9,H:9,boxes:3,mech:{plates:1,gates:1},target:[26,36]},
+ 26: {W:10,H:9,boxes:3,mech:{plates:1,gates:2},target:[34,44]},
+ 27: {W:10,H:9,boxes:3,mech:{plates:1,gates:1,holes:1},target:[36,46]},
+ 28: {W:10,H:10,boxes:3,mech:{ice:4,arrows:2,holes:1},target:[38,50]},
+ 29: {W:10,H:10,boxes:3,mech:{plates:1,gates:2,ice:4},target:[40,52]},
+ 30: {W:10,H:10,boxes:3,mech:{arrows:3,holes:1,plates:1,gates:1},target:[42,54]},
+ 31: {W:11,H:10,boxes:3,mech:{ice:5,holes:1,arrows:2},target:[44,58]},
+ 32: {W:10,H:10,boxes:3,mech:{ice:3,holes:1,plates:1,gates:1},target:[44,58]},
+ 33: {W:11,H:11,boxes:4,mech:{ice:4,holes:1,arrows:2,plates:1,gates:1},target:[50,66]},
+};
+window.RES = JSON.parse(localStorage.getItem('sokres') || '{}');
+window.fromRows = rows => { const H = rows.length, W = Math.max(...rows.map(r => r.length)), g = {W, H, t: [], boxes: [], player: [0, 0]};
+  for (let y = 0; y < H; y++){ g.t.push([]); for (let x = 0; x < W; x++){ const c = rows[y][x] || ' '; g.t[y].push('$*@+'.includes(c) ? ('*+'.includes(c) ? '.' : ' ') : c); if ('$*'.includes(c)) g.boxes.push([x, y]); if ('@+'.includes(c)) g.player = [x, y]; } }
+  return g; };
+window.check = n => { const g = fromRows(RES[n].rows), r = solveG(g, 4e5); return {n, pushes: r.pushes, bad: necessity(g, {...SPECS[n], cap: 1e5}, r)}; };
+window.run = (n, spec, seeds) => {
+  let best = RES[n] && !RES[n].bad ? RES[n] : null;
+  for (const seed of seeds){ const o = gen({...spec, seed}); if (o && !o.bad && (!best || o.pushes * 10 + o.moves + Math.log(o.states) * 6 > best.pushes * 10 + best.moves + Math.log(best.states) * 6)) best = o; }
+  if (best){ RES[n] = best; localStorage.setItem('sokres', JSON.stringify(RES)); }
+  return best ? `#${n} pushes ${best.pushes} moves ${best.moves} states ${best.states}\n` + best.rows.join('\n') : 'none';
+};
+</script>

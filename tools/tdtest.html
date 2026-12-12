@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="../style.css"></head>
+<body>
+<main class="wide">
+  <div class="bar"><h1>test</h1><div class="stats"><strong id="tdbest">0</strong><button class="btn" id="tdsound">s</button></div></div>
+  <section class="stage"><div class="gi-layout" id="tdlayout"><aside class="gi-side" id="tdside"></aside>
+  <div class="gi-main"><div class="td-frame"><canvas id="tdgame" width="360" height="600"></canvas>
+  <div class="td-btns" id="tdbtns" hidden><button class="btn go" id="tdagain">Play again</button></div></div></div></div></section>
+</main>
+<script>
+localStorage.removeItem('terdBest');
+fetch('../js/terd.js').then(r => r.text()).then(src => {
+  src = src.replace('requestAnimationFrame(frame);\n\n// used by', 'draw();\n// used by');
+  src = src.replace('window.TERD_ART = {', 'window.T = { update, draw, flap, die, gapC, boxes, get s(){ return { mode, score, poo, pipes, deadT, best }; }, setScore(v){ score = v; made = v; } };\nwindow.TERD_ART = {');
+  (0, eval)(src);
+  document.title = 'ready';
+});
+</script>
+</body></html>

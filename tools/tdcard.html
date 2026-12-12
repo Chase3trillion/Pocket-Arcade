@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><body style="background:#333;margin:0">
+<div style="display:none"><main><div id="tdlayout"><aside id="tdside"></aside></div></main><span id="tdbest"></span><button id="tdsound"></button>
+<canvas id="tdgame"></canvas><div id="tdbtns"><button id="tdagain"></button></div></div>
+<canvas id="c" width="480" height="768"></canvas>
+<script src="../js/terd.js"></script>
+<script>
+setTimeout(() => {
+  const A = window.TERD_ART, cv = document.getElementById('c'), c = cv.getContext('2d');
+  const S = 480 / 360; c.scale(S, S);
+  A.setDecos([{ kind: 'sign', sx: 40, wx: 40, y: 330, tilt: -.05, sign: ["IF IT'S BROWN,", 'FLUSH IT DOWN'] },
+              { kind: 'window', sx: 296, wx: 296, y: 300, tilt: 0 }]);
+  A.drawWall(c);
+  A.drawFly(c, 196, 120, 2);
+  const L = A.mkPipe({ x: -34, top: 'plunger', bot: 'stack', k: 1 }), R = A.mkPipe({ x: 236, top: 'paper', bot: 'toilet', k: 2 });
+  A.drawTop(c, L, 150); A.drawBot(c, L, 300);
+  A.drawTop(c, R, 112); A.drawBot(c, R, 262);
+  A.drawFloor(c);
+  A.drawPoo(c, 160, 205, -.3, { scale: 2.2 });
+  A.drawFly(c, 96, 96, 1); A.drawFly(c, 212, 278, 2); A.drawFly(c, 150, 352, 1);
+  cv.toBlob(bl => fetch('/__save?name=terd-card.png', { method: 'POST', body: bl }).then(() => document.title = 'saved'));
+}, 300);
+</script>

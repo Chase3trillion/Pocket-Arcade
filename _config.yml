@@ -1,0 +1,5 @@
+# GitHub Pages settings: keep the helper tools and the project notes off the public website
+exclude:
+  - tools
+  - CLAUDE.md
+  - README.md

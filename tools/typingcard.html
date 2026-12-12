@@ -1,0 +1,104 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#0b1420;color:#fff;font:14px system-ui;display:flex;gap:20px;padding:16px;align-items:flex-start">
+<div id="big" style="width:480px"></div><div id="msg"></div>
+<script>
+// Builds the Typing Speed Test homepage card: a chunky pixel-art 90s computer, all on a 4-unit pixel grid.
+const W = 480, H = 768, out = [];
+const r = (x, y, w, h, f, extra = '') => out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${extra}/>`);
+const G = {                                         // 5x7 pixel glyphs
+  'W': ['10001','10001','10001','10101','10101','10101','01010'],
+  'h': ['10000','10000','10110','11001','10001','10001','10001'],
+  'a': ['00000','00000','01110','00001','01111','10001','01111'],
+  't': ['01000','01000','11100','01000','01000','01001','00110'],
+  "'": ['00100','00100','01000','00000','00000','00000','00000'],
+  's': ['00000','00000','01111','10000','01110','00001','11110'],
+  'y': ['00000','00000','10001','10001','01111','00001','01110'],
+  'o': ['00000','00000','01110','10001','10001','10001','01110'],
+  'u': ['00000','00000','10001','10001','10001','10011','01101'],
+  'r': ['00000','00000','10110','11001','10000','10000','10000'],
+  'P': ['11110','10001','10001','11110','10000','10000','10000'],
+  'M': ['10001','11011','10101','10101','10001','10001','10001'],
+  '?': ['01110','10001','00001','00010','00100','00000','00100'],
+  ' ': ['00000','00000','00000','00000','00000','00000','00000']};
+function text(str, x, y, c, f){                    // one rect per horizontal run of lit pixels
+  [...str].forEach((ch, i) => G[ch].forEach((row, j) => {
+    let k = 0;
+    while (k < 5){ if (row[k] === '1'){ let e = k; while (e < 5 && row[e] === '1') e++; r(x + (i * 6 + k) * c, y + j * c, (e - k) * c, c, f); k = e; } else k++; }
+  }));
+}
+function bevel(x, y, w, h, face, hi, lo, t = 4, sunken = false){   // a raised (or sunken) 90s 3D box
+  r(x, y, w, h, sunken ? hi : lo); r(x, y, w - t, h - t, sunken ? lo : hi); r(x + t, y + t, w - 2 * t, h - 2 * t, face);
+}
+
+out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" shape-rendering="crispEdges">`);
+out.push(`<defs>
+<linearGradient id="room" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26405a"/><stop offset=".55" stop-color="#162636"/><stop offset="1" stop-color="#0c151f"/></linearGradient>
+<linearGradient id="band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient>
+<linearGradient id="glare" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#3fd0c8" stop-opacity=".22"/><stop offset="1" stop-color="#3fd0c8" stop-opacity="0"/></radialGradient>
+<pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect y="2" width="4" height="2" fill="#000" fill-opacity=".16"/></pattern>
+<clipPath id="scr"><rect x="76" y="68" width="328" height="272"/></clipPath>
+</defs>`);
+
+// room and a soft glow from the screen
+r(0, 0, W, H, 'url(#room)');
+out.push(`<rect x="0" y="0" width="${W}" height="520" fill="url(#glow)"/>`);
+for (let i = 0; i < 26; i++) r((i * 97) % 472, (i * 53) % 300, 4, 4, '#ffffff', ` fill-opacity="${.05 + (i % 4) * .03}"`);   // dust specks
+
+// desk
+r(0, 452, W, 316, '#3a2a1f'); r(0, 452, W, 8, '#5a4232'); r(0, 460, W, 4, '#2a1d15');
+
+// monitor body (stepped pixel corners)
+const body = '#d8ceb0', bodyHi = '#f1ead2', bodyLo = '#a89d80', bodyDk = '#8a8068';
+r(48, 28, 384, 392, bodyLo); r(40, 36, 400, 376, bodyLo);
+r(48, 28, 380, 4, bodyHi); r(40, 36, 4, 372, bodyHi); r(44, 32, 4, 4, bodyHi);
+r(48, 32, 380, 384, body); r(44, 36, 392, 372, body);
+r(52, 412, 376, 4, bodyDk); r(432, 40, 4, 368, bodyDk);
+// screen recess
+bevel(68, 60, 344, 288, '#1c1f22', '#8a8068', '#f1ead2', 4, true);
+// the screen itself: a teal desktop
+r(76, 68, 328, 272, '#118a86');
+// desktop icons
+[[92, 80, '#f2d46b'], [136, 80, '#e9e9e9']].forEach(([x, y, c]) => { r(x, y, 24, 20, '#0a2b2a'); r(x + 4, y + 4, 16, 12, c); r(x - 4, y + 24, 32, 4, '#e9fffc', ' fill-opacity=".8"'); });
+// the window
+bevel(84, 132, 312, 176, '#c3c3c3', '#ffffff', '#5c5c5c');
+r(92, 140, 296, 24, '#1d2f8a'); r(92, 140, 296, 4, '#3a52c4');
+[0, 1, 2].forEach(i => bevel(328 + i * 20, 144, 16, 16, '#c3c3c3', '#fff', '#5c5c5c', 2));
+r(100, 148, 20, 8, '#e9e9e9'); r(124, 148, 60, 8, '#9fb0f0');                                    // little title-bar marks (no words)
+// the text box, sunken, with the question in it
+bevel(96, 176, 288, 120, '#ffffff', '#ffffff', '#5c5c5c', 4, true);
+r(100, 180, 280, 4, '#9a9a9a'); r(100, 180, 4, 112, '#9a9a9a');
+text("What's your", 108, 196, 4, '#101010');
+text('WPM?', 108, 240, 4, '#101010');
+out.push(`<rect x="204" y="236" width="8" height="36" fill="#101010"><animate attributeName="opacity" values="1;0" dur="1.06s" calcMode="discrete" repeatCount="indefinite"/></rect>`);
+// taskbar
+r(76, 320, 328, 20, '#c3c3c3'); r(76, 320, 328, 4, '#ffffff');
+bevel(80, 324, 48, 16, '#c3c3c3', '#fff', '#5c5c5c', 2); r(88, 328, 8, 8, '#2fa84f'); r(100, 330, 20, 4, '#5c5c5c');
+bevel(352, 324, 48, 16, '#c3c3c3', '#5c5c5c', '#fff', 2); r(360, 330, 32, 4, '#5c5c5c');
+// CRT effects: scanlines, a slowly rolling bright band, vignette and glass glare
+out.push(`<g clip-path="url(#scr)">
+<rect x="76" y="68" width="328" height="272" fill="url(#scan)"><animate attributeName="opacity" values="1;.75;1;.9;1" dur="0.4s" repeatCount="indefinite"/></rect>
+<rect x="76" y="0" width="328" height="64" fill="url(#band)"><animateTransform attributeName="transform" type="translate" values="0,4;0,344" dur="6s" repeatCount="indefinite"/></rect>
+<rect x="76" y="68" width="328" height="272" fill="url(#vig)" shape-rendering="auto"/>
+<rect x="76" y="68" width="328" height="272" fill="url(#glare)" shape-rendering="auto"/>
+</g>`);
+// bezel details: badge, vents, power button and blinking power light
+r(196, 368, 88, 16, bodyLo); r(200, 372, 80, 8, body);
+for (let i = 0; i < 5; i++) r(72 + i * 12, 372, 8, 4, bodyDk);
+bevel(372, 364, 24, 24, body, bodyHi, bodyDk, 4);
+out.push(`<rect x="404" y="372" width="8" height="8" fill="#5dff7a"><animate attributeName="opacity" values="1;.45;1" dur="2.4s" repeatCount="indefinite"/></rect>`);
+// stand and base
+r(196, 416, 88, 20, bodyLo); r(196, 416, 88, 4, bodyDk);
+r(148, 436, 184, 16, body); r(148, 436, 184, 4, bodyHi); r(148, 448, 184, 4, bodyDk);
+// keyboard on the desk (mostly under the card text)
+r(72, 492, 336, 72, bodyDk); r(68, 488, 336, 72, body); r(68, 488, 336, 4, bodyHi);
+for (let row = 0; row < 4; row++) for (let k = 0; k < 13; k++){
+  const x = 80 + k * 24 + (row % 2) * 8, y = 500 + row * 14; if (x > 384) continue; r(x, y, 20, 10, row === 3 && k > 2 && k < 9 ? '#e9e2ca' : '#efe8d0'); r(x, y + 8, 20, 2, bodyLo);
+}
+r(160, 542, 140, 10, '#efe8d0');
+out.push('</svg>');
+
+const svg = out.join('\n');
+document.getElementById('big').innerHTML = svg;
+fetch('/__save?name=typing-card.svg', {method: 'POST', body: svg}).then(r => document.getElementById('msg').textContent = 'saved ' + r.status + ', ' + svg.length + ' bytes');
+</script></body>

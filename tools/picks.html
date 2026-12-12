@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;padding:8px;background:#1b2230;color:#fff;font:600 13px system-ui">
+<style>h3{margin:8px 0 4px}div.r{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}figure{margin:0}img{width:100%;height:110px;object-fit:cover;display:block;border-radius:4px}figcaption{text-align:center;padding:2px}</style>
+<script>
+const U = id => `https://images.unsplash.com/photo-${id}?w=500&q=70`;
+const rows = {
+  'Clouds': ['1603437873662-dc1f44901825', '1499346030926-9a72daac6c63', '1498496294664-d9372eb521f3', '1536514498073-50e69d39c6cf', '1599768793949-2da217e9f093'],
+  'Marble': ['1566305977571-5666677c6e98', '1551554781-c46200ea959d', '1733180388513-81ea320f6661', '1708168250795-74345aa2c93e', '1587749158407-58ef2b89ccf8', '1651614226073-567a3b5c22f6', '1761134426621-8548a0815c92', '1515895309288-a3815ab7cf81', '1554296048-b59c9fca4857', '1694382224140-cb7443c6a3ec'],
+  'Gold':   ['1705073703601-eed67020c5ee', '1737815914093-becb6c9ac064', '1769489023955-61ccf6500de9', '1572107833346-add549545c63', '1677530965791-05a8ed64f8d3']};
+for (const [name, ids] of Object.entries(rows)){
+  document.write(`<h3>${name}</h3><div class="r">` + ids.map((id, i) => `<figure><img src="${U(id)}"><figcaption>${name[0]}${i + 1}</figcaption></figure>`).join('') + '</div>');
+}
+</script></body>

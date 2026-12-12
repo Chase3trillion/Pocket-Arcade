@@ -1,0 +1,20 @@
+<!doctype html><body style="margin:0;background:#222;color:#fff;font:12px sans-serif">
+<div id="info"></div><div id="g" style="display:grid;grid-template-columns:repeat(4,1fr);gap:2px"></div>
+<script>
+// plays the video once and grabs a frame every `step` seconds (the local server can't seek)
+const step = +(location.hash.slice(1) || .27);
+fetch('ref.mp4').then(r => r.blob()).then(b => {
+  const v = document.createElement('video'); v.src = URL.createObjectURL(b); v.muted = true; v.playbackRate = .5;
+  let next = 0;
+  v.addEventListener('loadedmetadata', () => { document.getElementById('info').textContent = `duration ${v.duration.toFixed(2)}s`; v.play(); grab(); });
+  function grab(){
+    if (v.currentTime >= next || v.ended){
+      next += step;
+      const c = document.createElement('canvas'); c.width = v.videoWidth / 2; c.height = v.videoHeight / 2; c.style.width = '100%';
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+      const w = document.createElement('div'); w.append(c, Object.assign(document.createElement('div'), {textContent: v.currentTime.toFixed(2) + 's'})); document.getElementById('g').append(w);
+    }
+    if (!v.ended) requestAnimationFrame(grab);
+  }
+});
+</script></body>

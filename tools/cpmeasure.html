@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#fff;font:12px monospace">
+<pre id="out"></pre>
+<script>
+/* Measures the owner's reference pictures: dark-pixel bounding box, then per row the dark runs, mapped to our 100 grid
+   (piece bottom at y=92, height fitted so the tallest piece is 86 high, centred on x=50). */
+const ld = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = s; });
+(async () => {
+  const q = new URLSearchParams(location.search), ch = q.get('p') || 'p', step = +(q.get('s') || 2);
+  const crop = (q.get('crop') || '').split(',').map(Number); // optional x0,x1 in source px
+  const im = await ld('cpref/' + ch + '.png'), c = document.createElement('canvas');
+  c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height).data, W = c.width, H = c.height;
+  const x0 = crop.length === 2 ? crop[0] : 0, x1 = crop.length === 2 ? crop[1] : W;
+  const dark = (x, y) => { const k = (y * W + x) * 4; return d[k + 3] > 128 && d[k] + d[k + 1] + d[k + 2] < 300; };
+  let minx = W, maxx = 0, miny = H, maxy = 0;
+  for (let y = 0; y < H; y++) for (let x = x0; x < x1; x++) if (dark(x, y)){ minx = Math.min(minx, x); maxx = Math.max(maxx, x); miny = Math.min(miny, y); maxy = Math.max(maxy, y); }
+  const sc = 86 / (maxy - miny + 1), cx = (minx + maxx + 1) / 2;
+  const X = x => (50 + (x - cx) * sc).toFixed(1), Y = y => (92 - (maxy + 1 - y) * sc).toFixed(1);
+  let s = `${ch} ${W}x${H} bbox x${minx}-${maxx} y${miny}-${maxy} scale ${sc.toFixed(3)} -> width ${((maxx - minx + 1) * sc).toFixed(1)}\n`;
+  for (let y = miny; y <= maxy; y += step){
+    const runs = []; let inR = false, st = 0;
+    for (let x = x0; x <= x1; x++){ const k = x < x1 && dark(x, y); if (k && !inR){ inR = true; st = x; } else if (!k && inR){ inR = false; runs.push(X(st) + '..' + X(x)); } }
+    s += `y${Y(y).padStart(5)}: ${runs.join('  ')}\n`;
+  }
+  document.getElementById('out').textContent = s;
+})();
+</script>

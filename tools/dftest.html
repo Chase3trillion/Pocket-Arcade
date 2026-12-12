@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="../style.css"></head>
+<body>
+<main class="wide"><div class="bar"><h1>test</h1><button class="btn" id="dfsound">s</button></div>
+<section class="stage"><div class="gi-layout" id="dflayout"><aside class="gi-side" id="dfside"></aside><div class="gi-main"><div class="df-col">
+<div class="df-opts"><div class="df-seg" id="dfmodes"><button class="btn" data-mode="cpu">Vs Computer</button><button class="btn" data-mode="pvp">2 Players</button></div>
+<div class="df-seg" id="dflevels"><button class="btn" data-lv="0">Easy</button><button class="btn" data-lv="1">Medium</button><button class="btn" data-lv="2">Hard</button><button class="btn" data-lv="3">Expert</button></div></div>
+<div class="df-score"><div class="df-chip p1" id="dfc1"><span class="df-dot"></span><b id="dfn1">You</b><strong id="dfs1">0</strong></div><div class="df-draws">Draws <strong id="dfd">0</strong></div><div class="df-chip p2" id="dfc2"><strong id="dfs2">0</strong><b id="dfn2">Computer</b><span class="df-dot"></span></div></div>
+<div class="df-frame"><canvas id="dfgame" width="604" height="618"></canvas><div class="df-msg" id="dfmsg" hidden><h2 id="dfmt"></h2><p id="dfms"></p><button class="btn go" id="dfagain">Play again</button></div></div>
+<p class="df-status" id="dfstatus"></p><div class="df-ctrl"><button class="btn" id="dfundo">Undo</button><button class="btn go" id="dfnew">New game</button></div>
+</div></div></div></section></main>
+<script>
+localStorage.removeItem('dfScore');
+fetch('../js/dropfour.js').then(r => r.text()).then(src => {
+  src = src.replace('requestAnimationFrame(frame);\n\n// used by', 'draw();\n// used by');
+  src = src.replace('window.DF_ART = {', `window.T = { update, draw, drop, choose, undo, newGame, put, take,
+    get s(){ return { grid, heights, moves, turn, over, winner, anim, thinking, filled }; },
+    set(o){ if ('level' in o) level = o.level; if ('mode' in o) mode = o.mode; } };\nwindow.DF_ART = {`);
+  (0, eval)(src);
+  document.title = 'ready';
+});
+</script>
+</body></html>

@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><body style="background:#111;color:#fff;font:14px system-ui"><div id="log"></div>
+<script>
+// plays each reference video and saves contact sheets of frames (4x3 per sheet)
+const log = t => document.getElementById('log').innerHTML += t + '<br>';
+async function grab(name, every){
+  const blob = await (await fetch(name)).blob();
+  const v = document.createElement('video'); v.muted = true; v.src = URL.createObjectURL(blob); v.playbackRate = 1;
+  document.body.appendChild(v); v.style.width = '320px';
+  await new Promise(r => v.onloadedmetadata = r);
+  const tw = 400, th = Math.round(tw * v.videoHeight / v.videoWidth);
+  log(`${name}: ${v.duration.toFixed(1)}s ${v.videoWidth}x${v.videoHeight}`);
+  const frames = [];
+  let next = 0;
+  await new Promise(res => {
+    const step = () => {
+      if (v.currentTime >= next){ const c = document.createElement('canvas'); c.width = tw; c.height = th; c.getContext('2d').drawImage(v, 0, 0, tw, th); frames.push([v.currentTime, c]); next += every; }
+      if (v.ended) return res();
+      requestAnimationFrame(step);
+    };
+    v.onended = () => setTimeout(res, 50);
+    v.play(); step();
+  });
+  for (let s = 0; s * 12 < frames.length; s++){
+    const sh = document.createElement('canvas'); sh.width = tw * 4; sh.height = (th + 4) * 3; const g = sh.getContext('2d');
+    frames.slice(s * 12, s * 12 + 12).forEach(([t, c], i) => { g.drawImage(c, (i % 4) * tw, Math.floor(i / 4) * (th + 4)); g.fillStyle = '#ff0'; g.font = '18px sans-serif'; g.fillText(t.toFixed(1) + 's', (i % 4) * tw + 6, Math.floor(i / 4) * (th + 4) + 20); });
+    const b = await new Promise(r => sh.toBlob(r, 'image/jpeg', .85));
+    await fetch(`/__save?name=${name.replace('.mp4', '')}_${s}.jpg`, {method: 'POST', body: b});
+  }
+  log(`saved ${Math.ceil(frames.length / 12)} sheets, ${frames.length} frames`);
+  v.remove();
+}
+(async () => { const p = new URLSearchParams(location.search); await grab(p.get('v'), +p.get('e') || 1.5); log('DONE'); })();
+</script></body>

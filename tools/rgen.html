@@ -1,0 +1,121 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="background:#123;color:#fff;font:14px monospace"><pre id="o"></pre>
+<script id="wk" type="text/worker">
+function rnd(n){return Math.floor(Math.random()*n)}
+const GOAL = 16; // hero top-left at row 2, col 4
+function gen(nMin, nMax, walls){
+  const occ = new Uint8Array(36), P = [], W = [];
+  const hc = rnd(4); P.push({len:2, h:1, pos:12+hc}); occ[12+hc] = occ[13+hc] = 1;
+  for (let w = 0; w < walls; w++) for (let t = 0; t < 50; t++){ const p = rnd(36); if (!occ[p] && (p/6|0) !== 2){ occ[p] = 1; W.push(p); break; } }
+  const n = nMin + rnd(nMax - nMin + 1);
+  for (let i = 0; i < n; i++) for (let t = 0; t < 40; t++){
+    const len = Math.random() < .72 ? 2 : 3, h = Math.random() < .5 ? 1 : 0;
+    let r, c;
+    if (h){ r = rnd(6); c = rnd(7 - len); if (r === 2) continue; } else { r = rnd(7 - len); c = rnd(6); }
+    const st = h ? 1 : 6, pos = r*6 + c; let ok = true;
+    for (let k = 0; k < len; k++) if (occ[pos + k*st]) { ok = false; break; }
+    if (!ok) continue;
+    for (let k = 0; k < len; k++) occ[pos + k*st] = 1;
+    P.push({len, h, pos}); break;
+  }
+  return evalP(P, W);
+}
+function evalP(P, W){
+  if ((P[0].pos % 6) === 4) return null;
+  const L = P.map(p => p.len), H = P.map(p => p.h), np = P.length;
+  const wocc = new Uint8Array(36); W.forEach(p => wocc[p] = 1);
+  const enc = a => String.fromCharCode.apply(null, a);
+  function nbrs(key, cb){
+    const o = wocc.slice(), a = new Array(np);
+    for (let i = 0; i < np; i++){ const p = key.charCodeAt(i); a[i] = p; const st = H[i] ? 1 : 6; for (let k = 0; k < L[i]; k++) o[p + k*st] = 1; }
+    for (let i = 0; i < np; i++){
+      const p = a[i];
+      if (H[i]){ const r = p/6|0, c = p%6;
+        for (let c2 = c-1; c2 >= 0 && !o[r*6+c2]; c2--){ a[i] = r*6+c2; cb(enc(a)); }
+        for (let c2 = c+1; c2 + L[i] - 1 <= 5 && !o[r*6+c2+L[i]-1]; c2++){ a[i] = r*6+c2; cb(enc(a)); }
+      } else { const r = p/6|0, c = p%6;
+        for (let r2 = r-1; r2 >= 0 && !o[r2*6+c]; r2--){ a[i] = r2*6+c; cb(enc(a)); }
+        for (let r2 = r+1; r2 + L[i] - 1 <= 5 && !o[(r2+L[i]-1)*6+c]; r2++){ a[i] = r2*6+c; cb(enc(a)); }
+      }
+      a[i] = p;
+    }
+  }
+  const start = enc(P.map(p => p.pos));
+  const idx = new Map([[start, 0]]), list = [start];
+  for (let q = 0; q < list.length; q++){
+    nbrs(list[q], k => { if (!idx.has(k)){ idx.set(k, list.length); list.push(k); } });
+    if (list.length > 250000) return null;
+  }
+  const dist = new Int16Array(list.length).fill(-1), Q = [];
+  for (let i = 0; i < list.length; i++) if (list[i].charCodeAt(0) === GOAL){ dist[i] = 0; Q.push(i); }
+  if (!Q.length) return null;
+  for (let q = 0; q < Q.length; q++){ const d = dist[Q[q]]; nbrs(list[Q[q]], k => { const j = idx.get(k); if (dist[j] < 0){ dist[j] = d + 1; Q.push(j); } }); }
+  let best = 0; for (let i = 1; i < list.length; i++) if (dist[i] > dist[best]) best = i;
+  const key = list[best], g = new Array(36).fill('.');
+  W.forEach(p => g[p] = 'x');
+  for (let i = 0; i < np; i++){ const p = key.charCodeAt(i), st = H[i] ? 1 : 6, ch = i ? String.fromCharCode(65 + i) : 'A'; for (let k = 0; k < L[i]; k++) g[p + k*st] = ch; }
+  return {grid: g.join(''), moves: dist[best], states: list.length, pieces: np};
+}
+// ---- hill climbing: mutate a piece set, keep it if its hardest state is at least as hard
+function grid2P(g){
+  const P = [], W = [], seen = {};
+  for (let i = 0; i < 36; i++){ const ch = g[i]; if (ch === 'x'){ W.push(i); continue; } if (ch === '.' || seen[ch]) continue; seen[ch] = 1;
+    const h = (i%6 < 5 && g[i+1] === ch) ? 1 : 0, st = h ? 1 : 6; let len = 1; while (g[i + len*st] === ch && (h ? (i%6)+len < 6 : true)) len++;
+    const pc = {len, h, pos: i}; if (ch === 'A') P.unshift(pc); else P.push(pc); }
+  return {P, W};
+}
+function fits(P, W, pc, skip){
+  const o = new Uint8Array(36); W.forEach(p => o[p] = 1);
+  P.forEach((p, i) => { if (i === skip) return; const st = p.h ? 1 : 6; for (let k = 0; k < p.len; k++) o[p.pos + k*st] = 1; });
+  const st = pc.h ? 1 : 6; for (let k = 0; k < pc.len; k++) if (o[pc.pos + k*st]) return false; return true;
+}
+function randPiece(){ const len = Math.random() < .72 ? 2 : 3, h = Math.random() < .5 ? 1 : 0; let r, c;
+  if (h){ do { r = rnd(6); } while (r === 2); c = rnd(7 - len); } else { r = rnd(7 - len); c = rnd(6); } return {len, h, pos: r*6 + c}; }
+function climb(ms, walls){
+  const t0 = Date.now(), out = [];
+  let cur = null;
+  while (!cur && Date.now() - t0 < ms){ const r = gen(9, 13, walls); if (r && r.moves >= 8) cur = r; }
+  if (!cur) return out;
+  let stall = 0;
+  while (Date.now() - t0 < ms && stall < 400){
+    const {P, W} = grid2P(cur.grid), op = rnd(3);
+    if (op === 0 && P.length > 6) P.splice(1 + rnd(P.length - 1), 1);
+    else if (op === 1){ for (let t = 0; t < 40; t++){ const pc = randPiece(); if (fits(P, W, pc, -1)){ P.push(pc); break; } } }
+    else { const i = 1 + rnd(P.length - 1); for (let t = 0; t < 40; t++){ const pc = randPiece(); if (fits(P, W, pc, i)){ P[i] = pc; break; } } }
+    const r = evalP(P, W);
+    if (r && r.moves >= cur.moves){ if (r.moves > cur.moves){ stall = 0; if (r.moves >= 14) out.push(r); } else stall++; cur = r; } else stall++;
+  }
+  out.push(cur);
+  return out;
+}
+onmessage = e => {
+  if (e.data.climb){ postMessage(climb(e.data.ms, e.data.walls)); return; }
+  const {nMin, nMax, walls, ms} = e.data, t0 = Date.now(), out = [];
+  while (Date.now() - t0 < ms){ const r = gen(nMin, nMax, walls); if (r && r.moves >= 3) out.push(r); }
+  postMessage(out);
+};
+</script>
+<script>
+window.R = {}; window.runs = 0;
+const src = URL.createObjectURL(new Blob([document.getElementById('wk').textContent], {type: 'text/javascript'}));
+function canon(g){ // relabel pieces in reading order so duplicates match
+  const m = {A: 'A'}; let n = 1; return g.split('').map(ch => { if (ch === '.' || ch === 'x' || ch === 'A') return ch; if (!m[ch]) m[ch] = String.fromCharCode(65 + n++); return m[ch]; }).join('');
+}
+function startW(cfg){
+  const w = new Worker(src);
+  w.onmessage = e => { runs++; for (const r of e.data){ r.grid = canon(r.grid); if (!R[r.grid]) R[r.grid] = r; } w.postMessage(cfg); show(); };
+  w.postMessage(cfg);
+  return w;
+}
+function show(){
+  const c = {}; for (const k in R){ const m = R[k].moves; c[m] = (c[m] || 0) + 1; }
+  document.getElementById('o').textContent = 'runs ' + runs + '\n' + Object.keys(c).sort((a, b) => a - b).map(m => m + ': ' + c[m]).join('\n');
+}
+window.W = [
+  startW({nMin: 8, nMax: 13, walls: 0, ms: 4000}),
+  startW({nMin: 10, nMax: 14, walls: 0, ms: 4000}),
+  startW({nMin: 9, nMax: 13, walls: 1, ms: 4000}),
+  startW({climb: 1, walls: 0, ms: 8000}),
+  startW({climb: 1, walls: 0, ms: 8000}),
+  startW({climb: 1, walls: 1, ms: 8000}),
+];
+</script></body></html>

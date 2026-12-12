@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><body style="background:#333">
+<div id="out"></div>
+<script>
+fetch('../js/marauders.js').then(r => r.text()).then(src => {
+  const art = src.split('/*@@ART*/')[1].split('/*@@ARTEND*/')[0];
+  (0, eval)(art + ';window.SPR=SPR;');
+  const S = 4;
+  function spr(rows, x, y, col, sc){
+    sc = sc || S; let s = '';
+    rows.forEach((r, j) => { let i = 0; while (i < r.length){ if (r[i] !== '#'){ i++; continue; } let e = i; while (e < r.length && r[e] === '#') e++; s += `<rect x="${x + i * sc}" y="${y + j * sc}" width="${(e - i) * sc}" height="${sc}"/>`; i = e; } });
+    return `<g fill="${col}">${s}</g>`;
+  }
+  // shield shape, same as the game
+  const sh = [];
+  for (let y = 0; y < 16; y++){ let r = ''; for (let i = 0; i < 22; i++){ const c = i + y >= 4 && (21 - i) + y >= 4, a = y >= 10 && ((i - 10.5) ** 2) / 25 + ((y - 16) ** 2) / 36 < 1; r += c && !a ? '#' : '.'; } sh.push(r); }
+  let body = '';
+  // stars
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 70; k++) body += `<rect x="${(rnd() * 120 | 0) * 4}" y="${(rnd() * 190 | 0) * 4}" width="4" height="4" fill="#8aa0ff" opacity="${(.15 + rnd() * .35).toFixed(2)}"/>`;
+  body += spr(SPR.ufo, 300, 52, '#ff3344');
+  const cols = [10, 74, 138, 202, 266, 330, 394];
+  cols.forEach((x, k) => {
+    if (k !== 4) body += spr(SPR.a[k % 2], x + 8, 130, '#ffffff');
+    body += spr(SPR.b[k % 2], x + 2, 190, '#ffffff');
+    if (k !== 2) body += spr(SPR.c[(k + 1) % 2], x, 250, '#ffffff');
+  });
+  body += spr(SPR.boom, 266 + 6, 132, '#ffffff');
+  body += spr(SPR.zig[0], 150, 300, '#ffffff');
+  body += `<rect x="226" y="300" width="4" height="22" fill="#ffffff"/>`;
+  body += spr(sh, 40, 352, '#2bff60') + spr(sh, 336, 352, '#2bff60');
+  body += spr(SPR.player, 202, 420, '#2bff60');
+  body += `<rect x="0" y="470" width="480" height="4" fill="#2bff60"/>`;
+  let scan = '';
+  for (let y = 2; y < 768; y += 4) scan += `<rect x="0" y="${y}" width="480" height="2"/>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 768" width="480" height="768">
+<defs><filter id="bloom" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<radialGradient id="vig" cx=".5" cy=".4" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient></defs>
+<rect width="480" height="768" fill="#030406"/>
+<g filter="url(#bloom)" shape-rendering="crispEdges">${body}</g>
+<g fill="#000" opacity=".28" shape-rendering="crispEdges">${scan}</g>
+<rect width="480" height="768" fill="url(#vig)"/>
+</svg>`;
+  document.getElementById('out').innerHTML = svg;
+  fetch('/__save?name=marauders-card.svg', {method: 'POST', body: new Blob([svg], {type: 'image/svg+xml'})}).then(() => document.title = 'saved');
+});
+</script>

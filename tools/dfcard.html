@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><body style="background:#333;margin:0">
+<div style="display:none"><main><div id="dflayout"><aside id="dfside"></aside></div></main><button id="dfsound"></button>
+<div id="dfmodes"></div><div id="dflevels"></div><span id="dfc1"></span><span id="dfc2"></span><b id="dfn1"></b><b id="dfn2"></b><i id="dfs1"></i><i id="dfs2"></i><i id="dfd"></i>
+<canvas id="dfgame"></canvas><p id="dfstatus"></p><button id="dfundo"></button><button id="dfnew"></button></div>
+<canvas id="c" width="480" height="768"></canvas>
+<script src="../js/dropfour.js"></script>
+<script>
+setTimeout(() => {
+  const A = window.DF_ART, c = document.getElementById('c').getContext('2d');
+  const bg = c.createRadialGradient(240, 260, 40, 240, 300, 520); bg.addColorStop(0, '#1d4a63'); bg.addColorStop(1, '#0a1c27');
+  c.fillStyle = bg; c.fillRect(0, 0, 480, 768);
+  const S = .98, OY = 4, OX = -30;
+  c.save(); c.translate(OX, OY); c.scale(S, S);
+  const cols = ['MCM', 'CMC', 'MCMC', 'CMMCC', 'MCMMCC', 'CM', 'M'];
+  A.drawBackdrop(c);
+  cols.forEach((s, x) => [...s].forEach((ch, r) => A.drawDisc(c, A.cx(x), A.cy(r), ch === 'C' ? 1 : 2)));
+  c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 30; c.shadowOffsetY = 12;
+  c.drawImage(A.makeBoard(S * 2), 0, A.TOP, A.W, A.BH); c.restore();
+  // the winning diagonal
+  const win = [[1, 2], [2, 3], [3, 4], [4, 5]];
+  c.lineCap = 'round'; c.shadowColor = '#ff7b86'; c.shadowBlur = 22;
+  c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 9;
+  c.beginPath(); c.moveTo(A.cx(1), A.cy(2)); c.lineTo(A.cx(4), A.cy(5)); c.stroke();
+  c.lineWidth = 4; for (const [x, y] of win){ c.beginPath(); c.arc(A.cx(x), A.cy(y), 35, 0, 7); c.stroke(); }
+  c.shadowBlur = 0;
+  // sparkles
+  let seed = 5; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < 26; i++){
+    const [wx, wy] = win[i % 4], x = A.cx(wx) + (rnd() - .5) * 120, y = A.cy(wy) + (rnd() - .5) * 120, r = 2 + rnd() * 4;
+    c.fillStyle = i % 3 ? '#ffffff' : '#ff9aa2'; c.globalAlpha = .55 + rnd() * .45;
+    c.beginPath(); c.moveTo(x, y - r * 2); c.lineTo(x + r * .6, y - r * .6); c.lineTo(x + r * 2, y); c.lineTo(x + r * .6, y + r * .6); c.lineTo(x, y + r * 2); c.lineTo(x - r * .6, y + r * .6); c.lineTo(x - r * 2, y); c.lineTo(x - r * .6, y - r * .6); c.fill();
+  }
+  c.globalAlpha = 1;
+  // a mint disc about to drop
+  A.drawDisc(c, A.cx(5), A.TOP / 2 - 6, 2);
+  c.restore();
+  document.getElementById('c').toBlob(bl => fetch('/__save?name=dropfour-card.png', { method: 'POST', body: bl }).then(() => document.title = 'saved'));
+}, 300);
+</script>

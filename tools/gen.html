@@ -1,0 +1,257 @@
+<!doctype html><meta charset="utf-8"><body style="background:#111;color:#ddd;font:13px monospace"><pre id="out"></pre>
+<script>
+// Bloxorium level generator: uses the game's own rules (read from js/bloxorium.js) to carve, solve, improve and prune levels.
+let R;
+(async () => {
+  const src = await (await fetch('/js/bloxorium.js?' + Date.now())).text();
+  const body = src.slice(src.indexOf('/* @@RULES-START'), src.indexOf('/* @@RULES-END */'));
+  R = new Function(body + '; return {compile, initial, move, pieces, solve, stKey, rollB, cellsOfB, K};')();
+  document.getElementById('out').textContent = 'rules loaded';
+  window.READY = true;
+})();
+
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const clone = g => JSON.parse(JSON.stringify(g));
+const toDef = g => ({name: '', hint: '', rows: g.rows.map(r => r.join('').replace(/\s+$/, '')), links: g.links, open: g.open || '', tele: g.tele || {}, twin: g.twin || {}, portals: g.portals || []});
+
+/* ---------- carving: a random walk of the block lays down the tiles it touches ---------- */
+function carve(spec, rnd){
+  const {W, H} = spec, g = {rows: Array.from({length: H}, () => Array(W).fill(' ')), links: {}, open: '', tele: {}, twin: {}, portals: []};
+  const ri = n => Math.floor(rnd() * n), inb = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
+  const set = (x, y, ch) => { if (g.rows[y][x] === ' ' || ch !== '.') g.rows[y][x] = ch; };
+  const log = [];                                  // every footprint, in order, with whether the block stood
+  let b = {o: 0, x: 1 + ri(W - 2), y: 1 + ri(H - 2)};
+  const S = [b.x, b.y]; set(b.x, b.y, '.');
+  const stepB = (avoidBack) => {
+    const opts = 'UDLR'.split('').map(d => [d, R.rollB(b.o, b.x, b.y, d)]).filter(([d, r]) => R.cellsOfB(r[0], r[1], r[2]).every(c => inb(c[0], c[1])) && !(avoidBack && d === avoidBack));
+    const [d, r] = opts[ri(opts.length)]; b = {o: r[0], x: r[1], y: r[2]};
+    R.cellsOfB(b.o, b.x, b.y).forEach(c => set(c[0], c[1], '.')); log.push({cells: R.cellsOfB(b.o, b.x, b.y), stand: b.o === 0}); return d;
+  };
+  const walk = n => { let back = null; for (let i = 0; i < n; i++){ const d = stepB(back); back = {U: 'D', D: 'U', L: 'R', R: 'L'}[d]; if (rnd() < .5) back = null; } };
+  const untilStand = () => { let k = 0; while (b.o !== 0 && k++ < 20) stepB(null); return b.o === 0; };
+  const n = spec.walk || 16, mech = spec.mech || [];
+  let ended = false;
+  if (mech.includes('portal')){
+    walk(Math.floor(n / 2)); while (b.o === 0) stepB(null);
+    const pa = R.cellsOfB(b.o, b.x, b.y); pa.forEach(c => set(c[0], c[1], 'P'));
+    // the exit portal: somewhere else on the map, away from what we have so far
+    let best = null;
+    for (let t = 0; t < 200; t++){
+      const o = 1 + ri(2), x = ri(W - (o === 1 ? 1 : 0)), y = ri(H - (o === 2 ? 1 : 0)), cs = R.cellsOfB(o, x, y);
+      if (!cs.every(c => inb(c[0], c[1]))) continue;
+      let dmin = 1e9; g.rows.forEach((r, yy) => r.forEach((ch, xx) => { if (ch !== ' ') cs.forEach(c => dmin = Math.min(dmin, Math.abs(c[0] - xx) + Math.abs(c[1] - yy))); }));
+      if (!best || dmin > best.d) best = {o, x, y, d: dmin};
+    }
+    b = {o: best.o, x: best.x, y: best.y}; const pb = R.cellsOfB(b.o, b.x, b.y); pb.forEach(c => set(c[0], c[1], 'P'));
+    g.portals = [pa, pb];
+    walk(Math.ceil(n / 2));
+  } else if (mech.includes('split') || mech.includes('twin')){
+    walk(Math.floor(n / 3)); untilStand();
+    const T = [b.x, b.y], twin = mech.includes('twin');
+    set(T[0], T[1], twin ? 'W' : 'T');
+    const cpos = () => { for (let t = 0; t < 100; t++){ const x = ri(W), y = ri(H); if (Math.abs(x - T[0]) + Math.abs(y - T[1]) >= 2) return [x, y]; } return [0, 0]; };
+    if (twin){
+      let c0, c1;
+      for (let t = 0; t < 200; t++){ const gap = rnd() < .5 ? [2 + ri(2), 0] : [0, 2 + ri(2)]; c0 = cpos(); c1 = [c0[0] + gap[0], c0[1] + gap[1]]; if (inb(c1[0], c1[1]) && g.rows[c0[1]][c0[0]] === ' ' && g.rows[c1[1]][c1[0]] === ' ') break; }
+      g.twin = {W: [c0, c1]}; let p = [c0, c1]; p.forEach(c => set(c[0], c[1], '.'));
+      for (let i = 0; i < Math.ceil(n * .8); i++){
+        const opts = 'UDLR'.split('').map(d => R.K && d).filter(d => p.every(c => inb(c[0] + ({R: 1, L: -1}[d] || 0), c[1] + ({D: 1, U: -1}[d] || 0))));
+        const d = opts[ri(opts.length)], dx = {R: 1, L: -1}[d] || 0, dy = {D: 1, U: -1}[d] || 0; p = p.map(c => [c[0] + dx, c[1] + dy]); p.forEach(c => set(c[0], c[1], '.')); log.push({cells: p.map(c => c.slice()), stand: false});
+      }
+      p.forEach(c => set(c[0], c[1], 'G')); ended = true;
+    } else {
+      let c0 = cpos(), c1 = cpos(); while (c1[0] === c0[0] && c1[1] === c0[1]) c1 = cpos();
+      g.tele = {T: [c0, c1]}; let p = [c0, c1]; p.forEach(c => set(c[0], c[1], '.'));
+      const adj = () => Math.abs(p[0][0] - p[1][0]) + Math.abs(p[0][1] - p[1][1]) === 1;
+      for (let i = 0; i < n && !adj(); i++){
+        const a = ri(2), dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => inb(p[a][0] + dx, p[a][1] + dy) && !(p[a][0] + dx === p[1 - a][0] && p[a][1] + dy === p[1 - a][1]));
+        const greedy = rnd() < .45, cur = Math.abs(p[0][0] - p[1][0]) + Math.abs(p[0][1] - p[1][1]);
+        let pick = dirs[ri(dirs.length)];
+        if (greedy){ const better = dirs.filter(([dx, dy]) => Math.abs(p[a][0] + dx - p[1 - a][0]) + Math.abs(p[a][1] + dy - p[1 - a][1]) < cur); if (better.length) pick = better[ri(better.length)]; }
+        p[a] = [p[a][0] + pick[0], p[a][1] + pick[1]]; set(p[a][0], p[a][1], '.'); log.push({cells: [p[a].slice()], stand: false});
+      }
+      let guard = 0;
+      while (!adj() && guard++ < 60){
+        const a = ri(2), cur = Math.abs(p[0][0] - p[1][0]) + Math.abs(p[0][1] - p[1][1]);
+        const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => Math.abs(p[a][0] + dx - p[1 - a][0]) + Math.abs(p[a][1] + dy - p[1 - a][1]) < cur && !(p[a][0] + dx === p[1 - a][0] && p[a][1] + dy === p[1 - a][1]));
+        if (!dirs.length) continue; const pick = dirs[ri(dirs.length)]; p[a] = [p[a][0] + pick[0], p[a][1] + pick[1]]; set(p[a][0], p[a][1], '.'); log.push({cells: [p[a].slice()], stand: false});
+      }
+      const [q0, q1] = p; b = q0[1] === q1[1] ? {o: 1, x: Math.min(q0[0], q1[0]), y: q0[1]} : {o: 2, x: q0[0], y: Math.min(q0[1], q1[1])};
+      walk(Math.ceil(n / 3));
+    }
+  } else walk(n);
+  if (!ended){ untilStand(); set(b.x, b.y, 'G'); }
+  g.rows[S[1]][S[0]] = 'S';
+  const free = () => { const c = []; g.rows.forEach((r, y) => r.forEach((ch, x) => { if (ch === '.') c.push([x, y]); })); return c; };
+  // fragile tiles where the block only ever lay down
+  if (mech.includes('F')){
+    const stood = new Set(); log.forEach(l => { if (l.stand) l.cells.forEach(c => stood.add(c + '')); });
+    free().filter(c => !stood.has(c + '')).forEach(c => { if (rnd() < .35) set(c[0], c[1], 'F'); });
+  }
+  // a bridge on the later part of the path, and the switch that opens it earlier on
+  const later = log.slice(Math.floor(log.length * .45)), earlier = log.slice(0, Math.floor(log.length * .45));
+  if (mech.includes('sw') || mech.includes('heavy')){
+    const heavy = mech.includes('heavy') && !mech.includes('sw');
+    const cand = later.flatMap(l => l.cells).filter(c => g.rows[c[1]][c[0]] === '.');
+    const groups = mech.includes('sw2') ? 'ab' : 'a';
+    [...groups].forEach((grp, gi) => {
+      if (!cand.length) return;
+      const c = cand[ri(cand.length)]; set(c[0], c[1], grp);
+      if (rnd() < .6){ const c2 = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [c[0] + dx, c[1] + dy]).find(q => inb(q[0], q[1]) && g.rows[q[1]][q[0]] === '.'); if (c2) set(c2[0], c2[1], grp); }
+      const ec = (heavy ? earlier.filter(l => l.stand) : earlier).flatMap(l => l.cells).filter(q => g.rows[q[1]][q[0]] === '.');
+      const sc = ec.length ? ec[ri(ec.length)] : free()[ri(free().length)];
+      const swc = heavy ? 'X' : '1234'[gi];
+      set(sc[0], sc[1], swc); g.links[swc] = grp;
+    });
+    if (mech.includes('heavy') && mech.includes('sw')){
+      const ec = earlier.filter(l => l.stand).flatMap(l => l.cells).filter(q => g.rows[q[1]][q[0]] === '.');
+      const cand2 = later.flatMap(l => l.cells).filter(c => g.rows[c[1]][c[0]] === '.');
+      if (ec.length && cand2.length){ const c = cand2[ri(cand2.length)]; set(c[0], c[1], 'c'); const s = ec[ri(ec.length)]; set(s[0], s[1], 'X'); g.links.X = 'c'; }
+    }
+  }
+  // movable stone cubes: either sitting in the way, or waiting to be rolled into a socket hole
+  for (let i = 0; i < (spec.sockets || 0); i++){
+    const cand = later.flatMap(l => l.cells).filter(c => g.rows[c[1]][c[0]] === '.'); if (!cand.length) break;
+    const c = cand[ri(cand.length)]; set(c[0], c[1], 'O');
+    const [dx, dy] = [[1, 0], [-1, 0], [0, 1], [0, -1]][ri(4)], len = 2 + ri(3);
+    let ok = true; for (let k = 1; k <= len; k++) if (!inb(c[0] + dx * k, c[1] + dy * k)) ok = false;
+    if (!ok) continue;
+    for (let k = 1; k < len; k++) if (g.rows[c[1] + dy * k][c[0] + dx * k] === ' ') set(c[0] + dx * k, c[1] + dy * k, '.');
+    const hx = c[0] + dx * len, hy = c[1] + dy * len; if (g.rows[hy][hx] === ' ' || g.rows[hy][hx] === '.') g.rows[hy][hx] = 'h';
+  }
+  for (let i = 0; i < (spec.helpers || 0); i++){
+    const cand = log.slice(Math.floor(log.length * .2)).flatMap(l => l.cells).filter(c => g.rows[c[1]][c[0]] === '.'); if (!cand.length) break;
+    const c = cand[ri(cand.length)]; g.rows[c[1]][c[0]] = 'h';
+    const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [c[0] + dx, c[1] + dy]).filter(q => inb(q[0], q[1]) && g.rows[q[1]][q[0]] === ' ');
+    if (nb.length){ const q = nb[ri(nb.length)]; set(q[0], q[1], '.'); }
+  }
+  for (let i = 0; i < (spec.pillars || 0); i++){
+    const c = free(); if (!c.length) break; const q = c[ri(c.length)]; g.rows[q[1]][q[0]] = '#';
+  }
+  return g;
+}
+
+/* ---------- scoring ---------- */
+function count(g, f){ let n = 0; g.rows.forEach(r => r.forEach(ch => { if (f(ch)) n++; })); return n; }
+const tiles = g => count(g, ch => ch !== ' ');
+function replaced(g, from, to){ const h = clone(g); h.rows = h.rows.map(r => r.map(ch => from.includes(ch) ? to : ch)); return h; }
+function trySolve(g, cap){ try { const L = R.compile(toDef(g)); if (!L.start) return {len: -1, states: 0}; return R.solve(L, cap); } catch (e) { return {len: -1, states: 0, err: e.message}; } }
+/* each feature the level is built around must really matter */
+function necessity(g, spec, base){
+  const mech = spec.mech || [], cap = spec.cap || 4e5; let bad = 0;
+  const unsolv = h => trySolve(h, cap).len < 0;
+  const shorter = h => { const r = trySolve(h, cap); return r.len >= 0 && r.len < base.len; };
+  if (mech.includes('F') && count(g, ch => ch === 'F') && !shorter(replaced(g, 'F', '.'))) bad++;
+  if (mech.includes('sw') && count(g, ch => '1234'.includes(ch)) && !unsolv(replaced(g, '1234', '.'))) bad++;
+  if (mech.includes('heavy') && count(g, ch => 'XYZ'.includes(ch)) && !unsolv(replaced(g, 'XYZ', '.'))) bad++;
+  if ((mech.includes('sw') || mech.includes('heavy')) && !count(g, ch => 'abcd'.includes(ch))) bad++;
+  if (mech.includes('sw') && !count(g, ch => '1234'.includes(ch))) bad++;
+  if (mech.includes('heavy') && !count(g, ch => 'XYZ'.includes(ch))) bad++;
+  if (mech.includes('F') && !count(g, ch => ch === 'F')) bad++;
+  if (mech.includes('portal') && !unsolv(replaced(g, 'P', ' '))) bad++;
+  if (mech.includes('split') && !unsolv(replaced(g, 'T', '.'))) bad++;
+  if (mech.includes('twin') && !unsolv(replaced(g, 'W', '.'))) bad++;
+  if (spec.sockets && (!count(g, ch => ch === 'O') || !unsolv(replaced(g, 'O', ' ')))) bad++;
+  if ((spec.helpers || spec.sockets) && count(g, ch => ch === 'h') && !unsolv(replaced(g, 'h', '#'))) bad++;
+  if (spec.pillars){                                               // enough pillars that each, on its own, makes the puzzle harder
+    let need = 0;
+    g.rows.forEach((r, y) => r.forEach((ch, x) => { if (ch === '#'){ const h = clone(g); h.rows[y][x] = '.'; const q = trySolve(h, cap); if (q.len >= 0 && q.len < base.len) need++; } }));
+    if (need < (spec.minPillars || 1)) bad++;
+  }
+  if ((spec.helpers || spec.sockets) && count(g, ch => ch === 'h') < (spec.helpers || 0) + (spec.sockets || 0)) bad++;
+  if (spec.minLen && base.len < spec.minLen) bad++;
+  return bad;
+}
+function score(g, spec){
+  const r = trySolve(g, spec.cap || 4e5);
+  if (r.len < 0) return {s: -1e9, r};
+  const [lo, hi] = spec.target, n = tiles(g);
+  let s = Math.min(r.len, hi) * 10 - Math.max(0, r.len - hi) * 6 + Math.log(r.states) * (spec.stW || 6) - n * (spec.tileW || 1.5);
+  if (spec.maxTiles && n > spec.maxTiles) s -= (n - spec.maxTiles) * 20;
+  const bad = necessity(g, spec, r); s -= bad * 400;
+  return {s, r, bad};
+}
+
+/* ---------- improving: small random changes, kept when they make the puzzle better ---------- */
+function mutate(g, spec, rnd){
+  const h = clone(g), {W, H} = spec, ri = n => Math.floor(rnd() * n), mech = spec.mech || [];
+  const cells = f => { const c = []; h.rows.forEach((r, y) => r.forEach((ch, x) => { if (f(ch, x, y)) c.push([x, y]); })); return c; };
+  const nbFloor = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => h.rows[y + dy] && h.rows[y + dy][x + dx] && h.rows[y + dy][x + dx] !== ' ');
+  const pick = a => a.length ? a[ri(a.length)] : null;
+  const op = ri(10);
+  if (op <= 2){ const c = pick(cells((ch, x, y) => ch === ' ' && nbFloor(x, y))); if (c) h.rows[c[1]][c[0]] = mech.includes('F') && rnd() < .3 ? 'F' : '.'; }
+  else if (op <= 5){ const c = pick(cells(ch => ch === '.' || ch === 'F')); if (c) h.rows[c[1]][c[0]] = ' '; }
+  else if (op === 6 && mech.includes('F')){ const c = pick(cells(ch => ch === '.' || ch === 'F')); if (c) h.rows[c[1]][c[0]] = h.rows[c[1]][c[0]] === 'F' ? '.' : 'F'; }
+  else if (op === 7 && mech.includes('twin') && rnd() < .5){        // slide where the twin halves appear
+    const [dx, dy] = [[1, 0], [-1, 0], [0, 1], [0, -1]][ri(4)], np = h.twin.W.map(c => [c[0] + dx, c[1] + dy]);
+    if (rnd() < .5){ if (np.every(c => c[0] >= 0 && c[1] >= 0 && c[0] < W && c[1] < H)){ h.twin.W = np; np.forEach(c => { if (h.rows[c[1]][c[0]] === ' ') h.rows[c[1]][c[0]] = '.'; }); } }
+    else {                                                          // or slide the pair of pits
+      const gs = cells(ch => ch === 'G'), ng = gs.map(c => [c[0] + dx, c[1] + dy]);
+      if (ng.every(c => c[0] >= 0 && c[1] >= 0 && c[0] < W && c[1] < H && ' .'.includes(h.rows[c[1]][c[0]]) || gs.some(q => q[0] === c[0] && q[1] === c[1]))){
+        gs.forEach(c => h.rows[c[1]][c[0]] = '.'); ng.forEach(c => h.rows[c[1]][c[0]] = 'G');
+      }
+    }
+  }
+  else if (op === 7){                                               // move the start or a goal
+    const which = rnd() < .5 ? 'S' : 'G'; if (mech.includes('twin') && which === 'G') return h;
+    const a = pick(cells(ch => ch === which)), b = pick(cells(ch => ch === '.')); if (a && b){ h.rows[a[1]][a[0]] = '.'; h.rows[b[1]][b[0]] = which; }
+  }
+  else if (op === 8){                                               // move a switch, pillar or stone cube
+    const a = pick(cells(ch => '1234XYZ#h'.includes(ch))), b = pick(cells(ch => ch === '.')); if (a && b){ h.rows[b[1]][b[0]] = h.rows[a[1]][a[0]]; h.rows[a[1]][a[0]] = '.'; }
+  }
+  else {                                                            // grow or shrink a bridge, or add/remove a pillar
+    if ((mech.includes('sw') || mech.includes('heavy')) && rnd() < .6){
+      const a = pick(cells(ch => 'abc'.includes(ch)));
+      if (a){ const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [a[0] + dx, a[1] + dy]).filter(q => h.rows[q[1]] && h.rows[q[1]][q[0]] === '.'); const q = pick(nb); if (q && rnd() < .5) h.rows[q[1]][q[0]] = h.rows[a[1]][a[0]]; else if (cells(ch => ch === h.rows[a[1]][a[0]]).length > 1) h.rows[a[1]][a[0]] = '.'; }
+    } else if (spec.pillars){
+      const a = pick(cells(ch => ch === '#'));
+      if (a && rnd() < .4) h.rows[a[1]][a[0]] = '.'; else { const b = pick(cells(ch => ch === '.')); if (b) h.rows[b[1]][b[0]] = '#'; }
+    }
+  }
+  return h;
+}
+/* take away every tile the puzzle doesn't need */
+let rs = 1; const rnd2 = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
+function prune(g, spec, cur){
+  let changed = true;
+  while (changed){
+    changed = false;
+    const cs = []; g.rows.forEach((r, y) => r.forEach((ch, x) => { if ('.F#abcd1234XYZh'.includes(ch)) cs.push([x, y]); }));
+    for (const [x, y] of cs){
+      const h = clone(g), ch = h.rows[y][x]; h.rows[y][x] = '#h1234XYZF'.includes(ch) && !(ch === 'F' && rnd2() < .5) ? '.' : ' ';
+      const sc = score(h, spec);
+      if (sc.r.len >= cur.r.len && !sc.bad){ g = h; cur = sc; changed = true; }
+    }
+  }
+  return [g, cur];
+}
+function gen(spec){
+  const rnd = rng(spec.seed || 1), t0 = performance.now();
+  let best = null;
+  for (let tries = 0; tries < (spec.starts || 6); tries++){
+    let g = carve(spec, rnd), cur = score(g, spec), k = 0;
+    if (cur.r.len < 0){ continue; }
+    for (let i = 0; i < (spec.iters || 600); i++){
+      const h = mutate(g, spec, rnd), sc = score(h, spec);
+      if (sc.s >= cur.s){ g = h; cur = sc; }
+      if (performance.now() - t0 > (spec.ms || 60000)) break;
+    }
+    [g, cur] = prune(g, spec, cur);
+    if (!best || cur.s > best.cur.s) best = {g, cur};
+    if (performance.now() - t0 > (spec.ms || 60000)) break;
+  }
+  if (!best) return null;
+  return {def: toDef(trim(best.g)), len: best.cur.r.len, states: best.cur.r.states, bad: best.cur.bad, tiles: tiles(best.g), path: best.cur.r.path};
+}
+/* cut away empty rows and columns round the edge (and shift positions that are stored as numbers) */
+function trim(g){
+  const H = g.rows.length, W = g.rows[0].length; let x0 = W, x1 = -1, y0 = H, y1 = -1;
+  g.rows.forEach((r, y) => r.forEach((ch, x) => { if (ch !== ' '){ x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }));
+  [...Object.values(g.tele || {}), ...Object.values(g.twin || {}), ...(g.portals || [])].forEach(ps => ps.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }));
+  const h = clone(g); h.rows = g.rows.slice(y0, y1 + 1).map(r => r.slice(x0, x1 + 1));
+  const sh = ps => ps.forEach(p => { p[0] -= x0; p[1] -= y0; });
+  Object.values(h.tele || {}).forEach(sh); Object.values(h.twin || {}).forEach(sh); (h.portals || []).forEach(sh);
+  return h;
+}
+const show = def => def.rows.map(r => '|' + r.padEnd(Math.max(...def.rows.map(q => q.length))) + '|').join('\n');
+</script><script src="plan.js"></script></body>

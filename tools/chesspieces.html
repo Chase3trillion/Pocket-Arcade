@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#ddd">
+<div id="w" style="display:grid;grid-template-columns:repeat(6,120px);width:720px"></div>
+<script src="../js/chess-pieces.js"></script>
+<script>
+const w = document.getElementById('w');
+['KQBNRP', 'kqbnrp'].forEach((row, ri) => [...row].forEach((ch, i) => [0, 1].forEach(() => {})));
+for (const row of ['KQBNRP', 'kqbnrp', 'KQBNRP', 'kqbnrp']) for (const ch of row){
+  const d = document.createElement('div'); const k = w.children.length; const r = Math.floor(k / 6), c = k % 6;
+  d.style.cssText = `width:120px;height:120px;background:${(r + c) % 2 ? '#b58863' : '#f0d9b5'} ${CHESS_PIECES.url(ch)} center/100% no-repeat`;
+  w.appendChild(d);
+}
+</script>

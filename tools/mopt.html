@@ -1,0 +1,147 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body><div id="o">loading</div>
+<script src="levels33.js"></script>
+<script src="srules.js"></script>
+<script>
+/* fewest moves (every step counts), breadth-first over exact player position + crates + filled holes.
+   Runs in slices so the page stays responsive; results go to window.MOPT and localStorage. */
+function liveCells(L){
+  const N = L.W * L.H, live = new Set(), pushable = new Map(), opp = {up: 'down', down: 'up', left: 'right', right: 'left'};
+  for (let c = 0; c < N; c++){
+    if (L.t[c] === '#' || L.t[c] === '_') continue;
+    const outs = [];
+    for (const d of ['up', 'down', 'left', 'right']){
+      const back = nextCell(L, c, opp[d]);
+      if (back < 0 || L.t[back] === '#' || (ARROW[L.t[c]] && ARROW[L.t[c]] !== d)) continue;
+      let t = nextCell(L, c, d); if (t < 0 || L.t[t] === '#' || (ARROW[L.t[t]] && ARROW[L.t[t]] !== d)) continue;
+      if (L.t[t] !== '_') while (L.t[t] === '~'){ const t2 = nextCell(L, t, d); if (t2 < 0 || L.t[t2] === '#' || (ARROW[L.t[t2]] && ARROW[L.t[t2]] !== d)) break; t = t2; if (L.t[t] === '_') break; }
+      outs.push(t);
+    }
+    pushable.set(c, outs);
+  }
+  for (let c = 0; c < N; c++){
+    if (!pushable.has(c)) continue;
+    const seen = new Set([c]), q = [c]; let ok = false;
+    for (let h = 0; h < q.length && !ok; h++){ const u = q[h]; if (L.t[u] === '.' || L.t[u] === '_'){ ok = true; break; } for (const v of pushable.get(u) || []) if (!seen.has(v)){ seen.add(v); q.push(v); } }
+    if (ok) live.add(c);
+  }
+  return live;
+}
+window.MOPT = JSON.parse(localStorage.getItem('mopt') || '{}');
+window.job = null;
+window.startMopt = (n, cap = 2.5e7) => {
+  const L = compileS(LEVELS[n]), live = liveCells(L), s0 = initialS(L);
+  const key = st => st.p + '|' + st.b.join(',') + '|' + st.f;
+  job = {n, L, live, seen: new Set([key(s0)]), cur: [s0], depth: 0, cap, done: false, res: null, t0: performance.now()};
+  const D = ['up', 'down', 'left', 'right'];
+  const slice = () => {
+    const end = performance.now() + 150;
+    while (performance.now() < end){
+      if (!job.cur.length){ job.done = true; job.res = 'none'; break; }
+      if (!job.nextL) job.nextL = [], job.i = 0;
+      for (; job.i < job.cur.length && performance.now() < end; job.i++){
+        const st = job.cur[job.i];
+        for (const d of D){
+          const r = stepS(L, st, d); if (!r) continue;
+          if (r.push && !r.fell && !live.has(r.to) && L.t[r.to] !== '.') continue;
+          const k = key(r.st); if (job.seen.has(k)) continue;
+          if (wonS(L, r.st)){ job.done = true; job.res = job.depth + 1; break; }
+          job.seen.add(k); job.nextL.push(r.st);
+        }
+        if (job.done) break;
+      }
+      if (job.done) break;
+      if (job.i >= job.cur.length){ job.cur = job.nextL; job.nextL = null; job.depth++; }
+      if (job.seen.size > job.cap){ job.done = true; job.res = 'capped@' + job.depth; break; }
+    }
+    if (job.done){ if (typeof job.res === 'number'){ MOPT[n + 1] = job.res; localStorage.setItem('mopt', JSON.stringify(MOPT)); } job.seen = null; job.cur = null; job.nextL = null; }
+    else setTimeout(slice, 0);
+  };
+  slice();
+};
+window.status = () => job ? {n: job.n + 1, depth: job.depth, states: job.seen ? job.seen.size : 0, done: job.done, res: job.res, secs: Math.round((performance.now() - job.t0) / 1000)} : null;
+window.queue = list => { const go = () => { if (job && !job.done) return setTimeout(go, 500); const n = list.shift(); if (n === undefined) return; startMopt(n - 1); setTimeout(go, 500); }; go(); };
+/* A* for plain levels (walls, floor, targets, crates only): heuristic = each crate's fewest pushes to its nearest target, which never overestimates */
+window.astar = (n, cap = 1.5e7) => {
+  const L = compileS(LEVELS[n]), live = liveCells(L), s0 = initialS(L), N = L.W * L.H, D = ['up', 'down', 'left', 'right'];
+  const id = new Int32Array(N).fill(-1); let K = 0;                    // number the floor squares the player can reach
+  { const q = [L.start]; id[L.start] = K++; for (let h = 0; h < q.length; h++) for (const d of D){ const m = nextCell(L, q[h], d); if (m >= 0 && id[m] < 0 && L.t[m] !== '#'){ id[m] = K++; q.push(m); } } }
+  if (K >= 128) return 'too big ' + K;
+  const dist = new Int32Array(N).fill(1e6), q = [];                    // pushes for a lone crate to the nearest target (found by pulling back from targets)
+  L.goals.forEach(g => { dist[g] = 0; q.push(g); });
+  for (let h = 0; h < q.length; h++){ const c = q[h]; for (const d of D){ const b = nextCell(L, c, d), pl = b >= 0 ? nextCell(L, b, d) : -1; if (b < 0 || pl < 0 || L.t[b] === '#' || L.t[pl] === '#' || dist[b] <= dist[c] + 1) continue; dist[b] = dist[c] + 1; q.push(b); } }
+  // plus: the player has to walk next to a crate that isn't home yet before the next push
+  const pd = []; for (let c = 0; c < N; c++){ if (id[c] < 0) continue; const dd = new Int32Array(N).fill(1e6); dd[c] = 0; const qq = [c]; for (let h = 0; h < qq.length; h++) for (const d of D){ const m = nextCell(L, qq[h], d); if (m >= 0 && L.t[m] !== '#' && dd[m] > dd[qq[h]] + 1){ dd[m] = dd[qq[h]] + 1; qq.push(m); } } pd[c] = dd; }
+  const goalSet = new Set(L.goals);
+  const H = (b, p) => { let s = 0, near = 1e6; for (const x of b){ s += dist[x]; if (!goalSet.has(x) && p !== undefined) near = Math.min(near, pd[p][x] - 1); } return s + (near < 1e6 ? near : 0); };
+  const enc = st => { let k = 0; for (const x of st.b) k = k * 128 + id[x]; return k * 128 + id[st.p]; };
+  const g = new Map([[enc(s0), 0]]), buckets = []; const push = (f, st) => (buckets[f] || (buckets[f] = [])).push(st);
+  push(H(s0.b, s0.p), s0);
+  for (let f = 0; f < buckets.length; f++){
+    const bk = buckets[f]; if (!bk) continue;
+    for (let i = 0; i < bk.length; i++){
+      const st = bk[i], gs = g.get(enc(st));
+      if (gs + H(st.b, st.p) !== f) continue;                                  // stale entry
+      if (wonS(L, st)) return gs;
+      for (const d of D){
+        const r = stepS(L, st, d); if (!r) continue;
+        if (r.push && !live.has(r.to) && L.t[r.to] !== '.') continue;
+        const k2 = enc(r.st), g2 = gs + 1, old = g.get(k2);
+        if (old !== undefined && old <= g2) continue;
+        g.set(k2, g2); push(g2 + H(r.st.b, r.st.p), r.st);
+        if (g.size > cap) return 'capped ' + g.size + ' at f=' + f;
+      }
+    }
+    buckets[f] = null;
+  }
+  return 'none';
+};
+window.st2 = () => job ? {n: job.n + 1, depth: job.depth, states: job.seen ? job.seen.size : 0, done: job.done, res: job.res} : null;
+/* stronger A*: crates matched one-to-one with targets (cheapest matching), states kept as numbers, visited split over several Maps */
+window.astar2 = (n, cap = 4e7) => {
+  const L = compileS(LEVELS[n]), live = liveCells(L), s0 = initialS(L), N = L.W * L.H, D = ['up', 'down', 'left', 'right'];
+  const id = new Int32Array(N).fill(-1), inv = []; let K = 0;
+  { const q = [L.start]; id[L.start] = K++; inv.push(L.start); for (let h = 0; h < q.length; h++) for (const d of D){ const m = nextCell(L, q[h], d); if (m >= 0 && id[m] < 0 && L.t[m] !== '#'){ id[m] = K++; inv.push(m); q.push(m); } } }
+  if (K >= 128) return 'too big';
+  const G = L.goals, nb = s0.b.length;
+  const dg = G.map(g0 => { const dist = new Int32Array(N).fill(1e5), q = [g0]; dist[g0] = 0;
+    for (let h = 0; h < q.length; h++){ const c = q[h]; for (const d of D){ const b = nextCell(L, c, d), pl = b >= 0 ? nextCell(L, b, d) : -1; if (b < 0 || pl < 0 || L.t[b] === '#' || L.t[pl] === '#' || dist[b] <= dist[c] + 1) continue; dist[b] = dist[c] + 1; q.push(b); } }
+    return dist; });
+  const pd = []; for (let c = 0; c < N; c++){ if (id[c] < 0) continue; const dd = new Int32Array(N).fill(1e6); dd[c] = 0; const qq = [c]; for (let h = 0; h < qq.length; h++) for (const d of D){ const m = nextCell(L, qq[h], d); if (m >= 0 && L.t[m] !== '#' && dd[m] > dd[qq[h]] + 1){ dd[m] = dd[qq[h]] + 1; qq.push(m); } } pd[c] = dd; }
+  const goalSet = new Set(G), memo = new Map(), dp = new Int32Array(1 << G.length);
+  const match = b => {                                                   // cheapest way to give every crate its own target
+    let key = 0; for (const x of b) key = key * 128 + id[x];
+    const m = memo.get(key); if (m !== undefined) return m;
+    dp.fill(1e6); dp[0] = 0;
+    for (let mask = 0; mask < dp.length; mask++){ if (dp[mask] >= 1e6) continue; let i = 0; for (let t = mask; t; t &= t - 1) i++; if (i >= nb) continue;
+      for (let j = 0; j < G.length; j++) if (!(mask >> j & 1)){ const v = dp[mask] + dg[j][b[i]]; if (v < dp[mask | 1 << j]) dp[mask | 1 << j] = v; } }
+    let best = 1e6; for (let mask = 0; mask < dp.length; mask++){ let c = 0; for (let t = mask; t; t &= t - 1) c++; if (c === nb && dp[mask] < best) best = dp[mask]; }
+    if (memo.size < 3e6) memo.set(key, best); return best;
+  };
+  const H = (b, p) => { let near = 1e6; if (match(b) === 0) return 0; for (const x of b) near = Math.min(near, pd[p][x] - 1); return match(b) + near; };
+  const enc = st => { let k = 0; for (const x of st.b) k = k * 128 + id[x]; return k * 128 + id[st.p]; };
+  const dec = k => { const p = inv[k % 128]; k = Math.floor(k / 128); const b = []; for (let i = 0; i < nb; i++){ b.unshift(inv[k % 128]); k = Math.floor(k / 128); } return {p, b, f: 0}; };
+  const SH = 8, maps = Array.from({length: SH}, () => new Map()); let size = 0;
+  const getG = k => maps[k % SH].get(k), setG = (k, v) => { const m = maps[k % SH]; if (!m.has(k)) size++; m.set(k, v); };
+  const buckets = []; const push = (f, k) => (buckets[f] || (buckets[f] = [])).push(k);
+  const k0 = enc(s0); setG(k0, 0); push(H(s0.b, s0.p), k0);
+  for (let f = 0; f < buckets.length; f++){
+    const bk = buckets[f]; if (!bk) continue;
+    for (let i = 0; i < bk.length; i++){
+      const k = bk[i], gs = getG(k), st = dec(k);
+      if (gs + H(st.b, st.p) !== f) continue;
+      if (wonS(L, st)) return gs;
+      for (const d of D){
+        const r = stepS(L, st, d); if (!r) continue;
+        if (r.push && !live.has(r.to) && L.t[r.to] !== '.') continue;
+        const k2 = enc(r.st), g2 = gs + 1, old = getG(k2);
+        if (old !== undefined && old <= g2) continue;
+        setG(k2, g2); push(g2 + H(r.st.b, r.st.p), k2);
+        if (size > cap) return 'capped ' + size + ' at f=' + f;
+      }
+    }
+    buckets[f] = null;
+  }
+  return 'none';
+};
+document.getElementById('o').textContent = 'ready ' + LEVELS.length;
+</script></body></html>

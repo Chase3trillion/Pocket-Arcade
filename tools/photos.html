@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{background:#0f2a3a;color:#fff;font:14px sans-serif;margin:10px}
+h3{margin:14px 0 4px}.row{display:flex;gap:6px;flex-wrap:wrap}
+figure{margin:0;width:260px}figure img{width:260px;height:180px;object-fit:cover;display:block}figcaption{font-size:11px;color:#9fbccb;height:28px;overflow:hidden}
+</style></head><body><div id="o"></div><script>
+const PLACES = ['Taj Mahal', 'Machu Picchu', 'Santorini Oia', 'Mount Fuji', 'Grand Canyon', 'Moraine Lake', 'Neuschwanstein', 'Petra Treasury', 'Great Wall of China', 'Venice Grand Canal', 'Antelope Canyon', 'Pyramids Giza', 'Colosseum', 'Sydney Opera House', 'Golden Gate Bridge', 'Matterhorn', 'Ha Long Bay', 'Angkor Wat', 'Rio de Janeiro Christ', 'Hallstatt', 'Cappadocia balloons', 'Iguazu Falls', 'Eiffel Tower', 'Northern lights Iceland', 'Bora Bora', 'Lofoten', 'Yosemite Valley', 'Hong Kong skyline', 'Mont Saint-Michel', 'Plitvice'];
+window.CANDS = {};
+(async () => {
+  for (const p of PLACES){
+    const r = await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=10&gsrsearch=' + encodeURIComponent(p + ' incategory:"Featured_pictures_on_Wikimedia_Commons"') + '&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=520');
+    const j = await r.json(); if (!j.query) continue;
+    const list = Object.values(j.query.pages).sort((a, b) => a.index - b.index).map(pg => { const ii = pg.imageinfo[0], m = ii.extmetadata; return {title: pg.title, w: ii.width, h: ii.height, thumb: ii.thumburl, url: ii.url, lic: m.LicenseShortName && m.LicenseShortName.value, artist: m.Artist && m.Artist.value.replace(/<[^>]+>/g, '').trim(), page: ii.descriptionurl}; })
+      .filter(c => c.w / c.h > 1.2 && c.w / c.h < 1.9 && c.w >= 1600).slice(0, 5);
+    CANDS[p] = list;
+    const d = document.createElement('div'); d.innerHTML = `<h3>${p}</h3><div class="row">` + list.map((c, i) => `<figure><img src="${c.thumb}"><figcaption>${i}: ${c.title.slice(5, 60)} · ${c.lic}</figcaption></figure>`).join('') + '</div>';
+    document.getElementById('o').appendChild(d);
+  }
+  window.DONE = true;
+})();
+</script></body></html>

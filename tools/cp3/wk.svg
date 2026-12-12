@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 190" width="400" height="380">
+ <!-- v3 (owner asked Dec 2026): narrow curved base; two big round lobes puffing out of it, wider than the base;
+      a small middle lobe poking out between them half way up, with the cross on it. v1 = wk-v1.svg -->
+ <g stroke="#000" stroke-width="5" stroke-linejoin="round" fill="#fff"><path d="M96 15h8v11h11v8h-11v13h-8V34H85v-8h11z"/></g>
+ <ellipse cx="100" cy="67" rx="12" ry="21" fill="#fff" stroke="#000" stroke-width="5"/>
+ <ellipse cx="100" cy="69" rx="5.5" ry="13.5" fill="none" stroke="#000" stroke-width="3"/>
+ <g stroke="#000" stroke-width="10"><circle cx="66" cy="104" r="40"/><circle cx="134" cy="104" r="40"/></g>
+ <g fill="#fff"><circle cx="66" cy="104" r="40"/><circle cx="134" cy="104" r="40"/></g>
+ <g fill="none" stroke="#000" stroke-width="3.2"><circle cx="66" cy="104" r="33.5"/><circle cx="134" cy="104" r="33.5"/></g>
+ <g fill="#fff" stroke="#000" stroke-width="5" stroke-linejoin="round">
+  <path d="M50 126 Q100 138 150 126 L150 182 Q100 194 50 182 Z"/>
+  <path d="M50 145 Q100 157 150 145" fill="none"/>
+  <path d="M50 164 Q100 176 150 164" fill="none"/>
+ </g>
+</svg>

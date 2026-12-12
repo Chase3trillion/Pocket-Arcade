@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#222">
+<canvas id="c" width="960" height="1536" style="width:480px;height:768px"></canvas>
+<script src="../js/chess-pieces.js"></script>
+<script>
+(async () => {
+const c = document.getElementById('c'), g = c.getContext('2d'); g.scale(2, 2);
+const load = ch => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.src = CHESS_PIECES[ch]; });
+// walnut background
+let gr = g.createLinearGradient(0, 0, 480, 768); gr.addColorStop(0, '#4a2e19'); gr.addColorStop(1, '#1e1208'); g.fillStyle = gr; g.fillRect(0, 0, 480, 768);
+// a corner of the board, tilted, filling the top
+g.save(); g.translate(240, 228); g.rotate(-0.1);
+const S = 68, n = 6, ox = -S * n / 2, oy = -S * n / 2;
+g.fillStyle = '#2c1a0e'; g.fillRect(ox - 14, oy - 14, S * n + 28, S * n + 28);
+g.strokeStyle = '#c9a86a'; g.lineWidth = 3; g.strokeRect(ox - 4, oy - 4, S * n + 8, S * n + 8);
+for (let r = 0; r < n; r++) for (let f = 0; f < n; f++){ g.fillStyle = (r + f) % 2 ? '#b3835a' : '#eedcb3'; g.fillRect(ox + f * S, oy + r * S, S, S); }
+// last-move highlight and a green "correct" glow
+g.fillStyle = 'rgba(214,190,80,.75)'; g.fillRect(ox + 1 * S, oy + 3 * S, S, S); g.fillRect(ox + 3 * S, oy + 2 * S, S, S);
+g.save(); g.shadowColor = '#5fd068'; g.shadowBlur = 22; g.strokeStyle = '#5fd068'; g.lineWidth = 5; g.strokeRect(ox + 3 * S + 4, oy + 2 * S + 4, S - 8, S - 8); g.restore();
+const put = async (ch, f, r, sc = 1) => { const im = await load(ch); const s = S * 1.14 * sc; g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 10; g.shadowOffsetY = 5; g.drawImage(im, ox + f * S + S / 2 - s / 2, oy + r * S + S / 2 - s / 2 - 4, s, s); g.restore(); };
+await put('k', 4, 0); await put('r', 0, 0); await put('p', 3, 1); await put('p', 5, 1); await put('q', 1, 1);
+await put('N', 3, 2, 1.05); await put('Q', 5, 3); await put('P', 2, 4); await put('K', 4, 5); await put('B', 0, 4);
+g.restore();
+// soft vignette
+gr = g.createRadialGradient(240, 300, 150, 240, 320, 520); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = gr; g.fillRect(0, 0, 480, 768);
+c.toBlob(b => fetch('/__save?name=chess-card.png', {method: 'POST', body: b}).then(() => document.title = 'saved'));
+})();
+</script>

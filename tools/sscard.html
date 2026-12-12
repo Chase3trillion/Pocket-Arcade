@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><body style="background:#333">
+<canvas id="c" width="480" height="768"></canvas>
+<script>
+fetch('../js/scavenger.js').then(r => r.text()).then(src => {
+  const art = src.split('/*@@ART*/')[1].split('/*@@ARTEND*/')[0];
+  (0, eval)(art + ';window.ART=ART;');
+  const rotR = rows => rows[0].split('').map((_, c) => rows.map(r => r[c]).reverse().join(''));
+  const base = document.createElement('canvas'); base.width = 160; base.height = 256;
+  const b = base.getContext('2d');
+  function put(a, x, y, rot){ let rows = a.rows; for (let k = 0; k < (rot || 0); k++) rows = rotR(rows); rows.forEach((r, j) => { for (let i = 0; i < r.length; i++){ const c = a.pal[r[i]]; if (c){ b.fillStyle = c; b.fillRect(x + i, y + j, 1, 1); } } }); }
+  b.fillStyle = '#000'; b.fillRect(0, 0, 160, 256);
+  const OX = 0, OY = 20, TS = 16;
+  b.fillStyle = 'rgba(40,255,100,.11)';
+  for (let x = 0; x <= 10; x++) b.fillRect(x * TS, OY, 1, 9 * TS);
+  for (let y = 0; y <= 9; y++) b.fillRect(0, OY + y * TS, 160, 1);
+  b.fillStyle = '#0b1a10'; b.fillRect(0, OY - 9, 160, 2);
+  const blocks = [[1,2],[2,2],[3,2],[6,5],[7,5],[7,6],[1,7],[2,7]];
+  for (const [x, y] of blocks){ const X = x * TS, Y = OY + y * TS;
+    b.fillStyle = '#9ba2ad'; b.fillRect(X, Y, TS, TS); b.fillStyle = '#eef1f5'; b.fillRect(X, Y, TS, 2); b.fillRect(X, Y, 2, TS);
+    b.fillStyle = '#4d535d'; b.fillRect(X, Y + TS - 2, TS, 2); b.fillRect(X + TS - 2, Y, 2, TS);
+    b.fillStyle = '#7b828d'; b.fillRect(X + 5, Y + 11, 8, 1); b.fillRect(X + 12, Y + 5, 1, 7); }
+  const ship = {rows: ART.ship.rows.concat(ART.flame.rows), pal: Object.assign({}, ART.ship.pal, ART.flame.pal)};
+  put(ship, 4 * TS + 2, OY + 4 * TS + 2, 0);
+  b.fillStyle = '#fff27a'; b.fillRect(4 * TS + 7, OY + 3 * TS + 2, 2, 5); b.fillRect(4 * TS + 7, OY + 2 * TS + 4, 2, 5);
+  put(ART.edger, 4 * TS + 2, OY - 14, 2 + 2);   // facing down
+  put(ART.zig1, 8 * TS + 6, OY + 2 * TS, 0); put(ART.zig2, 8 * TS + 6, OY + 1 * TS - 2, 0);
+  put(ART.roam1, 8 * TS + 2, OY + 7 * TS + 4);
+  put(ART.crown, 6 * TS + 4, OY + 1 * TS + 5);
+  put(ART.diamond, 1 * TS + 4, OY + 4 * TS + 5);
+  put(ART.coin, 8 * TS + 4, OY + 3 * TS + 4);
+  put(ART.ruby, 3 * TS + 4, OY + 6 * TS + 4);
+  put(ART.heart, 5 * TS + 4, OY + 7 * TS + 4);
+  // sparkles
+  b.fillStyle = '#fff'; for (const [x, y] of [[6*TS+14, OY+TS+3], [1*TS+13, OY+4*TS+3], [8*TS+13, OY+3*TS+2]]){ b.fillRect(x, y - 1, 1, 3); b.fillRect(x - 1, y, 3, 1); }
+  // blow up 3x, add glow and scanlines
+  const c = document.getElementById('c').getContext('2d');
+  c.imageSmoothingEnabled = false;
+  c.drawImage(base, 0, 0, 480, 768);
+  c.globalCompositeOperation = 'screen'; c.globalAlpha = .6; c.filter = 'blur(4px) saturate(1.5)'; c.drawImage(base, 0, 0, 480, 768);
+  c.filter = 'none'; c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  c.fillStyle = 'rgba(0,0,0,.28)'; for (let y = 2; y < 768; y += 3) c.fillRect(0, y, 480, 1);
+  const v = c.createRadialGradient(240, 300, 200, 240, 300, 520); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.7)');
+  c.fillStyle = v; c.fillRect(0, 0, 480, 768);
+  document.getElementById('c').toBlob(bl => fetch('/__save?name=scavenger-card.png', {method: 'POST', body: bl}).then(() => document.title = 'saved'));
+});
+</script>

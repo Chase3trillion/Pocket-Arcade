@@ -1,0 +1,281 @@
+<!doctype html><meta charset="utf-8"><title>building</title>
+<body style="margin:0;background:#888;font:13px sans-serif">
+<div id="sheet" style="display:grid;grid-template-columns:repeat(6,130px);gap:0;width:780px"></div>
+<script>
+/* Builds js/chess-pieces.js from the owner's piece pictures (Dec 2026, 3rd design) in this folder.
+   Each picture: background cut away (flood fill from the border), anti-aliased edge kept, then cropped,
+   scaled to a common layout (bottom on one line, height by piece type) and saved as a 320x320 PNG data URL.
+   Black pawn/knight: the white gaps between parts are kept white (gap = light pixels with the piece just above and below).
+   Bishops: both made from the black bishop picture (black background, white outline): black = ring blackened,
+   white = colours inverted. Rooks: redrawn as vectors from the owner's small rook pictures. Kings: owner's SVGs. */
+const OUT = 320, U = OUT / 112;
+const ROOK_B = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 154 164"><g fill="#000"><path d="M33 20H52V30H62V20H90V30H99V20H120V53H33Z"/><path d="M40 52H113L104 65V102L113 114.5H40L49 102V65Z"/><rect x="33" y="114" width="87" height="13.5"/><rect x="21" y="127" width="111" height="19"/></g><g fill="#fff"><rect x="40" y="40" width="73" height="4"/><path d="M50 53H103L101 57H52Z"/><path d="M53 107H101L103 111H50Z"/><rect x="40" y="120" width="73" height="4"/></g></svg>`;
+/* white rook = the black rook in reverse (owner asked): white body, thin black outline, the same 4 lines in black */
+const ROOK_BODY = '<path d="M33 20H52V30H62V20H90V30H99V20H120V53H33Z"/><path d="M40 52H113L104 65V102L113 114.5H40L49 102V65Z"/><rect x="33" y="114" width="87" height="13.5"/><rect x="21" y="127" width="111" height="19"/>';
+const ROOK_W = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 154 164"><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="miter">${ROOK_BODY}</g><g fill="#fff">${ROOK_BODY}</g><g fill="#000"><rect x="40" y="40" width="73" height="4"/><path d="M50 53H103L101 57H52Z"/><path d="M53 107H101L103 111H50Z"/><rect x="40" y="120" width="73" height="4"/></g></svg>`;
+const SPEC = [
+  ['K', 'wk.svg', 'A', 87], ['k', 'bk.svg', 'A', 87],
+  ['Q', 'wq.jpg', 'A', 82], ['q', 'bq.jpg', 'A', 82],
+  ['R', ROOK_W, 'A', 75], ['r', ROOK_B, 'A', 75],
+  ['B', 'wb2.png', 'CW', 84], ['b', 'wb2.png', 'CB', 84],
+  ['N', 'wn.jpg', 'A', 84, 812, 1.2], ['n', 'bn.jpg', 'AG', 84, 811, 1.2],   // knights: cut off below the neck, no stand (owner asked)
+  ['P', 'wp.jpg', 'A', 76, 0, 1.1], ['p', 'bp.jpg', 'AG', 76, 0, 1.1]
+];
+const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+function pixels(img, w, h, bg){
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h); return g.getImageData(0, 0, w, h);
+}
+function flood(W, H, pass){ // 4-neighbour flood from every border pixel through pixels where pass(i) is true
+  const m = new Uint8Array(W * H), q = new Int32Array(W * H); let qh = 0, qt = 0;
+  const push = i => { if (!m[i] && pass(i)){ m[i] = 1; q[qt++] = i; } };
+  for (let x = 0; x < W; x++){ push(x); push((H - 1) * W + x); }
+  for (let y = 0; y < H; y++){ push(y * W); push(y * W + W - 1); }
+  while (qh < qt){ const i = q[qh++], x = i % W; if (x > 0) push(i - 1); if (x < W - 1) push(i + 1); if (i >= W) push(i - W); if (i < W * (H - 1)) push(i + W); }
+  return m;
+}
+function dist8(W, H, bg, max){ // chessboard distance from the background, capped
+  const d = new Uint8Array(W * H).fill(255), q = new Int32Array(W * H); let qh = 0, qt = 0;
+  for (let i = 0; i < W * H; i++) if (bg[i]){ d[i] = 0; q[qt++] = i; }
+  while (qh < qt){ const i = q[qh++]; if (d[i] >= max) continue; const x = i % W, y = (i / W) | 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){ const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const j = ny * W + nx; if (d[j] === 255){ d[j] = d[i] + 1; q[qt++] = j; } } }
+  return d;
+}
+const norm = l => l > .82 ? 255 : l < .18 ? 0 : Math.round(l * 255);
+function processA(id, gaps){
+  const {width: W, height: H, data: s} = id, L = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) L[i] = (s[i * 4] + s[i * 4 + 1] + s[i * 4 + 2]) / 765;
+  const bg = flood(W, H, i => L[i] > .5);
+  if (gaps){ // light pixels with the piece close above and below are gaps between parts: keep them white
+    const D = Math.round(H * .022);
+    for (let x = 0; x < W; x++){
+      let last = -1e9; const up = new Int32Array(H);
+      for (let y = 0; y < H; y++){ if (!bg[y * W + x]) last = y; up[y] = y - last; }
+      let next = 1e9;
+      for (let y = H - 1; y >= 0; y--){ const i = y * W + x; if (!bg[i]) next = y; else if (up[y] <= D && next - y <= D) bg[i] = 2; }
+    }
+    // only long runs count (the lines between parts), not little corners like beside the pawn's neck
+    const minRun = Math.round(W * .1);
+    for (let y = 0; y < H; y++){ let x = 0; while (x < W){ if (bg[y * W + x] !== 2){ x++; continue; } let e = x; while (e < W && bg[y * W + e] === 2) e++; const v = e - x >= minRun ? 0 : 1; for (let k = x; k < e; k++) bg[y * W + k] = v; x = e; } }
+    // thin white lines that reach the edge (the knight's mane strands): close the shape by R px, flood again;
+    // light pixels the outside can't reach once the piece is thickened are lines inside the piece
+    const R = Math.round(H * .007), dk = new Uint8Array(W * H);
+    for (let i = 0; i < W * H; i++) dk[i] = bg[i] ? 0 : 1;
+    const thick = dist8(W, H, dk, R + 1), out = flood(W, H, i => thick[i] > R);
+    const back = dist8(W, H, out, R + 1);
+    for (let i = 0; i < W * H; i++) if (bg[i] && back[i] > R + 1 && L[i] > .5) bg[i] = 0;
+  }
+  const o = new ImageData(W, H);
+  for (let i = 0; i < W * H; i++){
+    if (bg[i]){ o.data[i * 4 + 3] = Math.round(Math.max(0, Math.min(1, (.9 - L[i]) / .9)) * 255); }
+    else { const v = norm(L[i]); o.data[i * 4] = o.data[i * 4 + 1] = o.data[i * 4 + 2] = v; o.data[i * 4 + 3] = 255; }
+  }
+  return o;
+}
+function processB(id, white){
+  const {width: W, height: H, data: s} = id, L = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) L[i] = (s[i * 4] + s[i * 4 + 1] + s[i * 4 + 2]) / 765;
+  const bg = flood(W, H, i => L[i] < .5), d = white ? null : dist8(W, H, bg, 40);
+  const o = new ImageData(W, H);
+  for (let i = 0; i < W * H; i++){
+    if (bg[i]){ o.data[i * 4 + 3] = Math.round(Math.min(1, L[i] / .5) * 255); continue; }
+    const v = white ? norm(1 - L[i]) : (d[i] <= 38 ? 0 : norm(L[i]));
+    o.data[i * 4] = o.data[i * 4 + 1] = o.data[i * 4 + 2] = v; o.data[i * 4 + 3] = 255;
+  }
+  return o;
+}
+/* Bishop from the owner's newer picture (wb2.png, white bishop on black, Dec 2026): cut it out, then add a black
+   outline about as thick as the other white pieces' (TF px in the final 320px piece). White: as drawn.
+   Black: the same drawing in reverse (black body, white lines), like the rooks. */
+function processC(id, white, h, TF = 4.5){
+  const {width: W, height: H, data: s} = id, L = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) L[i] = (s[i * 4] + s[i * 4 + 1] + s[i * 4 + 2]) / 765;
+  // white parts, without the picture's thin grey cut line (anything under ~5 px thick)
+  const dk = edt(W, H, i => L[i] <= .5), core = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) core[i] = dk[i] > 1.6 ? 1 : 0;
+  const dc = edt(W, H, i => core[i]), wh = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) wh[i] = L[i] > .5 && dc[i] <= 3 ? 1 : 0;
+  let y0 = H, y1 = 0; for (let i = 0; i < W * H; i++) if (wh[i]){ const y = (i / W) | 0; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const T = TF * (y1 - y0) / (h * U - 2 * TF);            // outline, in picture pixels
+  // the piece = white parts grown by the outline: this also closes the dark gaps between the parts
+  const dW = edt(W, H, i => wh[i]), out = flood(W, H, i => dW[i] > T + 1);
+  const dO = edt(W, H, i => out[i]);
+  const o = new ImageData(W, H), a = o.data;
+  for (let i = 0; i < W * H; i++){
+    if (out[i]) continue;
+    const k = i * 4, al = dW[i] <= T + 1 ? Math.max(0, Math.min(1, T + 1.5 - dW[i])) : 1;   // soft outer edge
+    let v = norm(L[i]);
+    if (!white) v = dO[i] <= T + 4 ? 0 : 255 - v;   // black: outer outline stays black, inner lines turn white
+    a[k] = a[k + 1] = a[k + 2] = v; a[k + 3] = Math.round(Math.min(1, al) * 255);
+  }
+  if (!white){ // black: drop tiny light specks (ends of the short line at the neck)
+    const seen = new Uint8Array(W * H), lit = i => a[i * 4 + 3] > 128 && a[i * 4] > 100, minN = W * H * .0006;
+    for (let i0 = 0; i0 < W * H; i0++){
+      if (seen[i0] || !lit(i0)) continue;
+      const comp = [i0]; seen[i0] = 1;
+      for (let j = 0; j < comp.length; j++){ const i = comp[j], x = i % W;
+        for (const n of [i - 1, i + 1, i - W, i + W]){ if (n < 0 || n >= W * H || seen[n] || !lit(n) || (Math.abs((n % W) - x) > 1)) continue; seen[n] = 1; comp.push(n); } }
+      if (comp.length < minN) for (const i of comp){ a[i * 4] = a[i * 4 + 1] = a[i * 4 + 2] = 0; }
+    }
+  }
+  return o;
+}/* exact distance (in pixels) from every pixel to the nearest see-through pixel (Felzenszwalb's distance transform) */
+function edt(W, H, isBg){
+  const INF = 1e12, f = new Float64Array(W * H);
+  for (let i = 0; i < W * H; i++) f[i] = isBg(i) ? 0 : INF;
+  const n = Math.max(W, H), d = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1), g = new Float64Array(n);
+  const pass = (len, get, set) => {
+    for (let q = 0; q < len; q++) g[q] = get(q);
+    let k = 0; v[0] = 0; z[0] = -INF; z[1] = INF;
+    for (let q = 1; q < len; q++){
+      let s; while (true){ s = ((g[q] + q * q) - (g[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]); if (s <= z[k]) k--; else break; }
+      k++; v[k] = q; z[k] = s; z[k + 1] = INF;
+    }
+    k = 0; for (let q = 0; q < len; q++){ while (z[k + 1] < q) k++; d[q] = (q - v[k]) * (q - v[k]) + g[v[k]]; set(q, d[q]); }
+  };
+  for (let x = 0; x < W; x++) pass(H, y => f[y * W + x], (y, val) => f[y * W + x] = val);
+  for (let y = 0; y < H; y++) pass(W, x => f[y * W + x], (x, val) => f[y * W + x] = val);
+  for (let i = 0; i < W * H; i++) f[i] = Math.sqrt(f[i]);
+  return f;
+}
+/* white pieces: one black border thickness for all, the rook's (9.4 px in the 320 px picture) */
+const BORDER = 9.4;
+function evenBorder(o, h){
+  const {width: W, height: H, data: a} = o; let x0 = W, x1 = 0, y0 = H, y1 = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (a[(y * W + x) * 4 + 3] > 24){ if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const sc = Math.min(h * U / (y1 - y0 + 1), 96 * U / (x1 - x0 + 1)), T = BORDER / sc;
+  const dist = edt(W, H, i => a[i * 4 + 3] < 128);
+  // how thick the part is around each pixel (largest distance nearby): thin parts (cross, crown balls, robe)
+  // get a border of at most 40% of their half-width so they stay white inside
+  const r = Math.ceil(T * 1.2), tmp = new Float32Array(W * H), half = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ let m = 0; for (let k = Math.max(0, x - r); k <= Math.min(W - 1, x + r); k++) if (dist[y * W + k] > m) m = dist[y * W + k]; tmp[y * W + x] = m; }
+  for (let x = 0; x < W; x++) for (let y = 0; y < H; y++){ let m = 0; for (let k = Math.max(0, y - r); k <= Math.min(H - 1, y + r); k++) if (tmp[k * W + x] > m) m = tmp[k * W + x]; half[y * W + x] = m; }
+  for (let i = 0; i < W * H; i++){
+    if (a[i * 4 + 3] < 128) continue;
+    const t = Math.min(T, half[i] * .4);
+    const k = Math.max(0, Math.min(1, dist[i] - t));       // 0 inside the border band, 1 beyond it, soft for one pixel
+    const val = Math.round(a[i * 4] * k); a[i * 4] = a[i * 4 + 1] = a[i * 4 + 2] = val;
+  }
+  return o;
+}
+/* white queen (owner asked): the 3 stripes on the band run all the way out to the black border, no white gap at the ends */
+function stripesToEdge(o){
+  const {width: W, height: H, data: a} = o; let y0 = H, y1 = 0;
+  for (let i = 0; i < W * H; i++) if (a[i * 4 + 3] > 128){ const y = (i / W) | 0; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const v = (x, y) => a[(y * W + x) * 4], op = (x, y) => a[(y * W + x) * 4 + 3] > 128;
+  for (let y = Math.round(y0 + (y1 - y0) * .55); y < y1 - 4; y++){
+    let l = 0; while (l < W && !op(l, y)) l++; let r = W - 1; while (r > l && !op(r, y)) r--;
+    if (r - l < 20) continue;
+    let ol = l; while (ol < r && v(ol, y) < 200) ol++;             // end of the left border
+    let or = r; while (or > ol && v(or, y) < 200) or--;            // start of the right border
+    let s = ol; while (s < or && v(s, y) >= 200) s++;              // stripe start
+    let e = or; while (e > s && v(e, y) >= 200) e--;               // stripe end
+    if (e - s < (r - l) * .5) continue;                            // no stripe on this row
+    let ok = true; for (let x = s; x <= e; x++) if (v(x, y) >= 200){ ok = false; break; }
+    if (!ok) continue;
+    const c = v((s + e) >> 1, y);
+    for (let x = ol; x <= or; x++){ const k = (y * W + x) * 4; a[k] = a[k + 1] = a[k + 2] = Math.min(a[k], c); }
+  }
+  return o;
+}
+// Queen (owner asked Dec 2026): an extra line where the box meets the crown, then the whole box bent
+// into a downward curve (like a round band seen from a little above). White queen: black line; black queen: white line.
+function queenBand(o, white){
+  const {width: W, height: H, data: a} = o;
+  const op = (x, y) => a[(y * W + x) * 4 + 3] > 128, v = (x, y) => a[(y * W + x) * 4];
+  let y0 = H, y1 = 0;
+  for (let i = 0; i < W * H; i++) if (a[i * 4 + 3] > 128){ const y = (i / W) | 0; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const span = y => { let l = 0; while (l < W && !op(l, y)) l++; let r = W - 1; while (r > l && !op(r, y)) r--; return [l, r]; };
+  const [bl, br] = span(y1 - 3), wb = br - bl, xm = (bl + br) >> 1;
+  let yj = y1 - 3; while (yj > y0){ const [l, r] = span(yj - 1); if (r - l > wb + 3) break; yj--; }
+  let bt = 0; while (v(xm, y1 - bt) < 128) bt++;                          // bottom border thickness
+  // stripes: first one below the junction (dark on white for the white queen, light on dark for the black)
+  const isS = (x, y) => white ? v(x, y) < 128 : v(x, y) >= 128;
+  let s1 = yj + 2; while (s1 < y1 && !isS(xm, s1)) s1++;
+  let s1e = s1; while (s1e < y1 && isS(xm, s1e)) s1e++;
+  const st = s1e - s1;
+  // white queen only: a thin line where the crown starts (border thickness), then the 3 stripes spaced evenly below it
+  if (white){
+    const ib = y1 - bt + 1, t = bt, g = (ib - yj - t - 3 * st) / 4;
+    const [ll] = span(ib - 2); let bs = 0; while (v(ll + bs, ib - 2) < 128) bs++;   // side border
+    const rows = [[yj, yj + t]];
+    for (let i = 0; i < 3; i++){ const s0 = Math.round(yj + t + g * (i + 1) + st * i); rows.push([s0, s0 + st]); }
+    for (let y = yj; y < ib; y++){
+      const on = rows.some(([p, q]) => y >= p && y < q), [l, r] = span(y);
+      for (let x = l; x <= r; x++){ const k = (y * W + x) * 4, c = on || x < l + bs || x > r - bs ? 0 : 255; a[k] = a[k + 1] = a[k + 2] = c; a[k + 3] = 255; }
+    }
+  }  // bend: rows from the junction down sag by d(x), easing in over the lower part of the crown
+  const A = wb * .07, R = (yj - y0) * .3, cx = (bl + br) / 2, hw = (br - bl) / 2, H2 = H + Math.ceil(A) + 2;
+  const s = y => y >= yj ? 1 : y <= yj - R ? 0 : (t => t * t * (3 - 2 * t))((y - (yj - R)) / R);
+  const out = new ImageData(W, H2), b = out.data;
+  for (let x = 0; x < W; x++){
+    const t = (x - cx) / hw, d = Math.abs(t) < 1 ? A * (1 - t * t) : 0;
+    for (let y = 0; y < H2; y++){
+      let ys = y; for (let it = 0; it < 5; it++) ys = y - d * s(ys);
+      const ya = Math.floor(ys), f = ys - ya; let R0 = 0, G0 = 0, A0 = 0;
+      for (const [yy, w] of [[ya, 1 - f], [ya + 1, f]]){ if (yy < 0 || yy >= H || w <= 0) continue; const k = (yy * W + x) * 4, al = a[k + 3] * w; R0 += a[k] * al; A0 += al; }
+      const k = (y * W + x) * 4; if (A0 > 0){ b[k] = b[k + 1] = b[k + 2] = R0 / A0; b[k + 3] = A0; }
+    }
+  }
+  return out;
+}
+/* Pawns (owner asked Dec 2026: shorter and stouter, then bigger): squeeze the rows of the stem (between f0 and f1 of the
+   piece's height) to k of their height. Only the stem gets shorter, so the outline keeps its thickness. */
+function squashRows(o, f0, f1, k){
+  const {width: W, height: H, data: a} = o; let y0 = H, y1 = 0;
+  for (let i = 0; i < W * H; i++) if (a[i * 4 + 3] > 24){ const y = (i / W) | 0; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const ya = y0 + f0 * (y1 - y0), yb = y0 + f1 * (y1 - y0), cut = (yb - ya) * (1 - k), H2 = Math.ceil(H - cut);
+  const out = new ImageData(W, H2), b = out.data;
+  for (let y = 0; y < H2; y++){
+    const ys = y < ya ? y : y < ya + (yb - ya) * k ? ya + (y - ya) / k : y + cut;
+    const r0 = Math.min(H - 1, Math.floor(ys)), r1 = Math.min(H - 1, r0 + 1), f = ys - r0;
+    for (let x = 0; x < W; x++){
+      const p = (r0 * W + x) * 4, q = (r1 * W + x) * 4, al = a[p + 3] * (1 - f) + a[q + 3] * f, k2 = (y * W + x) * 4;
+      if (al > 0) b[k2] = b[k2 + 1] = b[k2 + 2] = (a[p] * a[p + 3] * (1 - f) + a[q] * a[q + 3] * f) / al;
+      b[k2 + 3] = al;
+    }
+  }
+  return out;
+}function place(o, h, xs = 1){ // xs = extra width (knights)
+  const {width: W, height: H, data: a} = o; let x0 = W, x1 = 0, y0 = H, y1 = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (a[(y * W + x) * 4 + 3] > 24){ if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+  let src = document.createElement('canvas'); src.width = W; src.height = H; src.getContext('2d').putImageData(o, 0, 0);
+  let sc = Math.min(h * U / bh, 96 * U / (bw * xs)), cw = bw, ch = bh, sx = x0, sy = y0;
+  while (sc < .5){ // halve in steps for a smooth downscale
+    const t = document.createElement('canvas'); t.width = Math.ceil(cw / 2); t.height = Math.ceil(ch / 2);
+    const g = t.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, sx, sy, cw, ch, 0, 0, t.width, t.height);
+    src = t; sx = 0; sy = 0; cw = t.width; ch = t.height; sc *= 2 * (cw / (cw)); sc = Math.min(h * U / ch, 96 * U / (cw * xs));
+  }
+  const out = document.createElement('canvas'); out.width = out.height = OUT; const g = out.getContext('2d'); g.imageSmoothingQuality = 'high';
+  const dw = cw * sc * xs, dh = ch * sc; g.drawImage(src, sx, sy, cw, ch, 56 * U - dw / 2, 98 * U - dh, dw, dh);
+  return out;
+}
+(async () => {
+  const res = {};
+  for (const [ch, src, kind, h, cut, xs] of SPEC){
+    const isSvg = src.startsWith('<svg') || src.endsWith('.svg');
+    const url = src.startsWith('<svg') ? 'data:image/svg+xml,' + encodeURIComponent(src) : src;
+    const img = await load(url);
+    let w = img.naturalWidth, hh = img.naturalHeight;
+    if (isSvg){ const k = 900 / Math.max(w || 200, hh || 190); w = Math.round((w || 200) * k); hh = Math.round((hh || 190) * k); }
+    if (src === 'wk.svg' || src === 'bk.svg'){ w = 800; hh = 760; }
+    if (src.startsWith('<svg')){ w = 616 * 1.5; hh = 656 * 1.5; }
+    const id = pixels(img, w, hh, 'BC'.includes(kind[0]) ? '#000' : '#fff');
+    if (cut) id.data.fill(255, cut * w * 4);
+    let o = kind[0] === 'C' ? processC(id, kind === 'CW', h) : kind === 'BW' ? processB(id, true) : kind === 'BB' ? processB(id, false) : processA(id, kind === 'AG');
+    // (evenBorder above was tried Dec 2026 and rejected by the owner: white pieces keep their own outlines)
+    if (ch === 'Q') o = queenBand(stripesToEdge(o), true);
+    if (ch === 'q') o = queenBand(o, false);
+    if (ch === 'P' || ch === 'p') o = squashRows(o, .37, .68, .5);
+    const c = place(o, h, xs || 1); res[ch] = c.toDataURL('image/png');
+  }
+  window.RES = res;
+  for (const row of ['KQRBNP', 'kqrbnp', 'KQRBNP', 'kqrbnp']) for (const ch of row){
+    const d = document.createElement('div'), k = sheet.children.length, r = (k / 6) | 0, c = k % 6;
+    d.style.cssText = `height:130px;background:${(r + c) % 2 ? '#b3835a' : '#eedcb3'} url("${res[ch]}") center/100% no-repeat`; sheet.appendChild(d);
+  }
+  const js = '/* Chess Puzzles: the owner\'s piece designs (Dec 2026, 3rd set), made into see-through 320x320 PNGs by .preview/cp3/build.html. */\n' +
+    '(() => {\n  const P = ' + JSON.stringify(res, null, 1) + ';\n  P.url = ch => \'url("\' + P[ch] + \'")\';\n  window.CHESS_PIECES = P;\n})();\n';
+  await fetch('/__save?name=chess-pieces-gen.js', {method: 'POST', body: js});
+  document.title = 'done ' + Math.round(js.length / 1024) + ' KB';
+})();
+</script>
