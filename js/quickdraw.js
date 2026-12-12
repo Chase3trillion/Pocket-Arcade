@@ -52,13 +52,13 @@ setSound();
 let phase = 'menu', T = 0, waitFor = 0, drawAt = 0, fakeAt = [], fakeWord = '', fakeShow = 0;
 let score = [0, 0], times = [null, null], foul = -1, winner = -1, round = 0, fastest = [null, null];
 let cpuAt = 0, flash = 0, shake = 0, smoke = [], tumble = null;
-const cowboys = [{x: XL, dir: 1, col: '#e0463a', draw: 0, fall: 0, hat: null}, {x: XR, dir: -1, col: '#3f8ce0', draw: 0, fall: 0, hat: null}];
+const cowboys = [{x: XL, dir: 1, col: '#e0463a', draw: 0, fall: 0, leg: 0, hat: null}, {x: XR, dir: -1, col: '#3f8ce0', draw: 0, fall: 0, leg: 0, hat: null}];
 const names = () => mode === '2p' ? ['RED', 'BLUE'] : ['YOU', LEVELS[lvl].name.toUpperCase()];
 
 function newDuel(){ if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); score = [0, 0]; fastest = [null, null]; round = 0; $('qdmenu').hidden = true; $('qdend').hidden = true; PA.unbrag($('qdbrag')); newRound(); }
 function newRound(){
   round++; phase = 'ready'; T = 0; times = [null, null]; foul = -1; winner = -1; flash = 0; smoke = [];
-  cowboys.forEach(c => { c.draw = 0; c.fall = 0; c.hat = null; });
+  cowboys.forEach(c => { c.draw = 0; c.fall = 0; c.leg = 0; c.hat = null; });
   waitFor = 1.3 + Math.random() * 3.4;                 // STEADY lasts this long, then DRAW!
   fakeAt = [];
   if (fakes && round > 1 && Math.random() < .6){ const t = .5 + Math.random() * (waitFor - .9); if (t > .4) fakeAt.push(t); }
@@ -70,7 +70,7 @@ function shoot(p){
   if (phase === 'result' && foul < 0 && times[p] == null && p !== winner && T < 1.5){ times[p] = Math.round(performance.now() - drawAt); return; }
   if (cowboys[p].fall) return;
   if (phase === 'ready' || phase === 'steady'){ // too early
-    foul = p; winner = 1 - p; endRound(); SND.foul(); return;
+    foul = p; winner = 1 - p; endRound(); legShot(p); return;
   }
   if (phase !== 'draw' || times[p] != null) return;
   const ms = Math.round(performance.now() - drawAt);
@@ -84,9 +84,14 @@ function shoot(p){
     endRound();
   }
 }
+function legShot(p){   // shot before DRAW!: he shoots his own leg and hops about
+  const c = cowboys[p]; c.leg = .001; flash = .5; shake = .6;
+  noise(.35, 2200, .7); noise(.6, 380, .35);
+  tone(520, .18, 'square', .05, 1.9, .14); tone(880, .35, 'square', .045, .55, .3);   // "yeeow!"
+  for (let i = 0; i < 5; i++) smoke.push({x: c.x + c.dir * 30, y: GROUND - 52, vx: c.dir * (10 + Math.random() * 25), vy: -15 - Math.random() * 20, r: 5 + Math.random() * 5, a: .8});
+}
 function endRound(){
   phase = 'result'; T = 0; score[winner]++;
-  if (foul >= 0) cowboys[foul].fall = 0;   // the fouler just gets a red FOUL, nobody falls
 }
 function finish(){
   phase = 'over';
@@ -179,6 +184,7 @@ function cactus(x, y, s){
   g.restore();
 }
 function cowboy(c, now){
+  if (c.leg) return hopper(c);
   const bob = c.fall ? 0 : Math.sin(now / 520 + c.x) * 1.2;
   g.save(); g.translate(c.x, GROUND); g.scale(c.dir * 1.18, 1.18);
   if (c.fall){ const k = Math.min(1, c.fall / .55), e = 1 - Math.pow(1 - k, 3); g.rotate(-e * 1.45 + (k >= 1 ? Math.sin(Math.min(1, (c.fall - .55) * 4) * Math.PI) * -.05 : 0)); }
@@ -210,6 +216,44 @@ function cowboy(c, now){
   if (!c.hat) hat(0, -141, 0);
   g.restore();
   if (c.hat){ g.save(); g.translate(c.hat.x, c.hat.y); g.scale(c.dir * 1.18, 1.18); hat(0, 0, c.hat.r); g.restore(); }
+}
+/* the cowboy who shot too early: gun pointed down at his own leg, then hopping on one foot holding his knee */
+function hopper(c){
+  const t = c.leg, k = Math.min(1, t / .1), hop = t < .18 ? 0 : Math.abs(Math.sin((t - .18) * 8.5)) * 16;
+  const tilt = t < .18 ? 0 : Math.sin((t - .18) * 8.5) * .07;
+  g.save(); g.translate(c.x, GROUND - hop); g.scale(c.dir * 1.18, 1.18); g.rotate(tilt);
+  const ink = '#1b0c14'; g.fillStyle = ink; g.strokeStyle = ink; g.lineCap = 'round'; g.lineJoin = 'round';
+  // standing (back) leg
+  g.lineWidth = 12; g.beginPath(); g.moveTo(-6, -68); g.lineTo(-10, -3); g.stroke();
+  g.beginPath(); g.roundRect(-18, -8, 18, 8, 3); g.fill();
+  // hurt front leg: straight at the shot, then pulled up with the knee bent
+  const up = t < .18 ? 0 : Math.min(1, (t - .18) / .12);
+  const kx = lerp(9, 22, up), ky = lerp(-36, -50, up), fx = lerp(13, 12, up), fy = lerp(-3, -26, up);
+  g.beginPath(); g.moveTo(6, -68); g.lineTo(kx, ky); g.lineTo(fx, fy); g.stroke();
+  g.save(); g.translate(fx, fy); g.rotate(up * .5); g.beginPath(); g.roundRect(-5, -5, 18, 8, 3); g.fill(); g.restore();
+  // a little cartoon "ow" burst on the leg (no gore)
+  if (t > .05){ g.save(); g.translate(kx + 2, ky + 4); g.rotate(t * 3); g.fillStyle = '#ff5a4a'; g.beginPath();
+    for (let i = 0; i < 12; i++){ const a = i / 12 * Math.PI * 2, r = i % 2 ? 3.5 : 9 + Math.sin(t * 20) * 1.5; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.fill(); g.restore(); g.fillStyle = ink; }
+  // coat + holster
+  g.beginPath(); g.moveTo(-15, -118); g.lineTo(13, -118); g.lineTo(18, -62); g.lineTo(9, -54); g.lineTo(-11, -56); g.lineTo(-20, -60); g.closePath(); g.fill();
+  g.fillStyle = '#3a1d16'; g.beginPath(); g.roundRect(12, -74, 9, 22, 3); g.fill(); g.fillStyle = ink;
+  // back arm reaches down to hold the knee once hopping
+  g.lineWidth = 9; g.beginPath(); g.moveTo(-10, -112);
+  if (up > 0){ g.lineTo(lerp(-16, 2, up), lerp(-88, -80, up)); g.lineTo(lerp(-14, kx - 4, up), lerp(-70, ky - 4, up)); } else { g.lineTo(-16, -88); g.lineTo(-14, -70); }
+  g.stroke();
+  // gun arm: drawn too early, barrel pointing down at his own leg; afterwards it flops about
+  const ga = t < .18 ? 1.25 : 1.25 + Math.sin((t - .18) * 8.5) * .5;
+  const hx = lerp(19, 30, k), hy = lerp(-74, -84, k);
+  g.beginPath(); g.moveTo(8, -112); g.lineTo(lerp(17, 22, k), -94); g.lineTo(hx, hy); g.stroke();
+  g.save(); g.translate(hx, hy); g.rotate(ga); g.fillStyle = '#2a1820'; g.fillRect(0, -3.5, 20, 6); g.fillRect(-2, -1, 6, 11);
+  if (t < .08){ g.fillStyle = '#ffe27a'; g.beginPath(); for (let i = 0; i < 10; i++){ const a = i / 10 * Math.PI * 2, r = i % 2 ? 5 : 14; g.lineTo(26 + Math.cos(a) * r * 1.3, Math.sin(a) * r * .7); } g.fill(); }
+  g.restore(); g.fillStyle = ink;
+  // head, bandana; hat jumps off his head on every hop
+  g.fillRect(-4, -126, 8, 10);
+  g.fillStyle = c.col; g.beginPath(); g.moveTo(-7, -121); g.lineTo(8, -121); g.lineTo(2, -108); g.closePath(); g.fill(); g.fillStyle = ink;
+  g.beginPath(); g.arc(1, -133, 9.5, 0, Math.PI * 2); g.fill();
+  hat(0, -141 - (t < .1 ? t * 260 : Math.max(0, 26 - (t - .1) * 60)) - hop * .35, -.2 + (t < .5 ? t * .4 : 0));
+  g.restore();
 }
 function hat(x, y, r){
   g.save(); g.translate(x, y); g.rotate(r); g.fillStyle = '#1b0c14';
@@ -249,7 +293,7 @@ function hud(){
   if (phase === 'result'){
     for (let p = 0; p < 2; p++){
       const x = p ? XR : XL, y = GROUND - 215;
-      if (foul === p) label('FOUL!', x, y, 30, '#ff6b5e');
+      if (foul === p) label('OUCH!', x + (p ? -1 : 1) * 78, GROUND - 175 + Math.sin(T * 18) * 3, 30, '#ff6b5e');
       else if (times[p] != null) label(times[p] + ' ms', x, y, 28, p === winner ? '#ffe27a' : '#f4e3cf');
       else if (foul < 0) label('—', x, y, 26, 'rgba(255,236,210,.6)');
     }
@@ -271,7 +315,7 @@ function frame(now){
   if (fakeShow > 0) fakeShow = Math.max(0, fakeShow - dt);
   if (phase === 'draw' && mode === 'cpu' && T >= cpuAt && times[1] == null) shoot(1);
   if (phase === 'result' && T > 2.1){ if (score[0] >= 3 || score[1] >= 3){ if (phase !== 'over') finish(); } else newRound(); }
-  cowboys.forEach(c => { if (c.draw) c.draw += dt; if (c.fall){ c.fall += dt; if (!c.hat && c.fall > .05) c.hat = {x: c.x - c.dir * 10, y: GROUND - 166, vx: -c.dir * 120, vy: -260, r: 0, vr: -c.dir * 9}; } if (c.hat && c.fall){ const h = c.hat; if (h.y < GROUND - 6){ h.vy += 900 * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.r += h.vr * dt; } else { h.y = GROUND - 6; h.vr = 0; h.r = Math.round(h.r / Math.PI) * Math.PI; } } });
+  cowboys.forEach(c => { if (c.draw) c.draw += dt; if (c.leg) c.leg += dt; if (c.fall){ c.fall += dt; if (!c.hat && c.fall > .05) c.hat = {x: c.x - c.dir * 10, y: GROUND - 166, vx: -c.dir * 120, vy: -260, r: 0, vr: -c.dir * 9}; } if (c.hat && c.fall){ const h = c.hat; if (h.y < GROUND - 6){ h.vy += 900 * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.r += h.vr * dt; } else { h.y = GROUND - 6; h.vr = 0; h.r = Math.round(h.r / Math.PI) * Math.PI; } } });
   smoke.forEach(s => { s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= .97; s.r += 14 * dt; s.a -= .5 * dt; }); smoke = smoke.filter(s => s.a > 0);
   if (tumble && (phase === 'steady' || phase === 'ready')){ tumble.x += tumble.v * dt; tumble.r += tumble.v * dt / 22; tumble.b = Math.abs(Math.sin(tumble.x / 40)) * 14; if (tumble.x > W + 60) tumble = null; }
   flash = Math.max(0, flash - dt * 2.2); shake = Math.max(0, shake - dt * 3);
@@ -291,7 +335,7 @@ function frame(now){
   if (phase === 'draw') bigText('DRAW!', 160, 120 + Math.sin(now / 50) * 2, '#ffcf5a', 1, 'rgba(255,190,80,.9)');
   if (phase === 'result' && T < 2.1){
     const N = names(), w = winner;
-    const msg = foul >= 0 ? (mode === 'cpu' ? 'Too early!' : `${foul === 0 ? 'Red' : 'Blue'} shot too early!`)
+    const msg = foul >= 0 ? (mode === 'cpu' ? 'You shot your own leg!' : `${foul === 0 ? 'Red' : 'Blue'} shot his own leg!`)
       : mode === 'cpu' ? (w === 0 ? 'Got him!' : 'Too slow!') : `${w === 0 ? 'Red' : 'Blue'} wins the round!`;
     bigText(msg, 140, 48, foul >= 0 ? '#ff8a7a' : '#ffe27a', Math.min(1, T * 5));
   }

@@ -3834,3 +3834,31 @@ body.pa-max .pa-exit{display:block}
 .qd-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .qd-keys{font-size:.95rem;opacity:.85}
 .qd-keys b{color:#ffcf5a}
+
+/* ===== Shared screen + menus for one-button games (Perfect Stop, Colour Gate, Stick Bridge, Zig Zag; Dec 2026)
+   Each game sets --a (accent), --b (second colour), --bg, --sh (offset shadow), --f (title font) on its .pa-screen ===== */
+.pa-screen{--a:#ffd23f;--b:#ff5fa2;--bg:#101425;--sh:#ffd23f;--f:inherit;position:relative;border:4px solid var(--ink);border-radius:16px;overflow:hidden;background:var(--bg);box-shadow:8px 8px 0 var(--sh);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.pa-screen canvas{display:block;width:100%;height:100%}
+.pa-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px;text-align:center;color:#fff;background:radial-gradient(ellipse at 50% 40%,rgba(10,12,30,.45),rgba(6,8,20,.86));cursor:default;animation:pafade .25s ease-out}
+.pa-over[hidden]{display:none}
+@keyframes pafade{from{opacity:0}}
+.pa-ttl{font-family:var(--f);font-size:clamp(2.1rem,7vw,3.4rem);line-height:1.05;color:var(--a);text-shadow:0 0 22px color-mix(in srgb,var(--a) 55%,transparent),4px 4px 0 rgba(0,0,0,.55);letter-spacing:.02em}
+.pa-big{font-family:var(--f);font-size:clamp(3.4rem,12vw,5.6rem);line-height:1;color:#fff;text-shadow:0 0 26px color-mix(in srgb,var(--a) 70%,transparent),5px 5px 0 rgba(0,0,0,.5)}
+.pa-sub{font-weight:700;font-size:1.05rem;color:rgba(255,255,255,.85);max-width:420px}
+.pa-sub b{color:var(--a)}
+.pa-rank{font-family:var(--f);font-size:1.35rem;color:var(--b);text-shadow:2px 2px 0 rgba(0,0,0,.5)}
+.pa-new{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--b);color:#111;font-weight:900;font-size:.9rem;animation:panew .9s ease-in-out infinite alternate}
+@keyframes panew{to{transform:scale(1.08) rotate(-2deg)}}
+.pa-modes{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.pa-mode{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:170px;padding:12px 18px;border-radius:14px;border:3px solid #14121f;background:var(--a);color:#111;font-family:inherit;cursor:pointer;box-shadow:0 5px 0 #14121f;transition:transform .1s}
+.pa-mode.alt{background:var(--b)}
+.pa-mode b{font-family:var(--f);font-size:1.35rem;font-weight:900;line-height:1.1}
+.pa-mode small{font-weight:800;font-size:.8rem;opacity:.8}
+.pa-mode:hover{transform:translateY(-2px)}.pa-mode:active{transform:translateY(3px);box-shadow:0 2px 0 #14121f}
+.pa-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.pa-btn{padding:10px 26px;border-radius:12px;border:3px solid #14121f;background:var(--a);color:#111;font:900 1.1rem inherit;font-family:inherit;cursor:pointer;box-shadow:0 5px 0 #14121f;transition:transform .1s}
+.pa-btn.alt{background:#f3f3f3}
+.pa-btn:hover{transform:translateY(-2px)}.pa-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #14121f}
+.pa-keys{font-size:.9rem;font-weight:700;color:rgba(255,255,255,.7)}
+.pa-keys b{color:var(--a)}
+.pa-daily{font-size:.85rem;font-weight:800;color:rgba(255,255,255,.75)}

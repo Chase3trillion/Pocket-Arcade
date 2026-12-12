@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfect Stop: stop the light in the zone | Pocket Arcade</title>
+<meta name="description" content="Perfect Stop is a free one-button timing game: a light races round the ring, press to stop it inside the target. Every hit makes it faster and the target smaller. Daily challenge included.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Audiowide&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="ps-logo">Perfect Stop</h1>
+    <div class="stats"><button class="btn" id="pssound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="pslayout">
+      <aside class="gi-side" id="psside">
+        <details class="gi-box" open>
+          <summary>How to play</summary>
+          <ul>
+            <li>A light races round the ring. Press <b>Space</b> or <b>click</b> to stop it inside the glowing <b>target</b>.</li>
+            <li>Every hit turns the light around, makes it <b>faster</b> and the target <b>smaller</b>.</li>
+            <li>Stop it outside the target, or let it fly past, and the game is over.</li>
+            <li>The number under each stop shows how far off the middle you were, in milliseconds. Hit the very middle for a <b>PERFECT</b> (+2 points).</li>
+            <li><b>Daily challenge:</b> everyone gets the same targets today. Compare scores with your friends!</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Watch the target, not the light. Press when the light is just about to reach the middle, not when it's already there.</li>
+            <li>The light turns around after every hit, so the next target can come quickly from the other side.</li>
+            <li>If you were "+ ms" (late) a few times in a row, press a tiny bit earlier.</li>
+            <li>Breathe out and keep a loose finger. Tension makes you press early.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="pa-screen ps-screen" id="psscreen">
+          <canvas id="pscv" width="600" height="600"></canvas>
+          <div class="pa-over" id="psmenu">
+            <h2 class="pa-ttl">Perfect Stop</h2>
+            <p class="pa-sub">Stop the light inside the target. Faster every time.</p>
+            <div class="pa-modes">
+              <button class="pa-mode" id="psendless"><b>Endless</b><small id="psbestl">Best: –</small></button>
+              <button class="pa-mode alt" id="psdailyb"><b id="psdayname">Daily</b><small id="psdayinfo">Same for everyone today</small></button>
+            </div>
+            <p class="pa-keys">Stop: <b>Space</b> or <b>click</b></p>
+          </div>
+          <div class="pa-over" id="psend" hidden>
+            <p class="pa-sub" id="psmode"></p>
+            <div class="pa-big" id="psscore">0</div>
+            <p class="pa-rank" id="psrank"></p>
+            <p class="pa-sub" id="psinfo"></p>
+            <div class="pa-btns"><button class="pa-btn" id="psagain">Play again</button><button class="pa-btn alt" id="psmenub">Menu</button></div>
+          </div>
+        </div>
+        <div class="dc-brag" id="psbrag" hidden></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/daily.js"></script>
+<script src="js/perfectstop.js"></script>
+</body>
+</html>

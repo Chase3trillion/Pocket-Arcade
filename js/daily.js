@@ -41,5 +41,18 @@ window.PA = (() => {
     b.addEventListener('click', e => { e.stopPropagation(); copy(full).then(() => { b.textContent = 'Copied!'; b.classList.add('ok'); setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('ok'); }, 1600); }); b.blur(); });
   }
   function unbrag(el){ if (el) el.hidden = true; }
-  return {seed, rng, day, today, record, untilNext, brag, unbrag, copy};
+  /* size a game screen (logical W x H) as big as fits, with the info boxes beside it or under it; returns canvas px per unit */
+  function fit(o){
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight, SIDE = 250 + 28 + 16, ar = o.W / o.H;
+    let h = Math.min(o.maxH || 820, vh - (o.top || 175)), w = h * ar, stack = false;
+    if ((vw - w) / 2 < SIDE){ const w2 = vw - 2 * SIDE; if (w2 >= (o.minW || 420)){ w = w2; } else { stack = true; w = Math.min(w, vw - 40); } h = w / ar; }
+    w = Math.round(Math.max(260, w)); h = Math.round(w / ar);
+    o.layout.classList.toggle('stack', stack);
+    o.side.style.width = stack ? Math.min(Math.max(w, 300), 620) + 'px' : '';
+    o.screen.style.width = w + 'px'; o.screen.style.height = h + 'px';
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    o.canvas.width = Math.round(w * dpr); o.canvas.height = Math.round(h * dpr);
+    return o.canvas.width / o.W;
+  }
+  return {seed, rng, day, today, record, untilNext, brag, unbrag, copy, fit};
 })();
