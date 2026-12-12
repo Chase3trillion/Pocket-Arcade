@@ -4,7 +4,7 @@
 (() => {
 const $ = id => document.getElementById(id);
 const cv = $('cgcv'), cx = cv.getContext('2d');
-const W = 420, H = 700, BX = 210, BR = 11, GRAV = 1450, HOP = 500, GAP = 330;
+const W = 420, H = 700, BX = 210, BR = 11, GRAV = 1450, HOP = 500, CLEAR = 200;   // CLEAR = empty space between one gate and the next (one hop rises about 86)
 const COLS = ['#ff4f8b', '#ffc93c', '#22d6b4', '#8c6bff'];      // pink, yellow, teal, purple
 const LIGHT = ['#ffa3c2', '#ffe49a', '#8ff0dc', '#c4b3ff'];
 const FONT = '"Fredoka", "Segoe UI", sans-serif';
@@ -41,12 +41,16 @@ setSound();
 function makeGate(kind, y, f, r){
   const d = r() < .5 ? 1 : -1, g = {kind, y, ph: r() * TAU, d, passed: false};
   if (kind === 'ring'){ g.r = 92 + r() * 16; g.sp = (1.25 + r() * .5) * f; }
-  if (kind === 'ring2'){ g.r = 114; g.r2 = 70; g.sp = (1.1 + r() * .4) * f; g.y -= 10; }
+  if (kind === 'ring2'){ g.r = 158; g.r2 = 60; g.sp = (1.1 + r() * .4) * f; }   // far apart so the ball fits between the two rings
   if (kind === 'bar'){ g.sp = (95 + r() * 50) * f; g.bw = 105; g.rows = r() < .5 && f > 1.15 ? 2 : 1; }
   if (kind === 'cross'){ g.cx = BX + d * 68; g.len = 92; g.sp = (1.3 + r() * .4) * f; }
   if (kind === 'twin'){ g.len = 72; g.sp = (1.35 + r() * .3) * f; }
   return g;
 }
+// how far a gate reaches above (up) and below (down) its y, drawn thickness included
+function ext(g){ const k = g.kind; return k === 'ring' || k === 'ring2' ? {up: g.r + 9, down: g.r + 9} : k === 'bar' ? {up: (g.rows - 1) * 44 + 9, down: 9} : {up: g.len + 9, down: g.len + 9}; }
+// put gate g above the previous one (or the start) with CLEAR space between them; returns the middle of that space (prism spot)
+function place(g, prev){ const base = prev ? prev.y - ext(prev).up : -20; g.y = base - CLEAR - ext(g).down; return (base + g.y + ext(g).down) / 2; }
 function kindsFor(n){ return n < 2 ? ['ring'] : n < 3 ? ['ring', 'bar'] : n < 5 ? ['ring', 'bar', 'cross'] : n < 8 ? ['ring', 'bar', 'cross', 'ring2'] : ['ring', 'bar', 'cross', 'ring2', 'twin']; }
 function buildLevel(n){
   const r = PA.rng(n * 9973 + 7), f = Math.min(2.1, 1 + (n - 1) * .07), count = Math.min(16, 4 + n), kinds = kindsFor(n);
@@ -54,19 +58,20 @@ function buildLevel(n){
   let last = '';
   for (let i = 0; i < count; i++){
     let k = kinds[(r() * kinds.length) | 0]; if (k === last && r() < .6) k = kinds[(r() * kinds.length) | 0]; last = k;
-    const y = -300 - i * GAP;
-    gates.push(makeGate(k, y, f, r));
-    if (i < count - 1) prisms.push({y: y - GAP / 2 - 4, got: false});
+    const gt = makeGate(k, 0, f, r), mid = place(gt, gates[gates.length - 1]);
+    if (i > 0) prisms.push({y: mid, got: false});
+    gates.push(gt);
   }
-  return {gates, prisms, finish: -300 - (count - 1) * GAP - GAP * .8, ball: (r() * 4) | 0, rng: r};
+  const top = gates[gates.length - 1];
+  return {gates, prisms, finish: top.y - ext(top).up - CLEAR * .9, ball: (r() * 4) | 0, rng: r};
 }
 let dailyRng = null, dailyN = 0;
 function moreDaily(){   // keep the daily run going upward forever
   while (gates.length < dailyN + 6 || gates[gates.length - 1].y > camY - 400){
     const i = gates.length, f = Math.min(2.2, 1 + i * .045), kinds = kindsFor(Math.floor(i / 2) + 1);
-    const y = -300 - i * GAP;
-    gates.push(makeGate(kinds[(dailyRng() * kinds.length) | 0], y, f, dailyRng));
-    if (i > 0) prisms.push({y: y + GAP / 2 - 4, got: false});
+    const gt = makeGate(kinds[(dailyRng() * kinds.length) | 0], 0, f, dailyRng), mid = place(gt, gates[i - 1]);
+    if (i > 0) prisms.push({y: mid, got: false});
+    gates.push(gt);
   }
 }
 
@@ -255,7 +260,7 @@ function txt(s, x, y, size, c, stroke){
   g.lineJoin = 'round'; g.lineWidth = size * .2; g.strokeStyle = stroke || 'rgba(15,13,28,.9)'; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y);
 }
 let demoGates = [];
-function demo(){ const r = PA.rng(5); demoGates = [makeGate('ring', -330, 1, r), makeGate('cross', -620, 1, r)]; camY = -H + 140; gates = demoGates; prisms = []; finish = -1e9; }
+function demo(){ const r = PA.rng(5); demoGates = [makeGate('ring', -330, 1, r), makeGate('cross', -740, 1, r)]; camY = -H + 140; gates = demoGates; prisms = []; finish = -1e9; }
 
 /* ---------- loop ---------- */
 let last = 0, scale = 1;
