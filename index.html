@@ -219,6 +219,11 @@
   var btns = [].slice.call(document.querySelectorAll('.cat')), cards = [].slice.call(document.querySelectorAll('.shelf .game'));
   /* The owner's order inside some categories (page names); games not listed follow in their usual order. */
   var ORDER = {
+    /* All games (owner's order, Dec 2026): favourites, then word, geography, brain tests, then the rest in page order */
+    all: ['reaction', 'snake', 'typing', 'sokoban', 'bloxorium', 'pacific', 'terd', 'coreball', 'bricks', 'gridlock', 'sudoku', 'suguru', 'marauders', 'scavenger', 'asteroidz',
+      'boggle', 'wordless', 'hangman', 'anagram', 'crossword', 'spelling',
+      'flags', 'capitals', 'findcountry', 'geotrivia', 'detective',
+      'chimp', 'pattern', 'sequence', 'verbal', 'numbers', 'stroop', 'mathtest', 'memory'],
     mind: ['reaction', 'chimp', 'pattern', 'sequence', 'verbal', 'numbers', 'stroop', 'mathtest', 'memory'],
     strategy: ['sudoku', 'suguru', '2048', 'minesweeper', 'chess', 'chess-bots', 'tictactoe', 'dropfour', 'go', 'flipside', 'battle-brigade', 'vault', 'minotaur'],
     puzzle: ['sokoban', 'bloxorium', 'sliding', 'gridlock', 'pipes', 'stackfall']
