@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skyshield: free missile defence arcade game | ThinkLab Arcade</title>
+<meta name="description" content="Skyshield is a free missile defence arcade game: fire counter-missiles to blow incoming warheads out of the night sky, set off huge chain reactions and protect your six cities. Play in your browser, no download.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="sky-logo">Skyshield</h1>
+    <div class="stats"><button class="btn" id="skysound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="skylayout">
+      <aside class="gi-side" id="skyside">
+        <details class="gi-box" style="--ac:#5ff3ff">
+          <summary>How to play</summary>
+          <ul>
+            <li>Enemy missiles are falling on your <b>six cities</b>. Blow them up before they land!</li>
+            <li><b>Click</b> anywhere in the sky to fire a counter-missile there. It explodes where you clicked, and anything that touches the blast is destroyed.</li>
+            <li>The closest of your <b>three launchers</b> fires. Press <b>1</b>, <b>2</b> or <b>3</b> (or <b>Q</b> <b>W</b> <b>E</b>) to fire from the left, middle or right one instead. The middle one is the fastest.</li>
+            <li>You can also aim with the <b>arrow keys</b> and fire with <b>Space</b>.</li>
+            <li>Each launcher has <b>10 missiles</b> per wave. A launcher that gets hit is out until the next wave.</li>
+            <li>Watch for <b>splitting missiles</b> (pink), <b>fast missiles</b> (yellow), <b>bombers</b> that drop more missiles, and from wave 6 <b>smart bombs</b> that dodge your blasts.</li>
+            <li>Shoot down the green <b>supply drone</b> for a power-up: <b>NOVA</b> (your next blast is huge), <b>REARM</b> (more missiles), <b>SHIELD</b> (a city gets a force field) or <b>REBUILD</b> (a lost city comes back).</li>
+            <li>After each wave, missiles you didn't use and cities still standing earn a bonus. Points go up every 2 waves (up to ×6). Every <b>10,000</b> points earns a new city.</li>
+            <li>The game ends when all six cities are gone. <b>P</b> pauses, <b>M</b> turns the sound on or off.</li>
+          </ul>
+        </details>
+        <details class="gi-box" style="--ac:#ff5fd2">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Missiles that get blown up <b>explode too</b>, and those blasts can catch more missiles: a <b>chain</b> scores extra points.</li>
+            <li>Aim a little <b>ahead</b> of a missile, on its path, so it flies into your blast.</li>
+            <li>Catch missiles <b>high up</b> where they are bunched together, before they spread out toward different targets.</li>
+            <li>Hit pink missiles <b>before they split</b>: one shot instead of three.</li>
+            <li>Don't waste missiles: every one left over is worth bonus points, and running out late in a wave is deadly.</li>
+            <li>Smart bombs swerve around blasts. Set off two blasts on either side of them, or catch them in a chain.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="sky-wrap" id="skywrap">
+          <div class="sky-stage" id="skystage">
+            <canvas id="skycv" aria-label="Skyshield game screen"></canvas>
+            <div class="sky-panel" id="skypanel"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/skyshield.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>

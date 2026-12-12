@@ -4038,3 +4038,28 @@ main.home{position:relative}
 .hb-layer.far i{filter:blur(1.8px) saturate(.6) brightness(.7)}
 .hb-layer.near{opacity:.34}
 .hb-layer.near i{filter:blur(.5px) saturate(.7) brightness(.8)}
+
+/* Skyshield: neon missile defence */
+.sky-logo{font-family:"Orbitron","Segoe UI",sans-serif;font-weight:900;letter-spacing:.1em;color:#fff;text-shadow:0 0 14px rgba(95,243,255,.8),3px 3px 0 #ff5fd2}
+.sky-wrap{margin:0 auto}
+.sky-stage{position:relative;border:3px solid #5ff3ff;border-radius:14px;overflow:hidden;box-shadow:0 0 24px rgba(95,243,255,.35),7px 7px 0 #ff5fd2,0 18px 40px rgba(0,0,0,.5);line-height:0;background:#03040f}
+.sky-stage canvas{display:block;touch-action:none;cursor:crosshair}
+.sky-stage canvas.nocur{cursor:none}
+.sky-panel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(3,4,15,.45);line-height:1.4;font-family:"Orbitron","Segoe UI",sans-serif;color:#fff}
+.sky-panel.on{display:flex}
+.sky-card{text-align:center;padding:1.6em 2.4em;border:2px solid #5ff3ff;border-radius:16px;background:rgba(10,8,34,.82);box-shadow:0 0 30px rgba(95,243,255,.3),inset 0 0 30px rgba(255,95,210,.08);max-width:34em}
+.sky-ttl{font-size:3.2em;font-weight:900;letter-spacing:.12em;color:#fff;text-shadow:0 0 18px #5ff3ff,4px 4px 0 #ff5fd2}
+.sky-ttl.red{text-shadow:0 0 18px #ff5a5a,4px 4px 0 #6a1030}
+.sky-sub{margin:.5em 0 1em;color:#d7cfff;font-family:system-ui,"Segoe UI",sans-serif;font-size:1em}
+.sky-help{list-style:none;padding:0;margin:0 0 1.3em;font-family:system-ui,"Segoe UI",sans-serif;font-size:.92em;color:#b9b2e6;line-height:1.7}
+.sky-help b{color:#5ff3ff}
+.sky-btn{font:inherit;font-weight:900;font-size:1.15em;letter-spacing:.08em;text-transform:uppercase;color:#03040f;background:linear-gradient(#8ff8ff,#2fd8f0);border:0;border-radius:999px;padding:.7em 1.8em;cursor:pointer;box-shadow:0 0 20px rgba(95,243,255,.6),0 4px 0 #ff5fd2;transition:transform .12s}
+.sky-btn:hover{transform:translateY(-2px) scale(1.03)}
+.sky-best{margin-top:1em;color:#9a8fd0;font-size:.85em}.sky-best b{color:#ffcf4a}
+.sky-rank{color:#ffcf4a;font-size:1.2em;font-weight:800;margin-top:.4em}
+.sky-big{font-size:3em;font-weight:900;text-shadow:0 0 16px rgba(95,243,255,.7)}
+.sky-new{color:#ff5fd2;font-weight:900;letter-spacing:.1em;animation:skyPulse .8s infinite alternate}
+@keyframes skyPulse{to{opacity:.45}}
+.sky-row{display:flex;gap:1.6em;justify-content:center;margin:1em 0 1.3em}
+.sky-row div{display:flex;flex-direction:column}.sky-row span{font-size:.68em;color:#9a8fd0;letter-spacing:.1em;text-transform:uppercase}.sky-row b{font-size:1.3em}
+.game.pic.sky{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(8,6,26,.97) 0%,rgba(8,6,26,.72) 30%,rgba(8,6,26,0) 55%),url("skyshield-card.png") center top/cover no-repeat}
