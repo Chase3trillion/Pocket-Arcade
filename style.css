@@ -3664,3 +3664,134 @@ body.pa-max .pa-exit{display:block}
 .sg-c.hl.sel::before{box-shadow:inset 0 0 0 3px var(--ver)}
 .sg-c.hx::before{box-shadow:inset 0 0 0 3px #d6301f;background:rgba(214,48,31,.12)}
 .sg-c.hx::after{top:4px;right:4px;padding:2px 6px;font-size:calc(100cqw / var(--n) * .24)}
+
+/* ===== Country Detective (Dec 2026): cork case board, pinned index cards, red string ===== */
+.dt-logo{font-family:"Special Elite",monospace;letter-spacing:.02em}
+.dt-desk{--cork:#b8875a;--wood:#5a3720;--paper:#fbf6e8;--ink:#23262e;--red:#c8302a;
+  width:min(860px,calc(100vw - 40px));display:flex;flex-direction:column;gap:10px;padding:14px 16px 18px;border-radius:14px;
+  background:linear-gradient(180deg,#3b2618,#2a1a10);border:3px solid #e7d3a7;box-shadow:7px 7px 0 var(--red)}
+.dt-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.dt-levels{display:flex;gap:6px}
+.dt-lv{display:flex;flex-direction:column;align-items:flex-start;padding:5px 14px 4px;border-radius:8px 8px 2px 2px;border:0;background:#c9a76a;color:#3a2614;font-family:"Oswald",sans-serif;line-height:1.1;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);transition:transform .12s}
+.dt-lv b{font-size:1rem;letter-spacing:.03em;text-transform:uppercase}.dt-lv small{font-size:.72rem;opacity:.75;font-family:"Special Elite",monospace}
+.dt-lv:hover{transform:translateY(-2px)}
+.dt-lv.on{background:#f3dfa8;box-shadow:inset 0 -3px 0 var(--red),0 0 0 2px #fff3cf}
+.dt-file{padding:6px 16px;border-radius:6px;border:2px solid #e7d3a7;background:#7a5230;color:#fff3d8;font-family:"Special Elite",monospace;font-size:1.05rem}
+.dt-ask{position:relative;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:4px;background:var(--paper);color:var(--ink);
+  background-image:repeating-linear-gradient(transparent 0 23px,rgba(70,110,170,.18) 23px 24px);box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.dt-q{font-family:"Special Elite",monospace;font-size:1.15rem;white-space:nowrap;min-width:150px}
+.dt-q b{color:var(--red);font-size:1.35rem}
+.dt-inwrap{position:relative;flex:1}
+#dtin{width:100%;font-family:"Special Elite",monospace;font-size:1.2rem;padding:7px 12px;border:2px solid var(--ink);border-radius:4px;background:#fffdf6;color:var(--ink)}
+#dtin:focus{outline:3px solid #f2c14e;outline-offset:1px}
+#dtin:disabled{opacity:.5}
+#dtin.shake{animation:dtshake .4s}
+@keyframes dtshake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.dt-sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:#fffdf6;border:2px solid var(--ink);border-radius:4px;box-shadow:0 8px 18px rgba(0,0,0,.35);overflow:hidden}
+.dt-sug[hidden]{display:none}
+.dt-s{display:flex;align-items:center;gap:10px;padding:6px 12px;font-family:"Special Elite",monospace;font-size:1.05rem;cursor:pointer;color:var(--ink)}
+.dt-s.on,.dt-s:hover{background:#f6e3a6}
+.dt-sf{width:28px;height:20px;display:inline-block;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.25)}.dt-sf svg{width:100%;height:100%;display:block}
+.dt-go{padding:7px 18px;border-radius:4px;border:2px solid #7f1a15;background:var(--red);color:#fff;font-family:"Oswald",sans-serif;font-size:1.1rem;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 3px 0 #7f1a15}
+.dt-go:hover{filter:brightness(1.08)}.dt-go:active{transform:translateY(2px);box-shadow:0 1px 0 #7f1a15}.dt-go:disabled{opacity:.45}
+.dt-msg{min-height:1.35em;margin:-2px 2px;color:#e8d7b3;font-family:"Special Elite",monospace;font-size:.98rem}
+.dt-msg.ok{color:#9fe3a8}.dt-msg.bad{color:#ff9a8e}.dt-msg.warn{color:#ffd27a}
+.dt-cork{position:relative;padding:14px 14px 18px 8px;border-radius:6px;border:10px solid var(--wood);
+  background-color:var(--cork);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .14 0 0 0 0 .05 0 0 0 1.1 -.45'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23c)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 40%,#c99a6a,#a8784b 80%);
+  box-shadow:inset 0 0 30px rgba(40,20,5,.55),0 0 0 2px #2a170b,0 12px 26px rgba(0,0,0,.5)}
+.dt-grid{display:grid;grid-template-columns:26px repeat(5,1fr);gap:12px 10px;align-items:stretch}
+.dt-corner{display:block}
+.dt-lab{font-family:"Oswald",sans-serif;font-weight:700;color:#fff6df;text-shadow:0 2px 2px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.dt-lab.col{height:22px}
+.dt-card{--rot:0deg;--pin:#d8342c;position:relative;min-height:118px;padding:16px 8px 8px;border-radius:2px;cursor:pointer;color:var(--ink);
+  background:var(--paper);background-image:linear-gradient(transparent 0 13px,rgba(200,48,42,.35) 13px 14px,transparent 14px),repeating-linear-gradient(transparent 0 15px,rgba(70,110,170,.16) 15px 16px);
+  transform:rotate(var(--rot));box-shadow:0 2px 0 rgba(0,0,0,.08),2px 5px 9px rgba(30,15,5,.45);transition:transform .15s,box-shadow .15s;outline:none}
+.dt-card:hover,.dt-card:focus-visible{transform:rotate(0) translateY(-3px) scale(1.03);box-shadow:3px 9px 16px rgba(30,15,5,.5);z-index:3}
+.dt-pin{position:absolute;left:50%;top:-7px;width:16px;height:16px;margin-left:-8px;border-radius:50%;z-index:4;
+  background:radial-gradient(circle at 35% 30%,#fff8 0 18%,transparent 22%),var(--pin);box-shadow:0 3px 3px rgba(0,0,0,.45),inset -2px -3px 4px rgba(0,0,0,.3)}
+.dt-id{position:absolute;left:6px;top:0;font-family:"Oswald",sans-serif;font-size:.78rem;font-weight:700;color:#8a2a24;letter-spacing:.04em}
+.dt-in{display:flex;flex-direction:column;align-items:center;text-align:center;height:100%}
+.dt-qm{margin:auto;font-family:"Special Elite",monospace;font-size:2.6rem;color:rgba(35,38,46,.28);line-height:1}
+.dt-card:not(.solved){background-color:#efe4c8}
+.dt-card.sel{box-shadow:0 0 0 3px #f2c14e,0 0 18px 4px rgba(242,193,78,.7);transform:rotate(0) scale(1.04);z-index:3}
+.dt-card.sel .dt-qm{color:var(--red);animation:dtq 1.2s ease-in-out infinite}
+@keyframes dtq{50%{transform:scale(1.15)}}
+.dt-card.nope{animation:dtshake .4s;background-color:#f6c9c0}
+.dt-flag{width:44px;height:30px;margin-bottom:3px;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 2px 3px rgba(0,0,0,.25);flex:none}
+.dt-flag svg{width:100%;height:100%;display:block}
+.dt-nm{font-family:"Oswald",sans-serif;font-weight:700;font-size:.92rem;line-height:1.1;text-transform:uppercase;letter-spacing:.02em;margin-bottom:3px}
+.dt-clue{font-family:"Kalam",cursive;font-size:.86rem;line-height:1.22;color:#1f3b7a;margin:0}
+.dt-chip{display:inline-block;padding:0 3px;border-radius:3px;background:rgba(200,48,42,.12);color:#a3241e;font-weight:700}
+.dt-chip.ln{background:rgba(31,59,122,.1);color:#1f3b7a}
+.dt-card.revealed{background-color:#e9eef3}
+.dt-card.revealed::after{content:"HINT";position:absolute;right:4px;top:1px;font:700 .6rem "Oswald",sans-serif;color:#5a6b85;letter-spacing:.08em}
+.dt-card.ref{box-shadow:0 0 0 3px var(--red),2px 5px 12px rgba(30,15,5,.5);z-index:2}
+.dt-card.refl:not(.ref){box-shadow:0 0 0 3px rgba(60,110,200,.75),2px 5px 12px rgba(30,15,5,.5)}
+.dt-card.hh{box-shadow:0 0 0 3px #2f9a55,0 0 16px rgba(47,154,85,.8);z-index:3}
+.dt-card.hx{box-shadow:0 0 0 3px #f2c14e,0 0 20px 6px rgba(242,193,78,.85)}
+.dt-card.flip{animation:dtflip .5s ease-out}
+@keyframes dtflip{0%{transform:rotate(var(--rot)) rotateY(90deg) scale(1.1)}60%{transform:rotate(0) rotateY(-10deg) scale(1.08)}100%{transform:rotate(var(--rot))}}
+.dt-card.wave{animation:dtwave .6s ease-out both}
+@keyframes dtwave{40%{transform:rotate(0) translateY(-10px) scale(1.04)}}
+.dt-strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible}
+.dt-strings path{fill:none;stroke:#c8201b;stroke-width:2.6;stroke-linecap:round;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.45));stroke-dasharray:1000;animation:dtstr .45s ease-out}
+@keyframes dtstr{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}
+.dt-closed{position:absolute;left:50%;top:45%;z-index:8;transform:translate(-50%,-50%) rotate(-12deg);pointer-events:none}
+.dt-closed[hidden]{display:none}
+.dt-closed span{display:block;padding:10px 26px;border:6px double #b8241d;border-radius:8px;color:#b8241d;background:rgba(255,246,230,.55);font-family:"Special Elite",monospace;font-size:clamp(2rem,6vw,3.6rem);letter-spacing:.08em;
+  mix-blend-mode:multiply;animation:dtstamp .45s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes dtstamp{0%{transform:scale(2.5);opacity:0}70%{transform:scale(.94);opacity:1}100%{transform:scale(1)}}
+.dt-list{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:rgba(40,24,12,.88)}
+.dt-list[hidden]{display:none}
+.dt-listin{text-align:center;padding:16px}
+.dt-listin h3{font-family:"Special Elite",monospace;color:#fff3d8;font-size:1.5rem;margin-bottom:12px}
+.dt-tiles{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-bottom:14px}
+.dt-tile{width:52px;height:46px;padding:0;border-radius:3px;border:0;background:#e9d2a0;color:#3a2614;font-family:"Oswald",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 3px 0 #9c7a45}
+.dt-tile b{font-size:1.05rem}.dt-tile small{font-size:.6rem;margin-top:2px;color:#2f7a45;font-family:"Special Elite",monospace}
+.dt-tile.ok{background:#cfe6c2}.dt-tile.cur{box-shadow:0 0 0 3px var(--red)}
+.dt-tile:hover{transform:translateY(-2px)}
+.dt-btn{padding:6px 16px;border-radius:4px;border:2px solid #3a2614;background:#e9d2a0;color:#3a2614;font-family:"Oswald",sans-serif;font-size:1rem;letter-spacing:.03em;box-shadow:0 3px 0 #3a2614;transition:transform .1s}
+.dt-btn:hover{transform:translateY(-1px)}.dt-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #3a2614}
+.dt-btn.go{background:#c8302a;color:#fff;border-color:#7f1a15;box-shadow:0 3px 0 #7f1a15}
+.dt-hintb{background:#f2c14e}
+.gi-layout>.dt-right{grid-column:3;grid-row:1;justify-self:start;width:250px;display:flex;flex-direction:column;gap:14px}
+.dt-file-card{position:relative;padding:16px 16px 14px;border-radius:3px 14px 3px 3px;background:#e8cf96;color:#2f2114;box-shadow:5px 5px 0 #c8302a;border:2px solid #f6e7c0;font-family:"Special Elite",monospace}
+.dt-file-card[hidden]{display:none}
+.dt-file-card::before{content:"";position:absolute;left:14px;top:-12px;width:90px;height:14px;border-radius:6px 6px 0 0;background:#e8cf96;border:2px solid #f6e7c0;border-bottom:0}
+.dt-file-card h3{font-family:"Oswald",sans-serif;font-size:1.3rem;text-transform:uppercase;letter-spacing:.05em;color:#7f1a15;margin-bottom:8px}
+.dt-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed rgba(47,33,20,.35)}
+.dt-row b{font-family:"Oswald",sans-serif;font-size:1.1rem}
+.dt-btns{display:flex;gap:8px;margin:12px 0 6px}
+.dt-hinttxt{font-size:.95rem;line-height:1.4;margin:8px 0}
+.dt-hinttxt b{color:#7f1a15}
+.dt-rank{font-family:"Oswald",sans-serif;font-size:1.25rem;color:#2f2114;margin-bottom:6px}
+.dt-res{animation:skpop .3s cubic-bezier(.2,1.6,.4,1)}
+.dt-res .dt-btn{margin-top:12px}
+.dt-credit{font-size:.8rem;margin-top:6px}
+.gi-layout.stack>.dt-right{grid-column:1;grid-row:2;justify-self:center;width:min(860px,calc(100vw - 40px));flex-direction:row;flex-wrap:wrap}
+.gi-layout.stack>.dt-right>*{flex:1;min-width:240px}
+.gi-layout.stack>.gi-side{grid-row:3}
+@media (max-width:700px){.dt-grid{gap:8px 5px;grid-template-columns:16px repeat(5,1fr)}.dt-card{min-height:90px;padding:14px 3px 5px}.dt-clue{font-size:.7rem}.dt-nm{font-size:.7rem}.dt-flag{width:30px;height:20px}.dt-ask{flex-wrap:wrap}.dt-q{min-width:0}.dt-tiles{grid-template-columns:repeat(5,1fr)}}
+.dt-desk{width:min(820px,calc(100vw - 40px))}
+.dt-in{display:block}
+.dt-flag{display:inline-block;vertical-align:-3px;width:26px;height:18px;margin:0 5px 0 0}
+.dt-nm{display:inline;font-size:.88rem}
+.dt-clue{margin-top:4px}
+.dt-card .dt-in>.dt-qm{display:block;text-align:center;margin-top:16px}
+.dt-btns[hidden]{display:none}
+.dt-cork.won .dt-closed span{animation:dtstamp .45s cubic-bezier(.3,1.5,.5,1) both,dtfade 1s 2.6s forwards}
+@keyframes dtfade{to{opacity:.28}}
+.game.pic.dtc{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(38,22,12,.98) 0%,rgba(38,22,12,.92) 44%,rgba(38,22,12,.55) 56%,rgba(38,22,12,0) 68%),url("detective-card.jpg") center top/cover no-repeat}
+/* Country Detective collections (Dec 2026) */
+.dt-top{align-items:flex-end}
+.dt-levels{flex-wrap:wrap;gap:5px}
+.dt-lv{padding:5px 11px 4px}.dt-lv b{font-size:.92rem}
+.dt-file{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.98rem}
+.dt-flag.st,.dt-sf.st{display:inline-flex;align-items:center;justify-content:center;background:#1f3b7a;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.3),inset 0 0 0 2px #fbf6e8,inset 0 0 0 3px #c8302a}
+.dt-stc{font:700 .72rem "Oswald",sans-serif;color:#fff;letter-spacing:.06em;line-height:1}
+.dt-sf.st .dt-stc{font-size:.62rem}
+.dt-tiles{grid-template-columns:repeat(5,1fr);max-height:62vh;overflow:auto;padding:4px}
+.dt-tile{width:150px;height:62px;padding:4px 6px;gap:2px}
+.dt-tile i{font:400 .72rem "Special Elite",monospace;font-style:normal;line-height:1.15;text-align:center;color:#3a2614}
+@media (max-width:700px){.dt-tiles{grid-template-columns:repeat(2,1fr)}}

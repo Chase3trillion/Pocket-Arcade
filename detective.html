@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Country Detective: a geography logic puzzle | Pocket Arcade</title>
+<meta name="description" content="Free geography logic puzzle: 25 secret countries (or US states) on a 5x5 case board. Each country you name reveals a clue about the others. Read the clues, work it out, close the case.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Kalam:wght@400;700&family=Oswald:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="dt-logo">Country Detective</h1>
+    <div class="stats"><span>Time <strong id="dttime">0:00</strong></span><button class="btn" id="dtsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="dtlayout">
+      <aside class="gi-side">
+        <details class="gi-box" open>
+          <summary>How to play</summary>
+          <ul>
+            <li>Pick a collection: the <b>World</b>, <b>Europe</b>, <b>Asia</b>, <b>Africa</b>, <b>The Americas</b> or <b>US States</b>. Each has lots of cases.</li>
+            <li>25 secret places are pinned to the case board, in rows <b>A</b> to <b>E</b> and columns <b>1</b> to <b>5</b>. Each one is different.</li>
+            <li>You start with <b>A1</b> solved. Its card has a <b>clue</b> about other squares.</li>
+            <li>Click a card, type the country (or state) you think it is (or pick it from the list) and press <b>Enter</b>. If you're right, the card flips over and shows a new clue.</li>
+            <li>Use the clues together to work out the rest. Every case can be cracked by logic and a bit of world knowledge, no guessing needed.</li>
+            <li>Hover a solved card to see red strings to the squares its clue talks about.</li>
+            <li>Stuck? <b>Hint</b> tells you which clue to look at next. Ask again and it tells you the answer.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Read every new clue right away: it often unlocks a square straight away.</li>
+            <li>"Each row is a different continent": once you know one country in a row, you know the continent of the whole row.</li>
+            <li>Themed columns are gold: "All the countries in Column 3 start with G" plus one more fact is often enough.</li>
+            <li>Count clues work both ways. If "2 countries in Row B are landlocked" and you've found both, the rest have a coast.</li>
+            <li>"Is landlocked", "borders the Caspian Sea": short lists. Make the list in your head, then cross out what doesn't fit.</li>
+            <li>US States: think about coasts (Atlantic, Pacific, Gulf of Mexico), the Great Lakes, the Mississippi River and the borders with Canada and Mexico.</li>
+            <li>Wrong guesses don't end the case, but they do count against your detective rank.</li>
+          </ul>
+        </details>
+      </aside>
+
+      <div class="gi-main">
+        <div class="dt-desk" id="dtdesk">
+          <div class="dt-top">
+            <div class="dt-levels" id="dtlevels" role="group" aria-label="Collections"></div>
+            <button class="dt-file" id="dtpick"><span id="dtcase">Case 1</span> ▾</button>
+          </div>
+          <div class="dt-ask" id="dtask">
+            <label for="dtin" class="dt-q" id="dtq">Who is <b>B2</b>?</label>
+            <div class="dt-inwrap">
+              <input id="dtin" autocomplete="off" spellcheck="false" placeholder="Type a name...">
+              <div class="dt-sug" id="dtsug" role="listbox" hidden></div>
+            </div>
+            <button class="dt-go" id="dtgo">Accuse!</button>
+          </div>
+          <p class="dt-msg" id="dtmsg" aria-live="polite"></p>
+          <div class="dt-cork" id="dtcork">
+            <div class="dt-grid" id="dtgrid"></div>
+            <svg class="dt-strings" id="dtstr" aria-hidden="true"></svg>
+            <div class="dt-closed" id="dtclosed" hidden><span>CASE CLOSED</span></div>
+            <div class="dt-list" id="dtlist" hidden>
+              <div class="dt-listin">
+                <h3 id="dtlisttitle">Case files</h3>
+                <div class="dt-tiles" id="dttiles"></div>
+                <button class="dt-btn" id="dtlistclose">Close</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="hint dt-credit">Flags: flag-icons by Panayiotis Lipiridis (MIT licence).</p>
+      </div>
+
+      <aside class="dt-right" id="dtright">
+        <div class="dt-file-card">
+          <h3>Case file</h3>
+          <div class="dt-row"><span>Solved</span><b id="dtsolved">1 / 25</b></div>
+          <div class="dt-row"><span>Wrong guesses</span><b id="dtwrong">0</b></div>
+          <div class="dt-row"><span>Hints</span><b id="dthints">0</b></div>
+          <div class="dt-btns" id="dtbtns">
+            <button class="dt-btn dt-hintb" id="dthint">Hint</button>
+            <button class="dt-btn" id="dtgive">Give up</button>
+          </div>
+          <p class="dt-hinttxt" id="dthinttxt"></p>
+          <button class="dt-btn" id="dttell" hidden>Tell me the answer</button>
+        </div>
+        <div class="dt-file-card dt-res" id="dtres" hidden>
+          <h3>Case closed!</h3>
+          <p class="dt-rank" id="dtrank"></p>
+          <div id="dtrestxt"></div>
+          <button class="dt-btn go" id="dtnext">Next case ▶</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+<script src="js/flags-data.js"></script>
+<script src="js/detective-states.js"></script>
+<script src="js/detective-puzzles.js"></script>
+<script src="js/detective.js"></script>
+</body>
+</html>
