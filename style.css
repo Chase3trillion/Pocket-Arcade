@@ -3802,7 +3802,7 @@ body.pa-max .pa-exit{display:block}
 .dc-brag.dc-in{animation:dcpop .35s cubic-bezier(.2,1.6,.4,1)}
 @keyframes dcpop{from{transform:scale(.85);opacity:0}}
 .dc-line{flex:1}
-.dc-copy{flex:none;padding:7px 16px;border-radius:10px;border:2px solid var(--ink);background:#ffd23f;color:#1b1f2a;font:800 .95rem inherit;font-family:inherit;cursor:pointer;box-shadow:0 3px 0 var(--ink);transition:transform .1s}
+.dc-copy{flex:none;padding:7px 16px;border-radius:10px;border:2px solid var(--ink);background:#ffd23f;color:#1b1f2a;font-weight:800;font-size:.95rem;font-family:inherit;cursor:pointer;box-shadow:0 3px 0 var(--ink);transition:transform .1s}
 .dc-copy:hover{transform:translateY(-1px)}.dc-copy:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 .dc-copy.ok{background:#7be495}
 
@@ -3836,29 +3836,34 @@ body.pa-max .pa-exit{display:block}
 .qd-keys b{color:#ffcf5a}
 
 /* ===== Shared screen + menus for one-button games (Perfect Stop, Colour Gate, Stick Bridge, Zig Zag; Dec 2026)
-   Each game sets --a (accent), --b (second colour), --bg, --sh (offset shadow), --f (title font) on its .pa-screen ===== */
-.pa-screen{--a:#ffd23f;--b:#ff5fa2;--bg:#101425;--sh:#ffd23f;--f:inherit;position:relative;border:4px solid var(--ink);border-radius:16px;overflow:hidden;background:var(--bg);box-shadow:8px 8px 0 var(--sh);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-.pa-screen canvas{display:block;width:100%;height:100%}
-.pa-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px;text-align:center;color:#fff;background:radial-gradient(ellipse at 50% 40%,rgba(10,12,30,.45),rgba(6,8,20,.86));cursor:default;animation:pafade .25s ease-out}
-.pa-over[hidden]{display:none}
-@keyframes pafade{from{opacity:0}}
-.pa-ttl{font-family:var(--f);font-size:clamp(2.1rem,7vw,3.4rem);line-height:1.05;color:var(--a);text-shadow:0 0 22px color-mix(in srgb,var(--a) 55%,transparent),4px 4px 0 rgba(0,0,0,.55);letter-spacing:.02em}
-.pa-big{font-family:var(--f);font-size:clamp(3.4rem,12vw,5.6rem);line-height:1;color:#fff;text-shadow:0 0 26px color-mix(in srgb,var(--a) 70%,transparent),5px 5px 0 rgba(0,0,0,.5)}
-.pa-sub{font-weight:700;font-size:1.05rem;color:rgba(255,255,255,.85);max-width:420px}
-.pa-sub b{color:var(--a)}
-.pa-rank{font-family:var(--f);font-size:1.35rem;color:var(--b);text-shadow:2px 2px 0 rgba(0,0,0,.5)}
-.pa-new{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--b);color:#111;font-weight:900;font-size:.9rem;animation:panew .9s ease-in-out infinite alternate}
-@keyframes panew{to{transform:scale(1.08) rotate(-2deg)}}
-.pa-modes{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-.pa-mode{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:170px;padding:12px 18px;border-radius:14px;border:3px solid #14121f;background:var(--a);color:#111;font-family:inherit;cursor:pointer;box-shadow:0 5px 0 #14121f;transition:transform .1s}
-.pa-mode.alt{background:var(--b)}
-.pa-mode b{font-family:var(--f);font-size:1.35rem;font-weight:900;line-height:1.1}
-.pa-mode small{font-weight:800;font-size:.8rem;opacity:.8}
-.pa-mode:hover{transform:translateY(-2px)}.pa-mode:active{transform:translateY(3px);box-shadow:0 2px 0 #14121f}
-.pa-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.pa-btn{padding:10px 26px;border-radius:12px;border:3px solid #14121f;background:var(--a);color:#111;font:900 1.1rem inherit;font-family:inherit;cursor:pointer;box-shadow:0 5px 0 #14121f;transition:transform .1s}
-.pa-btn.alt{background:#f3f3f3}
-.pa-btn:hover{transform:translateY(-2px)}.pa-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #14121f}
-.pa-keys{font-size:.9rem;font-weight:700;color:rgba(255,255,255,.7)}
-.pa-keys b{color:var(--a)}
-.pa-daily{font-size:.85rem;font-weight:800;color:rgba(255,255,255,.75)}
+   Each game sets --oa (accent), --ob (second colour), --bg, --osh (offset shadow), --of (title font) on its .ob-screen ===== */
+.ob-screen{--oa:#ffd23f;--ob:#ff5fa2;--obg:#101425;--osh:#ffd23f;--of:inherit;position:relative;border:4px solid var(--ink);border-radius:16px;overflow:hidden;background:var(--obg);box-shadow:8px 8px 0 var(--osh);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.ob-screen canvas{display:block;width:100%;height:100%}
+.ob-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px;text-align:center;color:#fff;background:radial-gradient(ellipse at 50% 40%,rgba(10,12,30,.45),rgba(6,8,20,.86));cursor:default;animation:obfade .25s ease-out}
+.ob-over[hidden]{display:none}
+@keyframes obfade{from{opacity:0}}
+.ob-ttl{font-family:var(--of);font-size:clamp(2.1rem,7vw,3.4rem);line-height:1.05;color:var(--oa);text-shadow:0 0 22px color-mix(in srgb,var(--oa) 55%,transparent),4px 4px 0 rgba(0,0,0,.55);letter-spacing:.02em}
+.ob-big{font-family:var(--of);font-size:clamp(3.4rem,12vw,5.6rem);line-height:1;color:#fff;text-shadow:0 0 26px color-mix(in srgb,var(--oa) 70%,transparent),5px 5px 0 rgba(0,0,0,.5)}
+.ob-sub{font-weight:700;font-size:1.05rem;color:rgba(255,255,255,.85);max-width:420px}
+.ob-sub b{color:var(--oa)}
+.ob-rank{font-family:var(--of);font-size:1.35rem;color:var(--ob);text-shadow:2px 2px 0 rgba(0,0,0,.5)}
+.ob-new{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--ob);color:#111;font-weight:900;font-size:.9rem;animation:obnew .9s ease-in-out infinite alternate}
+@keyframes obnew{to{transform:scale(1.08) rotate(-2deg)}}
+.ob-modes{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.ob-mode{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:170px;padding:12px 18px;border-radius:14px;border:3px solid #14121f;background:var(--oa);color:#111;font-family:inherit;cursor:pointer;box-shadow:0 5px 0 #14121f;transition:transform .1s}
+.ob-mode.alt{background:var(--ob)}
+.ob-mode b{font-family:var(--of);font-size:1.35rem;font-weight:900;line-height:1.1}
+.ob-mode small{font-weight:800;font-size:.8rem;opacity:.8}
+.ob-mode:hover{transform:translateY(-2px)}.ob-mode:active{transform:translateY(3px);box-shadow:0 2px 0 #14121f}
+.ob-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.ob-btn{padding:10px 26px;border-radius:12px;border:3px solid #14121f;background:var(--oa);color:#111;font-weight:900;font-size:1.1rem;font-family:inherit;cursor:pointer;box-shadow:0 5px 0 #14121f;transition:transform .1s}
+.ob-btn.alt{background:#f3f3f3}
+.ob-btn:hover{transform:translateY(-2px)}.ob-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #14121f}
+.ob-keys{font-size:.9rem;font-weight:700;color:rgba(255,255,255,.7)}
+.ob-keys b{color:var(--oa)}
+.ob-daily{font-size:.85rem;font-weight:800;color:rgba(255,255,255,.75)}
+
+/* ===== Perfect Stop (Dec 2026): neon ring ===== */
+.ps-logo{font-family:"Audiowide","Segoe UI",sans-serif;font-weight:400;color:#7df9ff;text-shadow:0 0 14px rgba(125,249,255,.6),3px 3px 0 #ff4fa3}
+.ps-screen{--oa:#ffd23f;--ob:#ff4fa3;--obg:#120a2e;--osh:#ff4fa3;--of:"Audiowide","Segoe UI",sans-serif}
+.ps-screen .ob-over{background:radial-gradient(circle at 50% 50%,rgba(18,10,46,.5),rgba(7,6,26,.9))}
