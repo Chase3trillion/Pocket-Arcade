@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slo-Mo Stickfight: free stick man fighting game | ThinkLab Arcade</title>
+<meta name="description" content="Slo-Mo Stickfight is a free stick man fighting game in the style of the old Flash games: punch, kick and throw your way through seven gangs, and pull off slow-motion moves. Play in your browser, no download.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="smo-logo">Slo-Mo Stickfight</h1>
+    <div class="stats"><button class="btn" id="smosound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="smolayout">
+      <aside class="gi-side" id="smoside">
+        <details class="gi-box" style="--ac:#ffd400">
+          <summary>How to play</summary>
+          <ul>
+            <li>Beat up every gang that comes at you. Each wave is a different gang with its own look and fighting style.</li>
+            <li><b>←</b> <b>→</b> run, <b>↑</b> jump, <b>↓</b> dodge (a backflip; nothing can hit you while you flip).</li>
+            <li><b>A</b> punch, <b>S</b> kick, <b>D</b> grab and throw. Press the same key again to chain different punches or kicks.</li>
+            <li><b>While running:</b> A = flying superman punch, S = flying kick, D = flip-over throw (uses a little focus).</li>
+            <li><b>In the air:</b> A and S do air attacks.</li>
+            <li><b>Slow motion:</b> <b>Q</b> punch flurry, <b>W</b> tornado kick, <b>E</b> giant swing (spin an enemy round and fling them into the others). Each one uses a third of your <b>focus</b> bar, which refills as you land hits.</li>
+            <li>You get some health and focus back after each wave. <b>P</b> pauses, <b>M</b> turns the sound on or off.</li>
+          </ul>
+        </details>
+        <details class="gi-box" style="--ac:#ff5fd2">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Enemies flash white on the hand or foot they are about to hit you with: that's your cue to dodge (<b>↓</b>).</li>
+            <li>Boxers block punches. Kick them or grab them instead.</li>
+            <li>Heavies can't be grabbed and shrug off light punches. Slow-mo moves and launching kicks knock them down. Jump over their stomp!</li>
+            <li>Throw an enemy into a crowd: every one they hit gets knocked over too.</li>
+            <li>Slow-mo knockouts are worth extra points, and keep your combo going for a bigger score.</li>
+            <li>Ninjas teleport behind you, so don't stand still.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="smo-wrap" id="smowrap">
+          <div class="smo-stage" id="smostage">
+            <canvas id="smocv" aria-label="Slo-Mo Stickfight game screen"></canvas>
+            <div class="smo-panel" id="smopanel"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/stickfight.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
