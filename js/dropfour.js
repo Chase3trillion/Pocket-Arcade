@@ -1,4 +1,4 @@
-/* Drop Four: four in a row, vs a friend or the computer. Walnut board with brass-rimmed holes, coral and mint discs. */
+/* Kinect-4 (page dropfour.html): four in a row, vs a friend or the computer. Walnut board with brass-rimmed holes, coral and mint discs. */
 (function(){
 'use strict';
 const COLS = 7, ROWS = 6, CELL = 80, PAD = 22, TOP = 86, HOLE = 31, DR = 29.5, TAU = Math.PI * 2;

@@ -3160,3 +3160,8 @@ body.pa-max .pa-exit{display:block}
 .game.pic.cqt{background:linear-gradient(to top,rgba(29,42,74,.98) 0%,rgba(29,42,74,.9) 36%,rgba(29,42,74,.55) 50%,rgba(29,42,74,0) 62%),url("capitals-card.png") center top/cover no-repeat}
 .game.pic.cqt{background:linear-gradient(to top,rgba(29,42,74,.98) 0%,rgba(29,42,74,.93) 46%,rgba(29,42,74,.6) 58%,rgba(29,42,74,0) 70%),url("capitals-card.png") center top/cover no-repeat}
 .game.pic.wmt{background:linear-gradient(to top,rgba(23,58,74,.98) 0%,rgba(23,58,74,.93) 46%,rgba(23,58,74,.6) 58%,rgba(23,58,74,0) 70%),url("findcountry-card.png") center top/cover no-repeat}
+
+/* 8 category tiles (Strategy and Geography added Dec 2026) */
+.cats-row{grid-template-columns:repeat(8,1fr);gap:12px}
+.cat{font-size:.92rem}
+@media (max-width:980px){.cats-row{grid-template-columns:repeat(4,1fr)}}
