@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Movie Marathon: name every Pixar, Marvel, Disney, Star Wars and Bond movie | Pocket Arcade</title>
+<meta name="description" content="Free movie trivia quiz: name every film in the list before the clock runs out. Pixar, the Marvel Cinematic Universe, Disney, Star Wars, James Bond, Harry Potter, Best Picture winners and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="mv-body">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="mv-logo">Movie Marathon</h1>
+    <div class="stats"><button class="btn" id="mvsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="mvlayout">
+      <div class="gi-main">
+        <div class="mv-reel" id="mvreel">
+          <div class="mv-strip top" aria-hidden="true"></div>
+          <div class="mv-inner">
+
+            <div class="mv-menu" id="mvmenu">
+              <div class="mv-menu-head">
+                <p class="mv-kicker">Now showing</p>
+                <h2 class="mv-big">Name them all</h2>
+                <p class="mv-sub">Pick a list. Type every movie in it before the clock runs out.</p>
+              </div>
+              <div class="mv-tickets" id="mvtickets"></div>
+            </div>
+
+            <div class="mv-play" id="mvplay" hidden>
+              <div class="mv-top">
+                <div class="mv-qname"><span id="mvicon"></span><div><b id="mvname"></b><small id="mvblurb"></small></div></div>
+                <div class="mv-hud">
+                  <div><span>Score</span><b id="mvscore">0/0</b></div>
+                  <div class="mv-clock"><span>Time</span><b id="mvtime">0:00</b></div>
+                </div>
+              </div>
+              <div class="mv-entry" id="mventry">
+                <label for="mvinput">Enter a movie:</label>
+                <input id="mvinput" type="text" autocomplete="off" spellcheck="false" placeholder="Start typing a title…" disabled>
+                <button type="button" class="mv-giveup" id="mvgiveup">Give up</button>
+                <p class="mv-hint" id="mvhint"></p>
+              </div>
+              <div class="mv-result" id="mvresult" hidden></div>
+              <div class="mv-slots" id="mvslots"></div>
+              <div class="mv-start" id="mvstart">
+                <div class="mv-start-card">
+                  <p class="mv-kicker" id="mvstartk"></p>
+                  <h2 id="mvstartname"></h2>
+                  <p id="mvstartinfo"></p>
+                  <button type="button" class="mv-go" id="mvgo">Start the clock ▶</button>
+                  <button type="button" class="mv-back" id="mvback">◀ Pick another list</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+          <div class="mv-strip bottom" aria-hidden="true"></div>
+        </div>
+      </div>
+      <aside class="gi-side">
+        <details class="gi-box" style="--ac:#ffcf4a">
+          <summary>How to play</summary>
+          <ul>
+            <li>Pick a list, like <b>Pixar Movies</b> or <b>James Bond Films</b>, and press <b>Start the clock</b>.</li>
+            <li>Type the name of any movie in the list. As soon as it's right it jumps into its spot, <b>no need to press Enter</b>, and the box clears for the next one.</li>
+            <li>The spots are in release order and show the <b>year</b> each film came out.</li>
+            <li>Short names count too: "Civil War", "Goblet of Fire" or "Fast 5". Capitals, accents and "The" don't matter.</li>
+            <li>Name them all before the time runs out, or press <b>Give up</b> (twice) to stop. The ones you missed are shown in red.</li>
+            <li>Your best score for each list is saved on this computer.</li>
+          </ul>
+        </details>
+        <details class="gi-box" style="--ac:#ff5a5f">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Go through the years in your head: what came out the summer you were 10?</li>
+            <li>Think in series: Toy Story 1, 2, 3, 4, then the next film from the same studio.</li>
+            <li>Stuck? Look for gaps between the years of films you've already found.</li>
+            <li>Don't worry about spelling the whole title: the part after the colon is enough ("Winter Soldier").</li>
+          </ul>
+        </details>
+      </aside>
+    </div>
+  </section>
+</main>
+<script src="js/daily.js"></script>
+<script src="js/movies-data.js"></script>
+<script src="js/movies.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>

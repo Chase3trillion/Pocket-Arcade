@@ -214,6 +214,9 @@
     <a class="game pic ctv" style="--c:#ffd23f" href="classictrivia.html" data-cat="fun">
       <div class="txt"><h2>Classic Trivia</h2><ul><li>Spin the wheel for a category</li><li>Art, science, sports, movies, geography, history</li><li>Easy to hard, or pick one category</li></ul><b>Play</b></div>
     </a>
+    <a class="game pic mvm" style="--c:#ffcf4a" href="movies.html" data-cat="fun">
+      <div class="txt"><h2>Movie Marathon</h2><ul><li>Name every movie in the list</li><li>Pixar, Marvel, Star Wars, Bond and more</li><li>Beat the clock!</li></ul><b>Play</b></div>
+    </a>
   </div>
 
   <footer>Built with plain HTML, CSS and JavaScript.</footer>
@@ -263,7 +266,7 @@
   none.className = 'find-none'; none.hidden = true; if (shelf) shelf.parentNode.insertBefore(none, shelf.nextSibling);
   var CATWORDS = {mind: 'mind iq brain memory test', strategy: 'strategy board logic', puzzle: 'puzzle', word: 'word words letters spelling', geo: 'geography countries country world map flags capitals', arcade: 'arcade action', fun: 'fun funny'};
   /* extra words people might search for that a card's own text doesn't mention */
-  var EXTRA = {solitaire: 'cards card klondike patience', memory: 'cards pairs matching', asteroidz: 'space asteroids rocks shooter', scavenger: 'space ship dodger', marauders: 'space invaders aliens shooter', pacific: 'plane planes war shooter', zigzag: 'space', bricks: 'breakout ball paddle', rally: 'pong tennis ball paddle', minesweeper: 'minesweeper mines', dropfour: 'connect four 4 in a row', flipside: 'flipside', gridlock: 'rush hour unblock blocks cars', terd: 'poo poop flappy bird toilet', typing: 'keyboard type wpm', '2048': 'numbers tiles merge', 'chess-bots': 'computer', 'battle-brigade': 'battleship ships navy', vault: 'mastermind code safe', wordless: 'wordle', sliding: 'photos tiles', reaction: 'reflex speed', speedtests: 'reaction click clicks space bar speed', quickdraw: 'cowboy western duel shoot', pipes: 'pipe dream plumber water', stackfall: 'tetris blocks', tictactoe: 'noughts crosses x o', hangman: 'guess letters', aim: 'mouse click targets'};
+  var EXTRA = {solitaire: 'cards card klondike patience', memory: 'cards pairs matching', asteroidz: 'space asteroids rocks shooter', scavenger: 'space ship dodger', marauders: 'space invaders aliens shooter', pacific: 'plane planes war shooter', zigzag: 'space', bricks: 'breakout ball paddle', rally: 'pong tennis ball paddle', minesweeper: 'minesweeper mines', dropfour: 'connect four 4 in a row', flipside: 'flipside', gridlock: 'rush hour unblock blocks cars', terd: 'poo poop flappy bird toilet', typing: 'keyboard type wpm', '2048': 'numbers tiles merge', 'chess-bots': 'computer', 'battle-brigade': 'battleship ships navy', vault: 'mastermind code safe', wordless: 'wordle', sliding: 'photos tiles', reaction: 'reflex speed', speedtests: 'reaction click clicks space bar speed', quickdraw: 'cowboy western duel shoot', pipes: 'pipe dream plumber water', stackfall: 'tetris blocks', tictactoe: 'noughts crosses x o', hangman: 'guess letters', aim: 'mouse click targets', movies: 'movie movies film films cinema trivia quiz pixar marvel disney star wars harry potter bond'};
   var squash = function(s){ return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' '); };
   cards.forEach(function(c){
     var h = c.querySelector('h2');

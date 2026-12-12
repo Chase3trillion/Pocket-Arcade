@@ -20,7 +20,7 @@ var GAMES = {
   'asteroidz':     ['Asteroidz', 'asteroidz-card.png', '#2aa3ff', ['marauders', 'pacific', 'scavenger', 'aim']],
   'boggle':        ['Boggle', 'boggle-card.svg', '#43d9bd', ['wordless', 'anagram', 'crossword', 'hangman']],
   'wordless':      ['Wordless', 'wordless-card.png', '#3fb877', ['hangman', 'anagram', 'vault', 'boggle']],
-  'hangman':       ['Hangman', 'hangman-card.png', '#e9e4cf', ['wordless', 'spelling', 'anagram', 'crossword']],
+  'hangman':       ['Hangman', 'hangman-card.png', '#e9e4cf', ['wordless', 'spelling', 'anagram', 'movies']],
   'anagram':       ['Anagrams', 'anagram-card.png', '#d8ad55', ['boggle', 'wordless', 'crossword', 'spelling']],
   'crossword':     ['Crossword', 'crossword-card.png', '#f7d64a', ['wordless', 'anagram', 'hangman', 'sudoku']],
   'spelling':      ['Spelling Bee', 'spelling-card.png', '#f1c75b', ['hangman', 'typing', 'verbal', 'wordless']],
@@ -62,7 +62,8 @@ var GAMES = {
   'minotaur':      ['Minotaur’s Lair', 'minotaur-card.png', '#d0453a', ['bloxorium', 'sokoban', 'chess', 'gridlock']],
   'scribble':      ['Scribble Sprint', 'scribble-card.png', '#ff8fb0', ['terd', 'stickbridge', 'zigzag', 'colourgate']],
   'vault':         ['Vault Cracker', 'vault-card.png', '#e3b84c', ['wordless', 'battle-brigade', 'minesweeper', 'suguru']],
-  'classictrivia': ['Classic Trivia', 'classictrivia-card.png', '#ffd23f', ['geotrivia', 'flags', 'capitals', 'mathtest']]
+  'classictrivia': ['Classic Trivia', 'classictrivia-card.png', '#ffd23f', ['movies', 'geotrivia', 'flags', 'capitals']],
+  'movies':        ['Movie Marathon', 'movies-card.jpg', '#ffcf4a', ['classictrivia', 'geotrivia', 'hangman', 'wordless']]
 };
 var page = decodeURIComponent(location.pathname.split('/').pop() || '').replace(/\.html$/, '');
 var me = GAMES[page], main = document.querySelector('main');
