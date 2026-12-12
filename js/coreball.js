@@ -53,8 +53,8 @@ setSound();
 /* ---------- levels (made from the level number, the same every time) ---------- */
 function rng(seed){ return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
 const TYPES = ['steady', 'wave', 'steady', 'reverse', 'jerk'];
-function makeLevel(n){
-  const r = rng(n * 7919 + 13);
+function makeLevel(n, seed){
+  const r = rng(seed || n * 7919 + 13);
   let pre = Math.min(11, 2 + Math.floor((n - 1) * .2) + Math.floor(r() * 3) - (n < 4 ? 1 : 0));
   let shots = Math.min(20, 7 + Math.floor((n - 1) * .3) + Math.floor(r() * 3));
   if (pre + shots > 26) shots = 26 - pre;
@@ -87,6 +87,18 @@ function spin(L, t){
   }
 }
 
+/* ---------- daily level: the same for everyone today (by the local date), made like a level 15-30; score = tries needed ---------- */
+const DAILY_SEED = PA.seed('coreball') % 2147483646 + 1, DAILY_N = 15 + DAILY_SEED % 16;
+let daily = false, dailyBest = PA.today('coreball').best;
+function levelBrag(){ PA.brag($('cbbrag'), `⚪ Coreball: I've reached level ${reached}${reached === LEVELS ? ' (the last one!)' : ''}. Beat that!`, 'coreball.html'); }
+function setDaily(d){
+  daily = d; $('cbnorm').classList.toggle('on', !d); $('cbdaily').classList.toggle('on', d); $('cbnorm').blur(); $('cbdaily').blur();
+  if (d) startLevel(0); else phase = 'title';
+}
+$('cbdaily').textContent = 'Daily level #' + PA.day();
+$('cbnorm').onclick = () => setDaily(false);
+$('cbdaily').onclick = () => setDaily(true);
+
 /* ---------- game state ---------- */
 let phase = 'title';           // title | play | miss | clear
 let L = null, pins = [], left = 0, rot = 0, t = 0, fly = null, qShift = 0, tries = 1;
@@ -94,7 +106,7 @@ let phaseT = 0, bad = null, spread = 0;
 const demo = makeLevel(7);
 
 function startLevel(n, again){
-  L = makeLevel(n); pins = L.pins.map(a => ({a})); left = L.shots; rot = 0; t = 0; fly = null; qShift = 0; bad = null; spread = 0;
+  L = daily ? Object.assign(makeLevel(DAILY_N, DAILY_SEED), {daily: true}) : makeLevel(n); pins = L.pins.map(a => ({a})); left = L.shots; rot = 0; t = 0; fly = null; qShift = 0; bad = null; spread = 0;
   tries = again ? tries + 1 : 1; phase = 'play'; phaseT = 0;
 }
 const minGap = 2 * Math.asin((2 * BR + 1) / (2 * PR));   // closest two balls can be without touching
@@ -102,10 +114,18 @@ function attach(){
   const a = Math.PI / 2 - rot;
   for (const p of pins){
     let d = Math.abs(((a - p.a) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI);
-    if (d < minGap){ pins.push({a, bad: true}); bad = p; p.bad = true; phase = 'miss'; phaseT = 0; SND.miss(); return; }
+    if (d < minGap){ pins.push({a, bad: true}); bad = p; p.bad = true; phase = 'miss'; phaseT = 0; SND.miss(); if (!L.daily) levelBrag(); return; }
   }
   pins.push({a, fresh: 1}); SND.stick();
-  if (left === 0 && !fly){ phase = 'clear'; phaseT = 0; SND.clear(); if (L.n >= reached && L.n < LEVELS){ reached = L.n + 1; } pick = Math.min(LEVELS, L.n + 1); save(); }
+  if (left === 0 && !fly){
+    phase = 'clear'; phaseT = 0; SND.clear();
+    if (L.daily){
+      const r = PA.record('coreball', tries, true); dailyBest = r.best;
+      PA.brag($('cbbrag'), `⚪ Coreball daily #${PA.day()}: I cleared today's level in ${tries} ${tries === 1 ? 'try' : 'tries'}. Same level for everyone today. Beat that!`, 'coreball.html');
+      return;
+    }
+    if (L.n >= reached && L.n < LEVELS){ reached = L.n + 1; } pick = Math.min(LEVELS, L.n + 1); save(); levelBrag();
+  }
 }
 function fire(){
   if (phase !== 'play' || left <= 0 || fly) return;
@@ -115,7 +135,7 @@ function press(){
   if (phase === 'title'){ startLevel(pick); return; }
   if (phase === 'play'){ fire(); return; }
   if (phase === 'miss' && phaseT > .45){ startLevel(L.n, true); return; }
-  if (phase === 'clear' && phaseT > .5){ startLevel(pick); }
+  if (phase === 'clear' && phaseT > .5){ if (L.daily) setDaily(false); else startLevel(pick); }
 }
 
 /* ---------- input ---------- */
@@ -132,7 +152,7 @@ document.addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('summary, button, a')) { if (e.key !== ' ') return; }
   const k = e.key;
   if (k === ' ' || k === 'Enter'){ e.preventDefault(); if (!e.repeat) press(); }
-  else if (k === 'Escape'){ phase = 'title'; }
+  else if (k === 'Escape'){ if (daily) setDaily(false); else phase = 'title'; }
   else if ((k === 'ArrowLeft' || k === 'ArrowRight') && phase === 'title'){ e.preventDefault(); choose(k === 'ArrowLeft' ? -1 : 1); }
   else if (k === 'm' || k === 'M'){ $('cbsound').click(); }
 });
@@ -187,11 +207,11 @@ function frame(now){
       if (fly){ fly.y -= 760 * dt; if (fly.y <= CY + PR){ fly = null; attach(); } }
       qShift = Math.max(0, qShift - 110 * dt);
     }
-    if (phase === 'clear'){ spread += dt * 240; rot += 6 * dt; if (phaseT > 1.1) startLevel(pick); }
-    drawCore(rot, L.n, pins, PR + spread, phase === 'clear' ? Math.max(0, 1 - phaseT * 1.1) : 1);
+    if (phase === 'clear'){ spread += dt * 240; rot += 6 * dt; if (phaseT > 1.1){ if (L.daily){ setDaily(false); } else startLevel(pick); } }
+    drawCore(rot, L.daily ? '★' : L.n, pins, PR + spread, phase === 'clear' ? Math.max(0, 1 - phaseT * 1.1) : 1);
     if (fly){ line(CX, fly.y - BR, CX, fly.y - BR - 6, FG); ball(CX, fly.y, FG, left + 1); }
     drawQueue(left, qShift);
-    text('Level ' + L.n, 6, 9, DIM, 7, 600, 'left');
+    text(L.daily ? 'Daily level #' + PA.day() : 'Level ' + L.n, 6, 9, DIM, 7, 600, 'left');
     if (tries > 1) text('Try ' + tries, W - 6, 9, DIM, 7, 600, 'right');
     if (phase === 'miss'){
       ctext('Oops!', 194, FG, 15, 800);
@@ -209,7 +229,7 @@ function frame(now){
 /* ---------- size: the screen as big as fits, info boxes on the left (or underneath) ---------- */
 function size(){
   const vw = document.documentElement.clientWidth, vh = window.innerHeight;
-  let h = Math.max(300, Math.min(900, vh - 170)), w = h * 2 / 3;
+  let h = Math.max(300, Math.min(900, vh - 240)), w = h * 2 / 3;
   if (w + 6 > vw - 32){ w = vw - 38; h = w * 1.5; }
   w = Math.round(w); h = Math.round(w * 1.5);
   const unitW = w + 6, room = (vw - unitW) / 2, stack = room < 250 + 28 + 16;

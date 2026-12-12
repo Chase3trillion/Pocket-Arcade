@@ -22,9 +22,12 @@
       <button class="d" data-d="0,1" aria-label="Down">▼</button>
       <button class="r" data-d="1,0" aria-label="Right">▶</button>
     </div>
-    <p class="hint">Arrow keys or WASD to steer. Swipe on a phone. Press any direction to start.</p>
+    <div class="dc-modes" id="snmodes"><button id="snnorm" class="on">Normal</button><button id="sndaily">Daily challenge</button></div>
+    <div class="dc-brag" id="snbrag" hidden></div>
+    <p class="hint">Arrow keys or WASD to steer. Swipe on a phone. Press any direction to start. <b>Daily challenge:</b> the food appears in the same spots for everyone today.</p>
   </div>
 </main>
+<script src="js/daily.js"></script>
 <script src="js/snake.js"></script>
 </body>
 </html>

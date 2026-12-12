@@ -25,6 +25,7 @@
             <li><b>Click</b> (or press <b>Space</b>) to fire the next pin straight up into the core. It sticks there and spins along.</li>
             <li>If a pin's ball <b>touches</b> another ball, you miss and the level starts over. Click to try again as many times as you like.</li>
             <li>Get every pin in to clear the level. There are <b>50 levels</b>; later ones spin faster, speed up and slow down, or change direction.</li>
+            <li><b>Daily level:</b> one extra level, the same for everyone today. Clear it in as few tries as you can and compare with your friends.</li>
             <li>On the title screen, use <b>◀ ▶</b> (or the arrow keys) to pick any level you have reached. <b>Esc</b> goes back to the title screen, <b>M</b> turns the sound on or off.</li>
           </ul>
         </details>
@@ -44,10 +45,13 @@
             <canvas id="cbcv" width="200" height="300"></canvas>
           </div>
         </div>
+        <div class="dc-modes" id="cbmodes"><button id="cbnorm" class="on">Levels</button><button id="cbdaily">Daily level</button></div>
+        <div class="dc-brag" id="cbbrag" hidden></div>
       </div>
     </div>
   </section>
 </main>
+<script src="js/daily.js"></script>
 <script src="js/coreball.js"></script>
 </body>
 </html>

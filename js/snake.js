@@ -1,13 +1,14 @@
 const $ = id => document.getElementById(id);
 const cv = $('sc'), cx = cv.getContext('2d'), N = 20, S = cv.width / N, STEP = 100;   // the snake moves one square every 100 ms
 const FRAME = 1000 / 20;                                                               // the picture is redrawn 20 times a second
+let daily = false, rand = Math.random;
 let body, prev, dir, queue, food, score, state = 'idle', best = 0, acc = 0, last = 0, lastDraw = -1e9, msg = '';
 
 try { best = +localStorage.getItem('snakeBest') || 0 } catch (e) {}
 $('sb').textContent = best;
 
 function place(){
-  do { food = {x: Math.random()*N|0, y: Math.random()*N|0} }
+  do { food = {x: rand()*N|0, y: rand()*N|0} }
   while (body.some(b => b.x === food.x && b.y === food.y));
 }
 
@@ -15,7 +16,8 @@ function reset(){
   body = [{x:10,y:10},{x:9,y:10},{x:8,y:10}];
   prev = body.map(b => ({...b}));
   dir = {x:1,y:0}; queue = []; score = 0; state = 'idle'; acc = 0;
-  $('ss').textContent = 0; place(); msg = 'Press a direction to start';
+  rand = daily ? PA.rng(PA.seed('snake')) : Math.random;          // daily challenge: the same food spots for everyone today
+  $('ss').textContent = 0; place(); msg = (daily ? 'Daily challenge #' + PA.day() + '\n' : '') + 'Press a direction to start';
 }
 
 /* drawn 20 times a second. The snake steps square by square with no sliding: the owner tried gliding
@@ -53,8 +55,25 @@ function over(){
     best = score; $('sb').textContent = best;
     try { localStorage.setItem('snakeBest', best) } catch (e) {}
   }
-  msg = 'Game over.\nPress a direction to retry';
+  let line;
+  if (daily){
+    const r = PA.record('snake', score);
+    msg = "Game over. Today's best: " + r.best + '\nPress a direction to retry';
+    line = '🐍 Snake daily #' + PA.day() + ': I scored ' + score + '. Same food spots for everyone today. Beat that!';
+  } else {
+    msg = 'Game over.\nPress a direction to retry';
+    line = '🐍 Snake: I scored ' + score + (score === best && score > 0 ? ' (my best!)' : '') + '. Beat that!';
+  }
+  PA.brag($('snbrag'), line, 'snake.html');
 }
+
+function setMode(d){
+  daily = d; $('snnorm').classList.toggle('on', !d); $('sndaily').classList.toggle('on', d);
+  $('snnorm').blur(); $('sndaily').blur(); PA.unbrag($('snbrag')); reset();
+}
+$('snnorm').onclick = () => setMode(false);
+$('sndaily').onclick = () => setMode(true);
+$('sndaily').textContent = 'Daily challenge #' + PA.day();
 
 function loop(now){
   const dt = Math.min(now - last, 250); last = now;            // if the tab was in the background, don't jump ahead
