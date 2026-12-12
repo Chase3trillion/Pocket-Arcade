@@ -4028,3 +4028,13 @@ main.home{position:relative}
 .gi-layout.stack .mv-reel{margin:0 auto}
 @media (max-width:760px){.mv-tickets{grid-template-columns:1fr}.mv-slots{grid-template-columns:1fr 1fr}.mv-top{flex-wrap:wrap}.mv-entry{grid-template-columns:1fr auto}.mv-entry label{display:none}.mv-result{grid-template-columns:1fr}.mv-big{font-size:2.6rem}}
 .game.pic.mvm{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(14,10,16,.98) 0%,rgba(14,10,16,.9) 44%,rgba(14,10,16,.5) 56%,rgba(14,10,16,0) 68%),url("movies-card.jpg") center top/cover no-repeat}
+
+/* ===== Homepage background: game pieces in the shade (js/homebg.js, Dec 2026) ===== */
+#homebg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#homebg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 75% at 50% 45%,rgba(15,42,58,.45),rgba(15,42,58,0) 100%)}
+.hb-layer{position:absolute;left:0;right:0;top:0;will-change:transform}
+.hb-layer i{position:absolute;display:block;background:center/contain no-repeat}
+.hb-layer.far{opacity:.26}
+.hb-layer.far i{filter:blur(1.8px) saturate(.6) brightness(.7)}
+.hb-layer.near{opacity:.34}
+.hb-layer.near i{filter:blur(.5px) saturate(.7) brightness(.8)}
