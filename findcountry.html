@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find the Country Test: click 15 countries on the world map | Pocket Arcade</title>
+<meta name="description" content="Free world map quiz: you're given a country, click it on the map. Zoom in for tiny countries, 3 tries each. Play the whole world or one continent.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="wm-logo">Find the Country Test</h1>
+    <div class="stats"><button class="btn" id="wmsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout stack" id="wmlayout">
+      <aside class="gi-side" id="wmside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>You're given <b>15 countries</b>, one at a time. Click each one on the map.</li>
+            <li>You get <b>3 tries</b> per country: found on the 1st try = 3 points, 2nd = 2, 3rd = 1 (45 is perfect). A wrong click shows you which country you clicked.</li>
+            <li>After 3 misses the map zooms to the right country. Press <b>Next</b> (or Enter) to go on, or <b>Skip</b> (Esc) if you have no idea.</li>
+            <li><b>Zoom:</b> mouse wheel, the + and − buttons, or double-click. <b>Move around:</b> drag the map. <b>Whole map</b> zooms back out.</li>
+            <li>Countries too small to click easily have a <b>dot</b> on them: click the dot.</li>
+            <li>Grey places (like Greenland or Puerto Rico) belong to other countries and aren't asked; clicking them doesn't cost a try.</li>
+            <li>Play the whole world or one continent. Your best score for each is saved on this computer.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Zoom in before clicking in crowded places like Europe, the Middle East, Central America, the Caribbean and West Africa.</li>
+            <li>Use a big neighbour you're sure of as a landmark, then work outwards: "Paraguay is the one squeezed between Brazil, Argentina and Bolivia."</li>
+            <li>Landlocked countries often sit between two famous ones: Laos between Thailand and Vietnam, Mongolia between Russia and China.</li>
+            <li>A wrong click still teaches you: its name pops up, so you learn two countries at once.</li>
+            <li>The review at the end shows every country you missed: play that region again to lock them in.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="wm-stage" id="wmstage">
+          <div class="wm-top">
+            <div class="wm-find" id="wmfind"><span class="wm-lab">Find</span><img id="wmflag" alt=""><b id="wmname">...</b><span class="wm-tries" id="wmtries"></span></div>
+            <div class="wm-hud">
+              <div><span>Country</span><b id="wmnum">-</b></div>
+              <div><span>Points</span><b id="wmscore">0</b></div>
+              <div><span>Time</span><b id="wmtime">0:00</b></div>
+            </div>
+          </div>
+          <div class="wm-mapbox" id="wmbox">
+            <svg id="wmsvg" class="wm-map" xmlns="http://www.w3.org/2000/svg"><defs>
+              <pattern id="wmwaves" width="26" height="14" patternUnits="userSpaceOnUse"><path d="M0 9q6.5-5 13 0t13 0" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1"/></pattern>
+            </defs><rect id="wmsea" x="-3000" y="-2000" width="8000" height="5000" fill="url(#wmwaves)"/><g id="wmland"></g><g id="wmfx"></g></svg>
+            <div class="wm-msg" id="wmmsg"></div>
+            <div class="wm-zoom">
+              <button id="wmzin" title="Zoom in">+</button><button id="wmzout" title="Zoom out">−</button><button id="wmzall" title="Whole map" class="all">Whole map</button>
+            </div>
+            <div class="wm-acts">
+              <button class="wm-go alt" id="wmskip">Skip</button><button class="wm-go" id="wmnext" hidden>Next ▶</button>
+            </div>
+            <div class="wm-panel" id="wmpanel"></div>
+          </div>
+          <div class="wm-dots" id="wmdots"></div>
+        </div>
+        <p class="wm-credit">Map: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (public domain) via <a href="https://github.com/topojson/world-atlas" target="_blank" rel="noopener">world-atlas</a> by Mike Bostock (ISC licence). Flags: <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a> (MIT licence).</p>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/flags-data.js"></script>
+<script src="js/world-map.js"></script>
+<script src="js/findcountry.js"></script>
+</body>
+</html>

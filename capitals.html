@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capitals of the World Test: name 15 capital cities | Pocket Arcade</title>
+<meta name="description" content="Free capital cities quiz: name the capital of 15 countries by typing it. Not sure of the spelling? Pick it from the A to Z list of every capital. Play the whole world or one continent.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="cq-logo">Capitals of the World Test</h1>
+    <div class="stats"><button class="btn" id="cqsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="cqlayout">
+      <aside class="gi-side" id="cqside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>You get <b>15 countries</b>, one at a time. Type the country's <b>capital city</b> and press <b>Enter</b> (or Guess).</li>
+            <li>Not sure how to spell it? Find it in the <b>A to Z list</b> of every capital on the right and click it: it's filled in for you. Then press Enter.</li>
+            <li>The list shrinks to matching names as you type. Click a letter to jump to it.</li>
+            <li>Some countries have more than one capital (South Africa has three, Bolivia two): any of them counts.</li>
+            <li>Guessing another country's capital, or a famous city that isn't the capital (like Sydney), counts as a miss and shows the right answer. Something that isn't a city on the list doesn't count: fix it and try again.</li>
+            <li><b>Points:</b> a right answer scores <b>10</b>. Stuck? Press <b>💡 Hint</b> for a clue about the city; a right answer after a hint scores <b>5</b>. Perfect round = 150.</li>
+            <li>Don't know it? Press <b>Skip</b> (or Esc) to see the answer.</li>
+            <li>Play the whole world or one continent. Your best score for each is saved on this computer.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li><b>The biggest city is often not the capital:</b> Australia is Canberra (not Sydney), Canada is Ottawa (not Toronto), Turkey is Ankara (not Istanbul), Brazil is Brasília, Switzerland is Bern.</li>
+            <li>Lots of capitals share the country's name: Mexico City, Panama City, Kuwait City, Guatemala City, Singapore, Monaco, San Marino, Luxembourg, Djibouti.</li>
+            <li>Watch out for twins: Kingston (Jamaica) and Kingstown (Saint Vincent); Santo Domingo (Dominican Republic) and Roseau (Dominica).</li>
+            <li>Stuck? Type the first two letters and scan the shortened list: seeing the name often jogs your memory.</li>
+            <li>Read the review at the end: the ones you missed are the ones to learn next.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="cq-wrap" id="cqwrap">
+          <div class="cq-stage" id="cqstage">
+            <i class="cq-rose"></i>
+            <div class="cq-hud">
+              <div><span>Country</span><b id="cqnum">-</b></div>
+              <div class="cq-dots" id="cqdots"></div>
+              <div><span>Points</span><b id="cqscore">0</b></div>
+              <div><span>Time</span><b id="cqtime">0:00</b></div>
+            </div>
+            <div class="cq-q" id="cqq">
+              <div class="cq-flag"><img id="cqflag" alt=""></div>
+              <p class="cq-ask">What is the capital of</p>
+              <p class="cq-country" id="cqcountry">...</p>
+              <button type="button" class="cq-hintbtn" id="cqhintbtn">💡 Hint <small>(right answer then scores 5 instead of 10)</small></button>
+              <p class="cq-hint" id="cqhint" hidden></p>
+            </div>
+            <p class="cq-msg" id="cqmsg">&nbsp;</p>
+            <form class="cq-form" id="cqform" autocomplete="off">
+              <input id="cqin" type="text" placeholder="Type the capital..." spellcheck="false" autocomplete="off" aria-label="Capital city">
+              <button type="submit" class="cq-go" id="cqguess">Guess</button>
+              <button type="button" class="cq-go alt" id="cqskip">Skip</button>
+            </form>
+            <div class="cq-panel" id="cqpanel"></div>
+          </div>
+          <div class="cq-list">
+            <div class="cq-lh"><b>All capitals</b><span id="cqcount">0</span></div>
+            <div class="cq-az" id="cqaz"></div>
+            <div class="cq-items" id="cqitems"></div>
+          </div>
+        </div>
+        <p class="cq-credit">Flag pictures: <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a> by Panayiotis Lipiridis (MIT licence).</p>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/flags-data.js"></script>
+<script src="js/capitals-data.js"></script>
+<script src="js/capitals-hints.js"></script>
+<script src="js/capitals.js"></script>
+</body>
+</html>
