@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zig Zag: stay on the space road | Pocket Arcade</title>
+<meta name="description" content="Zig Zag is a free one-button arcade game: your orb races along a winding road in space. Tap to turn, don't fall off. It keeps getting faster. Endless and a daily road.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="zz-logo">Zig Zag</h1>
+    <div class="stats"><button class="btn" id="zzsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="zzlayout">
+      <aside class="gi-side" id="zzside">
+        <details class="gi-box" open>
+          <summary>How to play</summary>
+          <ul>
+            <li>Your orb rolls along a winding road floating in space.</li>
+            <li>Press <b>Space</b> or <b>click</b> to <b>turn</b>: the orb switches between going up-right and up-left.</li>
+            <li>Turn at the corners to stay on the road. Roll off the edge and it's over.</li>
+            <li>Every block you reach is a point. Crystals ◆ are worth <b>+5</b>.</li>
+            <li>The orb gets faster and the straight bits get shorter the further you go.</li>
+            <li><b>Daily road:</b> the same road for everyone today.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>You can turn anywhere on the corner block, so there's a little room. Turning right in the middle is safest.</li>
+            <li>Look ahead at the road, not at the orb. Plan the next two turns.</li>
+            <li>Zig-zag stairs (one block each way) need a steady tap-tap-tap rhythm.</li>
+            <li>Crystals are tempting, but never leave the road for one. You can't anyway!</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="ob-screen zz-screen" id="zzscreen">
+          <canvas id="zzcv" width="560" height="700"></canvas>
+          <div class="ob-over" id="zzmenu">
+            <h2 class="ob-ttl">ZIG ZAG</h2>
+            <p class="ob-sub">Tap to turn. Stay on the road.</p>
+            <div class="ob-modes">
+              <button class="ob-mode" id="zzendless"><b>Endless</b><small id="zzbestl">No score yet</small></button>
+              <button class="ob-mode alt" id="zzdailyb"><b id="zzdayname">Daily road</b><small id="zzdayinfo">Same for everyone today</small></button>
+            </div>
+            <p class="ob-keys">Turn: <b>Space</b> or <b>click</b></p>
+          </div>
+          <div class="ob-over" id="zzend" hidden>
+            <p class="ob-sub" id="zzmode"></p>
+            <div class="ob-big" id="zzscore">0</div>
+            <p class="ob-rank" id="zzrank"></p>
+            <p class="ob-sub" id="zzinfo"></p>
+            <div class="ob-btns"><button class="ob-btn" id="zzagain">Play again</button><button class="ob-btn alt" id="zzmenub">Menu</button></div>
+          </div>
+        </div>
+        <div class="dc-brag" id="zzbrag" hidden></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/daily.js"></script>
+<script src="js/zigzag.js"></script>
+</body>
+</html>

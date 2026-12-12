@@ -3889,3 +3889,10 @@ body.pa-max .pa-exit{display:block}
 .stb-screen{--oa:#ffd23f;--ob:#ff8a5c;--obg:#3b2a6b;--osh:#ff9a5c;--of:"Lilita One","Arial Black",sans-serif}
 .stb-screen .ob-over{background:radial-gradient(ellipse at 50% 40%,rgba(59,42,107,.35),rgba(34,20,42,.82))}
 .stb-screen .ob-ttl{color:#ffd23f;font-size:clamp(2.6rem,8vw,3.8rem)}
+
+/* ===== Zig Zag (Dec 2026): space road ===== */
+.zz-logo{font-family:"Orbitron","Segoe UI",sans-serif;font-weight:900;letter-spacing:.08em;color:#fff;text-shadow:0 0 12px rgba(255,150,60,.7),3px 3px 0 #2ad4ff}
+.zz-screen{--oa:#ffb347;--ob:#2ad4ff;--obg:#05061a;--osh:#2ad4ff;--of:"Orbitron","Segoe UI",sans-serif}
+.zz-screen .ob-ttl{font-weight:900;letter-spacing:.06em}
+.zz-screen .ob-mode b{font-weight:900;font-size:1.1rem}
+.zz-screen .ob-big{font-weight:900}
