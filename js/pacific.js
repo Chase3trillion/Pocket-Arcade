@@ -110,6 +110,8 @@ function fighterSprite([lt, bs, dk]){
 const FIGHTER = fighterSprite(['#8fae70', '#5a7a42', '#2e4222']);
 const FIGHTER_R = fighterSprite(['#f2826a', '#c33a2a', '#6e1a12']);
 const FIGHTER_B = fighterSprite(['#a9bcd2', '#647a95', '#2d3a4c']);
+const ACE = fighterSprite(['#ffe58a', '#d9a520', '#5e4006']);     // golden ace (stage 6+)
+const KAMI = fighterSprite(['#8c939e', '#454c57', '#1b1f25']);   // gunmetal kamikaze diver (stage 7+)
 
 const BOMBER = sprite(104, 80, g => {
   const lt = '#b4b88c', bs = '#737a52', dk = '#3a3d28';
@@ -281,13 +283,27 @@ let high = +store.get('pa-high') || 0;
 let P, enemies, pbul, ebul, parts, pows, texts, warns, pending, islands = [], clouds = [], boss = null;
 let score, lives, stage, stageT, phase, phaseT, spawned, killed, nextLife, shake = 0, flash = 0, scrollY = 0, bonus = 0, ratio = 0, dir;
 let islandT = 60, cloudT = 120, touchUI = false;
+let flaks = [], wind = {v: 0, to: 0, dir: 1, warn: 0, dur: 0}, rain = [];
 const keys = {left: false, right: false, up: false, down: false, fire: false};
 const ptr = {on: false, id: null, x: 0, y: 0, ox: 0, oy: 0};
 const RB = {x: W - 60, y: H - 118, r: 36};          // on-screen LOOP button for touch screens
 
 const theme = () => (stage - 1) % THEMES.length;
 const lvl = () => Math.min(stage, 8);
-const bulletSpeed = () => 2.7 + .22 * (lvl() - 1);
+// "heat" = how many planes and bullets there are. It stops growing at stage 5 (owner, Dec 2026: later stages turned into an
+// impossible wall of bullets). From stage 5 on, each stage brings a NEW kind of threat instead (FEATS), and from stage 9 they mix.
+const heat = () => Math.min(stage, 5);
+const bulletSpeed = () => 2.7 + .22 * (heat() - 1);
+const MAX_EBUL = 46;                          // never more enemy bullets on screen than this
+const FEATS = [
+  {k: 'flak', at: 5, name: 'FLAK GUNS', tip: 'GET OUT OF THE RED RINGS!'},
+  {k: 'ace', at: 6, name: 'GOLDEN ACES', tip: 'TOUGH PILOTS THAT HUNT YOU'},
+  {k: 'kami', at: 7, name: 'KAMIKAZE DIVERS', tip: 'THEY DIVE DOWN THE RED LINE'},
+  {k: 'wind', at: 8, name: 'STORM FRONT', tip: 'GUSTS PUSH YOUR PLANE SIDEWAYS'},
+];
+// how strongly a threat shows up this stage: full on the stage that introduces it, half after that, then rising slowly from stage 9
+function feat(k){ const f = FEATS.find(f => f.k === k); if (stage < f.at) return 0; if (stage === f.at) return 1; return stage < 9 ? .55 : Math.min(1.25, .8 + .05 * (stage - 9)); }
+const featCount = () => FEATS.filter(f => stage >= f.at).length;
 const later = (t, fn) => pending.push({t, fn});
 
 function newGame(){
@@ -298,21 +314,22 @@ function newGame(){
 }
 function startStage(){
   stageT = 0; phase = 'intro'; phaseT = 0; spawned = 0; killed = 0;
-  dir = {f: 60, r: 420, b: 1000, s: 520};
+  dir = {f: 60, r: 420, b: 1000, s: 520, k: 200, a: 420, z: 300, w: 360};
+  flaks = []; wind = {v: 0, to: 0, dir: 1, warn: 0, dur: 0};
   oceanTile(theme());
 }
 const stageLen = () => 3000 + 450 * Math.min(stage - 1, 4);
 
 /* ================= spawning ================= */
 function fighter(x, y, h, spd, prog, o = {}){
-  const fc = Math.min(.3 + .08 * stage, .85);
-  const e = {type: 'fighter', x, y, h, spd, prog, pi: 0, pt: 0, hp: 1 + (stage >= 5 ? 1 : 0), r: 14, score: o.score || 100, sp: o.sp || FIGHTER,
+  const fc = .3 + .08 * heat() - .05 * featCount();     // ordinary planes shoot a bit less once the new threats are around
+  const e = {type: 'fighter', x, y, h, spd, prog, pi: 0, pt: 0, hp: 1 + (stage >= 5 ? 1 : 0) + (stage >= 10 ? 1 : 0), r: 14, score: o.score || 100, sp: o.sp || FIGHTER,
     fireT: rand(25, 100), shots: o.noFire ? 0 : R() < fc ? (stage >= 3 ? 2 : 1) : 0, flash: 0, entered: false, red: o.red || null, air: true};
   enemies.push(e); spawned++; return e;
 }
 function spawnGroup(){
   const opts = ['dive', 'swoop', 'scurve', 'side']; if (stage > 1 || stageT > 900) opts.push('behind'); if (stage > 1) opts.push('swoop', 'behind');
-  const sp = 3.2 + .1 * lvl();
+  const sp = 3.2 + .1 * lvl();   // planes still get a little faster up to stage 8 (speed, not more bullets)
   switch (pick(opts)){
     case 'dive': { const n = 2 + (R() < .5 ? 1 : 0); for (let i = 0; i < n; i++){ const x = rand(50, W - 50); later(i * 22, () => fighter(x, -24, PI / 2, sp, [[999, 0]])); } break; }
     case 'swoop': {
@@ -354,6 +371,25 @@ function spawnBoss(){
     turrets: [{ox: 0, oy: 84, a: PI / 2}, {ox: -62, oy: 6, a: PI / 2}, {ox: 62, oy: 6, a: PI / 2}, {ox: 0, oy: -74, a: PI / 2}],
     boxes: [[0, 5, 16, 93], [0, 4, 130, 13]]};
 }
+/* ----- new threats from stage 5 (see FEATS) ----- */
+// flak: a red target ring appears where you are and bursts a moment later; you just have to be somewhere else
+function fireFlak(x, y, delay = 64){ flaks.push({x: clamp(x, 20, W - 20), y: clamp(y, 70, H - 30), t: delay, T: delay, r: 46}); tone(1500, .05, 'square', .025, 1200); }
+function flakVolley(n){
+  for (let i = 0; i < n; i++) later(i * 16, () => { if (mode === 'play' && !P.dead) fireFlak(P.x + P.vx * 14 + (n > 1 ? rand(-30, 30) : 0), P.y + P.vy * 14); });
+}
+// golden ace: one tough pilot that shadows you along the top of the screen and fires short aimed bursts, then leaves
+function spawnAce(){
+  const hp = 12 + 2 * stage;
+  enemies.push({type: 'ace', x: rand(80, W - 80), y: -30, h: PI / 2, hp, maxhp: hp, r: 18, sc: 1.3, score: 1500, sp: ACE, t: 0, fireT: 80, flash: 0, air: true, vx: 0});
+  spawned++; SFX.alarm();
+}
+// kamikaze diver: drops in, locks onto where you are (red line), then dives straight down that line very fast
+function spawnKami(n){
+  for (let i = 0; i < n; i++) later(i * 26, () => {
+    enemies.push({type: 'kami', x: rand(50, W - 50), y: -26, h: PI / 2, hp: 2, r: 13, score: 400, sp: KAMI, t: 0, flash: 0, air: true, hold: rand(54, 64), dx: 0, dy: 0});
+    spawned++;
+  });
+}
 function dropPow(x, y){
   const w = [];
   if (P.weapon < 4) w.push('P', 'P', 'P', 'P'); else w.push('P');
@@ -390,16 +426,18 @@ function killEnemy(e){
   if (e.gone) return; e.gone = true;
   addScore(e.score); popText(e.x, e.y, '' + e.score, e.type === 'fighter' ? '#fff' : '#ffd35a');
   if (e.air) killed++;
-  if (e.type === 'fighter'){ explode(e.x, e.y, .8); SFX.pop(); }
+  if (e.type === 'fighter' || e.type === 'kami'){ explode(e.x, e.y, .8); SFX.pop(); }
   else { explode(e.x, e.y, e.type === 'bomber' ? 2 : 1.6); for (let i = 0; i < 3; i++) later(i * 7 + 5, () => explode(e.x + rand(-30, 30), e.y + rand(-20, 20), .8)); SFX.boom(); shake = Math.max(shake, 7); }
   if (e.type === 'bomber' && R() < .4) dropPow(e.x, e.y);
   if (e.type === 'ship' && R() < .25) dropPow(e.x, e.y);
+  if (e.type === 'ace'){ popText(e.x, e.y - 30, 'ACE DOWN!', '#ffd35a', true); if (R() < .7) dropPow(e.x, e.y); }
   if (e.red && ++e.red.k === 5){ dropPow(e.x, e.y); popText(e.x, e.y - 26, 'SQUADRON DOWN!', '#ff8a6a', true); addScore(1000); }
 }
 function fireAt(x, y, n = 1, spread = 0, spd = 1, ang = null){
   const tx = P.dead ? W / 2 : P.x, ty = P.dead ? H : P.y;
   const a0 = ang === null ? Math.atan2(ty - y, tx - x) : ang, v = bulletSpeed() * spd;
-  for (let i = 0; i < n; i++){ const a = a0 + (i - (n - 1) / 2) * spread; ebul.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v}); }
+  for (let i = 0; i < n; i++){
+    if (ebul.length >= MAX_EBUL) return; const a = a0 + (i - (n - 1) / 2) * spread; ebul.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v}); }
 }
 function playerShoot(){
   const v = -13, w = P.weapon;
@@ -416,7 +454,7 @@ function hurtPlayer(){
   explode(P.x, P.y, 1.6); SFX.dead(); shake = 16;
 }
 function useBomb(){
-  flash = 1; shake = 18; SFX.bomb(); ebul = [];
+  flash = 1; shake = 18; SFX.bomb(); ebul = []; flaks = [];
   for (const e of enemies) if (e.y > -20 && e.y < H + 20) damage(e, 40);
   if (boss && !boss.enter && !boss.dying) bossDamage(60);
 }
@@ -465,11 +503,17 @@ function update(){
   else if (phase === 'intro'){ if (phaseT > 170){ phase = 'fly'; phaseT = 0; } }
   else if (phase === 'fly'){
     stageT++;
-    const dens = (1 + .12 * (lvl() - 1)) * Math.sqrt(W / 540);   // a wider screen gets more planes
+    // ordinary planes: stop increasing at stage 5, and thin out a little as the new threats arrive so the screen stays readable
+    const dens = (1 + .12 * (heat() - 1)) * (1 - .08 * featCount()) * Math.sqrt(W / 540);   // a wider screen gets more planes
     if (--dir.f <= 0){ spawnGroup(); dir.f = rand(85, 140) / dens; }
     if (--dir.r <= 0){ spawnRed(); dir.r = rand(620, 780); }
     if (--dir.b <= 0){ spawnBomber(); dir.b = rand(950, 1300) / dens; }
     if (--dir.s <= 0){ spawnShip(); dir.s = rand(720, 1100); }
+    let s;
+    if ((s = feat('flak')) && --dir.k <= 0){ flakVolley(stage >= 9 && R() < .4 ? 3 : R() < .3 ? 2 : 1); dir.k = rand(170, 250) / s; }
+    if ((s = feat('ace')) && --dir.a <= 0){ if (enemies.filter(e => e.type === 'ace').length < (stage >= 11 ? 2 : 1)) spawnAce(); dir.a = rand(640, 820) / s; }
+    if ((s = feat('kami')) && --dir.z <= 0){ spawnKami(1 + (R() < .55 ? 1 : 0) + (stage >= 10 ? 1 : 0)); dir.z = rand(300, 420) / s; }
+    if ((s = feat('wind')) && --dir.w <= 0 && !wind.warn && !wind.dur){ wind.dir = R() < .5 ? -1 : 1; wind.warn = 70; wind.pow = 1.5 + .45 * Math.min(1, s); dir.w = rand(460, 640) / s; }
     if (stageT >= stageLen()){ phase = 'warn'; phaseT = 0; }
   }
   else if (phase === 'warn'){ if (phaseT % 50 === 1 && phaseT < 160) SFX.alarm(); if (phaseT > 220){ spawnBoss(); phase = 'boss'; phaseT = 0; } }
@@ -512,6 +556,27 @@ function update(){
   });
 
   for (const w of warns) w.t--; warns = warns.filter(w => w.t > 0);
+
+  // flak bursts
+  for (const f of flaks){
+    f.y += SCROLL * .5;
+    if (--f.t <= 0){
+      explode(f.x, f.y, .75); parts.push({k: 'flash', x: f.x, y: f.y, t: 0, L: 12, r: f.r * 1.5});
+      for (let i = 0; i < 10; i++){ const a = i / 10 * TAU; parts.push({k: 'smoke', x: f.x + Math.cos(a) * f.r * .6, y: f.y + Math.sin(a) * f.r * .6, vx: Math.cos(a) * .5, vy: Math.sin(a) * .5, t: 0, L: 50, r: 11}); }
+      hiss(.35, .16, 2600, 220); shake = Math.max(shake, 4);
+      if (mode === 'play' && (P.x - f.x) ** 2 + (P.y - f.y) ** 2 < (f.r - 4) ** 2) hurtPlayer();
+    }
+  }
+  flaks = flaks.filter(f => f.t > 0);
+  // storm gusts: warned by arrows for a second, then push everything that flies (your plane) sideways for a few seconds
+  if (wind.warn > 0){ if (--wind.warn === 0){ wind.dur = 200; hiss(1.2, .08, 500, 1400); } }
+  else if (wind.dur > 0) wind.dur--;
+  wind.to = wind.dur > 0 ? wind.dir * wind.pow : 0;
+  wind.v += (wind.to - wind.v) * .045;
+  if (feat('wind') && mode !== 'title'){
+    while (rain.length < 70) rain.push({x: rand(-40, W + 40), y: rand(-H, H), s: rand(13, 19), l: rand(14, 26)});
+    for (const d of rain){ d.y += d.s; d.x += wind.v * 3 - .6; if (d.y > H + 30){ d.y = rand(-60, -20); d.x = rand(-40, W + 40); } if (d.x < -50) d.x += W + 90; if (d.x > W + 50) d.x -= W + 90; }
+  } else rain = [];
   for (const t of texts){ t.t++; t.y -= t.big ? .4 : .8; } texts = texts.filter(t => t.t < (t.big ? 110 : 50));
   updateParts();
   shake *= .86; if (shake < .3) shake = 0; flash = Math.max(0, flash - .04);
@@ -528,7 +593,7 @@ function updatePlayer(){
   if (P.dead){
     if (--P.respawn <= 0){
       if (lives <= 0){ mode = 'over'; overT = 0; if (score > high){ high = score; newHigh = true; store.set('pa-high', high); } return; }
-      lives--; Object.assign(P, {dead: false, x: W / 2, y: H + 40, vx: 0, vy: 0, bank: 0, enter: 50, inv: 150, roll: 0, rolls: 3, cd: 0}); ebul = [];
+      lives--; Object.assign(P, {dead: false, x: W / 2, y: H + 40, vx: 0, vy: 0, bank: 0, enter: 50, inv: 150, roll: 0, rolls: 3, cd: 0}); ebul = []; flaks = [];
     }
     return;
   }
@@ -544,7 +609,7 @@ function updatePlayer(){
     tvx = (tx - P.x) * .2; tvy = (ty - P.y) * .2; const m = Math.hypot(tvx, tvy); if (m > 10){ tvx *= 10 / m; tvy *= 10 / m; } k = .3;
   }
   P.vx += (tvx - P.vx) * k; P.vy += (tvy - P.vy) * k;
-  P.x += P.vx; P.y += P.vy;
+  P.x += P.vx + wind.v; P.y += P.vy;
   const cx0 = clamp(P.x, 22, W - 22), cy0 = clamp(P.y, 60, H - 30);
   if (cx0 !== P.x){ P.vx *= .3; if (ptr.on) ptr.ox += cx0 - P.x; }
   if (cy0 !== P.y){ P.vy *= .3; if (ptr.on) ptr.oy += cy0 - P.y; }
@@ -567,13 +632,42 @@ function runEnemies(){
     } else if (e.type === 'bomber'){
       e.t++;
       if (e.t < 150) e.y += 1.25; else if (e.t < 520){ e.x += Math.sin(e.t * .02) * 1.1; e.y += .12; } else e.y += 1.4;
-      if (alive && --e.fireT <= 0 && e.y > 20 && e.y < H * .7){ fireAt(e.x, e.y + 30, e.t % 2 ? 3 : 5, .2); e.fireT = Math.max(55, 95 - stage * 5); }
+      if (alive && --e.fireT <= 0 && e.y > 20 && e.y < H * .7){ fireAt(e.x, e.y + 30, e.t % 2 ? 3 : 5, .2); e.fireT = Math.max(55, 95 - heat() * 5); }
       if (e.hp < e.maxhp / 2 && frameN % 4 === 0) parts.push({k: 'smoke', x: e.x + (R() < .5 ? -18 : 18), y: e.y + 6, vx: rand(-.2, .2), vy: -.6, t: 0, L: 40, r: 7});
       if (e.y > H + 60) e.gone = true;
+    } else if (e.type === 'ace'){
+      e.t++;
+      const tx = (P.dead ? W / 2 : P.x) + Math.sin(e.t * .028) * 120, leave = e.t > 620;
+      if (e.t < 70){ e.y += 2.6; }
+      else if (!leave){
+        e.vx += clamp((tx - e.x) * .004, -.35, .35); e.vx *= .95; e.x = clamp(e.x + e.vx, 30, W - 30);
+        e.y += (150 + Math.sin(e.t * .021) * 55 - e.y) * .03;
+        if (alive && --e.fireT <= 0 && e.y < (P.dead ? H : P.y) - 120){
+          for (let i = 0; i < 3; i++) later(i * 7, () => { if (!e.gone) fireAt(e.x, e.y + 16, 1, 0, 1.08); });
+          e.fireT = rand(95, 125) - Math.min(stage, 12) * 2;
+        }
+      } else { e.y -= 3.2; e.vx *= .9; if (e.y < -60) e.gone = true; }
+      e.h = leave ? -PI / 2 : PI / 2 + clamp(-e.vx * .12, -.5, .5);
+      if (e.hp < e.maxhp / 2 && frameN % 5 === 0) parts.push({k: 'smoke', x: e.x, y: e.y - 6, vx: rand(-.2, .2), vy: -.6, t: 0, L: 34, r: 6});
+    } else if (e.type === 'kami'){
+      e.t++;
+      if (e.t <= e.hold){
+        e.y += (78 - e.y) * .07;
+        if (!P.dead) e.h = Math.atan2(P.y - e.y, P.x - e.x);
+        if (e.t === e.hold){ e.dx = Math.cos(e.h) * 9.5; e.dy = Math.sin(e.h) * 9.5; tone(240, .35, 'sawtooth', .04, 900); }
+        else if (e.t > e.hold - 34 && e.t % 8 === 0) tone(1250, .04, 'square', .03);
+      } else {
+        e.x += e.dx; e.y += e.dy;
+        if (frameN % 2 === 0) parts.push({k: 'smoke', x: e.x - e.dx * 2, y: e.y - e.dy * 2, vx: 0, vy: 0, t: 0, L: 22, r: 5});
+        if (e.x < -60 || e.x > W + 60 || e.y < -80 || e.y > H + 60) e.gone = true;
+      }
     } else if (e.type === 'ship'){
       e.y += SCROLL + .35; e.x += e.vx;
       const tx = P.dead ? W / 2 : P.x, ty = P.dead ? H : P.y; e.ta = Math.atan2(ty - (e.y + 30), tx - e.x);
-      if (alive && --e.fireT <= 0 && e.y > 10 && e.y < H * .65){ fireAt(e.x, e.y + 30, stage >= 3 ? 2 : 1, .12, .85); e.fireT = Math.max(70, rand(110, 170) - stage * 6); }
+      if (alive && --e.fireT <= 0 && e.y > 10 && e.y < H * .65){
+        if (feat('flak') && R() < .5) fireFlak(tx, ty); else fireAt(e.x, e.y + 30, stage >= 3 ? 2 : 1, .12, .85);
+        e.fireT = Math.max(70, rand(110, 170) - heat() * 6);
+      }
       if (frameN % 3 === 0) parts.push({k: 'foam', x: e.x + rand(-5, 5), y: e.y - 56, vx: rand(-.5, .5), t: 0, L: rand(60, 90), r: rand(4, 7)});
       if (e.y > H + 80) e.gone = true;
     }
@@ -606,8 +700,14 @@ function updateBoss(){
   const tp = t => [b.x + t.ox, b.y + t.oy];
   if (b.t % (hard ? 70 : 95) === 0) for (const k of [1, 2]) for (let i = 0; i < 3; i++) later(i * 8, () => { if (boss && !boss.dying){ const [x, y] = tp(T[k]); fireAt(x, y); } });
   if (b.t % (hard ? 110 : 150) === 40){ const [x, y] = tp(T[0]); fireAt(x, y, hard ? 7 : 5, .17); }
-  if (b.t % (hard ? 160 : 220) === 100){ const [x, y] = tp(T[3]), n = Math.min(12 + L * 2, 24), a0 = R() * TAU; for (let i = 0; i < n; i++) fireAt(x, y, 1, 0, .8, a0 + i / n * TAU); }
-  if (b.t % 420 === 200){ for (const s of [-1, 1]) fighter(W / 2 + s * 170, -24, PI / 2, 3.6, [[70, 0], [52, s * .06], [999, 0]]); }
+  if (b.t % (hard ? 160 : 220) === 100){ const [x, y] = tp(T[3]), n = Math.min(12 + Math.min(L, 5) * 2, 22), a0 = R() * TAU; for (let i = 0; i < n; i++) fireAt(x, y, 1, 0, .8, a0 + i / n * TAU); }
+  // from stage 5 the boss also uses the new threats instead of ever more bullets
+  if (stage >= 5 && b.t % (hard ? 190 : 260) === 150) flakVolley(stage >= 9 ? 3 : 2);
+  if (b.t % 420 === 200){
+    if (stage >= 7) spawnKami(stage >= 10 ? 3 : 2);
+    else for (const s of [-1, 1]) fighter(W / 2 + s * 170, -24, PI / 2, 3.6, [[70, 0], [52, s * .06], [999, 0]]);
+  }
+  if (stage >= 9 && hard && b.t % 700 === 350 && !enemies.some(e => e.type === 'ace')) spawnAce();
   if (hard && frameN % 5 === 0) parts.push({k: 'smoke', x: b.x + pick([-80, -40, 40, 80]), y: b.y + 18, vx: rand(-.2, .2), vy: -.5, t: 0, L: 45, r: 10});
   if (!P.dead && P.enter === 0 && P.roll === 0 && P.inv === 0 && hits(b, P.x, P.y, 6)) hurtPlayer();
 }
@@ -649,11 +749,56 @@ function drawTurret(x, y, a, s = 1){
 }
 const shadowOf = (sp, x, y, ang, s = 1, k = 1) => put(sp.sh, sp.w, sp.h, x + 18 * k, y + 30 * k, ang, s * .82);
 const dir16 = a => Math.round(a / (TAU / 16)) * (TAU / 16);
+const enemyAng = e => e.type === 'fighter' || e.type === 'kami' || e.type === 'ace' ? dir16(e.h + PI / 2) : PI;
 function drawEnemy(e){
-  const ang = e.type === 'fighter' ? dir16(e.h + PI / 2) : PI;
-  drawSp(e.sp, e.x, e.y, ang);
-  if (e.flash) put(e.sp.wh, e.sp.w, e.sp.h, e.x, e.y, ang, 1, 1, .75);
+  const ang = enemyAng(e), s = e.sc || 1;
+  drawSp(e.sp, e.x, e.y, ang, s, s);
+  if (e.flash) put(e.sp.wh, e.sp.w, e.sp.h, e.x, e.y, ang, s, s, .75);
   if (e.type === 'ship') drawTurret(e.x, e.y + 30, e.ta, .9);
+  if (e.type === 'ace' && e.t > 40){         // small health bar so it's clear the ace takes many hits
+    const w = 40, f = Math.max(0, e.hp / e.maxhp);
+    cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillRect(e.x - w / 2 - 1, e.y - 34, w + 2, 6);
+    cx.fillStyle = '#ffd35a'; cx.fillRect(e.x - w / 2, e.y - 33, w * f, 4);
+  }
+}
+function drawLockLines(){       // kamikaze divers show the line they are about to dive down
+  for (const e of enemies){
+    if (e.type !== 'kami' || e.t > e.hold || e.t < e.hold - 44) continue;
+    const k = 1 - (e.hold - e.t) / 44, len = 1100;
+    cx.save(); cx.globalAlpha = .35 + .5 * k * ((frameN >> 2) % 2 ? 1 : .55);
+    cx.strokeStyle = '#ff3a2a'; cx.lineWidth = 2 + k * 2; cx.setLineDash([12, 9]); cx.lineDashOffset = -frameN * 2;
+    cx.beginPath(); cx.moveTo(e.x, e.y); cx.lineTo(e.x + Math.cos(e.h) * len, e.y + Math.sin(e.h) * len); cx.stroke(); cx.restore();
+  }
+}
+function drawFlaks(){            // red target rings that burst when the inner ring reaches the outer one
+  for (const f of flaks){
+    const k = 1 - f.t / f.T, blink = f.t < 18 && (f.t >> 1) % 2;
+    cx.save(); cx.translate(f.x, f.y);
+    cx.fillStyle = `rgba(255,40,30,${.13 + .2 * k})`; el(cx, 0, 0, f.r, f.r); cx.fill();
+    cx.strokeStyle = blink ? '#fff' : '#ff3a2a'; cx.lineWidth = 3; cx.setLineDash([10, 7]); cx.lineDashOffset = frameN; el(cx, 0, 0, f.r, f.r); cx.stroke();
+    cx.setLineDash([]); cx.lineWidth = 2.5; cx.strokeStyle = '#ffd35a'; el(cx, 0, 0, f.r * k, f.r * k); cx.stroke();
+    cx.strokeStyle = 'rgba(255,255,255,.8)'; cx.lineWidth = 2; cx.beginPath();
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ cx.moveTo(a * f.r * .55, b * f.r * .55); cx.lineTo(a * f.r * 1.15, b * f.r * 1.15); }
+    cx.stroke(); cx.restore();
+  }
+}
+function drawStorm(){
+  if (!rain.length) return;
+  cx.save(); cx.strokeStyle = 'rgba(200,220,255,.28)'; cx.lineWidth = 1.5; cx.beginPath();
+  for (const d of rain){ const sx = (wind.v * 3 - .6) / d.s; cx.moveTo(d.x, d.y); cx.lineTo(d.x - sx * d.l, d.y - d.l); }
+  cx.stroke(); cx.restore();
+  if (wind.warn > 0 || wind.dur > 0){      // gust warning / gust arrows
+    const on = wind.warn > 0 ? (wind.warn >> 3) % 2 === 0 : true, a = wind.warn > 0 ? 1 : Math.min(1, wind.dur / 30);
+    if (on){
+      cx.globalAlpha = a; const d = wind.dir, y0 = H * .42;
+      for (let i = 0; i < 3; i++){
+        const x = W / 2 + d * (-60 + i * 60 + ((frameN * 2) % 60) * (wind.dur > 0 ? 1 : 0));
+        cx.fillStyle = 'rgba(160,210,255,.55)'; cx.beginPath(); cx.moveTo(x + d * 22, y0); cx.lineTo(x - d * 10, y0 - 18); cx.lineTo(x - d * 10, y0 + 18); cx.closePath(); cx.fill();
+      }
+      txt(wind.warn > 0 ? 'GUST INCOMING!' : 'GUST!', W / 2, y0 - 42, 20, '#bfe3ff', 'center', 3);
+      cx.globalAlpha = 1;
+    }
+  }
 }
 function drawPlayer(){
   if (P.dead) return;
@@ -721,6 +866,14 @@ function drawPhaseText(){
   if (phase === 'intro' && phaseT < 170){
     const a = Math.min(1, phaseT / 20, (170 - phaseT) / 25); cx.globalAlpha = a;
     txt('STAGE ' + stage, W / 2, H / 2 - 40, 50, '#ffd35a'); txt(th.name, W / 2, H / 2 + 6, 22, '#fff');
+    const nf = FEATS.find(f => f.at === stage);
+    if (nf){
+      cx.fillStyle = 'rgba(120,10,10,.55)'; cx.fillRect(0, H / 2 + 40, W, 74);
+      txt('NEW THREAT: ' + nf.name, W / 2, H / 2 + 62, 20, '#ff8a6a'); txt(nf.tip, W / 2, H / 2 + 92, 15, '#fff');
+    } else if (stage === 9){
+      cx.fillStyle = 'rgba(120,10,10,.55)'; cx.fillRect(0, H / 2 + 40, W, 74);
+      txt('ALL THREATS AT ONCE!', W / 2, H / 2 + 62, 20, '#ff8a6a'); txt('FLAK, ACES, DIVERS AND STORMS', W / 2, H / 2 + 92, 15, '#fff');
+    }
     cx.globalAlpha = 1;
   }
   if (phase === 'warn' && (frameN >> 4) % 2 === 0){
@@ -782,7 +935,8 @@ function draw(){
     for (const p of parts) if (p.k === 'foam') drawPart(p);
     for (const e of enemies) if (e.type === 'ship') drawEnemy(e);
     for (const c of clouds) put(c.im.img, c.im.w, c.im.h, c.x, c.y, 0, c.s, c.s, .45);
-    for (const e of enemies) if (e.air) shadowOf(e.sp, e.x, e.y, e.type === 'fighter' ? dir16(e.h + PI / 2) : PI);
+    for (const e of enemies) if (e.air) shadowOf(e.sp, e.x, e.y, enemyAng(e), e.sc || 1);
+    drawLockLines();
     for (const p of pows) drawPow(p);
     for (const e of enemies) if (e.air) drawEnemy(e);
     drawBoss();
@@ -796,10 +950,12 @@ function draw(){
   if (mode !== 'title'){
     const s = 1 + .12 * Math.sin(frameN * .3);
     for (const b of ebul) cx.drawImage(EB, b.x - 11 * s, b.y - 11 * s, 22 * s, 22 * s);
+    drawFlaks();
   }
   cx.restore();
   const th = THEMES[mode === 'title' ? 0 : theme()];
   if (th.tint){ cx.fillStyle = th.tint; cx.fillRect(0, 0, W, H); }
+  if (mode !== 'title' && feat('wind')){ cx.fillStyle = 'rgba(16,26,46,.16)'; cx.fillRect(0, 0, W, H); drawStorm(); }
   if (flash > 0){ cx.fillStyle = `rgba(255,250,230,${flash * .8})`; cx.fillRect(0, 0, W, H); }
   if (mode === 'title'){ drawTitle(); return; }
   for (const w of warns){ if ((w.t >> 3) % 2) continue; cx.fillStyle = '#ff3a2a'; cx.beginPath(); cx.moveTo(w.x, H - 60); cx.lineTo(w.x - 14, H - 38); cx.lineTo(w.x + 14, H - 38); cx.closePath(); cx.fill(); txt('!', w.x, H - 46, 14, '#fff', 'center', 2); }
@@ -927,7 +1083,7 @@ enemies = []; pbul = []; ebul = []; parts = []; pows = []; texts = []; warns = [
 for (let i = 0; i < 3; i++){ const im = pick(ISLANDS); islands.push({im, x: rand(0, W), y: rand(0, H)}); }
 if (document.fonts && document.fonts.load) Promise.all([document.fonts.load(`20px "Black Ops One"`), document.fonts.load(`16px "Press Start 2P"`)]).catch(() => {});
 requestAnimationFrame(frame);
-window.PA = {get state(){ return {mode, phase, phaseT, stage, stageT, score, lives, P, enemies, boss, ebul, pows}; }, newGame, keys, spawnBoss, spawnRed, spawnBomber, spawnShip, dropPow,
+window.PA = {get state(){ return {mode, phase, phaseT, stage, stageT, score, lives, P, enemies, boss, ebul, pows, flaks, wind}; }, spawnAce, spawnKami, flakVolley, newGame, keys, spawnBoss, spawnRed, spawnBomber, spawnShip, dropPow,
   skipTo(ph){ if (ph === 'boss'){ stageT = stageLen(); phase = 'fly'; } }, god(on){ P.inv = on ? 1e9 : 0; }, setStage(n){ stage = n; startStage(); }};
 // used by the homepage card maker
 window.PA_ART = {PX, PLANES, FIGHTER, FIGHTER_R, BOMBER, FIRE, SMOKE, PB, EB, FOAM, GLINT, ISLANDS, CLOUDS, oceanTile};
