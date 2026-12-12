@@ -108,6 +108,7 @@ const sfx = {
 /* ---------------- state ---------------- */
 let mode = 'title', paused = false, t = 0;
 let poo, pipes = [], made = 0, lastCy = 260, score = 0;
+let daily = false, prand = Math.random;   // daily challenge: the same obstacles for everyone today
 let best = +localStorage.getItem('terdBest') || 0, newBest = false;
 let wallX = 0, floorX = 0, decos = [], nextDeco = 40;
 let flies = [], bits = [], popups = [], splatMark = null;
@@ -138,12 +139,12 @@ function addPipe(x){
   const k = made++, gap = Math.max(108, 144 - k * 2.6);
   const lo = 54 + gap / 2, hi = GROUND - 58 - gap / 2;
   const md = 120 + Math.min(k, 25) * 5;
-  let cy = k === 0 ? 220 + Math.random() * 120 : lastCy + (Math.random() * 2 - 1) * md;
+  let cy = k === 0 ? 220 + prand() * 120 : lastCy + (prand() * 2 - 1) * md;
   cy = Math.max(lo, Math.min(hi, cy)); lastCy = cy;
   let amp = 0;
-  if (k >= 18 && Math.random() < Math.min(.55, .22 + (k - 18) * .02)) amp = Math.max(0, Math.min(16 + Math.random() * 22, cy - lo, hi - cy));
-  pipes.push({ x, k, gap, cy, amp, ph: Math.random() * TAU, rate: .022 + Math.random() * .014,
-    top: Math.random() < .5 ? 'paper' : 'plunger', bot: Math.random() < .5 ? 'stack' : 'toilet', passed: false });
+  if (k >= 18 && prand() < Math.min(.55, .22 + (k - 18) * .02)) amp = Math.max(0, Math.min(16 + prand() * 22, cy - lo, hi - cy));
+  pipes.push({ x, k, gap, cy, amp, ph: prand() * TAU, rate: .022 + prand() * .014,
+    top: prand() < .5 ? 'paper' : 'plunger', bot: prand() < .5 ? 'stack' : 'toilet', passed: false });
 }
 const gapC = p => p.cy + (p.amp ? Math.sin(p.ph + t * p.rate) * p.amp : 0);
 function boxes(p){
@@ -189,6 +190,7 @@ function moveFlies(){
 
 /* ---------------- game flow ---------------- */
 function toReady(){
+  prand = daily ? PA.rng(PA.seed('terd')) : Math.random;
   mode = 'ready'; pipes = []; made = 0; score = 0; lastCy = 260; bits = []; popups = []; splatMark = null;
   poo = freshPoo(poo.x, 270); newBest = false; deadT = 0; shownScore = 0; showMenu(false);
 }
@@ -248,6 +250,16 @@ function land(){
   if (score > best){ best = score; newBest = true; localStorage.setItem('terdBest', best); $('tdbest').textContent = best; }
   const tier = score < 5 ? 0 : score < 15 ? 1 : 2;
   quip = newBest && score >= 10 ? 'NEW PERSONAL BEST! Smells like victory.' : QUIPS[tier][Math.random() * QUIPS[tier].length | 0];
+  const rk = RANKS[rankOf(score)][1];
+  if (daily){
+    const r = PA.record('terd', score);
+    PA.brag($('tdbrag'), `💩 Crappy Terd daily #${PA.day()}: I scored ${score} (${rk}). Same obstacles for everyone today. Today's best: ${r.best}. Beat that!`, 'terd.html');
+  } else PA.brag($('tdbrag'), `💩 Crappy Terd: I scored ${score} (${rk})${newBest ? ', my new best' : ''}. Beat that!`, 'terd.html');
+}
+function setDaily(d){
+  daily = d; $('tdnorm').classList.toggle('on', !d); $('tddaily').classList.toggle('on', d); $('tdnorm').blur(); $('tddaily').blur();
+  PA.unbrag($('tdbrag'));
+  if (mode === 'ready' || mode === 'dead') toReady();
 }
 
 /* ---------------- update ---------------- */
@@ -749,6 +761,9 @@ window.addEventListener('keydown', e => {
 cv.addEventListener('mousedown', e => { e.preventDefault(); flap(); });
 cv.addEventListener('touchstart', e => { e.preventDefault(); flap(); }, { passive: false });
 $('tdplay').addEventListener('click', e => { ac(); e.currentTarget.blur(); toReady(); });
+$('tdnorm').onclick = () => setDaily(false);
+$('tddaily').onclick = () => setDaily(true);
+$('tddaily').textContent = 'Daily challenge #' + PA.day();
 buildMenu(); showMenu(true);
 $('tdsound').addEventListener('click', e => { toggleMute(); e.currentTarget.blur(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') paused = true; });
@@ -756,7 +771,7 @@ $('tdbest').textContent = best; setSoundBtn();
 
 function size(){
   const main = document.querySelector('main');
-  const availH = Math.max(420, window.innerHeight - 160);
+  const availH = Math.max(420, window.innerHeight - 225);
   let ch = Math.min(availH, 760), cw = ch * W / H;
   const maxW = Math.min(main.clientWidth, window.innerWidth - 32) - 8;
   if (cw > maxW){ cw = maxW; ch = cw * H / W; }

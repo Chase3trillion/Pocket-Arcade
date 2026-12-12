@@ -127,12 +127,14 @@ function showCard(o){
     <ul>${o.stats.map(s => `<li><span>${s[0]}</span><b>${s[1]}</b></li>`).join('')}</ul>
     ${o.isBest ? '<p class="spd-new">★ New best! ★</p>' : `<p class="spd-old">${o.bestLine}</p>`}
     <div class="row">${PAGE === 'click' ? `<button class="btn" id="spcswap">${mode === 'space' ? 'Try with mouse clicks' : 'Try with the Space bar'}</button>` : ''}<button class="btn go" id="spcagain">Try again</button></div>
+    <div class="dc-brag spd-brag" id="spbrag" hidden></div>
   </div>`;
   card.hidden = false; arena.classList.add('done');
   cardReady = performance.now() + 900;            // a moment before the buttons work, so frantic clicking doesn't hit them
   card.classList.add('wait'); setTimeout(() => card.classList.remove('wait'), 900);
   $('spcagain').addEventListener('click', again);
   if ($('spcswap')) $('spcswap').addEventListener('click', () => { if (performance.now() >= cardReady) open(mode === 'space' ? 'click' : 'space'); });
+  if (o.brag) PA.brag($('spbrag'), o.brag, PAGE === 'react' ? 'reaction.html' : 'speedtests.html' + (mode === 'space' ? '#spacebar' : ''));
   pop(card.querySelector('.spd-big'), 1.3);
   if (o.isBest){ sfx.best(); const r = arena.getBoundingClientRect(); for (let i = 0; i < 4; i++) setTimeout(() => burst(r.width * (.2 + Math.random() * .6), r.height * (.2 + Math.random() * .3), 12, ['#ffd23f', '#5eead4', '#ff6b8b', '#7cc4ff'][i]), i * 140); }
   else sfx.end();
@@ -210,7 +212,8 @@ function rPress(t){
       if (isBest){ BEST.react = avg; save(); }
       showCard({kick: 'All done!', big: avg, unit: 'ms', rank: rankReact(avg),
         stats: [['Average of ' + TRIES, avg + ' ms'], ['Fastest', Math.min(...R.tries) + ' ms'], ['Slowest', Math.max(...R.tries) + ' ms']].concat(R.early ? [['Too-soon penalties', R.early + ' × +' + PENALTY + ' ms']] : []),
-        isBest, bestLine: old ? `Your best: ${old} ms` : ''});
+        isBest, bestLine: old ? `Your best: ${old} ms` : '',
+        brag: `⚡ Reaction Time Test: my average is ${avg} ms (${rankReact(avg)}). Beat that!`});
     }
   }
 }
@@ -277,7 +280,8 @@ function mEnd(){
   const key = $('spkey'); if (key) key.classList.remove('down');
   showCard({kick: "Time's up!", big: M.n, unit: mode === 'space' ? 'presses' : 'clicks', rank: rankRate(rate),
     stats: [['Per second', rate.toFixed(1)], ['Time', d + ' seconds']],
-    isBest, bestLine: old ? `Your best for ${d} s: ${old}` : ''});
+    isBest, bestLine: old ? `Your best for ${d} s: ${old}` : '',
+    brag: `${mode === 'space' ? '⌨️ Space Bar Speed' : '🖱️ Click Speed'}: ${M.n} ${mode === 'space' ? 'presses' : 'clicks'} in ${d} seconds (${rate.toFixed(1)} a second). Beat that!`});
 }
 
 /* ---------- input ---------- */

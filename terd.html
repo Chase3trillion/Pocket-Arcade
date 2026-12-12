@@ -22,6 +22,7 @@
           <summary>How to play</summary>
           <ul>
             <li>You are a brave little <b>terd</b> on a journey through the bathroom.</li>
+            <li><b>Daily challenge:</b> the obstacles come in the same places for everyone today, so you and your friends can compare scores fairly.</li>
             <li><b>Click</b>, <b>tap</b> or press <b>Space</b> (or <b>↑</b>) to flap. Every flap gives you a little hop up. Let go and gravity pulls you down.</li>
             <li>Fly through the gaps between the <b>plungers</b>, <b>toilet paper</b> and <b>toilets</b>. Each gap you get through is <b>1 point</b>. Your score is shown on the floor at the bottom.</li>
             <li>Touch anything, or hit the floor, and it's <b>SPLAT</b>. Game over.</li>
@@ -61,10 +62,13 @@
             <button class="btn go td-play" id="tdplay">Let's go!</button>
           </div>
         </div>
+        <div class="dc-modes" id="tdmodes"><button id="tdnorm" class="on">Normal</button><button id="tddaily">Daily challenge</button></div>
+        <div class="dc-brag" id="tdbrag" hidden></div>
       </div>
     </div>
   </section>
 </main>
+<script src="js/daily.js"></script>
 <script src="js/terd.js"></script>
 </body>
 </html>

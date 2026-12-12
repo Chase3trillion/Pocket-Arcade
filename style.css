@@ -3900,3 +3900,4 @@ body.pa-max .pa-exit{display:block}
 .dc-modes{display:flex;gap:4px;padding:4px;margin:12px auto 0;width:max-content;border:3px solid var(--ink);border-radius:999px;background:rgba(0,0,0,.25)}
 .dc-modes button{border:0;border-radius:999px;padding:7px 18px;background:none;color:var(--ink);font-weight:800;font-size:.95rem;cursor:pointer}
 .dc-modes button.on{background:var(--yellow);color:#1b1f2a}
+.spd-brag{margin-top:10px;padding:5px 6px 5px 12px;font-size:.8rem;box-shadow:4px 4px 0 #1b1f2a;border-color:#1b1f2a}
