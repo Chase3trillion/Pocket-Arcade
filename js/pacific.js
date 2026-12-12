@@ -1,4 +1,4 @@
-/* Pacific Aces: a vertical-scrolling WWII-style plane shooter.
+/* 1945 (Pacific Aces): a vertical-scrolling WWII-style plane shooter.
    Every picture (planes, ships, islands, clouds, the ocean) is drawn here in code when the page loads. */
 (() => {
 const $ = id => document.getElementById(id);
@@ -739,11 +739,11 @@ function drawPhaseText(){
 }
 function logo(y){
   cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'middle';
-  for (const [line, yy, sz0] of [['PACIFIC', y - 42, 70], ['ACES', y + 30, 78]]){
+  for (const [line, yy, sz0] of [['1945', y - 22, 118], ['PACIFIC ACES', y + 50, 40]]){
     cx.font = `${sz0}px "Black Ops One", Impact, sans-serif`; const sz = Math.min(sz0, sz0 * (W - 60) / cx.measureText(line).width); cx.font = `${sz}px "Black Ops One", Impact, sans-serif`;
     const gr = cx.createLinearGradient(0, yy - sz / 2, 0, yy + sz / 2); gr.addColorStop(0, '#fff6c8'); gr.addColorStop(.45, '#ffc93a'); gr.addColorStop(.55, '#d9781a'); gr.addColorStop(1, '#ffdd7a');
-    cx.lineJoin = 'round'; cx.lineWidth = 12; cx.strokeStyle = '#1a1208'; cx.strokeText(line, W / 2, yy);
-    cx.lineWidth = 4; cx.strokeStyle = '#7a1e10'; cx.strokeText(line, W / 2, yy);
+    cx.lineJoin = 'round'; cx.lineWidth = Math.max(7, sz * .15); cx.strokeStyle = '#1a1208'; cx.strokeText(line, W / 2, yy);
+    cx.lineWidth = Math.max(3, sz * .05); cx.strokeStyle = '#7a1e10'; cx.strokeText(line, W / 2, yy);
     cx.fillStyle = gr; cx.fillText(line, W / 2, yy);
   }
   cx.restore();
