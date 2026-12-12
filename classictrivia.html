@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classic Trivia: spin the wheel for art, science, sports, entertainment, geography and history questions | Pocket Arcade</title>
+<meta name="description" content="Free classic trivia quiz game: spin the prize wheel and answer questions on art and literature, science, sports, entertainment, geography and history. 18 questions that get harder as you go, or pick one category.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="ct-logo">Classic Trivia</h1>
+    <div class="stats"><button class="btn" id="ctsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout stack" id="ctlayout">
+      <div class="gi-main">
+        <div class="ct-show" id="ctshow">
+          <div class="ct-bulbs" aria-hidden="true"><i class="t"></i><i class="r"></i><i class="b"></i><i class="l"></i></div>
+          <div class="ct-inner">
+
+            <div class="ct-menu" id="ctmenu"></div>
+
+            <div class="ct-play" id="ctplay">
+              <div class="ct-left">
+                <div class="ct-wheelbox" id="ctwheelbox">
+                  <svg class="ct-wheel" id="ctwheel" viewBox="-110 -110 220 220" aria-label="Category wheel"></svg>
+                  <div class="ct-hub" id="cthub">SPIN</div>
+                  <div class="ct-pointer"></div>
+                </div>
+                <div class="ct-board" id="ctboard"></div>
+              </div>
+              <div class="ct-right">
+                <div class="ct-hud">
+                  <div><span>Question</span><b id="ctnum">-</b></div>
+                  <div><span>Score</span><b id="ctscore">0</b></div>
+                  <div><span>Streak</span><b id="ctstreak">0</b></div>
+                  <button type="button" class="ct-swap" id="ctswap" title="Swap for another question from the same category (S)">⇄ Swap</button>
+                </div>
+                <div class="ct-card" id="ctcard">
+                  <div class="ct-banner" id="ctbanner"></div>
+                  <p class="ct-q" id="ctq"></p>
+                  <div class="ct-lights" id="ctlights"></div>
+                </div>
+                <div class="ct-answers" id="ctanswers"></div>
+                <div class="ct-after" id="ctafter">
+                  <p class="ct-msg" id="ctmsg"></p>
+                  <button type="button" class="ct-go" id="ctnext">Spin ▶</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="ct-end" id="ctend"></div>
+          </div>
+        </div>
+      </div>
+      <aside class="gi-side">
+        <details class="gi-box" style="--ac:#ffd23f">
+          <summary>How to play</summary>
+          <ul>
+            <li><b>Spin the Wheel:</b> 18 questions, 3 from each category: Art &amp; Literature, Science, Sports, Entertainment, Geography and History. Click <b>SPIN</b> (or press Space) and the wheel picks the next category.</li>
+            <li>The first 6 questions are easy, the next 6 medium and the last 6 hard: one of each from every category.</li>
+            <li><b>Pick a Category:</b> 12 questions from just one category, from easy to hard.</li>
+            <li>Every question has 4 answers: click one or press <b>1-4</b>. You have <b>20 seconds</b>: watch the light bulbs go out.</li>
+            <li><b>Points:</b> easy 100, medium 200, hard 300, plus up to half again for answering fast. 3 or more right in a row adds a <b>+50 streak bonus</b> to each answer.</li>
+            <li><b>Swap</b> (or S) changes the question for another one from the same category and level. You get one per game.</li>
+            <li>The scoreboard by the wheel shows how you did in each category. Your best score for each game type is saved on this computer.</li>
+          </ul>
+        </details>
+        <details class="gi-box" style="--ac:#d65cff">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Hard questions are worth three times as much as easy ones, so the last 6 questions decide most games.</li>
+            <li>Answering in the first few seconds adds up to 50% more points, but a wrong answer gets nothing and breaks your streak.</li>
+            <li>Keep your Swap for a hard question in your weakest category.</li>
+            <li>Stuck? Rule out the answers that can't be right; questions with "NOT" in them try to trick you.</li>
+            <li>Use Pick a Category to practise the category you do worst in.</li>
+          </ul>
+        </details>
+      </aside>
+    </div>
+  </section>
+</main>
+<script src="js/classictrivia-data.js"></script>
+<script src="js/classictrivia.js"></script>
+</body>
+</html>
