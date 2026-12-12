@@ -1214,7 +1214,7 @@ main.wide.cz-page{max-width:none}
 .ch-card .btn:disabled{opacity:.5;cursor:default}
 .ch-timer{left:0;right:0;top:0;bottom:auto;height:6px;border-radius:0}
 .ch-timer i{border-radius:0 9px 9px 0}
-.game.pic.chp{min-height:400px;background:linear-gradient(to top,rgba(8,29,26,.97) 0%,rgba(8,29,26,.72) 30%,rgba(8,29,26,0) 55%),url("chimp-card.png") center top/cover no-repeat}
+.game.pic.chp{min-height:400px;background:linear-gradient(to top,rgba(12,13,36,.97) 0%,rgba(12,13,36,.72) 30%,rgba(12,13,36,0) 55%),url("iq-card.svg") center top/cover no-repeat}
 /* ===== Verbal Memory: a paper index card with two big buttons ===== */
 .vm-logo{font-weight:800}
 .vm-wrap{display:flex;flex-direction:column;gap:12px}
