@@ -3487,3 +3487,4 @@ body.pa-max .pa-exit{display:block}
 @media (max-width:640px){#ctlayout>.gi-side{grid-template-columns:1fr}}
 .ct-hub{width:68px;height:68px;margin:-34px 0 0 -34px}
 .game.pic.ctv{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(26,7,51,.98) 0%,rgba(26,7,51,.92) 44%,rgba(26,7,51,.55) 56%,rgba(26,7,51,0) 68%),url("classictrivia-card.png") center top/cover no-repeat}
+.sq-sub,.game h2 .sub{display:block;font-size:.55em;font-weight:700;opacity:.8;margin-top:2px}
