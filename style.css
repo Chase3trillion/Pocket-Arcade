@@ -652,6 +652,8 @@ body:has(.gi-layout){overflow-x:hidden}
 .td-vol b{display:block;font-size:.92rem}
 .td-ve{font-size:1.25rem;flex:none}
 .td-play{align-self:center;font-size:1.15rem;padding:4px 30px}
+.td-credit{margin:4px 2px 0;font-size:.8rem;line-height:1.4;color:var(--mute)}
+.td-credit a{color:inherit}
 @media (max-width:560px){.td-chip{font-size:.72rem;min-height:38px;padding:4px 6px;gap:5px}.td-e{font-size:1rem}.td-menu{gap:6px;padding:24px 8px 10px}.td-menu.picking{padding-top:10px}.td-choose{font-size:.95rem;padding:5px 10px}.td-vol{font-size:.7rem}.td-vol b{font-size:.82rem}}
 .td-btns{position:absolute;z-index:5;left:0;right:0;top:68%;display:flex;justify-content:center;line-height:1.4;animation:skpop .28s cubic-bezier(.2,1.6,.4,1)}
 .td-btns[hidden]{display:none}
