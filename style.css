@@ -3541,3 +3541,126 @@ body.pa-max .pa-exit{display:block}
 .gl-mini::after{background:#ff5a4a}
 @media (max-width:760px){.gl-packs{grid-template-columns:repeat(3,1fr)}.gl-plq>div{min-width:70px}.gl-plq b{font-size:1.25rem}}
 .game.pic.grl{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(26,13,5,.98) 0%,rgba(26,13,5,.92) 44%,rgba(26,13,5,.55) 56%,rgba(26,13,5,0) 68%),url("gridlock-card.jpg") center top/cover no-repeat}
+/* ===== Suguru (Dec 2026): indigo wave lacquer, washi paper board, sumi ink borders, vermilion seal ===== */
+.sg-logo{font-family:"Shippori Mincho B1",Georgia,serif;font-weight:800;letter-spacing:.04em}
+.sg-wrap{--ind:#1b2244;--ind2:#232c56;--paper:#f5eddc;--sumi:#1f1b2d;--ver:#d9473a;--pen:#2a4a9e;
+  display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 22px 20px;border-radius:18px;border:3px solid #ecdcb4;box-shadow:7px 7px 0 var(--ver);
+  background-color:var(--ind);
+  background-image:radial-gradient(circle at 100% 150%,var(--ind) 24%,var(--ind2) 24%,var(--ind2) 28%,var(--ind) 28%,var(--ind) 36%,var(--ind2) 36%,var(--ind2) 40%,transparent 40%,transparent),
+    radial-gradient(circle at 0 150%,var(--ind) 24%,var(--ind2) 24%,var(--ind2) 28%,var(--ind) 28%,var(--ind) 36%,var(--ind2) 36%,var(--ind2) 40%,transparent 40%,transparent),
+    radial-gradient(circle at 50% 100%,var(--ind2) 10%,var(--ind) 10%,var(--ind) 23%,var(--ind2) 23%,var(--ind2) 30%,var(--ind) 30%,var(--ind) 43%,var(--ind2) 43%,var(--ind2) 50%,var(--ind) 50%,var(--ind) 63%,var(--ind2) 63%,var(--ind2) 71%,transparent 71%,transparent),
+    radial-gradient(circle at 100% 50%,var(--ind2) 5%,var(--ind) 5%,var(--ind) 15%,var(--ind2) 15%,var(--ind2) 20%,var(--ind) 20%,var(--ind) 29%,var(--ind2) 29%,var(--ind2) 34%,var(--ind) 34%,var(--ind) 44%,var(--ind2) 44%,var(--ind2) 49%,transparent 49%,transparent),
+    radial-gradient(circle at 0 50%,var(--ind2) 5%,var(--ind) 5%,var(--ind) 15%,var(--ind2) 15%,var(--ind2) 20%,var(--ind) 20%,var(--ind) 29%,var(--ind2) 29%,var(--ind2) 34%,var(--ind) 34%,var(--ind) 44%,var(--ind2) 44%,var(--ind2) 49%,transparent 49%,transparent);
+  background-size:76px 38px}
+.sg-levels{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.sg-lv{display:flex;flex-direction:column;align-items:center;min-width:82px;padding:5px 10px 4px;border-radius:12px;border:2px solid rgba(236,220,180,.55);background:rgba(13,17,38,.7);color:#ecdcb4;font-family:"Zen Maru Gothic",sans-serif;line-height:1.15;transition:transform .12s,background .15s}
+.sg-lv b{font-size:1rem;font-weight:900}.sg-lv small{font-size:.75rem;opacity:.75}.sg-lv i{font-style:normal;font-size:.72rem;color:#f0b9a8}
+.sg-lv:hover{transform:translateY(-2px);border-color:#ecdcb4}
+.sg-lv.on{background:var(--ver);border-color:#f8e9c6;color:#fff7e6;box-shadow:0 3px 0 #8e2219}.sg-lv.on i{color:#fff7e6}
+.sg-head{display:flex;align-items:center;gap:10px}
+.sg-arrow{width:38px;height:38px;border-radius:50%;border:2px solid #ecdcb4;background:rgba(13,17,38,.7);color:#ecdcb4;font-size:.9rem;padding:0}
+.sg-arrow:disabled{opacity:.3;cursor:default}
+.sg-pick{min-width:210px;padding:5px 18px;border-radius:99px;border:2px solid #ecdcb4;background:var(--paper);color:var(--sumi);font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:1.2rem;box-shadow:0 3px 0 #b9a77c}
+.sg-pick small{font-family:"Zen Maru Gothic",sans-serif;font-size:.78rem;color:#2f7a4a;font-weight:700}
+.sg-paper{position:relative;width:min(540px,calc(100vw - 80px));padding:14px;border-radius:6px;
+  background-color:var(--paper);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .045' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .37 0 0 0 0 .25 0 0 0 .55 -.18'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 40%,#fbf6ea 0%,#f3e9d4 75%,#e9dcc0 100%);
+  box-shadow:0 0 0 1px rgba(0,0,0,.25),0 10px 24px rgba(0,0,0,.45),inset 0 0 30px rgba(150,120,70,.25)}
+.sg-board{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);aspect-ratio:1;container-type:inline-size}
+.sg-lines{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);pointer-events:none;overflow:visible}
+.sg-lines .t{fill:none;stroke:rgba(31,27,45,.26);stroke-width:.022;stroke-dasharray:.06 .05}
+.sg-lines .k{fill:none;stroke:var(--sumi);stroke-width:.085;stroke-linecap:round;filter:drop-shadow(0 .01px .01px rgba(0,0,0,.3))}
+.sg-lines .o{fill:none;stroke:var(--sumi);stroke-width:.13}
+.sg-c{position:relative;display:grid;place-items:center;padding:0;border:0;border-radius:0;aspect-ratio:1;cursor:pointer;
+  background:color-mix(in srgb,var(--rc) 78%,transparent);color:var(--pen);transition:background .12s}
+.sg-c::before{content:"";position:absolute;inset:0;pointer-events:none;transition:background .15s,box-shadow .15s}
+.sg-c .v{position:relative;z-index:1;font-family:"Zen Maru Gothic",sans-serif;font-weight:700;font-size:calc(100cqw / var(--n) * .56);line-height:1}
+.sg-c.g .v{font-family:"Shippori Mincho B1",Georgia,serif;font-weight:800;color:var(--sumi);font-size:calc(100cqw / var(--n) * .6)}
+.sg-c .nt{position:absolute;inset:7%;display:none;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);place-items:center;z-index:1;
+  font-family:"Zen Maru Gothic",sans-serif;font-weight:700;font-size:calc(100cqw / var(--n) * .21);color:#3d4f86;line-height:1}
+.sg-c .nt.on{display:grid}
+.sg-c .nt i{font-style:normal;visibility:hidden}.sg-c .nt i.y{visibility:visible}
+.sg-c:hover::before{background:rgba(255,255,255,.22)}
+.sg-c.near::before{background:rgba(217,71,58,.13)}
+.sg-c.same .v{text-shadow:0 0 .35em rgba(42,74,158,.45)}
+.sg-c.same::before{background:radial-gradient(circle,rgba(42,74,158,.2) 0 38%,transparent 40%)}
+.sg-c.sel::before{background:rgba(255,253,245,.55);box-shadow:inset 0 0 0 3px var(--ver),inset 0 0 0 5px rgba(255,255,255,.6)}
+.sg-c.bad .v{color:#d6301f}
+.sg-c.bad::after{content:"";position:absolute;left:22%;right:22%;bottom:14%;height:3px;border-radius:2px;background:#d6301f;opacity:.7}
+.sg-c.wrong::after{content:"";position:absolute;inset:18%;z-index:2;background:linear-gradient(to top right,transparent calc(50% - 2px),#d6301f calc(50% - 2px),#d6301f calc(50% + 2px),transparent calc(50% + 2px))}
+.sg-c.hl::before{background:rgba(255,206,70,.55);box-shadow:inset 0 0 0 2px rgba(214,150,20,.6)}
+.sg-c.hl.sel::before{background:rgba(255,206,70,.55);box-shadow:inset 0 0 0 3px var(--ver)}
+.sg-c.hx{animation:sgxshake .4s}
+.sg-c.hx::after{content:attr(data-x);position:absolute;top:3px;right:3px;z-index:3;padding:1px 4px;border-radius:5px;background:#d6301f;color:#fff;font:700 calc(100cqw / var(--n) * .17)/1.1 "Zen Maru Gothic",sans-serif}
+.sg-c.hs::before{animation:sgring 1s ease-in-out infinite}
+@keyframes sgring{0%,100%{box-shadow:inset 0 0 0 3px var(--ver)}50%{box-shadow:inset 0 0 0 6px var(--ver),0 0 14px rgba(217,71,58,.7)}}
+@keyframes sgxshake{0%,100%{transform:none}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.sg-c.pop .v{animation:sgpop .26s cubic-bezier(.2,1.7,.4,1)}
+@keyframes sgpop{0%{transform:scale(.4);opacity:.3}100%{transform:scale(1);opacity:1}}
+.sg-c.hop .v{animation:sghop .5s ease-out both;animation-delay:inherit}
+@keyframes sghop{0%,100%{transform:none}40%{transform:translateY(-28%) scale(1.15);color:var(--ver)}}
+.sg-paper.won .sg-board{animation:sgthud .3s ease-out}
+@keyframes sgthud{30%{transform:scale(.985)}}
+.sg-seal{position:absolute;right:6%;bottom:6%;z-index:6;width:min(150px,30%);aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;
+  color:#fff3e2;background:radial-gradient(circle at 40% 35%,#e5523f,#b52a20 70%);box-shadow:0 0 0 4px #fff3e2 inset,0 0 0 7px #c8372d inset,0 4px 12px rgba(120,20,10,.4);
+  transform:rotate(-12deg);opacity:.93;animation:sgstamp .45s cubic-bezier(.3,1.5,.5,1) both}
+.sg-seal[hidden]{display:none}
+.sg-seal span{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:clamp(.9rem,3.6vw,1.45rem);letter-spacing:.08em}
+.sg-seal b{font-family:"Zen Maru Gothic",sans-serif;font-size:clamp(.8rem,3vw,1.15rem)}
+@keyframes sgstamp{0%{transform:rotate(-30deg) scale(2.4);opacity:0}70%{transform:rotate(-10deg) scale(.92);opacity:.95}100%{transform:rotate(-12deg) scale(1);opacity:.93}}
+.sg-petal{position:absolute;top:-16px;z-index:7;width:14px;height:10px;pointer-events:none;border-radius:80% 0 80% 0;background:linear-gradient(135deg,#ffd6de,#f49ab0);box-shadow:0 1px 2px rgba(150,40,70,.25);
+  transform:scale(var(--s));animation:sgfall 3s ease-in both}
+@keyframes sgfall{0%{transform:translate(0,0) rotate(0) scale(var(--s));opacity:0}10%{opacity:1}100%{transform:translate(var(--dx),560px) rotate(var(--r)) scale(var(--s));opacity:0}}
+.sg-paper{overflow:hidden}
+.sg-list{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(245,237,220,.94);backdrop-filter:blur(2px)}
+.sg-list[hidden]{display:none}
+.sg-listin{text-align:center;padding:10px}
+.sg-listin h3{font-family:"Shippori Mincho B1",serif;color:var(--sumi);font-size:1.4rem;margin-bottom:10px}
+.sg-tiles{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-bottom:12px}
+.sg-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:8px;border:2px solid rgba(31,27,45,.35);background:#fffaf0;color:var(--sumi);font-family:"Zen Maru Gothic",sans-serif;line-height:1}
+.sg-tile b{font-size:1rem}.sg-tile small{font-size:.55rem;color:#2f7a4a;font-weight:700;margin-top:2px}
+.sg-tile.ok{background:#dff0d8;border-color:#5f9a64}
+.sg-tile.cur{border-color:var(--ver);box-shadow:0 0 0 2px var(--ver)}
+.sg-tile:hover{transform:translateY(-1px);background:#fff}
+.sg-msg{min-height:1.4em;margin:-2px 0;color:#d9cfb5;font-family:"Zen Maru Gothic",sans-serif;font-size:.95rem;text-align:center;max-width:540px}
+.sg-msg.warn{color:#ffb3a3}.sg-msg.ok{color:#a9e8b4}
+.sg-pad{display:flex;gap:12px}
+.sg-k{position:relative;width:62px;height:62px;padding:0;border-radius:50%;border:3px solid var(--ver);background:radial-gradient(circle at 40% 35%,#fffaf0,#efe3c8);color:var(--sumi);box-shadow:0 4px 0 #8e2219,0 6px 10px rgba(0,0,0,.3);transition:transform .08s,box-shadow .08s,opacity .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.sg-k span{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:1.75rem}
+.sg-k small{font-family:"Zen Maru Gothic",sans-serif;font-size:.6rem;font-weight:700;color:#8a6c55;margin-top:1px}
+.sg-k:hover{transform:translateY(-2px)}
+.sg-k:active{transform:translateY(3px);box-shadow:0 1px 0 #8e2219}
+.sg-k.cur{background:radial-gradient(circle at 40% 35%,#ea5b48,#c3392c);color:#fff7e6}.sg-k.cur small{color:#ffe0d0}
+.sg-k.full{border-color:#7f8a6a;box-shadow:0 4px 0 #4b5540}.sg-k.full small{color:#3f7a45}
+.sg-k.dim{opacity:.32}
+.sg-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.sg-btn{padding:5px 16px;border-radius:99px;border:2px solid #ecdcb4;background:rgba(13,17,38,.72);color:#f3e7c8;font-family:"Zen Maru Gothic",sans-serif;font-weight:700;font-size:.98rem;transition:transform .1s,background .15s}
+.sg-btn:hover{transform:translateY(-2px);background:rgba(40,48,92,.9)}
+.sg-btn.on{background:var(--ver);border-color:#f8e9c6;color:#fff}
+.sg-btn.go,.sg-hintb{background:#ecdcb4;color:var(--sumi);border-color:#fff3d6}
+.sg-btn.go:hover,.sg-hintb:hover{background:#fff3d6}
+.gi-layout>.sg-right{grid-column:3;grid-row:1;justify-self:start;width:260px}
+.sg-note{--paper:#f5eddc;--sumi:#1f1b2d;--ver:#d9473a;padding:14px 16px;border-radius:14px;border:3px solid #ecdcb4;color:var(--sumi);box-shadow:5px 5px 0 var(--ver);font-family:"Zen Maru Gothic",sans-serif;font-size:.98rem;line-height:1.45;
+  background:#f5eddc linear-gradient(transparent 0 calc(100% - 1px),rgba(0,0,0,0)) ;text-align:left}
+.sg-note[hidden]{display:none}
+.sg-note h3{font-family:"Shippori Mincho B1",serif;font-size:1.3rem;margin-bottom:6px;color:#9e2a1f}
+.sg-note p{margin-bottom:8px}
+.sg-note b{color:#9e2a1f}
+.sg-note .sg-btn{background:#1f1b2d;border-color:#1f1b2d;color:#f5eddc}
+.sg-note .sg-btn.go{background:#d9473a;border-color:#8e2219;color:#fff}
+.sg-small{display:block;margin-top:6px;font-size:.85rem;color:#6b5f52}
+.sg-res{animation:skpop .3s cubic-bezier(.2,1.6,.4,1)}
+.sg-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed rgba(31,27,45,.25)}
+.sg-row b{color:var(--sumi)!important}.sg-row em{color:#d9473a;font-style:normal;font-size:.8rem;margin-left:4px}
+.gi-layout.stack>.sg-right{grid-column:1;grid-row:2;justify-self:center;width:min(540px,calc(100vw - 40px))}
+.gi-layout.stack>.gi-side{grid-row:3}
+@media (max-width:640px){.sg-wrap{padding:12px 10px 14px}.sg-paper{width:calc(100vw - 48px);padding:8px}.sg-lines{inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}.sg-k{width:50px;height:50px}.sg-lv{min-width:60px;padding:4px 6px}.sg-tiles{grid-template-columns:repeat(5,1fr)}}
+.sg-c.hb .v::after{content:"";position:absolute;left:50%;top:50%;width:1.45em;height:1.45em;transform:translate(-50%,-50%);border-radius:50%;border:3px solid var(--ver);animation:sgring2 1.2s ease-in-out infinite}
+@keyframes sgring2{50%{transform:translate(-50%,-50%) scale(1.12)}}
+.sg-paper{width:max(300px,min(540px,calc(100vw - 80px),calc(100vh - 300px)))}
+.sg-c .nt{color:#2f3f74}
+.game.pic.sgr{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(14,17,36,.98) 0%,rgba(14,17,36,.9) 44%,rgba(14,17,36,.5) 56%,rgba(14,17,36,0) 68%),url("suguru-card.jpg") center top/cover no-repeat}
+.sg-c.hl::before{background:repeating-linear-gradient(45deg,rgba(201,128,0,.30) 0 4px,rgba(255,236,170,.35) 4px 9px);box-shadow:inset 0 0 0 3px #e09a10}
+.sg-c.hl.sel::before{box-shadow:inset 0 0 0 3px var(--ver)}
+.sg-c.hx::before{box-shadow:inset 0 0 0 3px #d6301f;background:rgba(214,48,31,.12)}
+.sg-c.hx::after{top:4px;right:4px;padding:2px 6px;font-size:calc(100cqw / var(--n) * .24)}

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suguru: free number region logic puzzle | Pocket Arcade</title>
+<meta name="description" content="Play Suguru free in your browser: fill every region with the numbers 1 to its size, and never let the same numbers touch. 250 puzzles from Easy to Master, pencil notes and step-by-step hints.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="sg-logo">Suguru</h1>
+    <div class="stats"><span>Time <strong id="sgtime">0:00</strong></span><button class="btn" id="sgsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="sglayout">
+      <aside class="gi-side">
+        <details class="gi-box" open>
+          <summary>How to play</summary>
+          <ul>
+            <li>The board is split into <b>regions</b> with thick ink borders. A region with <b>2</b> squares holds the numbers <b>1 and 2</b>, a region with 5 squares holds <b>1, 2, 3, 4 and 5</b>, each once.</li>
+            <li>The <b>same number may never touch</b>, not even corner to corner.</li>
+            <li>Click a square, then type a number (or click the round number buttons). When you choose a square, the 8 squares touching it are shaded so you can see what it touches.</li>
+            <li>Numbers that break a rule turn <b style="color:#ff8a7a">red</b>.</li>
+            <li><b>Notes</b> (N) writes small pencil marks instead. <b>Auto notes</b> fills in every number each empty square could still be.</li>
+            <li><b>Hint</b> tells you where to look and why, without giving the answer away. <b>Check</b> shows any numbers that are wrong.</li>
+            <li>Arrow keys move, <b>Backspace</b> erases, <b>Z</b> undoes, <b>H</b> asks for a hint. Every puzzle has exactly one solution and can be solved by logic alone.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Start with the <b>1-square regions</b>: they're always 1. Then the 2-square regions: one square is 1, the other is 2.</li>
+            <li>A number next to a region rules that number out of <b>every square of the region it touches</b>.</li>
+            <li>Ask "where can the <b>5</b> go in this big region?" Often only one square doesn't touch another 5.</li>
+            <li>Any 2x2 block of squares all touch each other, so all four numbers in it are <b>different</b>.</li>
+            <li>If every possible spot for a 3 in a region touches one outside square, that square <b>can't be 3</b>.</li>
+            <li>Two touching squares that can only be 1 or 2 use up the 1 and the 2: any square touching <b>both</b> of them can't be 1 or 2.</li>
+          </ul>
+        </details>
+      </aside>
+
+      <div class="gi-main">
+        <div class="sg-wrap" id="sgwrap">
+          <div class="sg-levels" id="sglevels" role="group" aria-label="Difficulty"></div>
+          <div class="sg-head">
+            <button class="sg-arrow" id="sgprev" aria-label="Previous puzzle">◀</button>
+            <button class="sg-pick" id="sgpick"><span id="sgpname">Puzzle 1</span> <small id="sgpbest"></small></button>
+            <button class="sg-arrow" id="sgnext" aria-label="Next puzzle">▶</button>
+          </div>
+          <div class="sg-paper" id="sgpaper">
+            <div class="sg-board" id="sgboard" role="grid" aria-label="Suguru board"></div>
+            <svg class="sg-lines" id="sglines" aria-hidden="true"></svg>
+            <div class="sg-seal" id="sgseal" hidden><span>SOLVED</span><b id="sgsealtime">0:00</b></div>
+            <div class="sg-list" id="sglist" hidden>
+              <div class="sg-listin">
+                <h3 id="sglisttitle">Easy puzzles</h3>
+                <div class="sg-tiles" id="sgtiles"></div>
+                <button class="sg-btn" id="sglistclose">Close</button>
+              </div>
+            </div>
+          </div>
+          <p class="sg-msg" id="sgmsg" aria-live="polite"></p>
+          <div class="sg-pad" id="sgpad" aria-label="Number buttons"></div>
+          <div class="sg-tools">
+            <button class="sg-btn" id="sgundo">Undo</button>
+            <button class="sg-btn" id="sgerase">Erase</button>
+            <button class="sg-btn" id="sgnotes" aria-pressed="false">Notes: off</button>
+            <button class="sg-btn" id="sgauto">Auto notes</button>
+          </div>
+          <div class="sg-tools">
+            <button class="sg-btn sg-hintb" id="sghint">Hint</button>
+            <button class="sg-btn" id="sgcheck">Check</button>
+            <button class="sg-btn" id="sgrestart">Restart</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="sg-right" id="sgright">
+        <div class="sg-note" id="sghintbox" aria-live="polite">
+          <h3>Hint</h3>
+          <p id="sghinttxt">Stuck? Press <b>Hint</b> and I'll show you where to look next, and why.</p>
+          <button class="sg-btn" id="sgmore" hidden>Show me the square</button>
+        </div>
+        <div class="sg-note sg-res" id="sgres" hidden>
+          <h3>Solved!</h3>
+          <p id="sgrestxt"></p>
+          <button class="sg-btn go" id="sgnextp">Next puzzle ▶</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+<script src="js/suguru-puzzles.js"></script>
+<script src="js/suguru.js"></script>
+</body>
+</html>
