@@ -926,4 +926,6 @@ if (document.fonts && document.fonts.load) Promise.all([document.fonts.load(`20p
 requestAnimationFrame(frame);
 window.PA = {get state(){ return {mode, phase, phaseT, stage, stageT, score, lives, P, enemies, boss, ebul, pows}; }, newGame, keys, spawnBoss, spawnRed, spawnBomber, spawnShip, dropPow,
   skipTo(ph){ if (ph === 'boss'){ stageT = stageLen(); phase = 'fly'; } }, god(on){ P.inv = on ? 1e9 : 0; }, setStage(n){ stage = n; startStage(); }};
+// used by the homepage card maker
+window.PA_ART = {PX, PLANES, FIGHTER, FIGHTER_R, BOMBER, FIRE, SMOKE, PB, EB, FOAM, GLINT, ISLANDS, CLOUDS, oceanTile};
 })();
