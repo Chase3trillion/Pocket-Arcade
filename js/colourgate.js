@@ -261,7 +261,7 @@ function demo(){ const r = PA.rng(5); demoGates = [makeGate('ring', -330, 1, r),
 let last = 0, scale = 1;
 function frame(now){
   requestAnimationFrame(frame);
-  const dt = Math.min(.033, (now - (last || now)) / 1000); last = now; T += dt; GT += dt;
+  const dt = Math.max(0, Math.min(.033, (now - (last || now)) / 1000)); last = Math.max(last, now); T += dt; GT += dt;
   if (phase === 'menu' || phase === 'play' || phase === 'clear') ; // gates spin using T
   if (phase === 'play'){
     if (ball.started){ ball.vy += GRAV * dt; ball.y += ball.vy * dt; } else ball.y = Math.sin(T * 3) * 4;

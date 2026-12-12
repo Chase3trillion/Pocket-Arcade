@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stick Bridge: hold, let go, don't fall | Pocket Arcade</title>
+<meta name="description" content="Stick Bridge is a free one-button game: hold to grow a plank, let go and it drops across the gap. Too short or too long and your builder falls. Endless and a daily challenge.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="stb-logo">Stick Bridge</h1>
+    <div class="stats"><button class="btn" id="stbsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="stblayout">
+      <aside class="gi-side" id="stbside">
+        <details class="gi-box" open>
+          <summary>How to play</summary>
+          <ul>
+            <li><b>Hold</b> the mouse button (or <b>Space</b>) to grow a plank. <b>Let go</b> and it tips over across the gap.</li>
+            <li>If the plank reaches the next pillar, your builder walks across. Too short or too long, and down he goes.</li>
+            <li>Land the end of the plank on the <b>red mark</b> in the middle of a pillar for a <b>PERFECT</b>: an extra point, and more for perfects in a row.</li>
+            <li>Gaps get wider and pillars get thinner the further you go.</li>
+            <li><b>Daily challenge:</b> the same pillars for everyone today.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>The plank's length = the gap + a bit of the pillar. Picture it lying down before you let go.</li>
+            <li>The plank grows at a steady speed, so count in your head: wider gap, longer hold.</li>
+            <li>Aim for the middle of the next pillar, not its near edge. The middle is safest and can score a perfect.</li>
+            <li>Thin pillars far away are the hardest. Take your time, nothing is chasing you.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="ob-screen stb-screen" id="stbscreen">
+          <canvas id="stbcv" width="560" height="700"></canvas>
+          <div class="ob-over" id="stbmenu">
+            <h2 class="ob-ttl">Stick<br>Bridge</h2>
+            <p class="ob-sub">Hold to grow the plank. Let go to drop it. Don't fall.</p>
+            <div class="ob-modes">
+              <button class="ob-mode" id="stbendless"><b>Endless</b><small id="stbbestl">No score yet</small></button>
+              <button class="ob-mode alt" id="stbdailyb"><b id="stbdayname">Daily</b><small id="stbdayinfo">Same for everyone today</small></button>
+            </div>
+            <p class="ob-keys">Hold <b>Space</b> or the <b>mouse button</b></p>
+          </div>
+          <div class="ob-over" id="stbend" hidden>
+            <p class="ob-sub" id="stbmode"></p>
+            <div class="ob-big" id="stbscore">0</div>
+            <p class="ob-rank" id="stbrank"></p>
+            <p class="ob-sub" id="stbinfo"></p>
+            <div class="ob-btns"><button class="ob-btn" id="stbagain">Play again</button><button class="ob-btn alt" id="stbmenub">Menu</button></div>
+          </div>
+        </div>
+        <div class="dc-brag" id="stbbrag" hidden></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/daily.js"></script>
+<script src="js/stickbridge.js"></script>
+</body>
+</html>

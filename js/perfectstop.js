@@ -170,7 +170,7 @@ function txt(s, x, y, size, c, glow){
 let last = 0, scale = 1;
 function frame(now){
   requestAnimationFrame(frame);
-  const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; T += dt;
+  const dt = Math.max(0, Math.min(.05, (now - (last || now)) / 1000)); last = Math.max(last, now); T += dt;
   if (phase === 'count' && T > 1.2){ phase = 'play'; SND.go(); }
   if (phase === 'play'){
     a += dir * w * dt;

@@ -304,7 +304,7 @@ function hud(){
 let last = 0, scale = 1;
 function frame(now){
   requestAnimationFrame(frame);
-  const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+  const dt = Math.max(0, Math.min(.05, (now - (last || now)) / 1000)); last = Math.max(last, now);
   T += dt;
   if (phase === 'ready' && T > 1.1){ phase = 'steady'; T = 0; SND.tick(); }
   if (phase === 'steady'){
