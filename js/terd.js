@@ -11,11 +11,19 @@ let K = 1;
 
 /* ---------------- sound (all made with Web Audio) ---------------- */
 let AC = null, noiseBuf = null, muted = localStorage.getItem('terdMute') === '1';
+/* two volume knobs: one for the farts, one for every other sound effect */
+const VOLS = [{n: 'Loud', e: '🔊', v: 1}, {n: 'Medium', e: '🔉', v: .55}, {n: 'Quiet', e: '🔈', v: .25}, {n: 'Off', e: '🔇', v: 0}];
+const volIdx = k => { const i = +localStorage.getItem(k); return i >= 0 && i < VOLS.length ? i : 0; };
+let fartVol = volIdx('terdFartVol'), fxVol = volIdx('terdFxVol'), fartBus = null, fxBus = null;
 function ac(){
-  if (!AC){ try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e){ return null; } }
+  if (!AC){
+    try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e){ return null; }
+    fartBus = AC.createGain(); fxBus = AC.createGain(); fartBus.connect(AC.destination); fxBus.connect(AC.destination); setBuses();
+  }
   if (AC.state === 'suspended') AC.resume();
   return AC;
 }
+function setBuses(){ if (fartBus){ fartBus.gain.value = VOLS[fartVol].v; fxBus.gain.value = VOLS[fxVol].v; } }
 function noise(){
   if (!noiseBuf){ noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   return noiseBuf;
@@ -24,36 +32,39 @@ function env(g, t, vol, dur, att){ g.gain.setValueAtTime(.0001, t); g.gain.expon
 function tone(type, f0, f1, dur, vol, delay){
   const a = ac(); if (!a || muted) return; const t = a.currentTime + (delay || 0);
   const o = a.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  const g = a.createGain(); env(g, t, vol, dur, .005); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + .03);
+  const g = a.createGain(); env(g, t, vol, dur, .005); o.connect(g); g.connect(fxBus); o.start(t); o.stop(t + dur + .03);
 }
 function hiss(dur, f0, f1, vol, q){
   const a = ac(); if (!a || muted) return; const t = a.currentTime;
   const n = a.createBufferSource(); n.buffer = noise(); n.loop = true;
   const f = a.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = q || 1; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  const g = a.createGain(); env(g, t, vol, dur, .03); n.connect(f); f.connect(g); g.connect(a.destination); n.start(t); n.stop(t + dur + .05);
+  const g = a.createGain(); env(g, t, vol, dur, .03); n.connect(f); f.connect(g); g.connect(fxBus); n.start(t); n.stop(t + dur + .05);
 }
 /* ---------------- the fart engine ----------------
-   Each fart is built sample by sample: a buzzing "lip" pulse whose pitch wanders, plus air, plus wet crackle,
-   shaped by an envelope and optional sputters. Every option is just a different set of knobs. */
+   A real fart is a flap of skin buzzing in a stream of air: a train of uneven little "slaps", each one a
+   puff of air that snaps shut, with the timing and strength wobbling from slap to slap. Each fart below is
+   built sample by sample that way, then shaped by a "cheek" resonance. Every option is a set of knobs:
+   f0 = buzz pitch (Hz), rough = how ragged the slaps are, duty = how long each puff stays open,
+   rasp = hiss of air rushing through, wet = juicy crackle, bursts/pattern = sputters, form = cheek resonance. */
 const FARTS = [
-  {k: 'classic',  e: '💨', n: 'The Classic Toot',        dur: [.22, .34], f0: [85, 120], shape: 'fall', rough: .25, duty: .3, lp: 900, vol: .8},
-  {k: 'chinese',  e: '🥡', n: 'Bad Chinese Food',         dur: [.9, 1.2], f0: [60, 85], shape: 'fall', wob: .22, wobF: 3, rough: .45, duty: .32, wet: .15, wetEnd: .9, lp: 750, vol: .9},
-  {k: 'beans',    e: '🫘', n: 'Beans on Beans on Beans',  dur: [.55, .75], f0: [95, 130], shape: 'flat', rough: .3, duty: .28, bursts: [5, 8], lp: 950, vol: .85},
-  {k: 'sloppy',   e: '💦', n: 'Sloppy Wet',               dur: [.4, .55], f0: [50, 75], shape: 'fall', rough: .7, duty: .4, wet: 1, air: .08, lp: 1400, vol: .85},
-  {k: 'squeak',   e: '⛪', n: 'Squeaky Church Pew',       dur: [.35, .5], f0: [330, 470], shape: 'rise', rough: .08, duty: .22, lp: 3200, vol: .5},
-  {k: 'grandpa',  e: '👴', n: "Grandpa's Recliner",       dur: [1.1, 1.4], f0: [36, 50], shape: 'flat', wob: .15, wobF: 1.3, rough: .6, duty: .25, lp: 650, vol: .9},
-  {k: 'sbd',      e: '🤫', n: 'Silent But Deadly',        dur: [.6, .8], f0: [400, 520], shape: 'rise', buzz: .1, air: .55, rough: .1, duty: .2, lp: 2600, vol: .4, squeakEnd: true},
-  {k: 'bubbles',  e: '🛁', n: 'Bathtub Bubbles',          dur: [.5, .7], kind: 'bubbles', lp: 1800, vol: .8},
-  {k: 'tuba',     e: '🎺', n: 'Tuba Solo',                dur: [.6, .8], f0: [52, 62], shape: 'fall', rough: .04, duty: .5, jit: .2, lp: 420, vol: .95},
-  {k: 'thunder',  e: '⛈️', n: 'Thunder From Down Under',  dur: [1, 1.3], f0: [38, 52], shape: 'fall', rough: .75, duty: .35, wet: .2, lp: 380, vol: 1, echo: .32},
-  {k: 'burrito',  e: '🌯', n: 'Gas Station Burrito',      dur: [.75, 1], f0: [65, 100], shape: 'wobble', wob: .25, wobF: 5, rough: .55, duty: .33, wet: .6, bursts: [3, 4], lp: 1100, vol: .9},
-  {k: 'whoopee',  e: '🎈', n: 'Whoopee Cushion',          dur: [.4, .55], f0: [95, 140], shape: 'risefall', rough: .2, duty: .22, lp: 1500, vol: .85},
-  {k: 'echo',     e: '🚻', n: 'Public Restroom Echo',     dur: [.3, .45], f0: [80, 110], shape: 'fall', rough: .3, duty: .3, lp: 1000, vol: .85, echo: .45},
-  {k: 'mouse',    e: '🐭', n: 'Tiny Mouse Toot',          dur: [.07, .11], f0: [240, 320], shape: 'fall', rough: .1, duty: .25, lp: 2800, vol: .45},
-  {k: 'taco',     e: '🌮', n: 'Spicy Taco Tuesday',       dur: [.6, .8], f0: [70, 95], shape: 'squealdrop', rough: .35, duty: .28, wet: .25, lp: 1600, vol: .85},
-  {k: 'duck',     e: '🦆', n: 'Stepped on a Duck',        dur: [.4, .55], f0: [280, 360], shape: 'flat', rough: .15, duty: .14, bursts: [2, 3], lp: 2400, vol: .6},
-  {k: 'balloon',  e: '🎊', n: 'Let Go of a Balloon',      dur: [.8, 1.1], f0: [380, 600], shape: 'wobble', wob: .28, wobF: 9, rough: .05, duty: .2, lp: 3500, vol: .45},
-  {k: 'coffee',   e: '☕', n: 'Morning Coffee Express',   dur: [.8, 1], f0: [75, 105], shape: 'flat', rough: .35, duty: .3, wet: .3, pattern: [.1, .1, .1, .45], lp: 1000, vol: .9},
+  {k: 'classic',  e: '💨', n: 'The Classic Toot',        dur: [.32, .45], f0: [100, 130], shape: 'fall', rough: .45, duty: .34, rasp: .25, form: 330, lp: 1500, vol: .85},
+  {k: 'chinese',  e: '🥡', n: 'Bad Chinese Food',         dur: [1, 1.3], f0: [62, 85], shape: 'fall', wob: .18, wobF: 2.6, rough: .65, duty: .36, rasp: .35, wet: .25, wetEnd: 1, form: 260, lp: 1300, vol: .95},
+  {k: 'beans',    e: '🫘', n: 'Beans on Beans on Beans',  dur: [.75, .95], f0: [95, 135], shape: 'flat', rough: .5, duty: .32, rasp: .25, bursts: [5, 8], form: 320, lp: 1500, vol: .9},
+  {k: 'sloppy',   e: '💦', n: 'Sloppy Wet',               dur: [.5, .65], f0: [55, 78], shape: 'fall', rough: .85, duty: .45, rasp: .4, wet: 1.2, form: 240, lp: 1900, vol: .9},
+  {k: 'squeak',   e: '⛪', n: 'Squeaky Church Pew',       dur: [.45, .6], f0: [175, 225], shape: 'rise', rough: .35, duty: .24, rasp: .15, form: 520, lp: 2600, vol: .7},
+  {k: 'grandpa',  e: '👴', n: "Grandpa's Recliner",       dur: [1.2, 1.5], f0: [42, 56], shape: 'flat', wob: .14, wobF: 1.2, rough: .75, duty: .32, rasp: .3, form: 220, lp: 1000, vol: 1},
+  {k: 'sbd',      e: '🤫', n: 'Silent But Deadly',        dur: [.75, .95], f0: [70, 95], shape: 'fall', rough: .7, duty: .4, buzz: .3, rasp: .9, form: 380, lp: 2400, vol: .55},
+  {k: 'bubbles',  e: '🛁', n: 'Bathtub Bubbles',          dur: [.7, .9], f0: [55, 75], shape: 'flat', rough: .6, duty: .4, rasp: .2, wet: .8, bursts: [6, 10], form: 200, lp: 900, vol: .95},
+  {k: 'tuba',     e: '🎺', n: 'Tuba Solo',                dur: [.75, .95], f0: [55, 66], shape: 'fall', rough: .3, duty: .42, rasp: .1, jit: .4, form: 240, lp: 800, vol: 1},
+  {k: 'thunder',  e: '⛈️', n: 'Thunder From Down Under',  dur: [1.05, 1.35], f0: [40, 54], shape: 'fall', rough: .85, duty: .38, rasp: .35, wet: .25, form: 200, lp: 800, vol: 1, echo: .32},
+  {k: 'burrito',  e: '🌯', n: 'Gas Station Burrito',      dur: [.8, 1.05], f0: [65, 100], shape: 'wobble', wob: .22, wobF: 5, rough: .65, duty: .36, rasp: .3, wet: .6, bursts: [3, 4], form: 280, lp: 1500, vol: .95},
+  {k: 'whoopee',  e: '🎈', n: 'Whoopee Cushion',          dur: [.5, .65], f0: [105, 150], shape: 'risefall', rough: .4, duty: .3, rasp: .2, form: 380, lp: 1900, vol: .9},
+  {k: 'echo',     e: '🚻', n: 'Public Restroom Echo',     dur: [.38, .5], f0: [85, 115], shape: 'fall', rough: .5, duty: .34, rasp: .25, form: 320, lp: 1400, vol: .9, echo: .45},
+  {k: 'mouse',    e: '🐭', n: 'Tiny Mouse Toot',          dur: [.12, .18], f0: [150, 200], shape: 'fall', rough: .4, duty: .3, rasp: .2, form: 480, lp: 2400, vol: .6},
+  {k: 'taco',     e: '🌮', n: 'Spicy Taco Tuesday',       dur: [.65, .85], f0: [70, 92], shape: 'squealdrop', rough: .5, duty: .3, rasp: .25, wet: .3, form: 330, lp: 1900, vol: .9},
+  {k: 'duck',     e: '🦆', n: 'Stepped on a Duck',        dur: [.5, .65], f0: [160, 210], shape: 'flat', rough: .4, duty: .22, rasp: .15, bursts: [2, 3], form: 650, lp: 2500, vol: .75},
+  {k: 'balloon',  e: '🎊', n: 'Let Go of a Balloon',      dur: [.95, 1.2], f0: [115, 165], shape: 'wobble', wob: .28, wobF: 6, rough: .35, duty: .26, rasp: .2, form: 450, lp: 2400, vol: .75},
+  {k: 'coffee',   e: '☕', n: 'Morning Coffee Express',   dur: [.85, 1.05], f0: [75, 105], shape: 'flat', rough: .55, duty: .34, rasp: .3, wet: .35, pattern: [.1, .1, .1, .45], form: 300, lp: 1500, vol: .95},
   {k: 'random',   e: '🎲', n: 'Surprise Me!'}
 ];
 let fartKey = localStorage.getItem('terdFart') || 'classic';
@@ -78,36 +89,36 @@ function makeGate(p, dur){       // sputters: which bits of the fart are "on"
 }
 function synth(p){
   const a = AC, sr = a.sampleRate, dur = rr(p.dur), N = Math.floor(sr * dur), buf = a.createBuffer(1, N, sr), d = buf.getChannelData(0);
-  if (p.kind === 'bubbles'){
-    let t0 = 0;
-    while (t0 < dur - .05){
-      const L = .03 + Math.random() * .06, f0 = 140 + Math.random() * 220, s0 = Math.floor(t0 * sr), n = Math.floor(L * sr);
-      let ph = 0;
-      for (let i = 0; i < n && s0 + i < N; i++){ const u = i / n; ph += (f0 * (1 + 2.2 * u)) / sr; d[s0 + i] += Math.sin(TAU * ph) * Math.pow(1 - u, 2) * Math.min(1, i / 60); }
-      t0 += L * (.5 + Math.random() * .9);
+  const f0 = rr(p.f0), gate = makeGate(p, dur), duty = p.duty || .32, rough = p.rough || 0, wob = p.wob || 0, wobF = p.wobF || 0;
+  const buzz = p.buzz === undefined ? 1 : p.buzz, rasp = p.rasp || 0, jitK = p.jit === undefined ? 1 : p.jit;
+  const flutF = 14 + Math.random() * 10, flutPh = Math.random() * TAU;       // the whole fart wobbles a little in loudness
+  let ph = 0, jit = 0, press = 0, pv = 0, cA = 1, cD = duty, prev = 0, bub = 0, lo = 0;
+  for (let i = 0; i < N; i++){
+    const t = i / sr, u = t / dur;
+    jit += (Math.random() - .5) * .03 * jitK; jit *= .9992;                       // slow pitch drift
+    press += pv; pv += (Math.random() - .5) * .00005 - press * .00002; pv *= .999; // wandering air pressure
+    const f = Math.max(25, f0 * contour(p.shape, u) * (1 + jit) * (1 + wob * Math.sin(TAU * wobF * t)) * (1 + press * .5));
+    ph += f / sr;
+    if (ph >= 1){                                                                  // a new slap: every one a bit different
+      ph -= 1;
+      cA = 1 - rough * Math.random() * Math.random() * 1.4;
+      if (Math.random() < rough * .1) cA *= .15;                                   // a skipped slap: the sputter
+      cD = duty * (1 + (Math.random() - .5) * .6 * rough);
+      ph -= Math.random() * .3 * rough;                                            // ragged timing (only ever late, so no clicks)
     }
-  } else {
-    const f0 = rr(p.f0), gate = makeGate(p, dur), duty = p.duty || .3, rough = p.rough || 0, wob = p.wob || 0, wobF = p.wobF || 0;
-    const buzz = p.buzz === undefined ? 1 : p.buzz, air = p.air || 0, jitK = p.jit === undefined ? 1 : p.jit;
-    let ph = 0, jit = 0, amp = 1, bub = 0, press = 0, pv = 0;
-    for (let i = 0; i < N; i++){
-      const t = i / sr, u = t / dur;
-      jit += (Math.random() - .5) * .02 * jitK; jit *= .9993;
-      press += pv; pv += (Math.random() - .5) * .00004 - press * .00002; pv *= .999;     // slowly wandering pressure
-      let f = f0 * contour(p.shape, u) * (1 + jit) * (1 + wob * Math.sin(TAU * wobF * t)) * (1 + press * .5);
-      if (p.squeakEnd && u < .8) f *= .25;
-      ph += Math.max(15, f) / sr;
-      if (ph >= 1){ ph -= 1; amp = 1 - rough * Math.random(); if (Math.random() < rough * .12) amp *= .2; }
-      const w = ph < duty ? Math.sin(Math.PI * ph / duty) : 0;
-      let s = (w - duty * .64) * amp * buzz * (p.squeakEnd && u < .8 ? .15 : 1);
-      s += (Math.random() * 2 - 1) * air;
-      const wet = (p.wet || 0) + (p.wetEnd || 0) * Math.max(0, u - .55) * 2.2;
-      if (wet && Math.random() < wet * .0025) bub = .6 + Math.random() * .6;
-      s += bub * (Math.random() * 2 - 1) * wet; bub *= .992;
-      let env = Math.min(1, t / .012) * Math.min(1, (dur - t) / Math.min(.08, dur * .3));
-      if (gate){ let g = 0; for (const [s0, s1] of gate){ if (u >= s0 && u <= s1){ const e = Math.min(u - s0, s1 - u) * dur; g = Math.min(1, e / .008); break; } } env *= g; }
-      d[i] = s * env;
-    }
+    const open = ph >= 0 && ph < cD ? ph / cD : -1;
+    const flow = open >= 0 ? Math.pow(Math.sin(Math.PI * open), 1.6) * Math.max(0, cA) : 0;
+    const slap = (flow - prev) * sr * cD / (f * 2.5); prev = flow;                // the snap as the flap shuts
+    let s = (.55 * slap + .45 * (flow - duty * .5)) * buzz;
+    s += (Math.random() * 2 - 1) * flow * rasp * 1.3;                             // air hissing through while it is open
+    s += (Math.random() * 2 - 1) * rasp * .06;
+    const wet = (p.wet || 0) + (p.wetEnd || 0) * Math.max(0, u - .55) * 2.2;
+    if (wet && Math.random() < wet * .003) bub = .5 + Math.random() * .7;           // juicy crackles
+    if (bub > .01){ lo += ((Math.random() * 2 - 1) - lo) * .35; s += lo * bub * wet * 1.2; bub *= .985; }
+    let env = Math.min(1, t / .015) * Math.min(1, (dur - t) / Math.min(.09, dur * .3));
+    env *= 1 - .22 * (.5 + .5 * Math.sin(TAU * flutF * t + flutPh)) * rough;
+    if (gate){ let g = 0; for (const [s0, s1] of gate){ if (u >= s0 && u <= s1){ const e = Math.min(u - s0, s1 - u) * dur; g = Math.min(1, e / .008); break; } } env *= g; }
+    d[i] = s * env;
   }
   let pk = 0; for (let i = 0; i < N; i++) pk = Math.max(pk, Math.abs(d[i]));
   if (pk > 0){ const k = .95 / pk; for (let i = 0; i < N; i++) d[i] *= k; }
@@ -126,14 +137,15 @@ function fart(key, preview){
   const t = a.currentTime;
   if (curFart){ try { curFart.g.gain.cancelScheduledValues(t); curFart.g.gain.setValueAtTime(curFart.g.gain.value, t); curFart.g.gain.linearRampToValueAtTime(0, t + .04); curFart.src.stop(t + .05); } catch (e){} }
   const src = a.createBufferSource(); src.buffer = fartBuf(p); src.playbackRate.value = .92 + Math.random() * .16;
-  const hp = a.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 28;
-  const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = p.lp || 1000; lp.Q.value = .9;
-  const body = a.createBiquadFilter(); body.type = 'peaking'; body.frequency.value = 180; body.gain.value = 5; body.Q.value = 1.1;
+  const hp = a.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 35;
+  const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = p.lp || 1400; lp.Q.value = .7;
+  const body = a.createBiquadFilter(); body.type = 'peaking'; body.frequency.value = 140; body.gain.value = 4; body.Q.value = 1;
+  const cheek = a.createBiquadFilter(); cheek.type = 'peaking'; cheek.frequency.value = p.form || 320; cheek.gain.value = 7; cheek.Q.value = 2.2;
   const g = a.createGain(); g.gain.value = (p.vol || .8) * .42;
-  src.connect(hp); hp.connect(lp); lp.connect(body); body.connect(g); g.connect(a.destination);
+  src.connect(hp); hp.connect(body); body.connect(cheek); cheek.connect(lp); lp.connect(g); g.connect(fartBus);
   if (p.echo){
     const dl = a.createDelay(1); dl.delayTime.value = .17; const fb = a.createGain(); fb.gain.value = p.echo; const ef = a.createBiquadFilter(); ef.type = 'lowpass'; ef.frequency.value = 900;
-    g.connect(dl); dl.connect(ef); ef.connect(fb); fb.connect(dl); ef.connect(a.destination);
+    g.connect(dl); dl.connect(ef); ef.connect(fb); fb.connect(dl); ef.connect(fartBus);
   }
   src.start(t);
   curFart = preview ? null : {src, g};
@@ -237,14 +249,31 @@ function toReady(){
 /* the fart menu: shown on the title screen and after every race */
 function buildMenu(){
   $('tdlist').innerHTML = FARTS.map(f => `<button class="td-chip" data-k="${f.k}" aria-pressed="false"><span class="td-e">${f.e}</span><span>${f.n}</span></button>`).join('');
-  $('tdlist').querySelectorAll('.td-chip').forEach(b => b.addEventListener('click', () => { fartKey = b.dataset.k; localStorage.setItem('terdFart', fartKey); markMenu(); fart(fartKey, true); }));
-  markMenu();
+  $('tdlist').querySelectorAll('.td-chip').forEach(b => b.addEventListener('click', () => { ac(); fartKey = b.dataset.k; localStorage.setItem('terdFart', fartKey); markMenu(); fart(fartKey, true); }));
+  $('tdchoose').addEventListener('click', () => { ac(); picking(!$('tdmenu').classList.contains('picking')); });
+  $('tddone').addEventListener('click', () => picking(false));
+  $('tdfvol').addEventListener('click', () => { ac(); fartVol = (fartVol + 1) % VOLS.length; localStorage.setItem('terdFartVol', fartVol); setBuses(); markVols(); fart(fartKey, true); });
+  $('tdxvol').addEventListener('click', () => { ac(); fxVol = (fxVol + 1) % VOLS.length; localStorage.setItem('terdFxVol', fxVol); setBuses(); markVols(); sfx.point(); });
+  markMenu(); markVols();
 }
-function markMenu(){ $('tdlist').querySelectorAll('.td-chip').forEach(b => { const on = b.dataset.k === fartKey; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+function markMenu(){
+  $('tdlist').querySelectorAll('.td-chip').forEach(b => { const on = b.dataset.k === fartKey; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const f = FARTS.find(f => f.k === fartKey); $('tdcur').textContent = f.e + ' ' + f.n;
+}
+function markVols(){
+  const V = VOLS[fartVol], X = VOLS[fxVol];
+  $('tdfvol').innerHTML = `<span class="td-ve">${V.e}</span><span>Fart volume<b>${V.n}</b></span>`;
+  $('tdxvol').innerHTML = `<span class="td-ve">${X.e}</span><span>Other sounds<b>${X.n}</b></span>`;
+}
+function picking(on){
+  $('tdmenu').classList.toggle('picking', on);
+  $('tdpick').hidden = !on; $('tdchoose').setAttribute('aria-expanded', on);
+  if (on){ const sel = $('tdlist').querySelector('.on'); if (sel) sel.scrollIntoView({block: 'nearest'}); }
+}
 function showMenu(on){
   $('tdmenu').hidden = !on;
   $('tdmenu').classList.toggle('tall', mode === 'title');
-  if (on){ $('tdplay').textContent = mode === 'title' ? "Let's go!" : 'Play again'; const sel = $('tdlist').querySelector('.on'); if (sel) sel.scrollIntoView({block: 'nearest'}); }
+  if (on){ picking(false); $('tdplay').textContent = mode === 'title' ? "Let's go!" : 'Play again'; }
 }
 function flap(){
   ac();

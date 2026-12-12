@@ -47,8 +47,16 @@
         <div class="td-frame" id="tdframe">
           <canvas id="tdgame" width="360" height="600" aria-label="Crappy Terd game screen"></canvas>
           <div class="td-menu" id="tdmenu" hidden>
-            <div class="td-mh">Pick your fart sound</div>
-            <div class="td-list" id="tdlist"></div>
+            <div class="td-pick" id="tdpick" hidden>
+              <div class="td-mh">Pick your fart sound</div>
+              <div class="td-list" id="tdlist"></div>
+              <button class="btn td-done" id="tddone">Done</button>
+            </div>
+            <button class="td-choose" id="tdchoose" aria-expanded="false" aria-controls="tdpick">Choose your fart sound<small id="tdcur"></small></button>
+            <div class="td-vols">
+              <button class="td-vol" id="tdfvol"></button>
+              <button class="td-vol" id="tdxvol"></button>
+            </div>
             <button class="btn go td-play" id="tdplay">Let's go!</button>
           </div>
         </div>
