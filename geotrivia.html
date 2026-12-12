@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Geography Trivia: 15 questions about mountains, rivers, countries and cities | Pocket Arcade</title>
+<meta name="description" content="Free world geography trivia quiz: 15 multiple-choice questions about mountains, rivers, deserts, countries, cities, languages and landmarks, plus map questions. Collect a passport stamp for every right answer.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="gt-logo">World Geography Trivia</h1>
+    <div class="stats"><button class="btn" id="gtsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="gtlayout">
+      <aside class="gi-side">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Answer <b>15 questions</b> about world geography: mountains, rivers and seas, deserts and nature, countries, cities, languages, money and famous landmarks.</li>
+            <li>Every question has <b>4 answers</b>. Click one, or press <b>1-4</b> (or A-D).</li>
+            <li>A few questions show a <b>map</b>: name the country coloured red.</li>
+            <li>You have <b>20 seconds</b> per question; the little plane shows the time left. Running out counts as a miss.</li>
+            <li><b>Points:</b> a right answer scores 100, plus 5 for every second left (up to 200).</li>
+            <li>Every right answer gets an ink <b>stamp</b> in your passport. After each question you get a "Did you know?" fact; press <b>Next</b> (or Enter) to go on.</li>
+            <li><b>50:50</b> (or F) takes away two wrong answers. You get one per round.</li>
+            <li>Levels: <b>Easy</b>, <b>Medium</b>, <b>Hard</b>, or <b>Around the World</b>, which starts easy and gets harder every 5 questions. Your best score for each is saved on this computer.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Answer fast when you're sure: the time bonus can double your points.</li>
+            <li>Not sure? Rule out the answers that can't be right first. Watch for words like <b>NOT</b> in the question.</li>
+            <li>Save your 50:50 for a question you really can't work out, not the first tricky one.</li>
+            <li>On map questions, look at the coast and the neighbours: is it by the sea? Which continent is it in?</li>
+            <li>Read the "Did you know?" facts: questions come back in later rounds, and the facts often help with other questions too.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="gt-book" id="gtbook">
+          <div class="gt-page" id="gtpage">
+            <div class="gt-hud">
+              <div><span>Question</span><b id="gtnum">-</b></div>
+              <div><span>Points</span><b id="gtscore">0</b></div>
+              <button type="button" class="gt-fifty" id="gtfifty" title="Take away two wrong answers (F)">50:50</button>
+            </div>
+            <div class="gt-flight" id="gtflight"><i class="gt-path"></i><i class="gt-plane" id="gtplane">✈</i><b id="gtsecs">20</b></div>
+            <div class="gt-card" id="gtcard">
+              <span class="gt-cat" id="gtcat"></span>
+              <p class="gt-q" id="gtq">...</p>
+              <div class="gt-map" id="gtmap" hidden></div>
+            </div>
+            <div class="gt-answers" id="gtanswers"></div>
+            <div class="gt-after" id="gtafter" hidden>
+              <p class="gt-fact" id="gtfact"></p>
+              <button type="button" class="gt-next" id="gtnext">Next ▶</button>
+            </div>
+            <div class="gt-stamps" id="gtstamps"></div>
+            <div class="gt-stamp-layer" id="gtslam"></div>
+          </div>
+          <div class="gt-cover" id="gtcover"></div>
+          <div class="gt-panel" id="gtpanel" hidden></div>
+        </div>
+        <p class="gt-credit">Map: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (public domain) via <a href="https://github.com/topojson/world-atlas" target="_blank" rel="noopener">world-atlas</a> by Mike Bostock (ISC licence).</p>
+      </div>
+    </div>
+  </section>
+</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="gtink" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.3 1.5" result="m"/>
+    <feComposite in="SourceGraphic" in2="m" operator="in" result="t"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="9" result="w"/>
+    <feDisplacementMap in="t" in2="w" scale="2.5"/>
+  </filter>
+</svg>
+<script src="js/world-map.js"></script>
+<script src="js/geotrivia-data.js"></script>
+<script src="js/geotrivia.js"></script>
+</body>
+</html>
