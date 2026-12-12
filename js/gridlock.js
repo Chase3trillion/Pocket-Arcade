@@ -1,58 +1,8 @@
-// Gridlock: slide the blocks out of the way and get the gold block out of the jam.
+// Gridlock: slide the blocks out of the way and get the red block out of the jam.
 // Built from .preview/gllevels.js (levels from the generator .preview/rgen.html) + .preview/glgame.js.
 // Each level: 36 letters (6 rows of 6) then ":" and the fewest moves possible.
-// "." empty, "A" the gold block, "x" a bolted block that never moves, other letters are blocks.
+// "." empty, "A" the red key block, "x" a bolted block that never moves, other letters are blocks.
 const LEVELS = [
-'..........B.AAC.B...C.B..D.....D....:3',
-'...BB.....C...AAC...DDD.............:3',
-'.B.....B....AAC.D...C.D...C.D.......:3',
-'............AAB..C..B..C........DD..:3',
-'BB.......C..AADC....D...............:3',
-'..........B..AACB....CD.....D.......:3',
-'...BBB.....CAA...C...........D.....D:3',
-'..BB.........AAC.D...C.D...C........:3',
-'..........BB...AAC.....C....DD......:3',
-'..........B.AA.CB....CB...DDD.......:4',
-'...B....CB..AACB.D.....D.....D......:4',
-'....B.....B...AAB....CDD...C........:4',
-'...........B..AA.B.....B....CC....DD:4',
-'..B.....B...AAB....CC....DD.........:4',
-'.....B.....BAAC..B..C.............DD:4',
-'....B.....B..AA.B....CC....DD.......:4',
-'............AAB..C..B..C..B.....DD..:4',
-'........B...AAB..C..B..C..DD........:4',
-'...........B..AA.B...C.B...CDD......:5',
-'.....B..C.DBAAC.DB................EE:5',
-'.....B.....B..AA.B....CC...DDD....EE:5',
-'.....B....CBAAD.CB..D.EE............:5',
-'....B...CDB.AACDB....EE.............:5',
-'.......BBB.CAAD..C..D..C...EEE......:5',
-'..B.....B.CDAAB.CD.....D..EE........:5',
-'........B..CAABD.C...D.C.........EEE:5',
-'....B.....B...AAB....CDD...C.....C..:6',
-'..........B...AAB....CB....CDD...C..:6',
-'....B.....B..AA.B...CDD...C.....C...:6',
-'..............AAB....CB....CB....CDD:6',
-'...........B.AA..B.C...B.CDDEE......:6',
-'...........B..AA.B.CC..B..DEEE..D...:6',
-'.........B..AA.B...CCB...D.....D.EEE:6',
-'........BBB...AA.C...D.C...D.C...DEE:6',
-'.....B.....B.AAC.B..DC....DCEE......:7',
-'.......B.....BAA.C...D.C...D.C...DEE:7',
-'....B.....B...AAB...CDEE..CD.....D..:7',
-'........BBC...AAC....DC....DEE...D..:7',
-'.......B..C..BAAC....DC....DEE...FF.:7',
-'...........B.AA.CB..D.CB..DEEE...FFF:7',
-'..BB......C...AAC....DC....DEE...FF.:7',
-'..BB.......C..AA.C.DDD.C...EFF...E..:7',
-'........B...AAB..C..B..C..DDDC......:8',
-'..BB........AAC.....C..D..C..D..EEED:8',
-'BCCC.DB..E.DAA.E.D...EFF............:8',
-'........BB.C..AA.C...D.C...DEE...DFF:8',
-'....BB......AAC....DC..E.DC..E..FFFE:8',
-'..BBC...DDC...AAC....EFF...E.....E..:8',
-'......BB.CCCAAD.....D..E..D..E..FFFE:8',
-'.BBB......CD.EAACD.E.F.D...FGG......:8',
 '........BCC.AAB.....BDD..EEEF...GGF.:9',
 '.........B...AAB..CCDB..EFD...EFGGG.:9',
 '....B..CCDB..AADB...EF....EFGG......:9',
@@ -304,10 +254,8 @@ const LEVELS = [
 'B.CC..BDDDE.AA.FEGHHIFEG..IJKK.LLJ..:44',
 'B.CCDDBxEEEFAAGH.F..GHII.JJJKL.MMMKL:44'
 ];
-
 // ---------------------------------------------------------------- packs
 const PACKS = [
-  {name: 'Beginner',     col: '#5eead4'},
   {name: 'Easy',         col: '#7cc4ff'},
   {name: 'Intermediate', col: '#ffd23f'},
   {name: 'Advanced',     col: '#ff9f43'},
@@ -315,8 +263,62 @@ const PACKS = [
   {name: 'Master',       col: '#c59bff'},
 ];
 const PER = 50, NL = LEVELS.length;
-// block colours (the gold key block is separate)
-const COLS = ['#3fa7ff', '#2fc4a8', '#8f7bff', '#36c9e8', '#5b8cff', '#3ad08a', '#b07cff', '#2ab3c9'];
+// natural wood shades for the blocks [light, dark] (the red key block is separate)
+const WOODS = [['#ecc994', '#c8995c'], ['#dba86a', '#ad7740'], ['#cc9055', '#9a6133'], ['#bb7d48', '#87522a'],
+               ['#a66d40', '#714424'], ['#f3dbb0', '#d3ad79'], ['#8d5d37', '#5c391e'], ['#d3a575', '#a5774b']];
+const COLS = WOODS.map(w => w[0]);
+const KEYWOOD = ['#ea2c20', '#a8120d'], FRAMEWOOD = ['#d9a465', '#a8733c'], FLOORWOOD = ['#4c2e19', '#2c180b'];
+
+// ---------------------------------------------------------------- wood grain, painted once at load
+function noiseGen(seed){
+  const P = new Uint8Array(512); let s = seed * 9301 + 49297;
+  const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 256; i++) P[i] = i;
+  for (let i = 255; i > 0; i--){ const j = rnd() * (i + 1) | 0; const t = P[i]; P[i] = P[j]; P[j] = t; }
+  for (let i = 0; i < 256; i++) P[i + 256] = P[i];
+  const V = new Float32Array(256); for (let i = 0; i < 256; i++) V[i] = rnd();
+  const f = t => t * t * (3 - 2 * t);
+  return (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = f(x - xi), yf = f(y - yi), X = xi & 255, Y = yi & 255;
+    const a = V[P[X + P[Y]]], b = V[P[X + 1 + P[Y]]], c = V[P[X + P[Y + 1]]], d = V[P[X + 1 + P[Y + 1]]];
+    return a + (b - a) * xf + (c - a) * yf + (a - b - c + d) * xf * yf;
+  };
+}
+const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+function woodTex(pal, w, h, seed, rings){  // grain runs left to right
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const x = cv.getContext('2d'), img = x.createImageData(w, h), D = img.data;
+  const n = noiseGen(seed), m = noiseGen(seed + 77), L = hex(pal[0]), K = hex(pal[1]);
+  const ph = (seed * 0.37) % 1;
+  for (let y = 0; y < h; y++) for (let X = 0; X < w; X++){
+    const warp = (n(X * 0.006, y * 0.035) - .5) * 2.2 + (n(X * 0.02 + 40, y * 0.08) - .5) * 0.5;
+    let t = y / h * rings + warp + ph; t -= Math.floor(t);
+    const band = Math.pow(Math.max(0, Math.sin(t * Math.PI)), 3);          // soft rings
+    const late = t > .86 ? (t - .86) / .14 : 0;                              // thin dark late-wood line
+    const fib = m(X * 0.03, y * 0.9) - .5;                                   // fine fibres
+    let k = .35 * band + .55 * late * late + fib * .35;
+    k = Math.max(0, Math.min(1, k));
+    const o = (y * w + X) * 4;
+    D[o] = L[0] + (K[0] - L[0]) * k; D[o + 1] = L[1] + (K[1] - L[1]) * k; D[o + 2] = L[2] + (K[2] - L[2]) * k; D[o + 3] = 255;
+  }
+  x.putImageData(img, 0, 0);
+  return cv;
+}
+const turn = cv => { const c = document.createElement('canvas'); c.width = cv.height; c.height = cv.width;
+  const x = c.getContext('2d'); x.translate(c.width, 0); x.rotate(Math.PI / 2); x.drawImage(cv, 0, 0); return c; };
+const TEX = (() => {  // TEX.h[shade][variant], TEX.v[...], plus key, frame, floor
+  const out = {h: [], v: []};
+  WOODS.forEach((pal, s) => { out.h[s] = []; out.v[s] = [];
+    for (let k = 0; k < 2; k++){ const cv = woodTex(pal, 420, 120, 11 + s * 7 + k * 3, 3 + k);
+      out.h[s].push(cv.toDataURL('image/jpeg', .9)); out.v[s].push(turn(cv).toDataURL('image/jpeg', .9)); } });
+  const kc = woodTex(KEYWOOD, 300, 120, 5, 3); out.key = kc.toDataURL('image/jpeg', .9);
+  out.frame = woodTex(FRAMEWOOD, 600, 600, 21, 9).toDataURL('image/jpeg', .9);
+  out.floor = woodTex(FLOORWOOD, 600, 600, 33, 6).toDataURL('image/jpeg', .9);
+  return out;
+})();
+document.querySelector('main').style.setProperty('--glframe', `url(${TEX.frame})`);
+document.querySelector('main').style.setProperty('--glfloor', `url(${TEX.floor})`);
+document.querySelector('main').style.setProperty('--glkey', `url(${TEX.key})`);
 
 // ---------------------------------------------------------------- helpers
 const $ = id => document.getElementById(id);
@@ -325,8 +327,12 @@ const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catc
 const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const main = document.querySelector('main');
 
-let best = get('gridBest', {});            // level index -> fewest moves used
-let pack = get('gridPack', 0);
+// The Beginner pack (first 50) was removed in Dec 2026: move old results down by 50 into the new keys.
+let best = get('gridBest2', null);          // level index -> fewest moves used
+if (!best){ best = {}; const old = get('gridBest', {}); for (const k in old) if (+k >= 50) best[k - 50] = old[k]; put('gridBest2', best); }
+let pack = get('gridPack2', null);
+if (pack == null) pack = Math.max(0, get('gridPack', 1) - 1);
+pack = Math.min(PACKS.length - 1, pack);
 let lvl = 0, pieces = [], walls = [], minMoves = 0;
 let moves = 0, hist = [], t0 = 0, t1 = 0, timer = 0, won = false, sel = -1;
 let cell = 60, pad = 10;
@@ -376,7 +382,7 @@ function mini(i){  // a small picture of the puzzle for the level grid
 }
 $('glpacks').addEventListener('click', e => {
   const b = e.target.closest('.gl-pack'); if (!b) return;
-  pack = +b.dataset.k; put('gridPack', pack); showPicker();
+  pack = +b.dataset.k; put('gridPack2', pack); showPicker();
 });
 $('gllevels').addEventListener('click', e => {
   const b = e.target.closest('.gl-lv'); if (!b || b.disabled) return;
@@ -388,7 +394,7 @@ const board = $('glboard');
 function size(){
   const W = Math.min(560, board.parentElement.clientWidth || 560, window.innerHeight - 230);
   const s = Math.max(240, W);
-  cell = Math.floor(s / 6.35); pad = Math.round(cell * .175);
+  cell = Math.floor(s / 6.6); pad = Math.round(cell * .3);
   board.style.width = board.style.height = (cell * 6 + pad * 2) + 'px';
   board.style.setProperty('--cell', cell + 'px');
   board.style.setProperty('--pad', pad + 'px');
@@ -416,7 +422,7 @@ function range(i){  // how far piece i can slide: [lo, hi] in cells along its ax
 }
 
 function start(n){
-  lvl = n; pack = packOf(n); put('gridPack', pack);
+  lvl = n; pack = packOf(n); put('gridPack2', pack);
   const L = parse(LEVELS[n]);
   minMoves = L.min;
   board.querySelectorAll('.gl-b, .gl-w, .gl-ghost').forEach(e => e.remove());
@@ -424,7 +430,7 @@ function start(n){
   pieces = L.P.map((p, i) => {
     const el = document.createElement('div');
     el.className = 'gl-b ' + (p.h ? 'h' : 'v') + (p.key ? ' key' : '');
-    if (!p.key) el.style.setProperty('--bc', COLS[(i * 5 + n) % COLS.length]);
+    if (!p.key){ const s = (i * 5 + n) % WOODS.length; el.style.setProperty('--bc', COLS[s]); el.style.setProperty('--tex', `url(${TEX[p.h ? 'h' : 'v'][s][(i + n) % 2]})`); el.style.setProperty('--tp', ((i * 37 + n * 13) % 100) + '% ' + ((i * 61 + n * 7) % 100) + '%'); }
     el.innerHTML = '<span></span>';
     el.dataset.i = i;
     board.appendChild(el);
@@ -435,16 +441,19 @@ function start(n){
   stopTimer();
   $('glwin').hidden = true;
   main.dataset.mode = 'play';
-  $('gltitle').textContent = PACKS[pack].name + ' · Puzzle ' + (n % PER + 1);
-  $('gltitle').style.color = PACKS[pack].col;
-  $('glgoal').innerHTML = `Can be solved in <b>${minMoves}</b> moves` + (best[n] != null ? ` · your best: <b>${best[n]}</b>` : '');
+  $('glpackname').textContent = PACKS[pack].name;
+  $('glpn').textContent = n % PER + 1;
+  $('glbest').textContent = best[n] != null ? best[n] : '--';
+  $('glprev').disabled = !(n > 0 && isOpen(n - 1));
+  $('glnext').disabled = !(n + 1 < NL && isOpen(n + 1));
+  $('glgoal').innerHTML = `Can be solved in <b>${minMoves}</b> moves`;
   size();
   requestAnimationFrame(() => size());
   ui();
 }
 function ui(){
   $('glnum').textContent = (lvl + 1) + '/' + NL;
-  $('glmoves').textContent = moves;
+  $('glmoves').textContent = moves; $('glmv').textContent = moves;
   $('gltime').textContent = fmt(t0 ? ((t1 || Date.now()) - t0) / 1000 : 0);
   $('glundo').disabled = !hist.length || won;
   pieces.forEach((p, i) => p.el.classList.toggle('sel', i === sel));
@@ -588,7 +597,9 @@ function win(){
   k.el.style.transform = `translate(${pad + 7.5*cell}px,${pad + k.r*cell}px)`;
   board.classList.add('won');
   const first = best[lvl] == null;
-  if (first || moves < best[lvl]){ best[lvl] = moves; put('gridBest', best); }
+  if (first || moves < best[lvl]){ best[lvl] = moves; put('gridBest2', best); }
+  $('glbest').textContent = best[lvl];
+  $('glnext').disabled = !(lvl + 1 < NL);
   const perfect = moves <= minMoves, secs = (t1 - t0) / 1000;
   setTimeout(() => {
     if (!won) return;
@@ -611,5 +622,7 @@ $('glundo').onclick = undo;
 $('glrestart').onclick = () => start(lvl);
 $('glhint').onclick = hint;
 $('gllevelsbtn').onclick = showPicker;
+$('glprev').onclick = () => { if (lvl > 0 && isOpen(lvl - 1)) start(lvl - 1); };
+$('glnext').onclick = () => { if (lvl + 1 < NL && isOpen(lvl + 1)) start(lvl + 1); };
 window.addEventListener('resize', () => { if (main.dataset.mode === 'play') size(); });
 showPicker();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gridlock: a free block-sliding escape puzzle | Pocket Arcade</title>
-<meta name="description" content="Slide the blocks out of the way and get the gold block out of the jam. 300 free puzzles in 6 packs, from beginner to master.">
+<meta name="description" content="Slide the blocks out of the way and get the red block out of the jam. 250 free puzzles in 5 packs, from easy to master.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,18 +14,49 @@
     <h1>Gridlock</h1>
     <div class="stats">
       <span class="gl-play">Puzzle <strong id="glnum">1</strong></span><span class="gl-play">Moves <strong id="glmoves">0</strong></span><span class="gl-play">Time <strong id="gltime">0:00</strong></span>
-      <span class="gl-pick">Solved <strong id="glsolved">0/300</strong></span>
+      <span class="gl-pick">Solved <strong id="glsolved">0/250</strong></span>
     </div>
   </div>
 
   <section class="gl-pick" aria-label="Choose a puzzle">
-    <p class="gl-lead">Slide the blocks out of the way and get the <b>gold block</b> out through the gap. Blocks only slide the way they point. Solve a puzzle to open the next one in its pack.</p>
+    <p class="gl-lead">Slide the blocks out of the way and get the <b>red block</b> out through the gap. Blocks only slide the way they point. Solve a puzzle to open the next one in its pack.</p>
     <div class="gl-packs" id="glpacks"></div>
     <div class="gl-levels" id="gllevels"></div>
   </section>
 
   <section class="gl-play stage">
-    <div class="gl-head"><h2 id="gltitle">Beginner · Puzzle 1</h2><p id="glgoal"></p></div>
+   <div class="gi-layout" id="gllayout">
+    <aside class="gi-side">
+      <details class="gi-box">
+        <summary>How to play</summary>
+        <ul>
+          <li><b>Goal:</b> slide the <b>red block</b> out through the gap on the right side of the tray.</li>
+          <li>Blocks only slide <b>the way they point</b>: long-ways blocks slide left and right, tall blocks slide up and down. They can't turn or jump over each other.</li>
+          <li><b>Drag</b> a block to slide it, or click it and use the <b>arrow keys</b>.</li>
+          <li>One <b>move</b> = one block slid any distance.</li>
+          <li>The dark <b>bolted</b> squares never move.</li>
+          <li><b>Undo</b> (U) takes back a move, <b>Restart</b> (R) starts over, <b>Hint</b> (H) shows the best next move as a dashed outline.</li>
+          <li>Each puzzle says the <b>fewest moves</b> it can be solved in. Match it for a ★.</li>
+          <li>250 puzzles in 5 packs. Solve a puzzle to open the next one in its pack; every pack is open from the start.</li>
+        </ul>
+      </details>
+      <details class="gi-box">
+        <summary>Strategy tips</summary>
+        <ul>
+          <li><b>Work backwards:</b> look at what blocks the red block's path, then what blocks <i>those</i> blocks.</li>
+          <li>A tall block across the red block's row must go fully <b>above or below</b> that row. Check which way has room.</li>
+          <li>Sliding a block <b>all the way</b> to a wall usually leaves the most room for the others.</li>
+          <li>Don't be afraid to move blocks <b>away</b> from the exit first; big puzzles often need room made elsewhere.</li>
+          <li>For a perfect score, plan a few moves ahead before you touch anything.</li>
+        </ul>
+      </details>
+    </aside>
+    <div class="gi-main">
+    <div class="gl-head">
+      <div class="gl-plq gl-plq-l"><button class="gl-arr" id="glprev" aria-label="Previous puzzle">◀</button><div><small id="glpackname">Easy</small><b>Puzzle <span id="glpn">1</span></b></div><button class="gl-arr" id="glnext" aria-label="Next puzzle">▶</button></div>
+      <div class="gl-plq gl-plq-r"><div><small>Moves</small><b id="glmv">0</b></div><div><small>Best</small><b id="glbest">--</b></div></div>
+    </div>
+    <p class="gl-goal" id="glgoal"></p>
     <div class="gl-wrap">
       <div class="gl-board" id="glboard"><div class="gl-exit" aria-hidden="true"><i></i><i></i><i></i></div></div>
       <div class="sk-ov gl-win" id="glwin" hidden></div>
@@ -37,6 +68,8 @@
       <button class="btn" id="gllevelsbtn">Puzzles</button>
     </div>
     <p class="hint">Drag a block to slide it. Or click a block and use the arrow keys. U = undo, R = restart, H = hint, Esc = back to the puzzles.</p>
+    </div>
+   </div>
   </section>
 </main>
 <script src="js/gridlock.js"></script>

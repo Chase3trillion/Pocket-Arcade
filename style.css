@@ -3488,3 +3488,56 @@ body.pa-max .pa-exit{display:block}
 .ct-hub{width:68px;height:68px;margin:-34px 0 0 -34px}
 .game.pic.ctv{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(26,7,51,.98) 0%,rgba(26,7,51,.92) 44%,rgba(26,7,51,.55) 56%,rgba(26,7,51,0) 68%),url("classictrivia-card.png") center top/cover no-repeat}
 .sq-sub,.game h2 .sub{display:block;font-size:.55em;font-weight:700;opacity:.8;margin-top:2px}
+/* ===== Gridlock wood look (Dec 2026) ===== */
+.gl-packs{grid-template-columns:repeat(5,1fr)}
+#gllayout{gap:24px}
+.gl-head{display:flex;gap:10px;justify-content:center;margin:0 auto 6px;width:max-content}
+.gl-plq{display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:12px;background:linear-gradient(180deg,rgba(255,240,215,.25),rgba(0,0,0,.12)),var(--glframe) center/600px;box-shadow:inset 0 2px 1px rgba(255,238,205,.6),inset 0 -3px 2px rgba(70,35,10,.45),0 0 0 2px #3b200d,0 6px 14px rgba(0,0,0,.45);color:#3a1d08;text-shadow:0 1px 0 rgba(255,236,200,.55)}
+.gl-plq>div{display:flex;flex-direction:column;align-items:center;min-width:92px;padding:2px 8px;border-radius:8px;background:rgba(60,30,8,.16);box-shadow:inset 0 2px 4px rgba(50,22,5,.4),0 1px 0 rgba(255,236,200,.5)}
+.gl-plq small{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.gl-plq b{font-size:1.55rem;line-height:1.1;font-weight:900}
+.gl-plq-r{gap:8px}
+.gl-plq-r>div{min-width:78px}
+.gl-arr{border:0;background:none;color:#3a1d08;font-size:1.2rem;padding:4px 6px;cursor:pointer;text-shadow:0 1px 0 rgba(255,236,200,.6);border-radius:6px}
+.gl-arr:hover:not(:disabled){background:rgba(60,30,8,.15)}
+.gl-arr:disabled{opacity:.25;cursor:default}
+.gl-goal{text-align:center;margin:4px 0 10px;color:var(--mute)}
+.gl-goal b{color:var(--ink)}
+/* tray: light wooden frame, dark wood floor */
+.gl-board{border-radius:16px;background:linear-gradient(180deg,rgba(255,240,215,.22),rgba(0,0,0,.14)),var(--glframe) center/620px;
+  box-shadow:inset 0 3px 2px rgba(255,238,205,.65),inset 0 -4px 3px rgba(70,35,10,.5),inset 3px 0 2px rgba(255,238,205,.3),inset -3px 0 2px rgba(70,35,10,.35),0 0 0 2px #3b200d,0 18px 40px rgba(0,0,0,.55)}
+.gl-board::before{border-radius:6px;background-color:#3a2212;
+  background-image:linear-gradient(to right,rgba(0,0,0,.22) 0 1px,transparent 1px),linear-gradient(to bottom,rgba(0,0,0,.22) 0 1px,transparent 1px),linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.18)),var(--glfloor);
+  background-size:var(--cell) var(--cell),var(--cell) var(--cell),auto,600px;background-position:-1px -1px,-1px -1px,0 0,0 0;
+  box-shadow:inset 0 4px 10px rgba(0,0,0,.75),inset 0 0 0 2px rgba(30,14,4,.7),0 1px 0 rgba(255,238,205,.45)}
+.gl-board.won{box-shadow:inset 0 3px 2px rgba(255,238,205,.65),inset 0 -4px 3px rgba(70,35,10,.5),0 0 0 2px #3b200d,0 0 0 6px #ffd23f,0 0 46px 6px rgba(255,210,63,.4)}
+.gl-exit{right:0;width:calc(var(--pad) + 2px);top:calc(var(--pad) + var(--cell)*2 + 2px);height:calc(var(--cell) - 4px);border-radius:0;background:#2e1a0c;box-shadow:inset 0 4px 6px rgba(0,0,0,.6),inset 0 -2px 3px rgba(0,0,0,.4)}
+.gl-exit i{border-left-color:#ff5a4a;border-top-width:5px;border-bottom-width:5px;border-left-width:5px}
+/* wooden blocks */
+.gl-b>span{inset:calc(var(--cell)*.04);border-radius:calc(var(--cell)*.1);
+  background:linear-gradient(180deg,rgba(255,244,222,.28) 0%,rgba(255,244,222,0) 38%,rgba(40,18,4,.14) 100%),var(--tex) var(--tp,50% 50%)/cover,var(--bc);
+  box-shadow:inset 0 3px 1px rgba(255,240,212,.6),inset 3px 0 2px rgba(255,240,212,.28),inset 0 -4px 2px rgba(60,28,8,.5),inset -3px 0 2px rgba(60,28,8,.32),0 0 0 1px rgba(45,20,5,.55),0 5px 8px rgba(0,0,0,.55)}
+.gl-b>span::before,.gl-b>span::after{display:none}
+.gl-b:hover>span{filter:brightness(1.07)}
+.gl-b.drag>span{transform:scale(1.03);filter:brightness(1.1);box-shadow:inset 0 3px 1px rgba(255,240,212,.6),inset 3px 0 2px rgba(255,240,212,.28),inset 0 -4px 2px rgba(60,28,8,.5),inset -3px 0 2px rgba(60,28,8,.32),0 0 0 1px rgba(45,20,5,.55),0 14px 22px rgba(0,0,0,.6)}
+.gl-b.key{--bc:#e3261c}
+.gl-b.key>span{background:linear-gradient(180deg,rgba(255,225,215,.45) 0%,rgba(255,220,210,0) 42%,rgba(60,0,0,.2) 100%),var(--glkey) center/cover,#e3261c;
+  box-shadow:inset 0 3px 1px rgba(255,210,200,.75),inset 3px 0 2px rgba(255,200,190,.35),inset 0 -4px 2px rgba(90,0,0,.55),inset -3px 0 2px rgba(90,0,0,.35),0 0 0 1px rgba(70,5,0,.6),0 5px 8px rgba(0,0,0,.55),0 0 14px rgba(255,60,40,.25)}
+.gl-board.won .gl-b:not(.key)>span{filter:brightness(.8)}
+.gl-board.kb .gl-b.sel>span{outline:3px solid #fff3d6;outline-offset:1px}
+.gl-ghost::before{inset:calc(var(--cell)*.04);border-radius:calc(var(--cell)*.1);border-color:rgba(255,236,200,.85);background:rgba(255,236,200,.1)}
+.gl-ghost.key::before{border-color:#ff6a5a;background:rgba(255,80,60,.14)}
+/* bolted blocks: dark iron */
+.gl-w::before{inset:calc(var(--cell)*.04);border-radius:calc(var(--cell)*.1)}
+/* wooden buttons under the tray */
+.gl-tools .btn{background:linear-gradient(180deg,rgba(255,240,215,.25),rgba(0,0,0,.12)),var(--glframe) center/600px;color:#3a1d08;border:0;text-shadow:0 1px 0 rgba(255,236,200,.55);font-weight:900;
+  box-shadow:inset 0 2px 1px rgba(255,238,205,.6),inset 0 -3px 2px rgba(70,35,10,.45),0 0 0 2px #3b200d,0 4px 8px rgba(0,0,0,.4)}
+.gl-tools .btn:hover:not(:disabled){filter:brightness(1.08)}
+.gl-tools .btn:disabled{opacity:.5}
+/* picker previews */
+.gl-mini{background:#3a2212}
+.gl-mini i{border-color:#2a160a;border-radius:3px;background:linear-gradient(180deg,rgba(255,240,215,.3),rgba(0,0,0,.1)),var(--bc)}
+.gl-mini i.k{background:#e3261c;box-shadow:0 0 6px rgba(255,60,40,.6)}
+.gl-mini::after{background:#ff5a4a}
+@media (max-width:760px){.gl-packs{grid-template-columns:repeat(3,1fr)}.gl-plq>div{min-width:70px}.gl-plq b{font-size:1.25rem}}
+.game.pic.grl{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(26,13,5,.98) 0%,rgba(26,13,5,.92) 44%,rgba(26,13,5,.55) 56%,rgba(26,13,5,0) 68%),url("gridlock-card.jpg") center top/cover no-repeat}
