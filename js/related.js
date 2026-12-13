@@ -10,8 +10,8 @@ var GAMES = {
   'bloxorium':     ['Bloxorium', 'bloxorium-card.png', '#5eead4', ['sokoban', 'gridlock', 'minotaur', 'sliding']],
   'pacific':       ['1945', 'pacific-card.png', '#ffc93a', ['skyshield', 'marauders', 'asteroidz', 'scavenger']],
   'skyshield':     ['Skyshield', 'skyshield-card.png', '#5ff3ff', ['pacific', 'stickmanofgod', 'asteroidz', 'marauders']],
-  'terd':          ['Crappy Terd', 'terd-card.png', '#c98a52', ['colourgate', 'scribble', 'stickbridge', 'zigzag']],
-  'coreball':      ['Coreball', 'coreball-card.png', '#f2f7f5', ['perfectstop', 'colourgate', 'stickbridge', 'zigzag']],
+  'terd':          ['Crappy Terd', 'terd-card.png', '#c98a52', ['colourgate', 'scribble', 'impossible', 'zigzag']],
+  'coreball':      ['Coreball', 'coreball-card.png', '#f2f7f5', ['perfectstop', 'colourgate', 'impossible', 'zigzag']],
   'bricks':        ['Brick Blitz', 'bricks-card.png', '#3ec7ff', ['rally', 'marauders', 'asteroidz', 'snake']],
   'gridlock':      ['Gridlock', 'gridlock-card.jpg', '#ffc531', ['sokoban', 'bloxorium', 'sliding', 'pipes']],
   'sudoku':        ['Sudoku', 'sudoku-card.svg', '#ffd23f', ['suguru', 'minesweeper', '2048', 'crossword']],
@@ -50,9 +50,9 @@ var GAMES = {
   'aim':           ['Aim Trainer', 'aim-card.png', '#ff5468', ['reaction', 'speedtests', 'quickdraw', 'asteroidz']],
   'quickdraw':     ['Quick Draw', 'quickdraw-card.jpg', '#ffcf5a', ['reaction', 'aim', 'rally', 'perfectstop']],
   'perfectstop':   ['Perfect Stop', 'perfectstop-card.jpg', '#7df9ff', ['coreball', 'reaction', 'colourgate', 'zigzag']],
-  'colourgate':    ['Colour Gate', 'colourgate-card.jpg', '#ffc93c', ['coreball', 'terd', 'zigzag', 'perfectstop']],
+  'colourgate':    ['Colour Gate', 'colourgate-card.jpg', '#ffc93c', ['coreball', 'terd', 'impossible', 'perfectstop']],
   'stickbridge':   ['Stick Bridge', 'stickbridge-card.jpg', '#ffd23f', ['zigzag', 'terd', 'scribble', 'perfectstop']],
-  'zigzag':        ['Zig Zag', 'zigzag-card.jpg', '#ffb347', ['colourgate', 'stickbridge', 'snake', 'perfectstop']],
+  'zigzag':        ['Zig Zag', 'zigzag-card.jpg', '#ffb347', ['colourgate', 'stickbridge', 'impossible', 'perfectstop']],
   'pipes':         ['Pipe Panic', 'pipes-card.png', '#7dd63a', ['gridlock', 'sokoban', 'stackfall', 'minesweeper']],
   'battle-brigade':['Battle-Brigade', 'battle-brigade-card.png', '#d2b464', ['minesweeper', 'vault', 'chess-bots', 'dropfour']],
   'flipside':      ['Othello (Reversi)', 'flipside-card.png', '#7fd99b', ['go', 'chess-bots', 'dropfour', 'tictactoe']],
@@ -65,7 +65,8 @@ var GAMES = {
   'stickmanofgod':    ['Stickman of God', 'stickmanofgod-card.png', '#d0342c', ['pacific', 'scribble', 'skyshield', 'asteroidz']],
   'vault':         ['Vault Cracker', 'vault-card.png', '#e3b84c', ['wordless', 'battle-brigade', 'minesweeper', 'suguru']],
   'classictrivia': ['Classic Trivia', 'classictrivia-card.png', '#ffd23f', ['movies', 'geotrivia', 'flags', 'capitals']],
-  'movies':        ['Movie Marathon', 'movies-card.jpg', '#ffcf4a', ['classictrivia', 'geotrivia', 'hangman', 'wordless']]
+  'movies':        ['Movie Marathon', 'movies-card.jpg', '#ffcf4a', ['classictrivia', 'geotrivia', 'hangman', 'wordless']],
+  'impossible':    ['This. Game. Is. Impossible.', 'impossible-card.png', '#ffb000', ['coreball', 'terd', 'colourgate', 'scavenger']]
 };
 var page = decodeURIComponent(location.pathname.split('/').pop() || '').replace(/\.html$/, '');
 var me = GAMES[page], main = document.querySelector('main');

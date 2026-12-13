@@ -4151,3 +4151,43 @@ main.home{position:relative}
 .aim-curauto{position:relative;width:40px;height:40px;display:block}
 .aim-curauto img{position:absolute;width:30px;height:30px}
 .aim-curauto img:first-child{left:-2px;top:-2px}.aim-curauto img:last-child{right:-2px;bottom:-2px}
+
+/* ---------- This. Game. Is. Impossible. (tgi-) ---------- */
+.tgi-logo{font-family:"Anton",Impact,sans-serif;font-weight:400;letter-spacing:.06em;color:#fff;text-shadow:3px 3px 0 #ff2e5c}
+.tgi-wrap{margin:0 auto}
+.tgi-stage{position:relative;border:3px solid #151a30;border-radius:10px;overflow:hidden;box-shadow:8px 8px 0 #ffb000,0 18px 40px rgba(0,0,0,.5);line-height:0;background:#0e1122}
+.tgi-stage canvas{display:block;touch-action:none}
+.tgi-panel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,12,26,.55);line-height:1.4;font-family:"Space Mono",Consolas,monospace;color:#fff}
+.tgi-panel.on{display:flex}
+.tgi-card{text-align:center;padding:1.5em 2.2em;background:#161b33;border:3px solid #0a0d1c;border-radius:14px;box-shadow:.4em .4em 0 #ffb000;max-width:36em}
+.tgi-big{font-family:"Anton",Impact,sans-serif;font-weight:400;margin:0 0 .3em;line-height:.95;display:flex;flex-direction:column;align-items:center}
+.tgi-big span{display:block;font-size:3.4em;letter-spacing:.03em;opacity:0;animation:tgiSlam .38s cubic-bezier(.2,1.6,.4,1) forwards}
+.tgi-big span:nth-child(1){animation-delay:.1s}.tgi-big span:nth-child(2){animation-delay:.45s}.tgi-big span:nth-child(3){animation-delay:.8s}
+.tgi-big .tgi-imp{animation-delay:1.2s;color:#ff2e5c;font-size:4.3em;text-shadow:.06em .06em 0 #0a0d1c}
+@keyframes tgiSlam{0%{opacity:0;transform:scale(2.4) rotate(-6deg)}100%{opacity:1;transform:none}}
+.tgi-title .tgi-imp{animation:tgiSlam .42s cubic-bezier(.2,1.6,.4,1) 1.2s forwards,tgiShake .5s 1.7s}
+@keyframes tgiShake{0%,100%{transform:none}20%{transform:translate(-4px,2px) rotate(-1deg)}40%{transform:translate(4px,-2px) rotate(1deg)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,-1px)}}
+.tgi-sub{color:#aeb6dc;margin:.5em 0 1em;font-size:.95em}
+.tgi-h{font-family:"Anton",Impact,sans-serif;font-size:2.6em;letter-spacing:.04em;color:#ffb000;line-height:1.1}
+.tgi-h2{font-family:"Anton",Impact,sans-serif;font-size:2.1em;letter-spacing:.04em;color:#7df0b4;line-height:1.1;margin-bottom:.5em}
+.tgi-btns{display:flex;gap:.7em;justify-content:center;flex-wrap:wrap;margin:.6em 0}
+.tgi-btn{font-family:"Anton",Impact,sans-serif;font-size:1.25em;letter-spacing:.06em;text-transform:uppercase;color:#1b1000;background:#ffb000;border:3px solid #0a0d1c;border-radius:10px;padding:.35em 1.2em;cursor:pointer;box-shadow:0 .2em 0 #0a0d1c;transition:transform .1s}
+.tgi-btn:hover{transform:translateY(-2px)}
+.tgi-btn:active{transform:translateY(2px);box-shadow:none}
+.tgi-btn.alt{background:#e7ebf5}
+.tgi-stat{font-size:.85em;color:#cfd5f0;margin:.6em 0 .2em}
+.tgi-stat b{color:#ffb000}
+.tgi-keys{font-size:.72em;color:#7c85b0;margin:.3em 0 0}
+.tgi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.5em;margin:.4em 0 1em}
+.tgi-lv{font-family:"Space Mono",monospace;background:#e7ebf5;border:3px solid #0a0d1c;border-radius:8px;padding:.35em .2em;cursor:pointer;display:flex;flex-direction:column;align-items:center;color:#151a30;box-shadow:0 .15em 0 #0a0d1c}
+.tgi-lv b{font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:1.5em;line-height:1.1}
+.tgi-lv span{font-size:.62em;font-weight:700;white-space:nowrap}
+.tgi-lv:hover:not(:disabled){background:#ffb000}
+.tgi-lv:disabled{opacity:.4;cursor:default}
+.tgi-res{display:flex;gap:1.2em;justify-content:center;margin:.4em 0}
+.tgi-res div{background:#0e1122;border:2px solid #2a3158;border-radius:10px;padding:.4em 1.2em;display:flex;flex-direction:column}
+.tgi-res b{font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:2.2em;color:#ffb000;line-height:1.1}
+.tgi-res span{font-size:.75em;color:#8d96c4;text-transform:uppercase}
+.tgi-rank{font-family:"Anton",Impact,sans-serif;font-size:1.6em;color:#fff;margin:.4em 0 0;letter-spacing:.03em}
+.tgi-new{color:#7df0b4;font-weight:700;margin:.2em 0}
+.game.pic.tgi{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(14,17,34,.97) 0%,rgba(14,17,34,.72) 30%,rgba(14,17,34,0) 55%),url("impossible-card.png") center top/cover no-repeat}

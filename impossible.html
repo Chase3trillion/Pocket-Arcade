@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>This. Game. Is. Impossible. Free hardest game online | ThinkLab Arcade</title>
+<meta name="description" content="This. Game. Is. Impossible. is a free brutally hard browser game: steer your little square past moving dots, grab every gem and reach the exit. 15 levels, unlimited tries, one fail counter that never forgets.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="tgi-logo">This. Game. Is. Impossible.</h1>
+    <div class="stats"><button class="btn" id="tgisound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="tgilayout">
+      <aside class="gi-side" id="tgiside">
+        <details class="gi-box" style="--ac:#ffb000">
+          <summary>How to play</summary>
+          <ul>
+            <li>You are the little <b>amber square</b>. Move with the <b>arrow keys</b> or <b>WASD</b> (on a phone, drag on the screen).</li>
+            <li>Touch a <b>red dot</b> and you fail. You go back to the start (or the last checkpoint) and the fail counter goes up.</li>
+            <li>Pick up every <b>blue gem</b> on the level, then reach the <b>green exit</b>. The exit won't let you out until you have them all (the gems are shown at the top).</li>
+            <li>Some levels have a <b>checkpoint</b> (a green zone with a flag). Reach it and that's where you come back to, with the gems you had there.</li>
+            <li>The dots always move the same way, so every level has a pattern you can learn.</li>
+            <li>There are <b>15 levels</b>. Your run (level and fails) is saved, so you can come back later. Beaten levels can be replayed from <b>Levels</b>.</li>
+            <li><b>P</b> or <b>Esc</b> pauses, <b>R</b> restarts the level, <b>M</b> turns the sound on or off.</li>
+          </ul>
+        </details>
+        <details class="gi-box" style="--ac:#29d8ff">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Before you move, <b>watch the dots</b> for a few seconds. Every pattern repeats.</li>
+            <li>Green zones are <b>safe</b>. Wait there until the timing is right.</li>
+            <li>Spinners never reach their own <b>middle</b>: it's a safe spot if you can get in.</li>
+            <li>You can move <b>diagonally</b> by holding two keys. It's faster than going one way and then the other.</li>
+            <li>Take gems on the <b>way</b> to the exit rather than going back for them later.</li>
+            <li>Small, short taps beat long panicky runs. Stop and wait when you need to.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="tgi-wrap" id="tgiwrap">
+          <div class="tgi-stage">
+            <canvas id="tgicv" aria-label="This. Game. Is. Impossible. game screen"></canvas>
+            <div class="tgi-panel" id="tgipanel"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/impossible.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
