@@ -4132,3 +4132,6 @@ main.home{position:relative}
 .sog-new{font-family:"Cinzel",Georgia,serif;color:#ffd76a}
 .sog-row span{font-family:"IM Fell English",Georgia,serif;color:#8c826c}.sog-row b{font-family:"Cinzel",Georgia,serif;font-weight:700;font-size:1.15em;color:#efe6cf}
 .game.pic.sog{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(6,6,9,.97) 0%,rgba(6,6,9,.72) 30%,rgba(6,6,9,0) 55%),url("stickmanofgod-card.png") center top/cover no-repeat}
+
+/* Aim Trainer Survival: the green crosshair is the real mouse cursor, so it follows the mouse with no delay (it used to be drawn on the canvas) */
+.aim-arena.aim-hide canvas{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg stroke-linecap='round'%3E%3Cpath d='M8 24h11M29 24h11M24 8v11M24 29v11' stroke='rgba(0,0,0,.7)' stroke-width='5'/%3E%3Cpath d='M8 24h11M29 24h11M24 8v11M24 29v11' stroke='%235eead4' stroke-width='2.2'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='2.8' fill='%230b1a24'/%3E%3Ccircle cx='24' cy='24' r='1.6' fill='%235eead4'/%3E%3C/svg%3E") 24 24,crosshair}

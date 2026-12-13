@@ -139,7 +139,7 @@ document.querySelectorAll('.aim-ic').forEach(el => {
 /* ---------- game state ---------- */
 let mode = null;       // 'classic' | 'surv'
 let phase = 'menu';    // menu | ready | play | count | over
-let targets = [], fx = [], mouse = {x: -99, y: -99, in: false}, kick = 0;
+let targets = [], fx = [], mouse = {x: -99, y: -99, in: false}, kick = 0, clickX = 0, clickY = 0;
 let t0 = 0, last = 0, times = [], spawnT = 0, surv = null, paused = false, shake = 0, flash = 0, countT = 0;
 const R = () => W * .05;
 
@@ -190,7 +190,7 @@ cv.addEventListener('pointermove', e => { const p = pos(e); mouse.x = p.x; mouse
 cv.addEventListener('pointerleave', () => { mouse.in = false; });
 cv.addEventListener('pointerdown', e => {
   e.preventDefault();
-  const p = pos(e), now = performance.now(); mouse.x = p.x; mouse.y = p.y; mouse.in = true; kick = 1;
+  const p = pos(e), now = performance.now(); mouse.x = p.x; mouse.y = p.y; mouse.in = true; kick = 1; clickX = p.x; clickY = p.y;
   if (paused){ paused = false; last = now; return; }
   if (phase !== 'ready' && phase !== 'play') return;
   // the target under the click (the oldest one if they overlap)
@@ -338,7 +338,8 @@ function frame(now){
     }
   }
 
-  if (mouse.in && mode === 'surv' && card.hidden){ drawCross(g, mouse.x, mouse.y, kick); }
+  // the crosshair is the real mouse cursor (CSS), so it never lags; a click just flashes a small ring
+  if (kick > 0 && mode === 'surv' && card.hidden){ g.save(); g.globalAlpha = kick; g.strokeStyle = '#5eead4'; g.lineWidth = 2; g.beginPath(); g.arc(clickX, clickY, 6 + (1 - kick) * 14, 0, 7); g.stroke(); g.restore(); }
   kick = Math.max(0, kick - dt / 120);
   arena.classList.toggle('aim-hide', mode === 'surv' && card.hidden);
 }
