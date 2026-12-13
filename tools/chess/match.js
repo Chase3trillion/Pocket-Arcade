@@ -21,7 +21,7 @@ function rng(s){ return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imu
       }
       if (ch.history().length >= 400){ res = '1/2'; reason = 'long'; break; }
       const b = ch.turn() === 'w' ? white : black;
-      const cands = await e.search(ch.fen(), b.depth, b.multipv);
+      const cands = await e.search(ch.fen(), b.depth, b.multipv, b.ms || 7000);
       /* adjudicate: the side to move sees itself lost by 15+ pawns several times in a row */
       const sc = cands.length ? CB.cpOf(cands[0]) : 0;
       lop = sc < -1500 ? lop + 1 : 0;

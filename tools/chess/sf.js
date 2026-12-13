@@ -13,7 +13,7 @@ function engine(){
   const send = m => ctx.onmessage({data: m});
   let queue = Promise.resolve();
   const ready = new Promise(res => { listener = l => { if (l === 'uciok') res(); }; setTimeout(() => send('uci'), 50); });
-  function search(fen, depth, multipv){
+  function search(fen, depth, multipv, ms){
     return queue = queue.then(() => ready).then(() => new Promise(res => {
       const best = new Map();
       listener = l => {
@@ -21,7 +21,7 @@ function engine(){
         if (i) best.set(i.k, i);                       // the latest complete line for each candidate
         else if (l.startsWith('bestmove')){ res(CB.tidy([...best.values()])); }
       };
-      send('setoption name MultiPV value ' + multipv); send('position fen ' + fen); send('go depth ' + depth);
+      send('setoption name MultiPV value ' + multipv); send('position fen ' + fen); send('go depth ' + depth + (ms ? ' movetime ' + ms : ''));
     }));
   }
   return {search, send};
