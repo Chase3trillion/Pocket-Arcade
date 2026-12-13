@@ -166,7 +166,7 @@ BOTS.push(
   {id: 'vega', name: 'Vega', rating: 2000, tag: 'A friendly training robot',
    bio: 'A modern robot built to train chess players. Vega plays solid, sensible chess and tells you exactly how it feels about the position.',
    look: {bg: '#cfe0f5', face: '#eef3fa', ear: 'android', eyes: 'led', acc: null},
-   depth: 11, multipv: 3, tol: 10, blunder: .003,
+   depth: 11, multipv: 3, tol: 12, blunder: .004,
    style: {center: .5, develop: .6, castle: .6},
    book: {w: ['e2e4', 'd2d4', 'c2c4', 'g1f3'], b: ['e7e5', 'c7c5', 'e7e6', 'd7d5']},
    chat: {hi: ['Hello, human. Training mode: on.', 'Systems ready. Have fun!'], capture: ['Material +1. Beep.', 'Piece collected.'], lost: ['Recalculating...', 'Unexpected input.'],
