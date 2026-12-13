@@ -342,7 +342,49 @@ function frame(now){
   if (kick > 0 && mode === 'surv' && card.hidden){ g.save(); g.globalAlpha = kick; g.strokeStyle = '#5eead4'; g.lineWidth = 2; g.beginPath(); g.arc(clickX, clickY, 6 + (1 - kick) * 14, 0, 7); g.stroke(); g.restore(); }
   kick = Math.max(0, kick - dt / 120);
   arena.classList.toggle('aim-hide', mode === 'surv' && card.hidden);
+  applyCursor();
 }
+
+/* ---------- cursor picker: the player chooses the pointer used while playing (saved in aimCursor) ---------- */
+const CUR_SVG = {
+  cross: "<g stroke-linecap='round'><path d='M8 24h11M29 24h11M24 8v11M24 29v11' stroke='rgba(0,0,0,.7)' stroke-width='5'/><path d='M8 24h11M29 24h11M24 8v11M24 29v11' stroke='#5eead4' stroke-width='2.2'/></g><circle cx='24' cy='24' r='2.8' fill='#0b1a24'/><circle cx='24' cy='24' r='1.6' fill='#5eead4'/>",
+  dot: "<circle cx='24' cy='24' r='5' fill='#ff3b4e' stroke='rgba(0,0,0,.75)' stroke-width='2'/><circle cx='22.6' cy='22.6' r='1.4' fill='#ffd0d5'/>",
+  ring: "<circle cx='24' cy='24' r='10' fill='none' stroke='rgba(0,0,0,.7)' stroke-width='4.5'/><circle cx='24' cy='24' r='10' fill='none' stroke='#fff' stroke-width='2'/><circle cx='24' cy='24' r='2' fill='#fff' stroke='rgba(0,0,0,.7)' stroke-width='1'/>",
+  plus: "<g stroke-linecap='round'><path d='M10 24h28M24 10v28' stroke='rgba(0,0,0,.7)' stroke-width='4'/><path d='M10 24h28M24 10v28' stroke='#fff' stroke-width='1.6'/></g>",
+  x: "<g stroke-linecap='round'><path d='M14 14l7 7M27 27l7 7M34 14l-7 7M21 27l-7 7' stroke='rgba(0,0,0,.7)' stroke-width='5'/><path d='M14 14l7 7M27 27l7 7M34 14l-7 7M21 27l-7 7' stroke='#ffd23f' stroke-width='2.4'/></g><circle cx='24' cy='24' r='1.8' fill='#ffd23f' stroke='rgba(0,0,0,.7)' stroke-width='1'/>",
+  scope: "<circle cx='24' cy='24' r='15' fill='none' stroke='rgba(0,0,0,.7)' stroke-width='4'/><circle cx='24' cy='24' r='15' fill='none' stroke='#c59bff' stroke-width='1.8'/><g stroke-linecap='round'><path d='M4 24h13M31 24h13M24 4v13M24 31v13' stroke='rgba(0,0,0,.7)' stroke-width='4'/><path d='M4 24h13M31 24h13M24 4v13M24 31v13' stroke='#c59bff' stroke-width='1.6'/></g><circle cx='24' cy='24' r='2.2' fill='#ff3b4e'/>",
+  arrow: "<path d='M17 9v27l6.5-6 4.2 9.2 4.3-2-4.2-9h8.7z' fill='#fff' stroke='#000' stroke-width='1.8' stroke-linejoin='round'/>"
+};
+const CURS = [['auto', 'Auto'], ['arrow', 'Normal'], ['cross', 'Green cross'], ['dot', 'Red dot'], ['ring', 'Ring'], ['plus', 'Thin plus'], ['x', 'Yellow X'], ['scope', 'Scope']];
+const curURL = k => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'>${CUR_SVG[k]}</svg>`);
+let curPick = localStorage.getItem('aimCursor') || 'auto';
+if (!CURS.some(c => c[0] === curPick)) curPick = 'auto';
+function curCSS(){
+  if (!(mode && card.hidden)) return '';
+  const k = curPick === 'auto' ? (mode === 'surv' ? 'cross' : 'arrow') : curPick;
+  return k === 'arrow' ? 'default' : `url("${curURL(k)}") 24 24, crosshair`;
+}
+let curNow = null;
+function applyCursor(){ const c = curCSS(); if (c !== curNow){ curNow = c; cv.style.cursor = c; } }
+(function buildPicker(){
+  const wrap = document.createElement('div'); wrap.className = 'aim-curwrap';
+  const btn = document.createElement('button'); btn.className = 'btn'; btn.id = 'aimcur'; btn.setAttribute('aria-haspopup', 'true');
+  const pop = document.createElement('div'); pop.className = 'aim-curpop'; pop.hidden = true;
+  pop.innerHTML = '<p>Pick your cursor</p><div class="aim-curgrid">' + CURS.map(([k, n]) =>
+    `<button class="aim-curopt" data-k="${k}">${k === 'auto' ? `<span class="aim-curauto"><img src="${curURL('arrow')}" alt=""><img src="${curURL('cross')}" alt=""></span>` : `<img src="${curURL(k)}" alt="">`}<i>${n}</i></button>`).join('') +
+    '</div><small>Auto = normal pointer in Count Down, green cross in Survival.</small>';
+  wrap.append(btn, pop);
+  const snd = $('aimsound'); snd.parentNode.insertBefore(wrap, snd);
+  const show = () => { btn.textContent = 'Cursor: ' + CURS.find(c => c[0] === curPick)[1]; pop.querySelectorAll('.aim-curopt').forEach(o => o.classList.toggle('on', o.dataset.k === curPick)); };
+  btn.addEventListener('click', e => { e.stopPropagation(); pop.hidden = !pop.hidden; if (!pop.hidden && mode === 'surv' && phase === 'play') { paused = true; } });
+  pop.addEventListener('click', e => {
+    e.stopPropagation(); const o = e.target.closest('.aim-curopt'); if (!o) return;
+    curPick = o.dataset.k; localStorage.setItem('aimCursor', curPick); show(); pop.hidden = true; btn.blur();
+  });
+  document.addEventListener('click', () => { pop.hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') pop.hidden = true; });
+  show();
+})();
 
 size(); window.addEventListener('resize', size);
 showMenu();

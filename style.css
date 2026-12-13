@@ -4135,3 +4135,19 @@ main.home{position:relative}
 
 /* Aim Trainer Survival: the green crosshair is the real mouse cursor, so it follows the mouse with no delay (it used to be drawn on the canvas) */
 .aim-arena.aim-hide canvas{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg stroke-linecap='round'%3E%3Cpath d='M8 24h11M29 24h11M24 8v11M24 29v11' stroke='rgba(0,0,0,.7)' stroke-width='5'/%3E%3Cpath d='M8 24h11M29 24h11M24 8v11M24 29v11' stroke='%235eead4' stroke-width='2.2'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='2.8' fill='%230b1a24'/%3E%3Ccircle cx='24' cy='24' r='1.6' fill='%235eead4'/%3E%3C/svg%3E") 24 24,crosshair}
+
+/* Aim Trainer cursor picker (Cursor button beside Sound) */
+.aim-curwrap{position:relative;display:inline-block;margin-right:10px}
+.aim-curpop{position:absolute;right:0;top:calc(100% + 10px);z-index:30;width:330px;padding:12px 14px 10px;background:#12324a;border:3px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--yellow);text-align:center}
+.aim-curpop[hidden]{display:none}
+.aim-curpop p{margin:0 0 8px;font-weight:800;font-size:1.05rem}
+.aim-curpop small{display:block;margin-top:8px;color:var(--mute);font-size:.78rem;line-height:1.3}
+.aim-curgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.aim-curopt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 4px;background:#0b2233;border:2px solid #2b5a75;border-radius:12px;color:var(--ink);font:inherit;cursor:pointer;transition:transform .1s,border-color .1s}
+.aim-curopt:hover{transform:translateY(-2px);border-color:var(--mint)}
+.aim-curopt.on{border-color:var(--yellow);box-shadow:0 0 0 2px var(--yellow) inset}
+.aim-curopt img{width:40px;height:40px;display:block}
+.aim-curopt i{font-style:normal;font-size:.7rem;font-weight:700;white-space:nowrap}
+.aim-curauto{position:relative;width:40px;height:40px;display:block}
+.aim-curauto img{position:absolute;width:30px;height:30px}
+.aim-curauto img:first-child{left:-2px;top:-2px}.aim-curauto img:last-child{right:-2px;bottom:-2px}
