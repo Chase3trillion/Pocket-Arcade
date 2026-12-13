@@ -3,58 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Slo-Mo Stickfight: free stick man fighting game | ThinkLab Arcade</title>
-<meta name="description" content="Slo-Mo Stickfight is a free stick man fighting game in the style of the old Flash games: punch, kick and throw your way through seven gangs, and pull off slow-motion moves. Play in your browser, no download.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&display=swap">
+<title>Stickman of God: The Devil's Playground | free stick man fighting game | ThinkLab Arcade</title>
+<meta name="description" content="Stickman of God: The Devil's Playground is a free stick man fighting game. Year 2033: the chosen one fights seven demonic hordes through the rain-soaked back alleys of a dark city, with slow-motion holy moves. Play in your browser, no download.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Cinzel:wght@700;900&family=IM+Fell+English:ital@0;1&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main class="wide">
   <div class="bar">
     <a class="btn" href="index.html">Back to games</a>
-    <h1 class="smo-logo">Slo-Mo Stickfight</h1>
-    <div class="stats"><button class="btn" id="smosound">Sound: on</button></div>
+    <h1 class="sog-logo">Stickman of God<small>The Devil's Playground</small></h1>
+    <div class="stats"><button class="btn" id="sogsound">Sound: on</button></div>
   </div>
 
   <section class="stage">
-    <div class="gi-layout" id="smolayout">
-      <aside class="gi-side" id="smoside">
-        <details class="gi-box" style="--ac:#ffd400">
+    <div class="gi-layout" id="soglayout">
+      <aside class="gi-side" id="sogside">
+        <details class="gi-box" style="--ac:#ffd76a">
           <summary>How to play</summary>
           <ul>
-            <li>Beat up every gang that comes at you. Each wave is a different gang with its own look and fighting style.</li>
+            <li>Year 2033. You are the Stickman of God. Clear the city's back alleys of seven demonic hordes, one wave at a time, then face the Prince of Darkness himself.</li>
             <li><b>←</b> <b>→</b> run, <b>↑</b> jump, <b>↓</b> dodge (a backflip; nothing can hit you while you flip).</li>
             <li><b>A</b> punch, <b>S</b> kick, <b>D</b> grab and throw. Press the same key again to chain different punches or kicks.</li>
-            <li><b>While running:</b> A = flying superman punch, S = flying kick, D = flip-over throw (uses a little focus).</li>
+            <li><b>While running:</b> A = flying punch, S = flying kick, D = flip-over throw (uses a little faith).</li>
             <li><b>In the air:</b> A and S do air attacks.</li>
-            <li><b>Slow motion:</b> <b>Q</b> punch flurry, <b>W</b> tornado kick, <b>E</b> giant swing (spin an enemy round and fling them into the others). Each one uses a third of your <b>focus</b> bar, which refills as you land hits.</li>
-            <li>You get some health and focus back after each wave. <b>P</b> pauses, <b>M</b> turns the sound on or off.</li>
+            <li><b>Hold F to block.</b> Block just as a hit lands to <b>parry</b>: the demon is left wide open and you get some faith back. Jump over shockwaves: they can't be blocked.</li>
+            <li><b>Holy slow motion:</b> <b>Q</b> punch flurry, <b>W</b> flying knee (tornado kick if you're running), <b>E</b> giant swing (spin a demon round and fling it into the others). Each one uses a third of your <b>faith</b> bar, which refills as you land hits.</li>
+            <li>You get some health and faith back after each wave. <b>P</b> pauses, <b>M</b> turns the sound on or off.</li>
           </ul>
         </details>
-        <details class="gi-box" style="--ac:#ff5fd2">
+        <details class="gi-box" style="--ac:#d0342c">
           <summary>Strategy tips</summary>
           <ul>
-            <li>Enemies flash white on the hand or foot they are about to hit you with: that's your cue to dodge (<b>↓</b>).</li>
-            <li>Boxers block punches. Kick them or grab them instead.</li>
-            <li>Heavies can't be grabbed and shrug off light punches. Slow-mo moves and launching kicks knock them down. Jump over their stomp!</li>
-            <li>Throw an enemy into a crowd: every one they hit gets knocked over too.</li>
-            <li>Slow-mo knockouts are worth extra points, and keep your combo going for a bigger score.</li>
-            <li>Ninjas teleport behind you, so don't stand still.</li>
+            <li>Demons' eyes and claws flash white just before they strike: that's your cue to dodge (<b>↓</b>).</li>
+            <li>Don't just mash buttons: hit a demon a few times and it puts its guard up, then strikes back. Grab it (<b>D</b>), launch it (uppercut, high kick, sweep, flying moves) or use slow motion to break its guard.</li>
+            <li>The flying knee (<b>W</b>) does the most damage of any move. Save it for big demons.</li>
+            <li>The Lords of the Flies shield themselves from punches with their hard shells. Kick them or grab them.</li>
+            <li>The Behemoths can't be grabbed and shrug off light punches. Slow-mo moves and launching kicks knock them down. Jump over their stomp!</li>
+            <li>Throw a demon into a crowd: every one it hits gets knocked over too.</li>
+            <li>Slow-mo knockouts are worth extra points, and keeping your combo going gives a bigger score.</li>
+            <li>The Serpent's Brood slither through the shadows and come up behind you, so don't stand still.</li>
           </ul>
         </details>
       </aside>
       <div class="gi-main">
-        <div class="smo-wrap" id="smowrap">
-          <div class="smo-stage" id="smostage">
-            <canvas id="smocv" aria-label="Slo-Mo Stickfight game screen"></canvas>
-            <div class="smo-panel" id="smopanel"></div>
+        <div class="sog-wrap" id="sogwrap">
+          <div class="sog-stage" id="sogstage">
+            <canvas id="sogcv" aria-label="Stickman of God game screen"></canvas>
+            <div class="sog-panel" id="sogpanel"></div>
           </div>
         </div>
       </div>
     </div>
   </section>
 </main>
-<script src="js/stickfight.js"></script>
+<script src="js/stickmanofgod.js"></script>
 <script src="js/related.js"></script>
 </body>
 </html>
