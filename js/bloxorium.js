@@ -472,15 +472,22 @@ function stoneBox(faces, verts, b, opt){
 /* ---------- textures: grey marble tiles, gold symbols, and a far-away cloudscape ---------- */
 function hash2(x, y, i = 0){ let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(i, 1442695041)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
 const MARBLE_FALLBACK = '#a9a9ab';
-let SKY = null;                                       // the cloud photo, softened and hazed once so it reads as far away
+let SKY = null, SKY_LO = .42, SKY_HI = .86;                                       // the cloud photo, softened and hazed once so it reads as far away
 function skyImg(){
   if (SKY || !ready(IMG.clouds)) return SKY;
   /* only the solid bank of cloud at the bottom of the photo (no blue sky): a flat sea of cloud far below the islands */
   const im = IMG.clouds, k = im.naturalWidth / 2000, sx = 60 * k, sy = 900 * k, sw = 1880 * k, sh = 430 * k;
-  const c = document.createElement('canvas'); c.width = Math.round(sw); c.height = Math.round(sh);
+  let c = document.createElement('canvas'); c.width = Math.round(sw); c.height = Math.round(sh);
   const g = c.getContext('2d'), blur = Math.max(1, Math.round(c.width / 900));
   g.filter = `blur(${blur}px) saturate(.8)`; g.drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height); g.filter = 'none';
   g.fillStyle = 'rgba(222,230,240,.22)'; g.fillRect(0, 0, c.width, c.height);     // a little haze pushes the clouds into the distance
+  // a bright blue sky under the clouds: the bright cloud stays exactly as it is, and the blue shows through where the cloud is thin and shadowed (owner asked Dec 2026: the grey looked gloomy)
+  { let soft = true;
+    try { const id = g.getImageData(0, 0, c.width, c.height), d = id.data;
+      for (let i = 0; i < d.length; i += 4){ const L = (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255, u = Math.min(1, Math.max(0, (L - SKY_LO) / (SKY_HI - SKY_LO))); d[i + 3] = 255 * u * u * (3 - 2 * u); }
+    g.putImageData(id, 0, 0); } catch (e){ soft = false; }   // opened as a file the picture can't be read: blend it over the blue instead
+    const s = document.createElement('canvas'); s.width = c.width; s.height = c.height; const sg = s.getContext('2d'), bg = sg.createLinearGradient(0, 0, 0, s.height);
+    bg.addColorStop(0, '#3d9be9'); bg.addColorStop(1, '#86ccf8'); sg.fillStyle = bg; sg.fillRect(0, 0, s.width, s.height); if (!soft) sg.globalCompositeOperation = 'screen'; sg.drawImage(c, 0, 0); c = s; }
   const one = document.createElement('canvas'); one.width = one.height = 1; const og = one.getContext('2d');
   og.drawImage(c, 0, 0, 1, 1); try { const d = og.getImageData(0, 0, 1, 1).data; FOG = [d[0], d[1], d[2]]; } catch (e){ FOG = [196, 222, 244]; }   // the colour the columns fade into
   return SKY = c;
@@ -494,7 +501,7 @@ function drawBackground(now, w, h){
   const sc = Math.max(w / im.width, h / im.height) * zoom, dw = im.width * sc, dh = im.height * sc, ox = (dw - w) / 2, oy = (dh - h) / 2;
   cx.drawImage(im, -ox + Math.sin(t / 110) * ox * .95, -oy + Math.cos(t / 130) * oy * .6, dw, dh);   // very slow drift
   const v = cx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .45, w / 2, h / 2, Math.max(w, h) * .8);
-  v.addColorStop(0, 'rgba(120,135,160,0)'); v.addColorStop(1, 'rgba(120,135,160,.12)'); cx.fillStyle = v; cx.fillRect(0, 0, w, h);
+  v.addColorStop(0, 'rgba(30,100,200,0)'); v.addColorStop(1, 'rgba(30,100,200,.12)'); cx.fillStyle = v; cx.fillRect(0, 0, w, h);
 }
 
 /* ---------- drawing the board ---------- */
