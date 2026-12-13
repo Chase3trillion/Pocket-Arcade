@@ -32,6 +32,18 @@ function avatar(b){
         `<circle cx="29" cy="36" r="1.8" fill="#6e7a86"/><circle cx="71" cy="36" r="1.8" fill="#6e7a86"/><circle cx="29" cy="78" r="1.8" fill="#6e7a86"/><circle cx="71" cy="78" r="1.8" fill="#6e7a86"/>`;
       mouth = `<path d="M40 70h20M40 75h20M45 67v11M50 67v11M55 67v11" stroke="#5b6672" stroke-width="2.2"/>`;
       break;
+    case 'anime': {
+      let rays = '';
+      for (let i = 0; i < 18; i++){ const a = i / 18 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
+        rays += `M${(50 + c * 30).toFixed(1)} ${(52 + s * 30).toFixed(1)}L${(50 + c * 72).toFixed(1)} ${(52 + s * 72).toFixed(1)}`; }
+      extra = `<path d="${rays}" stroke="#7a4ad8" stroke-width="2.2" opacity=".35"/><circle cx="50" cy="50" r="40" fill="#b04aff" opacity=".22"/><circle cx="50" cy="50" r="30" fill="#ff4a8a" opacity=".14"/>`;
+      back = `<path d="M4 100L14 64L50 94L86 64L96 100Z" fill="#a0142a"/><path d="M14 64L50 94L86 64L82 74L50 99L18 74Z" fill="#5a0a18"/><path d="M24 100L27 80L50 99L73 80L76 100Z" fill="#14101e"/><path d="M41 70h18v18l-9 7-9-7z" fill="#d9ae90"/>` +
+        `<path d="M18 52L8 20L28 34L26 6L42 26L50 2L58 26L74 6L72 34L92 20L82 52Z" fill="#191428"/>`;
+      head = `<path d="M29 46q0-18 21-18t21 18q0 17-7 25l-14 12-14-12q-7-8-7-25z" fill="${f}"/><path d="M36 70q14 8 28 0q-6 9-14 13q-8-4-14-13z" fill="#e8bfa0" opacity=".6"/>`;
+      top = `<path d="M24 50L28 30L36 22L48 18L62 20L72 28L77 48L70 36L68 46L62 32L56 44L50 30L44 46L40 32L34 44L31 36Z" fill="#191428"/>` +
+        `<path d="M29 44L22 70L33 56Z" fill="#191428"/><path d="M71 44L78 70L67 56Z" fill="#191428"/><path d="M50 30L56 44L58 34Z" fill="#9a6aff"/><path d="M36 24L48 18L44 24ZM62 20L72 28L66 27Z" fill="#4a3a7a"/>`;
+      mouth = `<path d="M44 72q6 2 13-3" fill="none" stroke="#5a1a2a" stroke-width="2.4" stroke-linecap="round"/><path d="M63 60l4 8M64 64l3-1" stroke="#c0505a" stroke-width="1.6" stroke-linecap="round"/>`;
+      break; }
     case 'bun':
       back = `<circle cx="50" cy="22" r="11" fill="#e8e8ee"/><circle cx="50" cy="22" r="11" fill="none" stroke="#b9b9c6" stroke-width="2"/><ellipse cx="50" cy="45" rx="31" ry="22" fill="#e8e8ee"/>`;
       top = `<path d="M24 50q8-18 26-16q18-2 26 16q-12-9-26-9q-14 0-26 9z" fill="#e8e8ee"/>`;
@@ -133,6 +145,11 @@ function avatar(b){
     case 'sly': eyes = `<path d="M33 55q7-6 14 0z" fill="#ffd34a"/><path d="M53 55q7-6 14 0z" fill="#ffd34a"/><path d="M32 52l15 1M53 53l15-1" stroke="#2a1840" stroke-width="2.6" stroke-linecap="round"/>`; break;
     case 'square': eyes = `<rect x="34" y="50" width="10" height="8" fill="#ffb02e"/><rect x="56" y="50" width="10" height="8" fill="#ffb02e"/><rect x="34" y="50" width="10" height="8" fill="none" stroke="#ff7a1a" stroke-width="1.5"/><rect x="56" y="50" width="10" height="8" fill="none" stroke="#ff7a1a" stroke-width="1.5"/>`; break;
     case 'calm': eyes = `<path d="M34 55q6 4 12 0M54 55q6 4 12 0" fill="none" stroke="#5a4a9a" stroke-width="3" stroke-linecap="round"/><path d="M50 40l2 4-2 4-2-4z" fill="#9d8cff"/>`; break;
+    case 'anime': eyes = `<path d="M33 50l13 4M67 50l-13 4" stroke="#191428" stroke-width="3.4" stroke-linecap="round"/>` +
+      `<path d="M34 57q6-6 13-2q-6 5-13 2z" fill="#fff"/><path d="M66 57q-6-6-13-2q6 5 13 2z" fill="#fff"/>` +
+      `<circle cx="41.5" cy="56" r="3.3" fill="#ff2a4a"/><circle cx="58.5" cy="56" r="3.3" fill="#ff2a4a"/><circle cx="41.5" cy="56" r="1.4" fill="#2a0010"/><circle cx="58.5" cy="56" r="1.4" fill="#2a0010"/>` +
+      `<circle cx="42.6" cy="54.8" r=".9" fill="#fff"/><circle cx="59.6" cy="54.8" r=".9" fill="#fff"/><path d="M33 55q7-7 15-1M67 55q-7-7-15-1" fill="none" stroke="#191428" stroke-width="2.2" stroke-linecap="round"/>` +
+      `<ellipse cx="41.5" cy="56" rx="7" ry="5" fill="#ff2a4a" opacity=".18"/><ellipse cx="58.5" cy="56" rx="7" ry="5" fill="#ff2a4a" opacity=".18"/>`; break;
     case 'dot': eyes = dots(55, 3.4) + `<circle cx="41" cy="54" r="1.1" fill="#fff"/><circle cx="61" cy="54" r="1.1" fill="#fff"/>`; break;
     case 'ring': eyes = `<circle cx="38" cy="54" r="7" fill="#fff" stroke="#f2c94c" stroke-width="2"/><circle cx="62" cy="54" r="7" fill="#fff" stroke="#f2c94c" stroke-width="2"/>` + `<circle cx="39" cy="54" r="3.4" fill="${ink}"/><circle cx="61" cy="54" r="3.4" fill="${ink}"/><circle cx="40" cy="52.6" r="1.1" fill="#fff"/><circle cx="62" cy="52.6" r="1.1" fill="#fff"/>`; break;
     case 'squint': eyes = `<path d="M33 54h12M55 54h12" stroke="${ink}" stroke-width="3.2" stroke-linecap="round"/><path d="M32 48l12 2M68 48l-12 2" stroke="#6a4020" stroke-width="2.6" stroke-linecap="round"/>`; break;
