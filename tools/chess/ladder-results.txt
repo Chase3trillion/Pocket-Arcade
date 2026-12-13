@@ -18,5 +18,5 @@ Duchess 12 - 8 Mirage
 Iron Wall 15.5 - 4.5 Duchess
 Shelly 13 - 7 Iron Wall
 Vega 15.5 - 4.5 Shelly
-Madame Viper 11 - 5 Vega (16 of 20 games; 14 - 6 before Vega's retune)
+Madame Viper 14 - 6 Vega
 Zenith 16 - 4 Madame Viper
