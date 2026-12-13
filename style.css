@@ -4073,34 +4073,62 @@ main.home{position:relative}
 @media (max-width:560px){.cv-grid{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:1041px){.cv-detail{position:sticky;top:14px}}
 
-/* Slo-Mo Stickfight: old Flash fighting game look */
-.smo-logo{font-family:"Bangers","Impact",sans-serif;font-weight:400;letter-spacing:.06em;color:#ffd400;-webkit-text-stroke:2px #000;text-shadow:4px 4px 0 #e8202a}
-.smo-wrap{margin:0 auto}
-.smo-stage{position:relative;border:4px solid #000;border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #ffd400,8px 8px 0 3px #e8202a,0 18px 40px rgba(0,0,0,.5);line-height:0;background:#111}
-.smo-stage canvas{display:block}
-.smo-panel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35);line-height:1.35;font-family:"Bangers","Impact",sans-serif;color:#fff}
-.smo-panel.on{display:flex}
-.smo-card{text-align:center;padding:1.1em 2em 1.3em;border:4px solid #000;border-radius:14px;background:linear-gradient(#2a2a35,#121218);box-shadow:0 0 0 3px #ffd400,6px 6px 0 3px #e8202a;max-width:36em}
-.smo-ttl{font-size:3.4em;letter-spacing:.04em;color:#ffd400;-webkit-text-stroke:2px #000;text-shadow:4px 4px 0 #e8202a}
-.smo-ttl.red{color:#ff4040;text-shadow:4px 4px 0 #000}
-.smo-sub{font-family:system-ui,"Segoe UI",sans-serif;color:#e8e2d0;margin:.1em 0 .8em;font-size:.95em}
-.smo-keys{display:flex;gap:2.2em;justify-content:center;margin-bottom:.6em}
-.smo-row3{display:flex;gap:.45em;justify-content:center;margin-bottom:.45em}
-.smo-key{display:flex;flex-direction:column;align-items:center;width:5.2em}
-.smo-key b{display:flex;align-items:center;justify-content:center;width:2.1em;height:2.1em;border:3px solid #000;border-radius:8px;background:linear-gradient(#fff,#d8d8d8);color:#111;font-size:1.25em;font-weight:400;box-shadow:0 3px 0 #000}
-.smo-row3:first-child .smo-key b{background:linear-gradient(#ffb0e6,#ff5fd2)}
-.smo-key i{font-style:normal;font-family:system-ui,"Segoe UI",sans-serif;font-size:.72em;color:#ffd400;margin-top:.3em;white-space:nowrap}
-.smo-key.ghost{visibility:hidden}
-.smo-note{font-family:system-ui,"Segoe UI",sans-serif;font-size:.8em;color:#cfc9b8;margin:.2em 0 1em}
-.smo-note b{color:#fff}
-.smo-btn{font:inherit;font-size:1.7em;letter-spacing:.06em;color:#000;background:linear-gradient(#fff36a,#ffc400);border:3px solid #000;border-radius:12px;padding:.25em 1.4em;cursor:pointer;box-shadow:0 5px 0 #000;transition:transform .1s}
-.smo-btn:hover{transform:translateY(-2px) rotate(-1deg)}
-.smo-best{margin-top:.8em;color:#bbb;font-size:1em;letter-spacing:.04em}.smo-best b{color:#ffd400}
-.smo-rank{color:#ffd400;font-size:1.6em;letter-spacing:.04em}
-.smo-big{font-size:3.2em;-webkit-text-stroke:1px #000}
-.smo-new{color:#ff5fd2;font-size:1.3em;animation:smoPulse .6s infinite alternate}
-@keyframes smoPulse{to{opacity:.4}}
-.smo-row{display:flex;gap:1.6em;justify-content:center;margin:.5em 0}
-.smo-row div{display:flex;flex-direction:column}.smo-row span{font-size:.85em;color:#aaa;letter-spacing:.06em}.smo-row b{font-weight:400;font-size:1.35em}
-.smo-card .smo-btn{margin-top:.5em}
-.game.pic.smo{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(26,16,20,.97) 0%,rgba(26,16,20,.72) 30%,rgba(26,16,20,0) 55%),url("stickfight-card.png") center top/cover no-repeat}
+/* Stickman of God: base styles (gothic look further down) */
+.sog-logo{font-family:"Bangers","Impact",sans-serif;font-weight:400;letter-spacing:.06em;color:#ffd400;-webkit-text-stroke:2px #000;text-shadow:4px 4px 0 #e8202a}
+.sog-wrap{margin:0 auto}
+.sog-stage{position:relative;border:4px solid #000;border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #ffd400,8px 8px 0 3px #e8202a,0 18px 40px rgba(0,0,0,.5);line-height:0;background:#111}
+.sog-stage canvas{display:block}
+.sog-panel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35);line-height:1.35;font-family:"Bangers","Impact",sans-serif;color:#fff}
+.sog-panel.on{display:flex}
+.sog-card{text-align:center;padding:1.1em 2em 1.3em;border:4px solid #000;border-radius:14px;background:linear-gradient(#2a2a35,#121218);box-shadow:0 0 0 3px #ffd400,6px 6px 0 3px #e8202a;max-width:36em}
+.sog-ttl{font-size:3.4em;letter-spacing:.04em;color:#ffd400;-webkit-text-stroke:2px #000;text-shadow:4px 4px 0 #e8202a}
+.sog-ttl.red{color:#ff4040;text-shadow:4px 4px 0 #000}
+.sog-sub{font-family:system-ui,"Segoe UI",sans-serif;color:#e8e2d0;margin:.1em 0 .8em;font-size:.95em}
+.sog-keys{display:flex;gap:2.2em;justify-content:center;margin-bottom:.6em}
+.sog-row3{display:flex;gap:.45em;justify-content:center;margin-bottom:.45em}
+.sog-key{display:flex;flex-direction:column;align-items:center;width:5.2em}
+.sog-key b{display:flex;align-items:center;justify-content:center;width:2.1em;height:2.1em;border:3px solid #000;border-radius:8px;background:linear-gradient(#fff,#d8d8d8);color:#111;font-size:1.25em;font-weight:400;box-shadow:0 3px 0 #000}
+.sog-row3:first-child .sog-key b{background:linear-gradient(#ffb0e6,#ff5fd2)}
+.sog-key i{font-style:normal;font-family:system-ui,"Segoe UI",sans-serif;font-size:.72em;color:#ffd400;margin-top:.3em;white-space:nowrap}
+.sog-key.ghost{visibility:hidden}
+.sog-note{font-family:system-ui,"Segoe UI",sans-serif;font-size:.8em;color:#cfc9b8;margin:.2em 0 1em}
+.sog-note b{color:#fff}
+.sog-btn{font:inherit;font-size:1.7em;letter-spacing:.06em;color:#000;background:linear-gradient(#fff36a,#ffc400);border:3px solid #000;border-radius:12px;padding:.25em 1.4em;cursor:pointer;box-shadow:0 5px 0 #000;transition:transform .1s}
+.sog-btn:hover{transform:translateY(-2px) rotate(-1deg)}
+.sog-best{margin-top:.8em;color:#bbb;font-size:1em;letter-spacing:.04em}.sog-best b{color:#ffd400}
+.sog-rank{color:#ffd400;font-size:1.6em;letter-spacing:.04em}
+.sog-big{font-size:3.2em;-webkit-text-stroke:1px #000}
+.sog-new{color:#ff5fd2;font-size:1.3em;animation:sogPulse .6s infinite alternate}
+@keyframes sogPulse{to{opacity:.4}}
+.sog-row{display:flex;gap:1.6em;justify-content:center;margin:.5em 0}
+.sog-row div{display:flex;flex-direction:column}.sog-row span{font-size:.85em;color:#aaa;letter-spacing:.06em}.sog-row b{font-weight:400;font-size:1.35em}
+.sog-card .sog-btn{margin-top:.5em}
+/* Stickman of God: gothic noir look (overrides the sog- rules above) */
+.sog-logo{font-family:"Cinzel",Georgia,serif;font-weight:900;letter-spacing:.08em;color:#efe6cf;-webkit-text-stroke:0;text-shadow:0 0 14px rgba(255,215,106,.35),3px 3px 0 #5a0d0d;text-align:center;line-height:1}
+.sog-logo small{display:block;font-family:"IM Fell English",Georgia,serif;font-style:italic;font-weight:400;font-size:.5em;letter-spacing:.12em;color:#c9342c;text-shadow:none;margin-top:.15em}
+.sog-stage{border:3px solid #000;border-radius:4px;box-shadow:0 0 0 2px #3b3324,0 0 0 5px #0b0b0d,0 0 30px rgba(170,20,20,.35),0 18px 40px rgba(0,0,0,.6);background:#050507}
+.sog-panel{background:radial-gradient(ellipse at center,rgba(0,0,0,.35),rgba(0,0,0,.75));font-family:"Cinzel",Georgia,serif}
+.sog-card{border:1px solid #6b5a36;border-radius:3px;background:linear-gradient(#141217,#070709);box-shadow:0 0 0 4px #000,0 0 0 5px #3b3324,0 0 40px rgba(160,20,20,.35);padding:1.2em 2em 1.3em}
+.sog-ttl{font-family:"Cinzel",Georgia,serif;font-weight:900;font-size:2.6em;letter-spacing:.06em;color:#efe6cf;-webkit-text-stroke:0;text-shadow:0 0 18px rgba(255,215,106,.35),3px 3px 0 #5a0d0d;line-height:1.05}
+.sog-ttl.red{color:#d0342c;text-shadow:0 0 18px rgba(208,52,44,.5),3px 3px 0 #000}
+.sog-tag{font-family:"IM Fell English",Georgia,serif;font-style:italic;color:#c9342c;font-size:1.2em;letter-spacing:.1em;margin:.1em 0 .6em}
+.sog-sub{font-family:"IM Fell English",Georgia,serif;color:#cfc4a8;font-size:1em}
+.sog-story{font-family:"IM Fell English",Georgia,serif;color:#e3d9bf;font-size:1.08em;line-height:1.5;text-align:left;max-width:30em;margin:0 auto .9em}
+.sog-story p{margin:.45em 0;opacity:0;animation:sogIn 1.1s forwards}
+.sog-story .yr{font-family:"Cinzel",Georgia,serif;font-weight:900;color:#d0342c;letter-spacing:.2em;font-size:1.15em}
+.sog-story .big{font-family:"Cinzel",Georgia,serif;font-weight:900;color:#ffd76a;font-size:1.25em;letter-spacing:.06em;text-shadow:0 0 12px rgba(255,215,106,.45)}
+@keyframes sogIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sog-key b{border:2px solid #000;border-radius:4px;background:linear-gradient(#e9e2cf,#a89f8a);font-family:"Cinzel",Georgia,serif;font-weight:900;box-shadow:0 3px 0 #000}
+.sog-row3:first-child .sog-key b{background:linear-gradient(#ffe9a6,#d9a630)}
+.sog-key i{font-family:"IM Fell English",Georgia,serif;color:#d9c48a;font-size:.8em}
+.sog-note{font-family:"IM Fell English",Georgia,serif;color:#b8ad92;font-size:.88em}
+.sog-note b{color:#ffd76a;font-weight:400}
+.sog-btn{font-family:"Cinzel",Georgia,serif;font-weight:900;font-size:1.3em;letter-spacing:.12em;color:#efe6cf;background:linear-gradient(#8e1c17,#4a0909);border:1px solid #d0342c;border-radius:3px;padding:.45em 1.6em;box-shadow:0 0 0 3px #000,0 0 18px rgba(208,52,44,.45)}
+.sog-btn:hover{transform:translateY(-1px);box-shadow:0 0 0 3px #000,0 0 26px rgba(255,90,60,.7)}
+.sog-btn.ghost{background:transparent;border-color:#6b5a36;color:#cfc4a8;font-size:.95em;margin-left:.6em;box-shadow:none}
+.sog-best{font-family:"Cinzel",Georgia,serif;color:#8c826c}.sog-best b{color:#ffd76a}
+.sog-rank{font-family:"IM Fell English",Georgia,serif;font-style:italic;color:#ffd76a;font-size:1.5em}
+.sog-big{font-family:"Cinzel",Georgia,serif;font-weight:900;-webkit-text-stroke:0;color:#efe6cf}
+.sog-new{font-family:"Cinzel",Georgia,serif;color:#ffd76a}
+.sog-row span{font-family:"IM Fell English",Georgia,serif;color:#8c826c}.sog-row b{font-family:"Cinzel",Georgia,serif;font-weight:700;font-size:1.15em;color:#efe6cf}
+.game.pic.sog{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(6,6,9,.97) 0%,rgba(6,6,9,.72) 30%,rgba(6,6,9,0) 55%),url("stickmanofgod-card.png") center top/cover no-repeat}
