@@ -32,17 +32,17 @@ function avatar(b){
         `<circle cx="29" cy="36" r="1.8" fill="#6e7a86"/><circle cx="71" cy="36" r="1.8" fill="#6e7a86"/><circle cx="29" cy="78" r="1.8" fill="#6e7a86"/><circle cx="71" cy="78" r="1.8" fill="#6e7a86"/>`;
       mouth = `<path d="M40 70h20M40 75h20M45 67v11M50 67v11M55 67v11" stroke="#5b6672" stroke-width="2.2"/>`;
       break;
-    case 'anime': {
-      let rays = '';
-      for (let i = 0; i < 18; i++){ const a = i / 18 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
-        rays += `M${(50 + c * 30).toFixed(1)} ${(52 + s * 30).toFixed(1)}L${(50 + c * 72).toFixed(1)} ${(52 + s * 72).toFixed(1)}`; }
-      extra = `<path d="${rays}" stroke="#7a4ad8" stroke-width="2.2" opacity=".35"/><circle cx="50" cy="50" r="40" fill="#b04aff" opacity=".22"/><circle cx="50" cy="50" r="30" fill="#ff4a8a" opacity=".14"/>`;
-      back = `<path d="M4 100L14 64L50 94L86 64L96 100Z" fill="#a0142a"/><path d="M14 64L50 94L86 64L82 74L50 99L18 74Z" fill="#5a0a18"/><path d="M24 100L27 80L50 99L73 80L76 100Z" fill="#14101e"/><path d="M41 70h18v18l-9 7-9-7z" fill="#d9ae90"/>` +
-        `<path d="M18 52L8 20L28 34L26 6L42 26L50 2L58 26L74 6L72 34L92 20L82 52Z" fill="#191428"/>`;
-      head = `<path d="M29 46q0-18 21-18t21 18q0 17-7 25l-14 12-14-12q-7-8-7-25z" fill="${f}"/><path d="M36 70q14 8 28 0q-6 9-14 13q-8-4-14-13z" fill="#e8bfa0" opacity=".6"/>`;
-      top = `<path d="M24 50L28 30L36 22L48 18L62 20L72 28L77 48L70 36L68 46L62 32L56 44L50 30L44 46L40 32L34 44L31 36Z" fill="#191428"/>` +
-        `<path d="M29 44L22 70L33 56Z" fill="#191428"/><path d="M71 44L78 70L67 56Z" fill="#191428"/><path d="M50 30L56 44L58 34Z" fill="#9a6aff"/><path d="M36 24L48 18L44 24ZM62 20L72 28L66 27Z" fill="#4a3a7a"/>`;
-      mouth = `<path d="M44 72q6 2 13-3" fill="none" stroke="#5a1a2a" stroke-width="2.4" stroke-linecap="round"/><path d="M63 60l4 8M64 64l3-1" stroke="#c0505a" stroke-width="1.6" stroke-linecap="round"/>`;
+    case 'sage': {
+      extra = `<defs><linearGradient id="sgsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd2ea"/><stop offset="1" stop-color="#f3d2d6"/></linearGradient></defs><rect width="100" height="100" fill="url(#sgsky)"/>`;
+      back = `<path d="M50 6L60 16L74 8L76 22L92 20L86 34L98 42L86 50L96 62L82 64L88 80L72 74L70 90L58 78L50 92L42 80L30 88L28 74L12 78L18 62L4 56L16 46L6 34L20 32L16 16L32 20L36 6Z" fill="#f4f4f8"/>` +
+        `<path d="M74 22L84 34M86 50L80 60M72 74L66 66M30 74L36 64M18 62L26 56M20 32L28 40" stroke="#c8ccd8" stroke-width="2.2" stroke-linecap="round"/>` +
+        `<path d="M8 100L20 78L50 90L80 78L92 100Z" fill="#7d8a72"/><path d="M8 100L20 78L36 84L30 100ZM92 100L80 78L64 84L70 100Z" fill="#c0283a"/><path d="M40 86L50 100L60 86L50 90Z" fill="#5e6a54"/>`;
+      head = `<path d="M30 46q0-14 20-14t20 14v12q0 14-8 20l-12 6-12-6q-8-6-8-20z" fill="${f}"/>`;
+      top = `<path d="M28 40q22-8 44 0v9q-22-8-44 0z" fill="#3a4250"/><rect x="40" y="36" width="20" height="11" rx="2" fill="#c9d0da" stroke="#7a8494" stroke-width="1.4"/>` +
+        `<path d="M46 45v-5h1.6v1.6h1.6V40h1.6v1.6h1.6V40H54v5z" fill="#5a6474"/>` +
+        `<path d="M72 42l14-6-6 10 10 2-14 4z" fill="#3a4250"/>` +
+        `<path d="M30 40L24 30L36 34L38 22L46 32L52 20L56 32L64 22L66 34L76 30L70 40Z" fill="#f4f4f8"/><path d="M29 50L22 64L32 56Z" fill="#f4f4f8"/><path d="M71 50L78 64L68 56Z" fill="#f4f4f8"/>`;
+      mouth = `<path d="M40 66q10 2 20 0q-2 12-10 13q-8-1-10-13z" fill="#6a1a20"/><path d="M41 66.5q9 2 18 0v2.5q-9 2-18 0z" fill="#fff"/><path d="M44 75q6 3 12 0" fill="none" stroke="#e05a6a" stroke-width="2.2" stroke-linecap="round"/>`;
       break; }
     case 'bun':
       back = `<circle cx="50" cy="22" r="11" fill="#e8e8ee"/><circle cx="50" cy="22" r="11" fill="none" stroke="#b9b9c6" stroke-width="2"/><ellipse cx="50" cy="45" rx="31" ry="22" fill="#e8e8ee"/>`;
@@ -145,11 +145,9 @@ function avatar(b){
     case 'sly': eyes = `<path d="M33 55q7-6 14 0z" fill="#ffd34a"/><path d="M53 55q7-6 14 0z" fill="#ffd34a"/><path d="M32 52l15 1M53 53l15-1" stroke="#2a1840" stroke-width="2.6" stroke-linecap="round"/>`; break;
     case 'square': eyes = `<rect x="34" y="50" width="10" height="8" fill="#ffb02e"/><rect x="56" y="50" width="10" height="8" fill="#ffb02e"/><rect x="34" y="50" width="10" height="8" fill="none" stroke="#ff7a1a" stroke-width="1.5"/><rect x="56" y="50" width="10" height="8" fill="none" stroke="#ff7a1a" stroke-width="1.5"/>`; break;
     case 'calm': eyes = `<path d="M34 55q6 4 12 0M54 55q6 4 12 0" fill="none" stroke="#5a4a9a" stroke-width="3" stroke-linecap="round"/><path d="M50 40l2 4-2 4-2-4z" fill="#9d8cff"/>`; break;
-    case 'anime': eyes = `<path d="M33 50l13 4M67 50l-13 4" stroke="#191428" stroke-width="3.4" stroke-linecap="round"/>` +
-      `<path d="M34 57q6-6 13-2q-6 5-13 2z" fill="#fff"/><path d="M66 57q-6-6-13-2q6 5 13 2z" fill="#fff"/>` +
-      `<circle cx="41.5" cy="56" r="3.3" fill="#ff2a4a"/><circle cx="58.5" cy="56" r="3.3" fill="#ff2a4a"/><circle cx="41.5" cy="56" r="1.4" fill="#2a0010"/><circle cx="58.5" cy="56" r="1.4" fill="#2a0010"/>` +
-      `<circle cx="42.6" cy="54.8" r=".9" fill="#fff"/><circle cx="59.6" cy="54.8" r=".9" fill="#fff"/><path d="M33 55q7-7 15-1M67 55q-7-7-15-1" fill="none" stroke="#191428" stroke-width="2.2" stroke-linecap="round"/>` +
-      `<ellipse cx="41.5" cy="56" rx="7" ry="5" fill="#ff2a4a" opacity=".18"/><ellipse cx="58.5" cy="56" rx="7" ry="5" fill="#ff2a4a" opacity=".18"/>`; break;
+    case 'sage': eyes = `<path d="M34 50l12 4M66 50l-12 4" stroke="#e8e8f0" stroke-width="3.6" stroke-linecap="round"/><path d="M34 50l12 4M66 50l-12 4" stroke="#8a8a98" stroke-width="1" stroke-linecap="round"/>` +
+      `<path d="M35 57q5-4 11-1q-5 3-11 1zM65 57q-5-4-11-1q5 3 11 1z" fill="#fff"/><circle cx="41.5" cy="56.4" r="2.2" fill="#2a1a10"/><circle cx="58.5" cy="56.4" r="2.2" fill="#2a1a10"/>` +
+      `<path d="M34 57q6-6 13-2M66 57q-6-6-13-2" fill="none" stroke="#2a1a10" stroke-width="2" stroke-linecap="round"/><path d="M47 54v8l-2 2" fill="none" stroke="#c99a7a" stroke-width="1.6" stroke-linecap="round"/>`; break;
     case 'dot': eyes = dots(55, 3.4) + `<circle cx="41" cy="54" r="1.1" fill="#fff"/><circle cx="61" cy="54" r="1.1" fill="#fff"/>`; break;
     case 'ring': eyes = `<circle cx="38" cy="54" r="7" fill="#fff" stroke="#f2c94c" stroke-width="2"/><circle cx="62" cy="54" r="7" fill="#fff" stroke="#f2c94c" stroke-width="2"/>` + `<circle cx="39" cy="54" r="3.4" fill="${ink}"/><circle cx="61" cy="54" r="3.4" fill="${ink}"/><circle cx="40" cy="52.6" r="1.1" fill="#fff"/><circle cx="62" cy="52.6" r="1.1" fill="#fff"/>`; break;
     case 'squint': eyes = `<path d="M33 54h12M55 54h12" stroke="${ink}" stroke-width="3.2" stroke-linecap="round"/><path d="M32 48l12 2M68 48l-12 2" stroke="#6a4020" stroke-width="2.6" stroke-linecap="round"/>`; break;
