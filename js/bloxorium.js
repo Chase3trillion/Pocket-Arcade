@@ -482,7 +482,7 @@ function skyImg(){
   g.filter = `blur(${blur}px) saturate(.8)`; g.drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height); g.filter = 'none';
   g.fillStyle = 'rgba(222,230,240,.22)'; g.fillRect(0, 0, c.width, c.height);     // a little haze pushes the clouds into the distance
   const one = document.createElement('canvas'); one.width = one.height = 1; const og = one.getContext('2d');
-  og.drawImage(c, 0, 0, 1, 1); const d = og.getImageData(0, 0, 1, 1).data; FOG = [d[0], d[1], d[2]];   // the colour the columns fade into
+  og.drawImage(c, 0, 0, 1, 1); try { const d = og.getImageData(0, 0, 1, 1).data; FOG = [d[0], d[1], d[2]]; } catch (e){ FOG = [196, 222, 244]; }   // the colour the columns fade into
   return SKY = c;
 }
 let FOG = [226, 231, 238];
@@ -633,10 +633,10 @@ function columnFace(t, pts, n, zTop, zBot){
   }
   const zs = [zTop, zBot], f0 = fogAt(zTop);
   if (zBot < FOG0){                                                        // fade into the cloud sea
-    const g = cx.createLinearGradient(pts[0][0], pts[0][1], pts[3][0], pts[3][1]), at = z => (zTop - z) / (zTop - zBot);
+    const g = cx.createLinearGradient(pts[0][0], pts[0][1], pts[3][0], pts[3][1]), at = z => Math.min(1, Math.max(0, (zTop - z) / (zTop - zBot)));
     g.addColorStop(0, fogCol(f0));
     if (zTop > FOG0) g.addColorStop(at(FOG0), fogCol(0));
-    if (zBot < FOG1) g.addColorStop(at(FOG1), fogCol(1));
+    if (zBot < FOG1 && zTop > FOG1) g.addColorStop(at(FOG1), fogCol(1));
     g.addColorStop(1, fogCol(fogAt(zBot)));
     polygon(pts, g, null, alpha);
   }
@@ -991,6 +991,10 @@ function drawBlockBeam(k){
 }
 
 function frame(now){
+  try { drawFrame(now); } catch (err){ console.error(err); }   // a drawing error must never stop the game loop (it used to leave a black screen)
+  requestAnimationFrame(frame);
+}
+function drawFrame(now){
   frameNow = now; cx.clearRect(0, 0, cv.width, cv.height); updateRipples(now);
   const w = +cv.dataset.w, h = +cv.dataset.h;
   if (inMap){                                                              // the camera glides after the obelisk
@@ -1010,7 +1014,7 @@ function frame(now){
   const msg = mapMsg && now < mapMsg.until ? mapMsg.text : msgUntil && now < msgUntil ? 'Oops! Try that level again' : null;
   if (msg){ cx.fillStyle = 'rgba(20,24,32,.6)'; cx.fillRect(0, h - 44, w, 44); cx.fillStyle = '#ffd23f'; cx.font = '700 22px "Baloo 2", sans-serif'; cx.textAlign = 'center'; cx.fillText(msg, w / 2, h - 14); }
   if (anim && (now - anim.t0) / anim.dur >= 1) finish();
-  requestAnimationFrame(frame);
+  // (the loop is rescheduled by frame)
 }
 
 /* ---------- moves ---------- */
