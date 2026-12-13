@@ -1,11 +1,22 @@
-Bot ladder: each bot plays the one below it, 20 games, colours alternating (tools/chess/ladder.sh 20).
+Bot ladder (20 bots, 300-2200, Dec 2026): each bot plays the one below it, 20 games, colours alternating
+(tools/chess/ladder.sh 20 OUTDIR FIRST LAST). Latest result for each pair after tuning; * = from before a small
+retune of one of the two bots, not re-run.
 
-TOTAL Bubbles 15 - 5 Pip
-TOTAL Sir Clank 15 - 5 Bubbles
-TOTAL Granny Rook 16.5 - 3.5 Sir Clank
-TOTAL Blaze 14 - 6 Granny Rook
-TOTAL Professor Hoot 15 - 5 Blaze
-TOTAL Captain Fork 15.5 - 4.5 Professor Hoot
-TOTAL Mirage 14 - 6 Captain Fork
-TOTAL Iron Wall 19 - 1 Mirage
-TOTAL Zenith 19.5 - 0.5 Iron Wall
+Bubbles 15 - 5 Pip (Pip was 250 then, same settings)
+Biscuit 12 - 8 Bubbles
+Sir Clank 14.5 - 5.5 Biscuit
+Bramble 16 - 4 Sir Clank
+Coupanye (was Granny Rook) 16.5 - 3.5 Bramble
+Tango 11 - 9 Coupanye
+Blaze 12 - 8 Tango
+Sheriff Dusty 13.5 - 6.5 Blaze
+Professor Hoot 18.5 - 1.5 Sheriff Dusty
+Nyx 15 - 5 Professor Hoot
+Ziggy 12.5 - 7.5 Captain Fork (Captain Fork 14.5 - 5.5 Nyx)
+Mirage 14.5 - 5.5 Ziggy
+Duchess 12 - 8 Mirage
+Iron Wall 15.5 - 4.5 Duchess
+Shelly 13 - 7 Iron Wall
+Vega 15.5 - 4.5 Shelly
+Madame Viper 11 - 5 Vega (16 of 20 games; 14 - 6 before Vega's retune)
+Zenith 16 - 4 Madame Viper
