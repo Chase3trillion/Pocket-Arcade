@@ -63,6 +63,8 @@ const SND = {
   growl(){ tone(70, .5, 'sawtooth', .05, .7); noise(.5, .08, 300, 'lowpass', .6); },
   crack(){ noise(.07, .7, 5000, 'highpass'); tone(190, .22, 'square', .07, .35); noise(.35, .45, 700, 'lowpass', .3); },
   parry(){ tone(1500, .3, 'triangle', .08, .9); tone(2250, .35, 'sine', .05, 1, .02); noise(.06, .2, 6000, 'highpass'); },
+  boom(){ tone(46, .7, 'sine', .4, .5); noise(.6, .4, 260, 'lowpass', .3); tone(1900, .6, 'sine', .025, 1.25); },
+  charge(){ tone(200, .55, 'sawtooth', .03, 3.2); noise(.55, .08, 1800, 'bandpass', 2.2); },
   low(){ tone(160, .08, 'square', .04, .7); },
 };
 
@@ -108,6 +110,9 @@ const P = {
   stA:    {t: 8, h: 2, a1: [38, 150], a2: [20, 142], l1: [26, -4], l2: [-18, -14]},
   stB:    {t: 13, h: 5, a1: [44, 157], a2: [25, 150], l1: [36, -12], l2: [-12, -26]},
   fKnee:  {t: -6, h: -8, a1: [128, 68], a2: [112, 52], l1: [114, -34], l2: [-24, -96]},
+  sit:    {t: 0, h: 0, a1: [60, 140], a2: [40, 130], l1: [88, 8], l2: [78, 2]},
+  flipK:  {t: 0, h: 0, a1: [-40, -10], a2: [-60, -30], l1: [6, 6], l2: [-30, -70]},
+  land:   {t: 26, h: 8, a1: [70, 120], a2: [-40, 20], l1: [80, -20], l2: [-30, -110]},
   cheer:  {t: -6, h: -10, a1: [160, 170], a2: [150, 170], l1: [12, 2], l2: [-12, -2]},
 };
 function runPose(ph, lean){
@@ -245,7 +250,7 @@ const MOVES = {
 
 function startMove(c, name){
   const m = MOVES[name];
-  c.act = name; c.step = -1; c.state = 'act'; c.hitSet = new Set(); c.rot0 = c.rot;
+  c.act = name; c.step = -1; c.state = 'act'; c.landedStep = -1; c.hitSet = new Set(); c.rot0 = c.rot;
   nextStep(c);
   if (c.team === 'p' && !/dodge|getup/.test(name)) SND.whoosh();
 }
@@ -270,7 +275,7 @@ function worldPt(c, J, name){
 }
 function hipY(c){
   if (c.state === 'down' || (c.dead && c.hy <= 0)) return FLOOR - 5 * c.sc;
-  if (c.state === 'air' || c.state === 'grabbed'){
+  if (c.state === 'air' || c.state === 'grabbed' || c.state === 'cine'){
     // keep the whole (spinning) body above the floor
     const J = fk(c.f, c.cur, c.sc), a = c.rot * c.f * D2R, cs = Math.cos(a), sn = Math.sin(a);
     let low = 10 * c.sc; for (const k in J){ const y = J[k][0] * sn + J[k][1] * cs; if (y > low) low = y; }
@@ -282,7 +287,7 @@ function distSeg(px, py, ax, ay, bx, by){
   const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l ? clamp(((px - ax) * dx + (py - ay) * dy) / l, 0, 1) : 0;
   return Math.hypot(px - ax - t * dx, py - ay - t * dy);
 }
-function canBeHit(t){ return !t.dead && t.state !== 'down' && t.state !== 'grabbed' && t.inv <= 0 && !t.poof; }
+function canBeHit(t){ return !t.dead && t.state !== 'down' && t.state !== 'grabbed' && t.state !== 'cine' && t.inv <= 0 && !t.poof; }
 function checkHit(c, s){
   const h = s.hit, J = fk(c.f, c.cur, c.sc), [px, py] = worldPt(c, J, h.at);
   for (const t of fighters){
@@ -336,25 +341,27 @@ function landHit(c, t, h, px, py){
   parts.push({k: 'star', x: px, y: py, t: 0, L: 10, r: heavy ? 30 : 20, c: isP ? '#fff' : '#ffb0a0'});
   if (h.crack){ hitstop = 18; flash = .3; shake = 18; SND.crack(); popText(t.x, hipY(t) - 95 * t.sc, 'CRACK!', '#ffffff', 46); for (let i = 0; i < 8; i++) parts.push({k: 'crk', x: px, y: py, a: i / 8 * TAU + R() * .5, t: 0, L: 34, r: rand(20, 40), s: R() * 99}); }
   if (isP){
+    c.landedStep = c.step;
     combo++; comboT = 100; bestCombo = Math.max(bestCombo, combo);
     focus = Math.min(100, focus + 2.5);
     addScore(Math.round(dmg * 10 * (1 + combo * .1)));
     if (combo >= 3 && combo % 1 === 0) {}
   } else {
-    combo = 0; comboT = 0;
+    combo = 0; comboT = 0; focus = Math.min(100, focus + dmg * .9);
   }
   const dir = Math.sign(t.x - c.x) || c.f;
   if (t.hp <= 0){
     t.hp = 0; t.dead = true; launch(t, dir * (h.kb + 4) * (slowHit ? 1.6 : 1), (h.up || 5) + 3, dir);
-    if (isP){ kos++; const bonus = slowHit ? 600 : 250; addScore(bonus); popText(t.x, hipY(t) - 70, slowHit ? 'SMITTEN!' : 'BANISHED!', slowHit ? '#fff3c0' : '#ffd76a', slowHit ? 40 : 34); SND.ko(); }
+    if (isP) killed(t, slowHit);
     return;
   }
   if (armor){ t.vx = dir * h.kb * .2; popText(px, py - 16, 'ARMOR', '#ffb59c', 18); return; }
   if (h.launch || (!isP && dmg >= 14)) launch(t, dir * h.kb, h.up || 5, dir);
   else {
+    if (isP && t.hy > 8){ t.jug = (t.jug || 0) + 1; launch(t, dir * h.kb * .18, Math.max(1.5, 6.5 - t.jug * .9), dir); if (t.jug === 3) popText(t.x, hipY(t) - 80, 'JUGGLE!', '#ffd76a', 26); return; }
     if (t.act && t.team !== 'p' && MOVES[t.act].steps[t.step] && MOVES[t.act].steps[t.step].tell && t.T.react < 1){ t.vx = dir * h.kb * .3; return; }
     t.state = 'hurt'; t.act = null; t.stun = isP ? 16 * Math.max(.45, 1 - ((t.chain || 1) - 1) * .14) : 14;
-    if (isP && t.chain >= 3 && R() < (t.T.guard || .5) + (((wave && wave.boost) || 1) - 1) * .5) t.wantGuard = true; t.vx = dir * h.kb * (t.T && t.T.react ? t.T.react : 1); t.hurtPose = R() < .5 ? 'hurt' : 'hurt2'; t.rot = 0;
+    if (isP && t.chain >= 3 && R() < (t.T.guard || .5) + (((wave && wave.boost) || 1) - 1) * .5) t.wantGuard = true; t.vx = dir * h.kb * (t.T && t.T.react ? t.T.react : 1); t.hurtPose = h.kind === 'kick' ? (R() < .7 ? 'hurt2' : 'hurt') : (R() < .7 ? 'hurt' : 'hurt2'); t.rot = 0;
     if (t.team === 'p') SND.hurt();
   }
 }
@@ -421,9 +428,166 @@ function runThrow(c, dt){
   }
 }
 
+
+/* ---------- holy slow-mo specials: choreographed, kung-fu-movie style ----------
+   Each special is a list of beats played on one demon. x/y/r = the hero's place, height and spin (x measured toward the demon,
+   0 = where the demon started), vx/vy/vr = the same for the demon. p / vp = poses. A beat's hit lands when the beat ends. */
+const CINE = {
+  q: {name: 'HUNDRED FISTS', seq: [].concat(
+    [{d: 10, p: 'jabW', x: -56, e: 'io', vp: 'guard'}],
+    ...Array.from({length: 9}, (_, i) => [
+      {d: 4, p: i % 2 ? 'cross' : 'jab', x: -56 + i * 3.4, vx: i * 3.4 + 3, vp: i % 2 ? 'hurt' : 'hurt2', vr: i % 2 ? 11 : 5, hit: {dmg: 3, at: i % 3 ? 'chest' : 'head', small: true}},
+      {d: 2, p: 'jabW'}]),
+    [{d: 7, p: 'kChamb', vr: 0}, {d: 6, p: 'kFront', vx: 46, vp: 'hurt2', vr: 18, hit: {dmg: 8, at: 'chest', kick: true}},
+     {d: 16, p: 'jabW', x: -18, e: 'io', charge: true, say: ['ONE-INCH PUNCH', '#fff3c0']},
+     {d: 5, p: 'cross', x: -14, vx: 58, vp: 'hurt2', hit: {dmg: 24, at: 'chest', big: true, rel: [26, 5], txt: 'HAAAH!'}},
+     {d: 18, p: 'cross'}, {d: 8, p: 'guard'}])},
+  w: {name: 'SKULL CRACKER', seq: [
+    {d: 7, p: 'kChamb', y: 0, e: 'io'},
+    {d: 13, p: 'fKnee', x: -30, y: 46, e: 'out', vp: 'hurt', vr: 24, hit: {dmg: 14, at: 'head', crack: true}},
+    {d: 7, p: 'grabR', x: -38, y: 0, e: 'io', vr: -12, vp: 'hurt2'},
+    {d: 5, p: 'kChamb', vr: -24, vy: 6, hit: {dmg: 5, at: 'chest', kick: true}}, {d: 4, p: 'grabR', vr: -12, vy: 0},
+    {d: 5, p: 'kChamb', vr: -30, vy: 8, hit: {dmg: 5, at: 'chest', kick: true}}, {d: 4, p: 'grabR', vr: -10, vy: 0},
+    {d: 13, p: 'sit', x: -4, y: 74, e: 'io', vp: 'hurt', vr: -6, vx: 6},
+    {d: 9, p: 'slamUp', e: 'io'}, {d: 4, p: 'slamDn', vx: 10, vr: 14, vp: 'hurt2', hit: {dmg: 7, at: 'head', crack: true}},
+    {d: 8, p: 'slamUp', e: 'io', vr: 4}, {d: 4, p: 'slamDn', vx: 14, vr: 18, vp: 'hurt2', hit: {dmg: 9, at: 'head', crack: true}},
+    {d: 8, p: 'tuck', x: -30, y: 90, r: -60, e: 'out', vr: 0, vp: 'hurt'},
+    {d: 6, p: 'flipK', x: -40, y: 74, r: -110, hit: {dmg: 14, at: 'head', big: true, rel: [9, 11], txt: 'SKULL CRACKER!'}},
+    {d: 12, p: 'tuck', x: -96, y: 40, r: -330, e: 'io'},
+    {d: 7, p: 'land', x: -110, y: 0, r: -360, e: 'in'}, {d: 8, p: 'guard'}]},
+  e: {name: 'WHIRLWIND SLAM', seq: [
+    {d: 14, p: 'tuck', x: -58, y: 26, r: 360, e: 'io'},
+    {d: 8, p: 'sit', x: -6, y: 76, r: 360, e: 'out', vp: 'hurt', vr: -10},
+    {d: 6, p: 'sit', vr: -16, vx: 4},
+    {d: 9, p: 'tuck', x: -26, y: 70, r: 210, e: 'in', vx: -34, vy: 70, vr: -120, vp: 'limp'},
+    {d: 8, p: 'tuck', x: -24, y: 16, r: 30, e: 'out', vx: -104, vy: 6, vr: -205, vp: 'limp', hit: {dmg: 18, at: 'head', big: true, slam: true, txt: 'SLAM!'}},
+    {d: 6, p: 'land', y: 0, r: 0, e: 'out', pf: -1},
+    {d: 12, p: 'rhW', vy: 64, vr: -300, vx: -116, e: 'out'},
+    {d: 7, p: 'spinK', r: 360, hit: {dmg: 14, at: 'chest', big: true, rel: [-23, 6], txt: 'WHIRLWIND SLAM!'}},
+    {d: 10, p: 'guard', r: 360}]},
+};
+let cine = null, zoomKick = 0;
+function pickVictim(c){
+  let best = null, bd = 330;
+  for (const t of fighters){
+    if (t.team === c.team || t.dead || t.entering || t.poof || t.state === 'down' || t.state === 'grabbed' || t.state === 'air' || t.state === 'cine') continue;
+    const d = Math.abs(t.x - c.x) - ((t.x - c.x) * c.f > 0 ? 40 : 0);
+    if (d < bd){ bd = d; best = t; }
+  }
+  return best;
+}
+function startCine(c, v, key){
+  const F = Math.sign(v.x - c.x) || c.f, S = CINE[key];
+  c.f = F; c.state = 'cine'; c.act = null; c.vx = 0; c.vy = 0; c.inv = 999;
+  v.state = 'cine'; v.act = null; v.f = -F; v.tell = false; v.guarding = false; v.vx = 0; v.vy = 0; v.rot = 0;
+  cine = {c, v, F, seq: S.seq, i: -1, t: 0, ax: v.x, k: v.sc / SC, st: {x: (c.x - v.x) * F, y: c.hy, r: 0, vx: 0, vy: v.hy, vr: 0}, rel: false};
+  slowT = 9999; slowLen = 9999;
+  popText(c.x + F * 20, hipY(c) - 120, S.name, '#ffe08a', 30);
+  nextBeat();
+}
+function cineVals(){
+  const K = cine, s = K.seq[K.i], o = {};
+  for (const n of ['x', 'y', 'r', 'vx', 'vy', 'vr']) o[n] = s[n] !== undefined ? s[n] : K.st[n];
+  return o;
+}
+function nextBeat(){
+  const K = cine;
+  if (K.i >= 0) K.st = cineVals();
+  K.i++; K.t = 0;
+  if (K.i >= K.seq.length){ endCine(); return; }
+  const s = K.seq[K.i];
+  K.pf = copyPose(K.c.cur); K.vpf = copyPose(K.v.cur);
+  if (s.pf) K.c.f = s.pf * K.F;
+  if (s.say) popText(K.c.x, hipY(K.c) - 110, s.say[0], s.say[1], 24);
+  if (s.charge) SND.charge();
+  if (s.hit) SND.whoosh();
+}
+const EASE = {io: u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, out: u => 1 - Math.pow(1 - u, 3), in: u => u * u * u, lin: u => u};
+function runCine(){
+  const K = cine, s = K.seq[K.i], c = K.c, v = K.v, F = K.F;
+  K.t++;
+  const u = clamp(K.t / s.d, 0, 1), e = EASE[s.e || (s.hit ? 'out' : 'io')](u), to = cineVals(), A = K.st;
+  const pu = s.hit ? 1 - Math.pow(1 - Math.min(1, u / .7), 3) : EASE.io(Math.min(1, u / .8));
+  const kx = n => lerp(A[n], to[n], e);
+  c.x = clamp(K.ax + F * kx('x') * (K.k > 1 ? K.k * .9 : 1), WALL_L - 20, WALL_R + 20); c.hy = Math.max(0, kx('y') * K.k); c.rot = kx('r') * F * c.f;
+  setPose(c.cur, K.pf, P[s.p] || P.guard, pu);
+  if (!K.rel){
+    v.x = clamp(K.ax + F * kx('vx'), WALL_L - 20, WALL_R + 20); v.hy = Math.max(0, kx('vy')); v.rot = kx('vr') * F * v.f;
+    if (s.vp) setPose(v.cur, K.vpf, P[s.vp], pu);
+  }
+  if (K.t % 2 === 0) ghosts.push({x: c.x, y: hipY(c), f: c.f, rot: c.rot, pose: copyPose(c.cur), t: 0});
+  if (K.t >= s.d){
+    if (s.hit && !K.rel) cineHit(s.hit);
+    nextBeat();
+  }
+}
+function cineHit(h){
+  const K = cine, v = K.v, c = K.c, F = K.F, J = fk(v.f, v.cur, v.sc);
+  const [px, py] = h.at === 'head' ? worldPt(v, J, 'head') : (() => { const a = worldPt(v, J, 'neck'), b = worldPt(v, J, 'hip'); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; })();
+  const dmg = h.dmg * ((wave && wave.boost) || 1) * (v.T.boss ? .75 : 1);
+  v.hp -= dmg; v.flashT = 6;
+  if (!h.rel && v.hp < 1) v.hp = 1;
+  if (h.kick) SND.kick(); else if (!h.big) SND.punch();
+  if (h.big || h.crack){ SND.heavy(); SND.boom(); }
+  if (h.crack){ SND.crack(); popText(v.x + rand(-20, 20), hipY(v) - 92 * v.sc - rand(0, 20), 'CRACK!', '#ffffff', 34); for (let i = 0; i < 8; i++) parts.push({k: 'crk', x: px, y: py, a: i / 8 * TAU + R() * .5, t: 0, L: 34, r: rand(20, 40), s: R() * 99}); }
+  if (h.slam){ SND.slam(); dust(v.x, 18, true); parts.push({k: 'wave', x: v.x, y: FLOOR, t: 0, L: 30, r: 160, real: true}); }
+  hitstop = Math.max(hitstop, h.big ? 12 : h.crack ? 10 : 3);
+  shake = Math.max(shake, h.big ? 16 : h.crack ? 11 : 4);
+  if (h.big || h.crack){ flash = Math.max(flash, h.big ? .2 : .12); zoomKick = h.big ? .14 : .08; }
+  spark(px, py, '#fff27a', h.small ? 5 : 14);
+  burst(px, py, h.big ? 1.5 : h.crack ? 1.1 : .28);
+  if (h.txt) popText(v.x, hipY(v) - 120 * v.sc, h.txt, '#fff3c0', h.big ? 44 : 30);
+  combo++; comboT = 100; bestCombo = Math.max(bestCombo, combo);
+  addScore(Math.round(dmg * 15 * (1 + combo * .1)));
+  if (h.rel){
+    K.rel = true;
+    const vx = h.rel[0] * F, dir = Math.sign(vx) || F;
+    v.state = 'air'; launch(v, vx, h.rel[1], dir); v.thrown = 45; v.hy = Math.max(v.hy, 4);
+    if (v.hp <= 0) killed(v, true);
+  }
+}
+function burst(x, y, sz){
+  const rays = []; const n = Math.round(10 + 8 * sz);
+  for (let i = 0; i < n; i++) rays.push([i / n * TAU + rand(-.15, .15), rand(.45, 1) * (70 + 110 * sz), rand(4, 9) * Math.min(1.4, sz + .3)]);
+  parts.push({k: 'burst', x, y, rays, t: 0, L: 16 + 8 * sz, real: true, sz});
+}
+function killed(t, slowHit){
+  t.hp = 0; t.dead = true; kos++; addScore(slowHit ? 600 : 250);
+  popText(t.x, hipY(t) - 70, slowHit ? 'SMITTEN!' : 'BANISHED!', slowHit ? '#fff3c0' : '#ffd76a', slowHit ? 40 : 34); SND.ko();
+  // the last demon of a wave goes down in slow motion
+  if (!spawnQ.length && !fighters.some(f => f.team === 'e' && !f.dead) && !cine){ slowT = Math.max(slowT, 75); slowLen = Math.max(slowLen, 75); zoomKick = .12; flash = .15; }
+}
+function endCine(){
+  const K = cine, c = K.c, v = K.v, F = K.F;
+  cine = null;
+  if (!K.rel){ v.state = 'air'; launch(v, F * 6, 6, F); if (v.hp <= 0) killed(v, true); }
+  c.state = c.hy > 2 ? 'jump' : 'idle'; c.vy = 0; c.rot = 0; c.inv = 20;
+  slowT = 26; slowLen = 60;
+  if (!spawnQ.length && !fighters.some(f => f.team === 'e' && !f.dead)){ slowT = 70; slowLen = 70; }
+}
+// the crackling holy aura round the hero in slow motion
+function aura(J, s){
+  const segs = [['hip', 'neck'], ['sh', 'e1'], ['e1', 'h1'], ['sh', 'e2'], ['e2', 'h2'], ['hip', 'k1'], ['k1', 'f1'], ['hip', 'k2'], ['k2', 'f2']];
+  const jit = a => (R() - .5) * a;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const [w, a, col, j] of [[26 * s, .16, '255,190,70', 11], [15 * s, .3, '255,220,120', 8], [8 * s, .45, '255,248,215', 5]]){
+    ctx.strokeStyle = `rgba(${col},${a})`; ctx.fillStyle = `rgba(${col},${a})`; ctx.lineWidth = w; ctx.beginPath();
+    for (const [p, q] of segs){ const A = J[p], B = J[q]; ctx.moveTo(A[0] + jit(j), A[1] + jit(j)); for (let i = 1; i <= 3; i++){ const u = i / 3; ctx.lineTo(lerp(A[0], B[0], u) + jit(j), lerp(A[1], B[1], u) + jit(j)); } }
+    ctx.stroke(); ctx.beginPath(); ctx.arc(J.head[0] + jit(j * .5), J.head[1] + jit(j * .5), HR * s + w * .45, 0, TAU); ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(255,250,225,.85)'; ctx.lineWidth = 1.6; ctx.beginPath();
+  const names = Object.keys(J);
+  for (let i = 0; i < 12; i++){
+    const P0 = J[names[Math.floor(R() * names.length)]], a = R() * TAU, L = rand(10, 26) * s;
+    let x = P0[0] + Math.cos(a) * 8, y = P0[1] + Math.sin(a) * 8; ctx.moveTo(x, y);
+    for (let k = 1; k <= 3; k++){ x += Math.cos(a) * L / 3 + jit(8); y += Math.sin(a) * L / 3 + jit(8); ctx.lineTo(x, y); }
+  }
+  ctx.stroke(); ctx.restore();
+}
+
 /* ---------- waves ---------- */
 function newGame(){
-  waveN = 0; score = 0; combo = 0; bestCombo = 0; kos = 0; focus = 100; slowT = 0; parts = []; texts = []; ghosts = [];
+  cine = null; waveN = 0; score = 0; combo = 0; bestCombo = 0; kos = 0; focus = 100; slowT = 0; parts = []; texts = []; ghosts = [];
   player = makeFighter('p', null, GW / 2 - 120); player.T = {dmg: 0};
   fighters = [player];
   hidePanel(); nextWave();
@@ -449,12 +613,14 @@ function spawnEnemy(type){
 /* ---------- player control ---------- */
 let comboIdx = {a: 0, s: 0}, comboClock = {a: 0, s: 0};
 const PUNCHES = ['jab', 'cross', 'upper'], KICKS = ['fkick', 'rhouse', 'hikick', 'sweepP'];
+function canCancel(c){ return c.state === 'act' && c.landedStep >= 0 && !MOVES[c.act].slow && (c.step > c.landedStep || c.stepT >= 3); }
 function pAct(btn){
   const c = player;
+  if (c.state === 'cine') return;
   if (mode !== 'play' || c.dead || c.state === 'hurt' || c.state === 'air' || c.state === 'down' || c.state === 'throw' || c.state === 'grabbed') { c.buffer = btn; c.bufT = 12; return; }
   if (c.state === 'act'){
     const m = MOVES[c.act];
-    if (c.step < m.steps.length - 1 || c.stepT < 3){ c.buffer = btn; c.bufT = 14; return; }
+    if ((c.step < m.steps.length - 1 || c.stepT < 3) && !canCancel(c)){ c.buffer = btn; c.bufT = 14; return; }
   }
   // with no direction held, turn to face the closest enemy
   if (!keys.left && !keys.right && btn !== 'jump' && btn !== 'dodge'){
@@ -466,7 +632,9 @@ function pAct(btn){
   const slow = btn === 'q' || btn === 'w' || btn === 'e';
   if (slow){
     if (focus < 34){ popText(c.x, hipY(c) - 90, 'NOT ENOUGH FAITH', '#ffd76a', 20); SND.low(); return; }
-    focus -= 34; slowT = 110; slowLen = 110; SND.slowIn();
+    focus -= 34; SND.slowIn();
+    { const v = pickVictim(c); if (v && c.hy <= 6){ startCine(c, v, btn); return; } }
+    slowT = 110; slowLen = 110;
     if (btn === 'q'){ c.hy = 0; startMove(c, 'flurry'); }
     else if (btn === 'w'){ c.hy = 0; startMove(c, running ? 'tornado' : 'fknee'); }
     else if (!tryGrab(c, true, false)){ startMove(c, 'fknee'); }
@@ -562,6 +730,7 @@ function updateFighter(c, dt){
     if (c.downT <= 0 && !c.dead){ c.rot = 0; c.hy = 0; startMove(c, 'getup'); c.inv = 30; }
   } else if (c.state === 'grabbed'){
     target = P.limp; k = .3;
+    const g = c.grabbedBy; if (!g || g.state !== 'throw' || g.victim !== c){ c.grabbedBy = null; c.state = 'air'; c.vx = 0; c.vy = 2; c.hy = Math.max(c.hy, 2); c.spin = 0; }
   } else if (c.state === 'throw'){
     runThrow(c, dt); target = c.target || P.grabR; k = .35;
   } else if (c.state === 'cheer'){
@@ -585,7 +754,7 @@ function updateFighter(c, dt){
       if (c.state === 'air'){
         if (c.slam){ SND.slam(); shake = 12; dust(c.x, 14, true); c.hp -= c.slam; popText(c.x, FLOOR - 70, 'SLAM!', '#ffd76a', 34); hitstop = 6; if (c.hp <= 0 && !c.dead){ c.dead = true; kos++; addScore(400); popText(c.x, FLOOR - 110, 'BANISHED!', '#ffd76a', 34); SND.ko(); } c.slam = 0; c.vx *= .3; }
         if (c.vy < -6 && !c.bounced){ c.vy = -c.vy * .35; c.hy = .1; c.bounced = true; dust(c.x, 6); SND.hurt(); }
-        else { c.state = 'down'; c.downT = c.team === 'p' ? 40 : 70; c.rot = 0; c.bounced = false; c.vy = 0; c.thrown = 0; dust(c.x, 8); if (c.dead){ c.deadT = 0; } }
+        else { c.state = 'down'; c.jug = 0; c.downT = c.team === 'p' ? 40 : 70; c.rot = 0; c.bounced = false; c.vy = 0; c.thrown = 0; dust(c.x, 8); if (c.dead){ c.deadT = 0; } }
       } else if (c.state === 'jump'){ c.state = 'idle'; dust(c.x, 4); c.vy = 0; }
       else c.vy = 0;
     }
@@ -626,7 +795,7 @@ function step(){
   const dtW = timeW(), dtP = timeP();
   pitch = slowT > 0 ? .55 : 1;
   if (slowT > 0){ slowT--; if (slowT === 0) SND.slowOut(); }
-  zoom += ((slowT > 0 ? 1.22 : 1) - zoom) * .08;
+  zoom += ((cine ? 1.42 : slowT > 0 ? 1.22 : 1) - zoom) * .08; if (zoomKick > 0){ zoom = Math.min(1.7, zoom + zoomKick); zoomKick = 0; }
   if (comboT > 0){ comboT -= dtP; if (comboT <= 0) combo = 0; }
   focus = Math.min(100, focus + .045);
 
@@ -644,7 +813,7 @@ function step(){
   // player input
   const p = player;
   if (p && !p.dead && (mode === 'play' || mode === 'intro' || mode === 'clear')){
-    if (p.bufT > 0){ p.bufT -= 1; if (p.state === 'idle' || p.state === 'run' || p.state === 'jump' || (p.state === 'act' && p.step >= MOVES[p.act].steps.length - 1 && p.stepT >= 3)){ const b = p.buffer; p.buffer = null; p.bufT = 0; if (b) pAct(b); } }
+    if (p.bufT > 0){ p.bufT -= 1; if (p.state === 'idle' || p.state === 'run' || p.state === 'jump' || (p.state === 'act' && ((p.step >= MOVES[p.act].steps.length - 1 && p.stepT >= 3) || canCancel(p)))){ const b = p.buffer; p.buffer = null; p.bufT = 0; if (b) pAct(b); } }
     if (keys.block && p.hy <= 0 && (p.state === 'idle' || p.state === 'run' || p.state === 'pblock')){
       p.state = 'pblock';
       let bd = 260, bt = null; for (const t of fighters) if (t.team === 'e' && !t.dead && Math.abs(t.x - p.x) < bd){ bd = Math.abs(t.x - p.x); bt = t; }
@@ -659,7 +828,9 @@ function step(){
     } else if (p.state === 'act' && MOVES[p.act].air){ p.x += p.vx * .5 * dtP; }
     else p.vx *= .8;
   }
+  if (cine){ runCine(); if (cine && cine.v.flashT > 0) cine.v.flashT--; }
   for (const f of fighters){
+    if (f.state === 'cine') continue;
     const dt = f.team === 'p' ? dtP : dtW;
     if (f.team === 'e' && !f.dead && (f.state === 'idle' || f.state === 'walk' || f.state === 'cheer')) think(f, dt);
     updateFighter(f, dt);
@@ -669,7 +840,7 @@ function step(){
   if (mode === 'dying'){ overT++; if (overT > 160) gameOver(); }
   // enemies don't stand inside each other
   for (const a of fighters) for (const b of fighters){
-    if (a === b || a.team !== 'e' || b.team !== 'e' || a.dead || b.dead || a.state === 'air' || b.state === 'air' || a.state === 'grabbed' || b.state === 'grabbed') continue;
+    if (a === b || a.team !== 'e' || b.team !== 'e' || a.dead || b.dead || a.state === 'air' || b.state === 'air' || a.state === 'grabbed' || b.state === 'grabbed' || a.state === 'cine' || b.state === 'cine') continue;
     const d = b.x - a.x, m = 34 * SC; if (Math.abs(d) < m){ const push = (m - Math.abs(d)) * .08 * (Math.sign(d) || 1); a.x -= push; b.x += push; }
   }
   fighters = fighters.filter(f => !f.gone);
@@ -688,7 +859,7 @@ function step(){
     }
   }
   for (const q of parts){
-    const dt = dtW; q.t += dt;
+    const dt = q.real ? 1 : dtW; q.t += dt;
     if (q.k === 'spark'){ q.x += q.vx * dt; q.y += q.vy * dt; q.vy += .25 * dt; q.vx *= .94; }
     else if (q.k === 'dust' || q.k === 'smoke'){ q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= .95; q.r += .15 * dt; }
     else if (q.k === 'ember'){ q.x += q.vx * dt; q.y += q.vy * dt; q.vx += Math.sin(q.t * .2) * .03 * dt; }
@@ -1136,6 +1307,7 @@ function drawFighter(c){
   if (c.burned){ col = '#000'; rim = `rgba(255,${Math.round(80 + 60 * Math.sin(frameN * .4))},20,.9)`; }
   if (c.flashT > 0) col = '#fff';
   if (!isP) demonBack(c, J, s, f, T);
+  if (isP && slowT > 0 && !c.dead) aura(J, s);
   if (isP && slowT > 0){ ctx.shadowColor = 'rgba(255,220,120,.9)'; ctx.shadowBlur = 18; }
   else if (T.glow){ ctx.shadowColor = T.glow; ctx.shadowBlur = 14; }
   drawStick(c, J, col, rim, s, () => { ctx.shadowBlur = 0; if (isP) heroFront(c, J, s, f); else demonFront(c, J, s, f, T); });
@@ -1184,14 +1356,19 @@ function render(T){
   ctx.save();
   // slow-mo zoom toward the player
   if (zoom > 1.001 && player){
-    const z = zoom, px = clamp(player.x, GW / 2 / z, GW - GW / 2 / z), py = clamp(hipY(player) - 40, GH / 2 / z, GH - GH / 2 / z);
-    ctx.translate(GW / 2, GH / 2); ctx.scale(z, z); ctx.translate(-lerp(GW / 2, px, (z - 1) / .22), -lerp(GH / 2, py, (z - 1) / .22));
+    const z = zoom, fx = cine ? (player.x + cine.v.x) / 2 : player.x, fy = cine ? (hipY(player) + hipY(cine.v)) / 2 - 24 : hipY(player) - 40;
+    if (!T){ camX += (fx - camX) * .18; camY += (fy - camY) * .18; } else { camX = fx; camY = fy; }
+    const px = clamp(camX, GW / 2 / z, GW - GW / 2 / z), py = clamp(camY, GH / 2 / z, GH - GH / 2 / z), m = Math.min(1, (z - 1) / .22);
+    ctx.translate(GW / 2, GH / 2); ctx.scale(z, z); ctx.translate(-lerp(GW / 2, px, m), -lerp(GH / 2, py, m));
   }
   if (shake > .4) ctx.translate(rand(-shake, shake), rand(-shake, shake));
-  if (slowT > 0) ctx.filter = 'saturate(.3) brightness(.75) sepia(.35)';
+  if (slowT > 0) ctx.filter = cine ? 'saturate(.15) brightness(.55) sepia(.45)' : 'saturate(.3) brightness(.75) sepia(.35)';
   ctx.drawImage(BG, -20, -20, GW + 40, GH + 40);
   ctx.filter = 'none';
   ambBack();
+  if (cine){ const cx = (player.x + cine.v.x) / 2, cy = (hipY(player) + hipY(cine.v)) / 2 - 20; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 14; i++){ const a = i / 14 * TAU + frameN * .004; ctx.fillStyle = `rgba(255,214,140,${i % 2 ? .03 : .055})`; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, 900, a, a + .12); ctx.closePath(); ctx.fill(); }
+    const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, 300); g.addColorStop(0, 'rgba(255,230,170,.22)'); g.addColorStop(1, 'rgba(255,230,170,0)'); ctx.fillStyle = g; ctx.fillRect(cx - 300, cy - 300, 600, 600); ctx.restore(); }
   for (const q of parts) if (q.k === 'dust' || q.k === 'smoke'){ ctx.fillStyle = q.k === 'smoke' ? `rgba(18,26,20,${.7 * (1 - q.t / q.L)})` : `rgba(150,150,160,${.35 * (1 - q.t / q.L)})`; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, TAU); ctx.fill(); }
   for (const q of parts) if (q.k === 'wave'){ const u = q.t / q.L; ctx.strokeStyle = `rgba(255,140,60,${1 - u})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(q.x, q.y, q.r * u, 10 * u, 0, PI, TAU); ctx.stroke(); }
   for (const g of ghosts) drawGhost(g);
@@ -1200,7 +1377,13 @@ function render(T){
   for (const q of parts){
     if (q.k === 'spark'){ ctx.strokeStyle = q.c; ctx.lineWidth = 2.5; ctx.globalAlpha = 1 - q.t / q.L; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x - q.vx * 2, q.y - q.vy * 2); ctx.stroke(); }
     else if (q.k === 'ember'){ ctx.globalAlpha = 1 - q.t / q.L; ctx.fillStyle = q.c; ctx.fillRect(q.x - 1.5, q.y - 1.5, 3, 3); }
-    else if (q.k === 'crk'){ const u = q.t / q.L, l = q.r * Math.min(1, q.t / 3); ctx.globalAlpha = 1 - u; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(q.x, q.y);
+    else if (q.k === 'burst'){ const u = q.t / q.L, gr = Math.min(1, q.t / 3); ctx.save(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'lighter';
+      for (const [a, L, w] of q.rays){ const l = L * (.35 + .65 * gr), r0 = 14 + u * 40 * q.sz, ca = Math.cos(a), sa = Math.sin(a), nx = -sa * w * (1 - u), ny = ca * w * (1 - u);
+        ctx.fillStyle = `rgba(255,226,150,${.7 * (1 - u)})`; ctx.beginPath(); ctx.moveTo(q.x + ca * r0 + nx, q.y + sa * r0 + ny); ctx.lineTo(q.x + ca * (r0 + l), q.y + sa * (r0 + l)); ctx.lineTo(q.x + ca * r0 - nx, q.y + sa * r0 - ny); ctx.fill(); }
+      ctx.strokeStyle = `rgba(255,255,240,${1 - u})`; ctx.lineWidth = 3 * (1 - u) + .5; ctx.beginPath(); ctx.arc(q.x, q.y, 10 + u * 90 * q.sz, 0, TAU); ctx.stroke();
+      const R0 = 22 * q.sz, g = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, R0); g.addColorStop(0, `rgba(255,255,255,${.8 * (1 - u) * (1 - u)})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(q.x - R0, q.y - R0, R0 * 2, R0 * 2); ctx.restore(); }
+    else if (q.k === 'crk'){
+ const u = q.t / q.L, l = q.r * Math.min(1, q.t / 3); ctx.globalAlpha = 1 - u; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(q.x, q.y);
       for (let j = 1; j <= 4; j++){ const d = l * j / 4, w = (j % 2 ? 1 : -1) * 5 * Math.sin(q.s + j); ctx.lineTo(q.x + Math.cos(q.a) * d - Math.sin(q.a) * w, q.y + Math.sin(q.a) * d + Math.cos(q.a) * w); } ctx.stroke(); }
     else if (q.k === 'star'){ const u = q.t / q.L, r = q.r * (.6 + u * .8); ctx.globalAlpha = 1 - u; ctx.fillStyle = q.c; ctx.beginPath();
       for (let i = 0; i < 16; i++){ const a = i / 16 * TAU, rr = i % 2 ? r * .35 : r; ctx[i ? 'lineTo' : 'moveTo'](q.x + Math.cos(a) * rr, q.y + Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); }
@@ -1265,7 +1448,7 @@ function controls(){
   const key = (k, l) => `<span class="sog-key"><b>${k}</b><i>${l}</i></span>`;
   showPanel(`<div class="sog-card wide"><div class="sog-ttl">STICKMAN OF GOD</div><div class="sog-tag">The Devil's Playground</div>
     <div class="sog-keys">
-      <div class="sog-grp"><div class="sog-row3">${key('Q', 'Holy flurry')}${key('W', 'Flying knee')}${key('E', 'Holy swing')}</div>
+      <div class="sog-grp"><div class="sog-row3">${key('Q', 'Hundred fists')}${key('W', 'Skull cracker')}${key('E', 'Whirlwind slam')}</div>
       <div class="sog-row3">${key('A', 'Punch')}${key('S', 'Kick')}${key('D', 'Grab')}${key('F', 'Block')}</div></div>
       <div class="sog-grp"><div class="sog-row3"><span class="sog-key ghost"></span>${key('↑', 'Jump')}<span class="sog-key ghost"></span></div>
       <div class="sog-row3">${key('←', 'Run')}${key('↓', 'Dodge')}${key('→', 'Run')}</div></div>
@@ -1336,6 +1519,6 @@ window.SOG = {
   get state(){ return {mode, waveN, score, combo, focus: Math.round(focus), slowT, hp: player && Math.round(player.hp), enemies: fighters.filter(f => f.team === 'e' && !f.dead).length, queue: spawnQ.length, pstate: player && player.state}; },
   newGame, wave(n){ waveN = n - 1; fighters = fighters.filter(f => f.team === 'p'); nextWave(); },
   act: pAct, keys,
-  hook(fn){ return fn({fighters, player, parts, texts, makeFighter, startMove, P, copyPose, spawnEnemy, setMode: m => mode = m, setTheme(i){ theme = THEMES[i]; buildBg(); }, paint(g, T){ const o = ctx; ctx = g; render(T); ctx = o; }, setPR(v){ PR = v; buildBg(); }, size, calm(){ shake = 0; flash = 0; }, setSlow(v){ slowT = v; slowLen = 110; zoom = v ? 1.22 : 1; }, ghosts, hipY}); },
+  hook(fn){ return fn({fighters, player, parts, texts, makeFighter, startMove, P, copyPose, spawnEnemy, setMode: m => mode = m, setTheme(i){ theme = THEMES[i]; buildBg(); }, paint(g, T){ const o = ctx; ctx = g; render(T); ctx = o; }, setPR(v){ PR = v; buildBg(); }, size, calm(){ shake = 0; flash = 0; }, setSlow(v){ slowT = v; slowLen = 110; zoom = v ? 1.22 : 1; }, ghosts, hipY, startCine, pickVictim, getCine: () => cine}); },
 };
 })();
