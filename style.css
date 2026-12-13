@@ -4063,8 +4063,8 @@ main.home{position:relative}
 .sky-row{display:flex;gap:1.6em;justify-content:center;margin:1em 0 1.3em}
 .sky-row div{display:flex;flex-direction:column}.sky-row span{font-size:.68em;color:#9a8fd0;letter-spacing:.1em;text-transform:uppercase}.sky-row b{font-size:1.3em}
 .game.pic.sky{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(8,6,26,.97) 0%,rgba(8,6,26,.72) 30%,rgba(8,6,26,0) 55%),url("skyshield-card.png") center top/cover no-repeat}
-/* Chess vs Bots: 30 bots in five groups (Dec 2026) */
-.cv-grid{grid-template-columns:repeat(6,1fr);gap:10px}
+/* Chess vs Bots: 20 bots in four groups (Dec 2026) */
+.cv-grid{grid-template-columns:repeat(5,1fr);gap:10px}
 .cv-tier{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;margin:8px 0 -2px;font-family:"Cormorant Garamond",Georgia,serif;color:#f4e6c4;border-bottom:1px solid rgba(201,168,106,.45);padding-bottom:3px}
 .cv-tier:first-child{margin-top:0}
 .cv-tier b{font-size:1.35rem;letter-spacing:.02em}

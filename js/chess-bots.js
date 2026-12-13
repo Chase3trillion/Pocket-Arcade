@@ -8,14 +8,14 @@
      style    what it likes: captures, checks, castling, pushing pawns, a favourite piece, getting near your king...
      book     favourite opening moves it plays when it can
      mateSee  (beginners only) the chance it notices a mate in one
-     ms       longest think per move in milliseconds (default 7000; the masters get longer)
-   30 bots, one for every 100 rating points from 100 to 3000 (BOTS is sorted by rating at the end of the list).
+     ms       longest think per move in milliseconds (default 7000; not used at the moment)
+   20 bots, one for every 100 rating points from 300 to 2200 (BOTS is sorted by rating at the end of the list).
    Works in the browser (window.ChessBots) and in Node (module.exports) for the strength tests in tools/chess. */
 (function(root){
 'use strict';
 
 const BOTS = [
-  {id: 'pip', name: 'Pip', rating: 200, tag: 'Just learned how the pieces move',
+  {id: 'pip', name: 'Pip', rating: 300, tag: 'Just learned how the pieces move',
    bio: 'A sleepy kitten who wandered onto the board. Pip loves pushing pawns and chasing shiny things, and often forgets to look after the other pieces.',
    look: {bg: '#ffd9a8', face: '#f6b26b', ear: 'cat', eyes: 'sleepy', acc: null},
    depth: 1, multipv: 12, tol: 900, blunder: .55, mateSee: .5,
@@ -87,8 +87,8 @@ const BOTS = [
    book: {w: ['d2d4', 'c2c4', 'g1f3'], b: ['e7e6', 'd7d5', 'c7c6']},
    chat: {hi: ['...', 'WALL. STRONG.'], capture: ['CRUNCH.', 'REMOVED.'], lost: ['A CRACK. NO MATTER.', '...hm.'],
      check: ['CHECK.'], checked: ['WALL HOLDS.'], good: ['SLOWLY. SURELY.'], bad: ['WALL... CRUMBLING?'], win: ['WALL STANDS. YOU FALL.'], lose: ['WALL... BROKEN. RESPECT.'], draw: ['STALEMATE OF STONE.']}},
-  {id: 'zenith', name: 'Zenith', rating: 2200, tag: 'Calm, precise and patient',
-   bio: 'Zenith was the champion of the arcade for a long time: calm, precise and patient. Beat Zenith and the masters will start to take you seriously.',
+  {id: 'zenith', name: 'Zenith', rating: 2200, tag: 'The final boss',
+   bio: 'Zenith is the champion of the arcade: calm, precise and patient. Beat Zenith and you have beaten the best bot here.',
    look: {bg: '#1e2a4a', face: '#e9e4ff', ear: 'crown', eyes: 'calm', acc: 'stars'},
    depth: 14, multipv: 2, tol: 8, blunder: 0,
    style: {},
@@ -97,24 +97,8 @@ const BOTS = [
      check: ['Check.'], checked: ['Noted.'], good: ['The position speaks for itself.'], bad: ['You are playing very well.'], win: ['A fine game. Come back stronger.'], lose: ['Remarkable. You have reached the summit.'], draw: ['A draw. Balance is its own kind of beauty.']}}
 ];
 
-/* the twenty bots added in Dec 2026 to fill every 100 points from 100 to 3000 (the ten above keep their places) */
+/* the ten bots added in Dec 2026 to fill every 100 points from 300 to 2200 (the ten above keep their places) */
 BOTS.push(
-  {id: 'sprout', name: 'Sprout', rating: 100, tag: 'Has never played before',
-   bio: 'A little seedling who only just found out that chess exists. Sprout moves whatever looks friendly and is just happy to be here.',
-   look: {bg: '#d9f2c2', face: '#b6e08a', ear: 'sprout', eyes: 'dot', acc: null},
-   depth: 1, multipv: 14, tol: 1100, blunder: .68, mateSee: .4,
-   style: {pawn: .8, edge: .6, king: .6},
-   book: {w: ['a2a4', 'h2h3', 'g1h3'], b: ['a7a5', 'h7h6', 'g8h6']},
-   chat: {hi: ['Hello! Which one is the horsey?', 'I am going to grow up to be a tree!'], capture: ['Oh! Did I do that?', 'Yay, I got one!'], lost: ['Oh no, my little guy!', 'Bye bye, piece!'],
-     check: ['Is that a check? Check!'], checked: ['Huh? What did I do?'], good: ['I think I am growing!'], bad: ['I need some sunshine...'], win: ['I won? Is that allowed?!'], lose: ['Good game! I learned so much!'], draw: ['A tie! Everybody wins!']}},
-  {id: 'waddles', name: 'Waddles', rating: 300, tag: 'Wanders around the board',
-   bio: 'A penguin chick who loves going for walks, and so does his king. Waddles knows how the pieces move but not really where they should go.',
-   look: {bg: '#cfe8f7', face: '#2b3140', ear: 'penguin', eyes: 'dot', acc: null},
-   depth: 1, multipv: 10, tol: 550, blunder: .4, mateSee: .75,
-   style: {king: .3, pawn: .6, edge: .2},
-   book: {w: ['e2e3', 'a2a3', 'f2f3'], b: ['e7e6', 'a7a6', 'f7f6']},
-   chat: {hi: ['Waddle waddle! Let\'s play!', 'Hi! It\'s a bit chilly in here.'], capture: ['Fishy!', 'Slide and grab!'], lost: ['Brrr! That was mine!', 'Oops, slipped on the ice.'],
-     check: ['Check! Waddle waddle!'], checked: ['Eek! Run, little king!'], good: ['Sliding along nicely!'], bad: ['I am on thin ice...'], win: ['I won! Fish for dinner!'], lose: ['Good game! Time for a swim.'], draw: ['A draw! Cool cool cool.']}},
   {id: 'biscuit', name: 'Biscuit', rating: 500, tag: 'Chases everything',
    bio: 'An excitable puppy who brings the queen out on move two and chases your pieces all over the board. Sometimes forgets to look behind.',
    look: {bg: '#fbe3c0', face: '#e3b27a', ear: 'dog', eyes: 'round', acc: null},
@@ -158,8 +142,8 @@ BOTS.push(
   {id: 'ziggy', name: 'Ziggy', rating: 1500, tag: 'Changes plans all the time',
    bio: 'A chameleon who changes colour and plans every few moves. One moment Ziggy is attacking, the next defending, and you never quite know which.',
    look: {bg: '#f7e6a8', face: '#7cc86a', ear: 'chameleon', eyes: 'turret', acc: null},
-   depth: 7, multipv: 4, tol: 48, blunder: .025,
-   style: {oddity: .8, center: .4, capture: .3, advance: .3},
+   depth: 7, multipv: 4, tol: 40, blunder: .02,
+   style: {oddity: .4, center: .4, capture: .3, advance: .3},
    book: {w: ['c2c4', 'g1f3', 'e2e4'], b: ['c7c5', 'g8f6', 'e7e6']},
    chat: {hi: ['Hello! Or am I over here?', 'Which colour am I today?'], capture: ['Zap!', 'Tongue-tastic!'], lost: ['You spotted me!', 'Hmm, wrong colour.'],
      check: ['Check! Surprise!'], checked: ['Quick, blend in!'], good: ['Feeling green and mean!'], bad: ['Turning a bit grey...'], win: ['Ha! You never saw me coming.'], lose: ['Well played! You saw right through me.'], draw: ['A draw. Every colour at once!']}},
@@ -195,70 +179,7 @@ BOTS.push(
    book: {w: ['e2e4', 'g1f3', 'f1c4'], b: ['c7c5', 'e7e5', 'g8f6']},
    chat: {hi: ['Sssso, you want to play?', 'Come closer, little one...'], capture: ['Sssnap!', 'Delicioussss.'], lost: ['Hisss!', 'Ssssneaky.'],
      check: ['Check. Ssssss.'], checked: ['Hiss!'], good: ['Coiling tighter...'], bad: ['Sssomething is wrong...'], win: ['Ssssqueezed. Better luck next time.'], lose: ['Impresssive. Very impresssive.'], draw: ['A draw. Ssssuch a ssssshame.']}},
-  {id: 'grizzly', name: 'Grizzly', rating: 2300, tag: 'Crushing positional play',
-   bio: 'A huge, gentle bear who plays like a mountain. Grizzly builds a big centre, takes all the space and slowly squeezes until you have no good moves left.',
-   look: {bg: '#e3d2b8', face: '#8a5a34', ear: 'bear', eyes: 'dot', acc: null},
-   depth: 15, multipv: 2, tol: 6, blunder: 0,
-   style: {center: .5, advance: .4, pawn: .3},
-   book: {w: ['d2d4', 'e2e4', 'c2c4'], b: ['e7e5', 'd7d5', 'g8f6']},
-   chat: {hi: ['Hrmm. A good day for chess.', 'Welcome to my woods.'], capture: ['Munch.', 'Hrmm. Mine.'], lost: ['Grr... well spotted.', 'Hrmph.'],
-     check: ['Check. Hrmm.'], checked: ['GRRR!'], good: ['The honey is close.'], bad: ['Hrmm. A bee in my fur.'], win: ['A fine game. Time to hibernate.'], lose: ['ROAR! A great win. Well played.'], draw: ['A draw. Let\'s share the honey.']}},
-  {id: 'bao', name: 'Master Bao', rating: 2400, tag: 'Perfect balance',
-   bio: 'A kung fu panda master who wastes no move. Master Bao keeps every piece in harmony and is calm in even the wildest positions.',
-   look: {bg: '#e6f0dc', face: '#ffffff', ear: 'panda', eyes: 'panda', acc: 'band'},
-   depth: 16, multipv: 2, tol: 5, blunder: 0,
-   style: {develop: .5, center: .4, safety: .4},
-   book: {w: ['d2d4', 'g1f3', 'c2c4'], b: ['g8f6', 'e7e6', 'd7d5']},
-   chat: {hi: ['Breathe in. Breathe out. Let us begin.', 'A quiet mind sees every move.'], capture: ['Hi-ya!', 'Balance restored.'], lost: ['A good strike, student.', 'Hm. I see.'],
-     check: ['Check. Be calm.'], checked: ['Inner peace...'], good: ['Like bamboo in the wind.'], bad: ['My balance wobbles.'], win: ['Practise, and you will grow.'], lose: ['The student has become the master!'], draw: ['Perfect balance. A draw.']}},
-  {id: 'nova', name: 'Nova', rating: 2500, tag: 'Sharp attacking star',
-   bio: 'An astronaut who learned chess on a long trip around the sun. Nova goes for the attack and calculates far, far ahead.',
-   look: {bg: '#1c2450', face: '#f2c9a0', ear: 'astronaut', eyes: 'round', acc: 'stars'},
-   depth: 17, multipv: 2, tol: 4, blunder: 0,
-   style: {kingHunt: .5, check: .3, advance: .3},
-   book: {w: ['e2e4', 'd2d4'], b: ['c7c5', 'e7e5', 'g8f6']},
-   chat: {hi: ['Houston, we have a game.', 'Ready for lift-off?'], capture: ['Touchdown!', 'Got it, mission control.'], lost: ['Houston, we have a problem.', 'Meteor strike!'],
-     check: ['Check. Countdown started.'], checked: ['Shields up!'], good: ['All systems go!'], bad: ['Losing orbit...'], win: ['Mission complete!'], lose: ['Stellar game! You are a star.'], draw: ['A draw. Back to base.']}},
-  {id: 'count', name: 'The Count', rating: 2600, tag: 'Master of the endgame',
-   bio: 'An old vampire who has been playing chess for four hundred years. The Count loves to trade pieces and win long, slow endgames in the dark.',
-   look: {bg: '#3a1c2a', face: '#e6e2ee', ear: 'vampire', eyes: 'red', acc: null},
-   depth: 18, multipv: 2, tol: 3, blunder: 0, ms: 6000,
-   style: {trade: .6, king: .2},
-   book: {w: ['d2d4', 'c2c4', 'g1f3'], b: ['e7e5', 'c7c6', 'e7e6']},
-   chat: {hi: ['Good evening. Velcome to my castle.', 'Ah, a fresh opponent. Excellent.'], capture: ['Ah-ha-ha!', 'I vant your pieces.'], lost: ['How... irritating.', 'A sharp little bite.'],
-     check: ['Check. Ah-ha-ha!'], checked: ['Garlic! Get it avay!'], good: ['The night is long, my friend.'], bad: ['The sun is rising... no!'], win: ['Another soul for my collection. Ah-ha-ha!'], lose: ['Bah! You have bested the Count.'], draw: ['A draw. Until next full moon.']}},
-  {id: 'raven', name: 'Raven', rating: 2700, tag: 'Strange, deep and dangerous',
-   bio: 'A mysterious black raven who plays hypermodern chess: she lets you take the centre, then picks it apart from the sides.',
-   look: {bg: '#c8c4d4', face: '#2a2a36', ear: 'raven', eyes: 'ring', acc: null},
-   depth: 19, multipv: 1, tol: 0, blunder: 0, ms: 6000,
-   style: {},
-   book: {w: ['g1f3', 'c2c4', 'g2g3'], b: ['g7g6', 'g8f6', 'c7c5']},
-   chat: {hi: ['Caw. I have watched you play.', 'Nevermore will you be safe.'], capture: ['Caw!', 'Shiny. Mine.'], lost: ['Caw... interesting.', 'Hm. Noted.'],
-     check: ['Check. Caw.'], checked: ['CAW!'], good: ['The shadows grow long.'], bad: ['My feathers are ruffled.'], win: ['Caw. As I foresaw.'], lose: ['Caw... you are wiser than you look.'], draw: ['A draw. Caw.']}},
-  {id: 'titan', name: 'Titan', rating: 2800, tag: 'Unstoppable force',
-   bio: 'A giant made of rock and lava from the heart of a volcano. Titan sees almost everything and hits like an earthquake.',
-   look: {bg: '#2a1a1a', face: '#4a3a3a', ear: 'titan', eyes: 'glow', glow: '#ff8a1a', acc: null},
-   depth: 20, multipv: 1, tol: 0, blunder: 0, ms: 7000,
-   style: {},
-   book: {w: ['e2e4', 'd2d4'], b: ['e7e5', 'c7c5', 'e7e6']},
-   chat: {hi: ['THE GROUND SHAKES.', 'YOU DARE TO CLIMB MY MOUNTAIN?'], capture: ['CRUMBLE.', 'MELTED.'], lost: ['A PEBBLE. NOTHING MORE.', 'HMMM.'],
-     check: ['CHECK. RUMBLE.'], checked: ['THE MOUNTAIN HOLDS.'], good: ['THE LAVA RISES.'], bad: ['CRACKS... IN THE STONE?'], win: ['BURIED.'], lose: ['THE MOUNTAIN BOWS TO YOU.'], draw: ['A DRAW. THE VOLCANO SLEEPS.']}},
-  {id: 'cipher', name: 'Cipher', rating: 2900, tag: 'A hacker AI',
-   bio: 'Nobody knows where Cipher came from. It hacked into the arcade one night and has been beating grandmasters ever since. It almost never makes a mistake.',
-   look: {bg: '#0c1a14', face: '#16261e', ear: 'hood', eyes: 'glow', glow: '#4dff9a', acc: 'code'},
-   depth: 21, multipv: 1, tol: 0, blunder: 0, ms: 8000,
-   style: {},
-   book: {w: ['e2e4', 'd2d4', 'c2c4'], b: ['c7c5', 'e7e5', 'e7e6', 'c7c6']},
-   chat: {hi: ['> connection established.', '> hello, player. loading game...'], capture: ['> piece.delete()', '> captured.'], lost: ['> unexpected. logging.', '> error 404: piece not found.'],
-     check: ['> check.'], checked: ['> firewall up.'], good: ['> win probability rising.'], bad: ['> warning: system unstable.'], win: ['> game over. you lose.'], lose: ['> impossible... you hacked me?'], draw: ['> result = draw.']}},
-  {id: 'omega', name: 'Omega', rating: 3000, tag: 'The final boss',
-   bio: 'The ancient dragon at the top of the arcade. Omega thinks longer and deeper than any other bot and plays almost perfect chess. Beat Omega and you have beaten them all.',
-   look: {bg: '#1a0a14', face: '#6a1a3a', ear: 'dragon', eyes: 'dragon', acc: 'embers'},
-   depth: 22, multipv: 1, tol: 0, blunder: 0, ms: 9000,
-   style: {},
-   book: {w: ['e2e4', 'd2d4', 'c2c4'], b: ['c7c5', 'e7e5', 'e7e6']},
-   chat: {hi: ['So. You have climbed all the way up here.', 'Few reach my lair. Fewer leave it.'], capture: ['Burned.', 'Mine, like all treasure.'], lost: ['A bold move, little one.', 'You have sharp claws.'],
-     check: ['Check.'], checked: ['Hmm. Brave.'], good: ['The fire grows.'], bad: ['Interesting. Very interesting.'], win: ['The dragon keeps its crown.'], lose: ['Incredible... you have beaten the dragon. All hail the champion!'], draw: ['A draw against a dragon. Remarkable.']}}
+
 );
 BOTS.sort((a, b) => a.rating - b.rating);
 
