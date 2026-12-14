@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MotoMania: a retro kart racer | ThinkLab Arcade</title>
+<meta name="description" content="MotoMania: a retro pseudo-3D kart racer in your browser. Drift, boost and race on wild tracks.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="mo-body">
+<main class="mo-page">
+  <div class="mo-bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="mo-h1">MotoMania <small>stage 1: driving test</small></h1>
+    <div class="mo-btns">
+      <button class="btn" id="motune" title="Show the tuning panel (T)">Tuning</button>
+      <button class="btn" id="mosound" title="Sound on/off (M)">Sound: on</button>
+    </div>
+  </div>
+  <div class="mo-wrap">
+    <aside class="gi-side mo-side" style="--ac:#ffd34a">
+      <details class="gi-box" open>
+        <summary>How to play</summary>
+        <ul>
+          <li><b>↑ / W</b> accelerate, <b>↓ / S</b> brake and reverse, <b>← → / A D</b> steer.</li>
+          <li><b>Drift:</b> hold <b>Space</b> (or Shift) while turning. Keep turning to charge it: sparks go <b style="color:#5ac8ff">blue</b>, then <b style="color:#ffa23a">orange</b>, then <b style="color:#d07aff">purple</b>. Let go for a speed boost.</li>
+          <li>Grass and sand slow you down. Barriers bounce you back.</li>
+          <li><b>R</b> restarts, <b>T</b> opens the tuning panel, <b>M</b> sound, <b>P</b> pause. A game controller works too.</li>
+        </ul>
+      </details>
+      <details class="gi-box">
+        <summary>About this test</summary>
+        <ul>
+          <li>This is stage 1: only the driving, on a plain test track, so the feel can be tuned before anything else is built.</li>
+          <li>Open <b>Tuning</b> to change speed, grip, drifting and the camera live. <b>Copy settings</b> copies the numbers so they can be sent back.</li>
+        </ul>
+      </details>
+    </aside>
+    <div class="mo-screen" id="moscreen">
+      <canvas id="mocv" width="480" height="270"></canvas>
+    </div>
+    <aside class="mo-tune" id="motunebox" hidden>
+      <div class="mo-tune-h">Tuning <button class="btn" id="mocopy">Copy settings</button> <button class="btn" id="moreset">Reset</button></div>
+      <div id="motunelist"></div>
+    </aside>
+  </div>
+</main>
+<script src="js/motomania.js"></script>
+</body>
+</html>
