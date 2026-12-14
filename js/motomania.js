@@ -20,11 +20,13 @@ const TUNE_DEF = [
   ['coast', 'Rolling friction', .35, 0, 2, .05, 'Speed'],
   ['offroad', 'Off-road top speed (x)', .42, .15, 1, .01, 'Speed'],
   ['turn', 'Steering', 2.2, .8, 4.5, .05, 'Handling'],
-  ['turnHi', 'Steering kept at top speed', .7, .3, 1.2, .02, 'Handling'],
+  ['turnHi', 'Steering kept at top speed', .6, .3, 1.2, .02, 'Handling'],
   ['grip', 'Grip', 9, 1, 25, .5, 'Handling'],
-  ['driftIn', 'Drift: tightest turn', 2.7, 1, 5, .05, 'Drift'],
-  ['driftOut', 'Drift: widest turn', 1.0, .2, 3, .05, 'Drift'],
-  ['driftGrip', 'Drift: grip (slide)', 3, .5, 12, .25, 'Drift'],
+  ['driftIn', 'Drift: tightest turn', 1.9, .8, 4, .05, 'Drift'],
+  ['driftOut', 'Drift: widest turn', .55, 0, 2, .05, 'Drift'],
+  ['driftEase', 'Drift: how gradually it turns in', 2.6, .8, 10, .1, 'Drift'],
+  ['driftSlip', 'Drift: body angle (look)', .42, 0, .9, .02, 'Drift'],
+  ['driftGrip', 'Drift: grip (slide)', 4.5, .5, 12, .25, 'Drift'],
   ['charge', 'Drift: charge speed', 1, .3, 3, .05, 'Drift'],
   ['boost1', 'Blue boost (s)', .45, .1, 2, .05, 'Drift'],
   ['boost2', 'Orange boost (s)', .9, .1, 3, .05, 'Drift'],
@@ -45,9 +47,10 @@ resetTune(); Object.assign(T, load('moTune', {}));
    is made from this, so the same data can drive computer racers and later a real 3D version. */
 const TRACK = {
   name: 'Test Circuit', size: 2048, w: 118,
-  pts: [[300, 1650], [300, 1150], [310, 760], [380, 470], [560, 320], [800, 330], [940, 480], [970, 700], [1010, 900], [1150, 1030],
-        [1370, 1010], [1520, 860], [1600, 620], [1700, 420], [1840, 380], [1910, 560], [1890, 900], [1830, 1250], [1700, 1520],
-        [1470, 1640], [1260, 1500], [1060, 1520], [880, 1760], [620, 1870], [400, 1830]],
+  pts: [[300, 1580], [300, 1250], [300, 950], [320, 800], [390, 690], [540, 630], [690, 690], [770, 830], [790, 1000], [840, 1110],
+        [960, 1170], [1110, 1150], [1240, 1080], [1345, 960], [1395, 800], [1410, 560], [1440, 390], [1520, 290], [1625, 260], [1730, 290],
+        [1810, 370], [1840, 480], [1850, 800], [1840, 1150], [1810, 1400], [1700, 1560], [1550, 1620], [1300, 1650], [1100, 1700], [900, 1790],
+        [700, 1830], [520, 1835], [390, 1790], [320, 1700]],
   grass: ['#4fae3c', '#47a236'], runoff: '#d9c07a', road: '#6d6d78', road2: '#64646e', curb: ['#e02a2a', '#f4f4f4'], wall: ['#2a2a34', '#f4f4f4', '#e02a2a'],
   sky: ['#2f7dff', '#a9dcff'], hills: '#6a7ad8', hills2: '#4f9a52'
 };
@@ -174,9 +177,9 @@ function buildKart(body, trim, suit, helmet){
   const frames = [];
   for (let f = 0; f < KSPR; f++){
     const c = document.createElement('canvas'); c.width = KW; c.height = KH; const k = c.getContext('2d');
-    const yaw = f / KSPR * Math.PI * 2, cy = Math.cos(yaw), sy = Math.sin(yaw), pitch = .42, cp = Math.cos(pitch), sp = Math.sin(pitch), S = KS;
-    // view space: x right, y up, z away from the camera. yaw 0 = kart faces away from the camera
-    const P = (x, y, z) => { const rx = x * cy + z * sy, rz = -x * sy + z * cy; const vy = y * cp - rz * sp, vz = y * sp + rz * cp; return [KW / 2 + rx * S, KH - 9 - vy * S, vz]; };
+    const yaw = f / KSPR * Math.PI * 2, cy = Math.cos(yaw), sy = Math.sin(yaw), pitch = .34, cp = Math.cos(pitch), sp = Math.sin(pitch), S = KS;
+    // view space: x right, y up, z away from the camera. yaw 0 = kart faces away from the camera; camera above and behind, so far parts sit higher and high parts are nearer
+    const P = (x, y, z) => { const rx = x * cy + z * sy, rz = -x * sy + z * cy; const vy = y * cp + rz * sp, vz = rz * cp - y * sp; return [KW / 2 + rx * S, KH - 9 - vy * S, vz]; };
     k.fillStyle = 'rgba(0,0,0,.35)'; k.beginPath(); k.ellipse(KW / 2, KH - 9 + 1, 11 * S, 4 * S, 0, 0, 7); k.fill();
     const faces = [];
     for (const b of boxes){
@@ -239,7 +242,7 @@ let K, cam, laps, paused = false, raceT = 0, best = load('moBestLap', null), sha
 function restart(){
   const L = TK.line, a = Math.atan2(L[1][1] - L[0][1], L[1][0] - L[0][0]);
   K = {x: L[0][0] - Math.cos(a) * 80, y: L[0][1] - Math.sin(a) * 80, a, vx: 0, vy: 0, steerV: 0, hop: 0, hopV: 0,
-       drift: 0, charge: 0, boost: 0, boostMax: 1, idx: 0, surf: SURF.ROAD, prevDrift: false, tilt: 0, lastBump: 0};
+       drift: 0, dYaw: 0, slip: 0, charge: 0, boost: 0, boostMax: 1, idx: 0, surf: SURF.ROAD, prevDrift: false, tilt: 0, lastBump: 0};
   cam = {a, x: K.x, y: K.y};
   laps = {n: 0, prog: 0, t0: null, times: [], cur: 0, armed: false};
   raceT = 0; parts = []; shake = 0;
@@ -267,13 +270,18 @@ function step(dt){
   const sp = Math.abs(fwd), dir = fwd >= 0 ? 1 : -1;
   if (K.drift){
     const into = K.steerV * K.drift;                     // -1 = steering out (wide), +1 = steering in (tight)
-    const rate = lerp(T.driftOut, T.driftIn, (into + 1) / 2);
-    K.a += K.drift * rate * dt;
+    const rate = K.drift * lerp(T.driftOut, T.driftIn, (into + 1) / 2) * clamp(sp / 150, .5, 1);
+    K.dYaw = lerp(K.dYaw, rate, Math.min(1, dt * T.driftEase));   // the arc builds up and changes smoothly, never snaps
+    K.a += K.dYaw * dt;
     K.charge += dt * T.charge * (into > .3 ? 1.35 : .7) * (off ? .3 : 1);
-  } else if (K.hop === 0 || true){
+  } else {
     const lowF = clamp(sp / 70, 0, 1), hiF = lerp(1, T.turnHi, clamp(sp / T.top, 0, 1));
-    K.a += K.steerV * T.turn * lowF * hiF * dir * dt;
+    const yaw = K.steerV * T.turn * lowF * hiF * dir;
+    K.dYaw = lerp(K.dYaw, yaw, Math.min(1, dt * 12)); K.a += K.dYaw * dt;   // coming out of a drift blends back to normal steering
   }
+  /* body angle: in a drift the nose points into the corner and the back swings out (looks only; travel follows K.a) */
+  const slipT = K.drift ? K.drift * T.driftSlip * (.75 + .25 * clamp(K.steerV * K.drift, -1, 1)) : 0;
+  K.slip = lerp(K.slip, slipT, Math.min(1, dt * (K.drift ? 5 : 7)));
   /* throttle and brakes along the nose */
   if (inp.gas && !inp.brake){ const room = cap - fwd; if (room > 0) fwd += Math.min(room, (K.boost > 0 ? T.accel * 2.2 : T.accel) * dt * (fwd < 60 ? 1.4 : 1)); }
   else if (inp.brake){ if (fwd > 5) fwd -= T.brake * dt; else fwd = Math.max(-90, fwd - T.accel * .6 * dt); }
@@ -313,27 +321,41 @@ function step(dt){
   if (laps.prog < -n / 4) laps.prog = -n / 4;
   if (!laps.armed && laps.prog > n * .5) laps.armed = true;
   /* tilt of the sprite when turning */
-  K.tilt = lerp(K.tilt, K.drift ? K.drift * 1 : K.steerV * clamp(sp / T.top, 0, 1), Math.min(1, dt * 8));
+  K.tilt = lerp(K.tilt, K.drift ? K.drift * .8 : K.steerV * clamp(sp / T.top, 0, 1), Math.min(1, dt * 8));
   /* particles: drift sparks, dust off-road, boost flames */
   const back = -10, wl = [[-8, back], [8, back]];
   if (K.drift && K.hop === 0){
     const lvl = K.charge >= 3 ? 3 : K.charge >= 2 ? 2 : K.charge >= 1 ? 1 : 0, col = ['#fff6c0', '#5ac8ff', '#ffa23a', '#d07aff'][lvl];
     for (const w of wl) if (Math.random() < .9) parts.push(worldPart(w[0], w[1], col, 0.25 + lvl * .05, lvl ? 2 : 1.2));
+    if (!off && Math.random() < .35){ const sm = worldPart(wl[K.drift > 0 ? 0 : 1][0], back, '#e8e8ee', .5, 3, true); sm.vh = 12; sm.smoke = 1; parts.push(sm); }
+    if (!off) skid(wl);
   }
   if (off && sp > 40) for (const w of wl) if (Math.random() < .5) parts.push(worldPart(w[0], w[1], TRACK.runoff, .45, 2.2, true));
   if (K.boost > 0) for (let i = 0; i < 2; i++) parts.push(worldPart((Math.random() - .5) * 6, back - 2, Math.random() < .5 ? '#ffd34a' : '#ff6a1a', .18, 2.4));
-  for (const p of parts){ p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.h += p.vh * dt; p.vh -= 120 * dt; if (p.h < 0){ p.h = 0; p.vh *= -.3; } }
+  for (const p of parts){ p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.h += p.vh * dt; if (p.smoke){ p.size += dt * 9; p.vx *= .96; p.vy *= .96; } else p.vh -= 120 * dt; if (p.h < 0){ p.h = 0; p.vh *= -.3; } }
   parts = parts.filter(p => p.t < p.life);
   /* camera: trails behind and turns a little later than the kart (more during a drift, which shows the kart side-on) */
-  const lag = K.drift ? T.camLag * .55 : T.camLag;
+  const lag = T.camLag;
   let da = K.a - cam.a; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
   cam.a += da * Math.min(1, dt * lag);
   shake = Math.max(0, shake - dt * 10);
   engine(sp / T.top, K.boost > 0, K.drift !== 0, off);
   raceT += dt;
 }
+/* skid marks: drifting tyres darken the road picture itself, so the marks stay on the track */
+const SKID = [0x3a, 0x3a, 0x42];
+function skid(wl){
+  const fx = Math.cos(K.a + K.slip), fy = Math.sin(K.a + K.slip), rx = -fy, ry = fx, M = TK.M, pix = TK.mip[0];
+  for (const w of wl) for (let d = -1; d <= 1; d++){
+    const x = (K.x + rx * (w[0] + d * .7) + fx * w[1]) | 0, y = (K.y + ry * (w[0] + d * .7) + fy * w[1]) | 0;
+    if (x < 0 || y < 0 || x >= M || y >= M) continue;
+    const i = y * M + x, sf = TK.surf[i]; if (sf !== SURF.ROAD && sf !== SURF.CURB) continue;
+    const c = pix[i], k = .07, r = c & 255, gg = c >> 8 & 255, b = c >> 16 & 255;
+    pix[i] = 0xff000000 | (Math.round(b + (SKID[2] - b) * k) << 16) | (Math.round(gg + (SKID[1] - gg) * k) << 8) | Math.round(r + (SKID[0] - r) * k);
+  }
+}
 function worldPart(ox, oz, col, life, size, dust){
-  const fx = Math.cos(K.a), fy = Math.sin(K.a), rx = -fy, ry = fx;
+  const fx = Math.cos(K.a + K.slip), fy = Math.sin(K.a + K.slip), rx = -fy, ry = fx;
   return {x: K.x + rx * ox + fx * oz, y: K.y + ry * ox + fy * oz, h: dust ? 1 : 2, vx: -fx * 40 + (Math.random() - .5) * 60, vy: -fy * 40 + (Math.random() - .5) * 60,
           vh: 30 + Math.random() * 50, t: 0, life, col, size};
 }
@@ -376,7 +398,7 @@ function render(){
   /* things standing on the track, far to near */
   const proj = (wx, wy, h) => { const dx = wx - cx, dy = wy - cy, z = dx * fx + dy * fy, l = dx * rx + dy * ry; if (z < 6) return null; return {x: W / 2 + l / z * F, y: hor + (ch - (h || 0)) * F / z, s: F / z, z}; };
   const items = [];
-  for (const p of parts){ const q = proj(p.x, p.y, p.h); if (q) items.push({z: q.z, d: () => { g.fillStyle = p.col; const s = Math.max(1, Math.round(p.size * q.s * .5)); g.globalAlpha = 1 - p.t / p.life; g.fillRect(Math.round(q.x - s / 2), Math.round(q.y - s), s, s); g.globalAlpha = 1; }}); }
+  for (const p of parts){ const q = proj(p.x, p.y, p.h); if (q) items.push({z: q.z, d: () => { g.fillStyle = p.col; const s = Math.max(1, Math.round(p.size * q.s * .5)); g.globalAlpha = (1 - p.t / p.life) * (p.smoke ? .45 : 1); g.fillRect(Math.round(q.x - s / 2), Math.round(q.y - s), s, s); g.globalAlpha = 1; }}); }
   for (const o of DECOR){ const q = proj(o.x, o.y, 0); if (q && q.x > -80 && q.x < W + 80) items.push({z: q.z, d: () => o.draw(q)}); }
   { const q = proj(K.x, K.y, K.hop); if (q) items.push({z: q.z - .01, d: () => drawKart(q)}); }
   items.sort((a, b) => b.z - a.z).forEach(it => it.d());
@@ -386,7 +408,7 @@ function render(){
   cv.style.transform = shake > .2 ? `translate(${sx}px,${sy}px)` : '';
 }
 function drawKart(q){
-  let rel = K.a - cam.a; rel = ((rel / (Math.PI * 2)) % 1 + 1) % 1;
+  let rel = K.a + K.slip - cam.a; rel = ((rel / (Math.PI * 2)) % 1 + 1) % 1;
   const f = Math.round(rel * KSPR) % KSPR, im = KART[f];
   const s = q.s / KS, w = Math.round(KW * s), h = Math.round(KH * s);
   const bob = K.boost > 0 || (K.surf !== SURF.ROAD && Math.abs(K.vx) + Math.abs(K.vy) > 40) ? (Math.random() < .5 ? 1 : 0) : 0;
