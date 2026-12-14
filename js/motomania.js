@@ -22,8 +22,9 @@ const TUNE_DEF = [
   ['turn', 'Steering', 2.2, .8, 4.5, .05, 'Handling'],
   ['turnHi', 'Steering kept at top speed', .6, .3, 1.2, .02, 'Handling'],
   ['grip', 'Grip', 9, 1, 25, .5, 'Handling'],
-  ['driftIn', 'Drift: tightest turn', 1.9, .8, 4, .05, 'Drift'],
-  ['driftOut', 'Drift: widest turn', .55, 0, 2, .05, 'Drift'],
+  ['driftIn', 'Drift: tightest turn', 2.05, .8, 4, .05, 'Drift'],
+  ['driftOut', 'Drift: widest turn', .3, 0, 2, .05, 'Drift'],
+  ['driftCtl', 'Drift: how fast arrows change it', 5, 1, 12, .25, 'Drift'],
   ['driftEase', 'Drift: how gradually it turns in', 2.6, .8, 10, .1, 'Drift'],
   ['driftSlip', 'Drift: body angle (look)', .42, 0, .9, .02, 'Drift'],
   ['driftGrip', 'Drift: grip (slide)', 4.5, .5, 12, .25, 'Drift'],
@@ -159,8 +160,8 @@ const sky = (() => {
 
 /* ================= the kart: a few boxes drawn with a tiny 3D projection, pre-rendered at 32 angles =================
    (a stand-in for stage 1; the real characters will be modelled in 3D and photographed into sprites in a later stage) */
-const KSPR = 32, KW = 80, KH = 64, KS = 2.6;   // KS = sprite pixels per world unit (so it shows about 1:1 behind the default camera)
-function buildKart(body, trim, suit, helmet){
+const KW = 80, KH = 64, KS = 2.6;   // KS = sprite pixels per world unit (so it shows about 1:1 behind the default camera)
+function buildKart(body, trim, suit, helmet){   // returns a function that draws the kart at any exact angle, with steered front wheels
   const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); const r = Math.min(255, (n >> 16) * f) | 0, gg = Math.min(255, ((n >> 8) & 255) * f) | 0, b = Math.min(255, (n & 255) * f) | 0; return `rgb(${r},${gg},${b})`; };
   // boxes: [x0,x1, y0,y1 (height), z0,z1 (length, + = forward), colour]
   const boxes = [
@@ -169,22 +170,25 @@ function buildKart(body, trim, suit, helmet){
     [-3.5, 3.5, 5.5, 9, -8, -3, trim],        // engine
     [-9, 9, 8, 9.2, -10.5, -8.5, trim],       // rear wing
     [-8.5, -7.6, 5, 8, -10, -8.6, '#2b2b33'], [7.6, 8.5, 5, 8, -10, -8.6, '#2b2b33'],
-    [-11, -7.4, 0, 4.6, 4, 8.6, '#1b1b22'], [7.4, 11, 0, 4.6, 4, 8.6, '#1b1b22'],       // front wheels
+    [-14, -9.8, 0, 5, 3.6, 8.8, '#1b1b22', 1], [9.8, 14, 0, 5, 3.6, 8.8, '#1b1b22', 1],       // front wheels (they steer)
+    [-14.2, -14, 1.5, 3.5, 5.1, 7.3, '#c8c8d0', 1], [14, 14.2, 1.5, 3.5, 5.1, 7.3, '#c8c8d0', 1], [-9.8, -7, 2, 3, 5.8, 6.6, '#2b2b33'], [7, 9.8, 2, 3, 5.8, 6.6, '#2b2b33'],  // wheel hubs, so the turn shows
     [-11.6, -7.4, 0, 5.2, -9, -3.4, '#1b1b22'], [7.4, 11.6, 0, 5.2, -9, -3.4, '#1b1b22'], // rear wheels
     [-3.2, 3.2, 5.5, 12, -3, 1.5, suit],      // driver body
     [-5, 5, 8, 10, 6.5, 8.2, '#333']          // bumper
   ];
-  const frames = [];
-  for (let f = 0; f < KSPR; f++){
-    const c = document.createElement('canvas'); c.width = KW; c.height = KH; const k = c.getContext('2d');
-    const yaw = f / KSPR * Math.PI * 2, cy = Math.cos(yaw), sy = Math.sin(yaw), pitch = .34, cp = Math.cos(pitch), sp = Math.sin(pitch), S = KS;
+  const c = document.createElement('canvas'); c.width = KW; c.height = KH; const k = c.getContext('2d');
+  return (yaw, wheel) => {
+    k.clearRect(0, 0, KW, KH);
+    const cw = Math.cos(wheel), sw = Math.sin(wheel);
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), pitch = .34, cp = Math.cos(pitch), sp = Math.sin(pitch), S = KS;
     // view space: x right, y up, z away from the camera. yaw 0 = kart faces away from the camera; camera above and behind, so far parts sit higher and high parts are nearer
     const P = (x, y, z) => { const rx = x * cy + z * sy, rz = -x * sy + z * cy; const vy = y * cp + rz * sp, vz = rz * cp - y * sp; return [KW / 2 + rx * S, KH - 9 - vy * S, vz]; };
     k.fillStyle = 'rgba(0,0,0,.35)'; k.beginPath(); k.ellipse(KW / 2, KH - 9 + 1, 11 * S, 4 * S, 0, 0, 7); k.fill();
     const faces = [];
     for (const b of boxes){
-      const [x0, x1, y0, y1, z0, z1, col] = b;
-      const V = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]].map(v => P(...v));
+      const [x0, x1, y0, y1, z0, z1, col, steers] = b, wx0 = x0 < 0 ? -11.9 : 11.9, wz0 = 6.2;
+      const turn = v => { if (!steers) return v; const dx = v[0] - wx0, dz = v[2] - wz0; return [wx0 + dx * cw + dz * sw, v[1], wz0 - dx * sw + dz * cw]; };
+      const V = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]].map(v => P(...turn(v)));
       const F = [[0, 1, 2, 3, -0, 0, -1], [5, 4, 7, 6, 0, 0, 1], [4, 0, 3, 7, -1, 0, 0], [1, 5, 6, 2, 1, 0, 0], [3, 2, 6, 7, 0, 1, 0], [4, 5, 1, 0, 0, -1, 0]];
       for (const fc of F){
         const q = fc.slice(0, 4).map(i => V[i]);
@@ -202,9 +206,8 @@ function buildKart(body, trim, suit, helmet){
     k.fillStyle = helmet; k.beginPath(); k.arc(hp[0], hp[1], 4.4 * S, 0, 7); k.fill();
     const vis = P(0, 14, 2.5); if (vis[2] < hp[2]){ k.fillStyle = '#1a2230'; k.beginPath(); k.ellipse(vis[0], vis[1] - .5, (3.2 * Math.abs(cy) + .8) * S, 1.9 * S, 0, 0, 7); k.fill(); }
     k.fillStyle = 'rgba(255,255,255,.55)'; k.fillRect(Math.round(hp[0] - 2.5 * S), Math.round(hp[1] - 3 * S), 2, 2);
-    frames.push(c);
-  }
-  return frames;
+    return c;
+  };
 }
 const KART = buildKart('#e02a2a', '#f2f2f2', '#2a5adf', '#ffd34a');
 
@@ -242,7 +245,7 @@ let K, cam, laps, paused = false, raceT = 0, best = load('moBestLap', null), sha
 function restart(){
   const L = TK.line, a = Math.atan2(L[1][1] - L[0][1], L[1][0] - L[0][0]);
   K = {x: L[0][0] - Math.cos(a) * 80, y: L[0][1] - Math.sin(a) * 80, a, vx: 0, vy: 0, steerV: 0, hop: 0, hopV: 0,
-       drift: 0, dYaw: 0, slip: 0, charge: 0, boost: 0, boostMax: 1, idx: 0, surf: SURF.ROAD, prevDrift: false, tilt: 0, lastBump: 0};
+       drift: 0, dYaw: 0, slip: 0, wheel: 0, dT: 0, charge: 0, boost: 0, boostMax: 1, idx: 0, surf: SURF.ROAD, prevDrift: false, tilt: 0, lastBump: 0};
   cam = {a, x: K.x, y: K.y};
   laps = {n: 0, prog: 0, t0: null, times: [], cur: 0, armed: false};
   raceT = 0; parts = []; shake = 0;
@@ -259,7 +262,7 @@ function step(dt){
   /* hop + drift */
   if (inp.drift && !K.prevDrift && K.hop === 0 && fwd > 40){ K.hopV = 95; K.hop = .01; sfx.hop(); }
   if (K.hop > 0){ K.hopV -= 600 * dt; K.hop += K.hopV * dt; if (K.hop <= 0){ K.hop = 0; K.hopV = 0;
-      if (inp.drift && Math.abs(inp.steer) > .2 && fwd > 90 && !K.drift){ K.drift = Math.sign(inp.steer); K.charge = 0; } } }
+      if (inp.drift && Math.abs(inp.steer) > .2 && fwd > 90 && !K.drift){ K.drift = Math.sign(inp.steer); K.charge = 0; K.dT = 0; } } }
   if (K.drift && (!inp.drift || fwd < 60)){
     const lvl = K.charge >= 3 ? 3 : K.charge >= 2 ? 2 : K.charge >= 1 ? 1 : 0;
     if (lvl && inp.drift === false){ const d = [0, T.boost1, T.boost2, T.boost3][lvl]; K.boost = Math.max(K.boost, d); K.boostMax = K.boost; sfx.boost(lvl); shake = Math.max(shake, 1.5 + lvl); }
@@ -271,7 +274,8 @@ function step(dt){
   if (K.drift){
     const into = K.steerV * K.drift;                     // -1 = steering out (wide), +1 = steering in (tight)
     const rate = K.drift * lerp(T.driftOut, T.driftIn, (into + 1) / 2) * clamp(sp / 150, .5, 1);
-    K.dYaw = lerp(K.dYaw, rate, Math.min(1, dt * T.driftEase));   // the arc builds up and changes smoothly, never snaps
+    K.dT += dt;   // the arc builds up gently as the drift starts, then answers the arrow keys quickly (still smoothly)
+    K.dYaw = lerp(K.dYaw, rate, Math.min(1, dt * (K.dT < .45 ? T.driftEase : T.driftCtl)));
     K.a += K.dYaw * dt;
     K.charge += dt * T.charge * (into > .3 ? 1.35 : .7) * (off ? .3 : 1);
   } else {
@@ -280,8 +284,11 @@ function step(dt){
     K.dYaw = lerp(K.dYaw, yaw, Math.min(1, dt * 12)); K.a += K.dYaw * dt;   // coming out of a drift blends back to normal steering
   }
   /* body angle: in a drift the nose points into the corner and the back swings out (looks only; travel follows K.a) */
-  const slipT = K.drift ? K.drift * T.driftSlip * (.75 + .25 * clamp(K.steerV * K.drift, -1, 1)) : 0;
+  const slipT = K.drift ? K.drift * T.driftSlip * (.62 + .38 * clamp(K.steerV * K.drift, -1, 1)) : 0;   // tight = more sideways, wide = straighter
   K.slip = lerp(K.slip, slipT, Math.min(1, dt * (K.drift ? 5 : 7)));
+  /* front wheels: turned by how hard the kart is really turning (in a drift: by the arrow keys) */
+  const wheelT = K.drift ? K.steerV * .42 : clamp(K.dYaw * dir / T.turn, -1, 1) * .55;
+  K.wheel = lerp(K.wheel, wheelT, Math.min(1, dt * 18));
   /* throttle and brakes along the nose */
   if (inp.gas && !inp.brake){ const room = cap - fwd; if (room > 0) fwd += Math.min(room, (K.boost > 0 ? T.accel * 2.2 : T.accel) * dt * (fwd < 60 ? 1.4 : 1)); }
   else if (inp.brake){ if (fwd > 5) fwd -= T.brake * dt; else fwd = Math.max(-90, fwd - T.accel * .6 * dt); }
@@ -409,7 +416,7 @@ function render(){
 }
 function drawKart(q){
   let rel = K.a + K.slip - cam.a; rel = ((rel / (Math.PI * 2)) % 1 + 1) % 1;
-  const f = Math.round(rel * KSPR) % KSPR, im = KART[f];
+  const im = KART(rel * Math.PI * 2, K.wheel);
   const s = q.s / KS, w = Math.round(KW * s), h = Math.round(KH * s);
   const bob = K.boost > 0 || (K.surf !== SURF.ROAD && Math.abs(K.vx) + Math.abs(K.vy) > 40) ? (Math.random() < .5 ? 1 : 0) : 0;
   g.drawImage(im, Math.round(q.x - w / 2), Math.round(q.y - (KH - 9) * s - bob), w, h);
@@ -567,5 +574,5 @@ function frame(now){
 requestAnimationFrame(frame);
 
 /* for tests and card drawing */
-window.MOTO = {K: () => K, laps: () => laps, keys, T, TK, restart, step, render, set paused(v){ paused = v; }};
+window.MOTO = {K: () => K, laps: () => laps, KART: (y, w) => KART(y, w), keys, T, TK, restart, step, render, set paused(v){ paused = v; }};
 })();
