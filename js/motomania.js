@@ -22,7 +22,7 @@ const TUNE_DEF = [
   ['turn', 'Steering', 1.85, .8, 4.5, .05, 'Handling'],
   ['turnHi', 'Steering kept at top speed', .5, .3, 1.2, .02, 'Handling'],
   ['grip', 'Grip', 9, 1, 25, .5, 'Handling'],
-  ['driftIn', 'Drift: tightest turn', 1.45, .8, 4, .05, 'Drift'],
+  ['driftIn', 'Drift: tightest turn', 1.1, .8, 4, .05, 'Drift'],
   ['driftOut', 'Drift: widest turn', .2, 0, 2, .05, 'Drift'],
   ['driftCtl', 'Drift: how fast arrows change it', 3, 1, 12, .25, 'Drift'],
   ['driftEase', 'Drift: how gradually it turns in', 3.5, .8, 10, .1, 'Drift'],
