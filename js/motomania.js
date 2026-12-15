@@ -19,11 +19,11 @@ const TUNE_DEF = [
   ['brake', 'Brakes', 420, 100, 900, 10, 'Speed'],
   ['coast', 'Rolling friction', .35, 0, 2, .05, 'Speed'],
   ['offroad', 'Off-road top speed (x)', .42, .15, 1, .01, 'Speed'],
-  ['turn', 'Steering', 2.2, .8, 4.5, .05, 'Handling'],
-  ['turnHi', 'Steering kept at top speed', .6, .3, 1.2, .02, 'Handling'],
+  ['turn', 'Steering', 1.85, .8, 4.5, .05, 'Handling'],
+  ['turnHi', 'Steering kept at top speed', .58, .3, 1.2, .02, 'Handling'],
   ['grip', 'Grip', 9, 1, 25, .5, 'Handling'],
-  ['driftIn', 'Drift: tightest turn', 2.05, .8, 4, .05, 'Drift'],
-  ['driftOut', 'Drift: widest turn', .3, 0, 2, .05, 'Drift'],
+  ['driftIn', 'Drift: tightest turn', 1.5, .8, 4, .05, 'Drift'],
+  ['driftOut', 'Drift: widest turn', .25, 0, 2, .05, 'Drift'],
   ['driftCtl', 'Drift: how fast arrows change it', 5, 1, 12, .25, 'Drift'],
   ['driftEase', 'Drift: how gradually it turns in', 2.6, .8, 10, .1, 'Drift'],
   ['driftSlip', 'Drift: body angle (look)', .42, 0, .9, .02, 'Drift'],
@@ -168,10 +168,10 @@ function buildKart(body, trim, suit, helmet){   // returns a function that draws
     [-7, 7, 2.5, 5.5, -9, 9, body],           // floor pan
     [-5.5, 5.5, 5.5, 8, -2, 7, body],         // nose top
     [-3.5, 3.5, 5.5, 9, -8, -3, trim],        // engine
-    [-9, 9, 8, 9.2, -10.5, -8.5, trim],       // rear wing
-    [-8.5, -7.6, 5, 8, -10, -8.6, '#2b2b33'], [7.6, 8.5, 5, 8, -10, -8.6, '#2b2b33'],
-    [-14, -9.8, 0, 5, 3.6, 8.8, '#1b1b22', 1], [9.8, 14, 0, 5, 3.6, 8.8, '#1b1b22', 1],       // front wheels (they steer)
-    [-14.2, -14, 1.5, 3.5, 5.1, 7.3, '#c8c8d0', 1], [14, 14.2, 1.5, 3.5, 5.1, 7.3, '#c8c8d0', 1], [-9.8, -7, 2, 3, 5.8, 6.6, '#2b2b33'], [7, 9.8, 2, 3, 5.8, 6.6, '#2b2b33'],  // wheel hubs, so the turn shows
+    [-6.8, 6.8, 8, 9.2, -10.5, -8.5, trim],       // rear wing
+    [-6.6, -5.8, 5, 8, -10, -8.6, '#2b2b33'], [5.8, 6.6, 5, 8, -10, -8.6, '#2b2b33'],
+    [-11.2, -7.4, 0, 4.8, 3.8, 8.8, '#1b1b22', 1], [7.4, 11.2, 0, 4.8, 3.8, 8.8, '#1b1b22', 1],       // front wheels (they steer)
+    [-11.4, -11.2, 1.5, 3.3, 5.2, 7.4, '#c8c8d0', 1], [11.2, 11.4, 1.5, 3.3, 5.2, 7.4, '#c8c8d0', 1],  // wheel hubs, so the turn shows
     [-11.6, -7.4, 0, 5.2, -9, -3.4, '#1b1b22'], [7.4, 11.6, 0, 5.2, -9, -3.4, '#1b1b22'], // rear wheels
     [-3.2, 3.2, 5.5, 12, -3, 1.5, suit],      // driver body
     [-5, 5, 8, 10, 6.5, 8.2, '#333']          // bumper
@@ -186,7 +186,7 @@ function buildKart(body, trim, suit, helmet){   // returns a function that draws
     k.fillStyle = 'rgba(0,0,0,.35)'; k.beginPath(); k.ellipse(KW / 2, KH - 9 + 1, 11 * S, 4 * S, 0, 0, 7); k.fill();
     const faces = [];
     for (const b of boxes){
-      const [x0, x1, y0, y1, z0, z1, col, steers] = b, wx0 = x0 < 0 ? -11.9 : 11.9, wz0 = 6.2;
+      const [x0, x1, y0, y1, z0, z1, col, steers] = b, wx0 = x0 < 0 ? -9.3 : 9.3, wz0 = 6.3;
       const turn = v => { if (!steers) return v; const dx = v[0] - wx0, dz = v[2] - wz0; return [wx0 + dx * cw + dz * sw, v[1], wz0 - dx * sw + dz * cw]; };
       const V = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]].map(v => P(...turn(v)));
       const F = [[0, 1, 2, 3, -0, 0, -1], [5, 4, 7, 6, 0, 0, 1], [4, 0, 3, 7, -1, 0, 0], [1, 5, 6, 2, 1, 0, 0], [3, 2, 6, 7, 0, 1, 0], [4, 5, 1, 0, 0, -1, 0]];
@@ -490,33 +490,49 @@ let AC = null, muted = load('moMute', false), eng = null;
 function audioOn(){
   if (muted || AC) return;
   try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
-  const o = AC.createOscillator(), o2 = AC.createOscillator(), f = AC.createBiquadFilter(), gn = AC.createGain();
-  o.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; f.frequency.value = 600; gn.gain.value = 0;
-  o.connect(f); o2.connect(f); f.connect(gn).connect(AC.destination); o.start(); o2.start();
-  const nb = AC.createBuffer(1, AC.sampleRate, AC.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  const ns = AC.createBufferSource(); ns.buffer = nb; ns.loop = true; const nf = AC.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 2400; nf.Q.value = 2; const ng = AC.createGain(); ng.gain.value = 0;
-  ns.connect(nf).connect(ng).connect(AC.destination); ns.start();
-  eng = {o, o2, f, gn, ng, nf};
+  // everything goes through one gentle compressor and a master volume, so nothing ever gets harsh or loud
+  const comp = AC.createDynamicsCompressor(); comp.threshold.value = -24; comp.ratio.value = 4;
+  const master = AC.createGain(); master.gain.value = .8; comp.connect(master).connect(AC.destination);
+  // engine: a low rounded tone with a soft putt-putt (tremolo) and a lowpass that opens a little with speed
+  const o = AC.createOscillator(), o2 = AC.createOscillator(), f = AC.createBiquadFilter(), gn = AC.createGain(), trem = AC.createGain(), lfo = AC.createOscillator(), lfoAmt = AC.createGain();
+  o.type = 'sawtooth'; o2.type = 'triangle'; f.type = 'lowpass'; f.frequency.value = 220; f.Q.value = .7; gn.gain.value = 0; trem.gain.value = .75;
+  lfo.type = 'sine'; lfo.frequency.value = 18; lfoAmt.gain.value = .25; lfo.connect(lfoAmt).connect(trem.gain);
+  const o2g = AC.createGain(); o2g.gain.value = .6; o.connect(f); o2.connect(o2g).connect(f); f.connect(trem).connect(gn).connect(comp); o.start(); o2.start(); lfo.start();
+  // noise: tyre squeal (drift) and gravel rumble (off-road), each with its own filter
+  const nb = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const mk = (type, fr, q) => { const src = AC.createBufferSource(); src.buffer = nb; src.loop = true; const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.value = fr; fl.Q.value = q; const g2 = AC.createGain(); g2.gain.value = 0; src.connect(fl).connect(g2).connect(comp); src.start(); return {fl, g: g2}; };
+  const sq = mk('bandpass', 1500, 9), rb = mk('lowpass', 320, .7);
+  eng = {o, o2, f, gn, lfo, sq, rb, comp};
 }
 function engine(r, boost, drift, off){
-  if (!eng || !AC) return; const t = AC.currentTime;
-  const base = 55 + r * 140 + (boost ? 30 : 0);
-  eng.o.frequency.setTargetAtTime(base, t, .05); eng.o2.frequency.setTargetAtTime(base * .5, t, .05);
-  eng.f.frequency.setTargetAtTime(400 + r * 1600, t, .05);
-  eng.gn.gain.setTargetAtTime(muted || paused ? 0 : .045 + r * .03, t, .05);
-  eng.ng.gain.setTargetAtTime(muted || paused ? 0 : (drift ? .05 : 0) + (off ? .03 * r : 0), t, .04);
-  eng.nf.frequency.setTargetAtTime(off ? 700 : 2600, t, .05);
+  if (!eng || !AC) return; const t = AC.currentTime, on = !(muted || paused);
+  const base = 42 + r * 88 + (boost ? 14 : 0);
+  eng.o.frequency.setTargetAtTime(base, t, .12); eng.o2.frequency.setTargetAtTime(base * 1.5, t, .12);
+  eng.lfo.frequency.setTargetAtTime(10 + r * 26, t, .12);
+  eng.f.frequency.setTargetAtTime(180 + r * 520 + (boost ? 200 : 0), t, .12);
+  eng.gn.gain.setTargetAtTime(on ? .05 + r * .035 : 0, t, .1);
+  eng.sq.g.gain.setTargetAtTime(on && drift ? .022 : 0, t, drift ? .12 : .06);
+  eng.sq.fl.frequency.setTargetAtTime(1300 + r * 400, t, .1);
+  eng.rb.g.gain.setTargetAtTime(on && off ? .05 * r + .01 : 0, t, .08);
 }
 function blip(f, len, type, vol, slide){
   if (!AC || muted) return; const t = AC.currentTime, o = AC.createOscillator(), gn = AC.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + len);
-  gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(gn).connect(AC.destination); o.start(t); o.stop(t + len + .02);
+  gn.gain.setValueAtTime(.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + .012); gn.gain.exponentialRampToValueAtTime(.0001, t + len);
+  o.connect(gn).connect(eng ? eng.comp : AC.destination); o.start(t); o.stop(t + len + .02);
+}
+function whoosh(len, vol, f0, f1){   // filtered noise sweep (boosts)
+  if (!AC || muted || !eng) return; const t = AC.currentTime, n = AC.createBufferSource(), fl = AC.createBiquadFilter(), gn = AC.createGain();
+  const b = AC.createBuffer(1, AC.sampleRate * len, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  n.buffer = b; fl.type = 'bandpass'; fl.Q.value = 1.2; fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(f1, t + len);
+  gn.gain.setValueAtTime(.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + .05); gn.gain.exponentialRampToValueAtTime(.0001, t + len);
+  n.connect(fl).connect(gn).connect(eng.comp); n.start(t);
 }
 const sfx = {
-  hop: () => blip(300, .09, 'square', .04, 1.8),
-  boost: l => { blip(180, .5 + l * .1, 'sawtooth', .07, 3); blip(90, .4, 'square', .05, 2); },
-  bump: v => blip(90, .18, 'square', .08 * v + .03, .5),
-  best: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => blip(f, .18, 'square', .04), i * 90))
+  hop: () => blip(220, .1, 'sine', .05, 1.5),
+  boost: l => { whoosh(.45 + l * .12, .09 + l * .02, 400, 2400); blip(260 + l * 60, .25, 'triangle', .03, 1.5); },
+  bump: v => blip(70, .2, 'sine', .1 * v + .04, .6),
+  best: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => blip(f, .3, 'triangle', .05), i * 110))
 };
 function setMute(m){ muted = m; store('moMute', m); $('mosound').textContent = 'Sound: ' + (m ? 'off' : 'on'); if (!m) audioOn(); }
 $('mosound').onclick = e => { setMute(!muted); e.currentTarget.blur(); };
