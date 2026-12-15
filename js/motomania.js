@@ -1179,7 +1179,7 @@ function render(){
   const items = [];
   for (const p of parts){ const q = proj(p.x, p.y, p.h); if (q) items.push({z: q.z, d: () => { g.fillStyle = p.col; const s = Math.max(.5, p.size * q.s * .5); g.globalAlpha = (1 - p.t / p.life) * (p.smoke ? .55 : 1);
       g.fillRect(q.x - s / 2, q.y - s, s, s); g.globalAlpha = 1; }}); }
-  for (const o of DECOR){ const q = proj(o.x, o.y, 0); if (q && q.z < 3000 && q.x > -(o.wall ? 200 : 90) && q.x < W + (o.wall ? 200 : 90)) items.push({z: q.z, d: () => o.draw(q, proj)}); }
+  for (const o of DECOR){ const q = proj(o.x, o.y, 0); if (q && q.z < 3000 && q.x > -(o.wall ? 200 : 90) && q.x < W + (o.wall ? 200 : 90)) items.push({z: q.z, d: () => o.draw(q, proj, o)}); }
   drawWorldItems(items, proj);
   for (const k of karts){ const q = proj(k.x, k.y, k.hop + (k.bobH || 0) + (k.air || 0)); if (q && q.x > -60 && q.x < W + 60){
     if (k.air > 1){ const sq = proj(k.x, k.y, 0); if (sq) items.push({z: sq.z + .5, d: () => { g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(sq.x, sq.y, 13 * sq.s, 4 * sq.s, 0, 0, 7); g.fill(); }}); }
@@ -1387,10 +1387,10 @@ function makeDecor(){
       const d = w / 2 + 175 + rnd() * 160, x = p[0] + nx * d * side, y = p[1] + ny * d * side;
       const nr = nearest(x, y); if (nr.d < w / 2 + 165) continue;
       const tree = TREES[(rnd() * 3) | 0], tsz = 1.15 + rnd() * .35;
-      out.push({x, y, draw: q2 => { const sz = q2.s * tsz; g.drawImage(tree, q2.x - 13 * sz, q2.y - 37 * sz, 26 * sz, 38 * sz); }});
+      out.push({x, y, draw: (q2, proj) => billboard(tree, q2, proj, x, y, 26 * tsz, 38 * tsz, -1)});
     }
     if (i % 27 === 0) for (const side of [-1, 1]){ const d = w / 2 + 158, x = p[0] + nx * d * side, y = p[1] + ny * d * side;
-      out.push({x, y, draw: q2 => { const sz = q2.s * .9; g.drawImage(tyres, q2.x - 9 * sz, q2.y - 17 * sz, 18 * sz, 18 * sz); }}); }
+      out.push({x, y, draw: (q2, proj) => billboard(tyres, q2, proj, x, y, 16, 16, -1)}); }
   }
   /* start gantry: two posts and a banner across the road */
   const p0 = L[0], p1 = L[1], a0 = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]), nx0 = -Math.sin(a0), ny0 = Math.cos(a0), half = w / 2 + 14;
@@ -1710,6 +1710,8 @@ const area2 = p => { let s = 0; for (let i = 0; i < p.length; i++){ const a = p[
 function box3(proj, x, y, a, hx, hy, h0, h1, look){
   const ca = Math.cos(a), sa = Math.sin(a), P = [];
   for (const h of [h0, h1]) for (const [u, v] of [[-hx, -hy], [hx, -hy], [hx, hy], [-hx, hy]]){ const q = proj(x + u * ca - v * sa, y + u * sa + v * ca, h); if (!q) return; P.push(q); }
+  if (h0 < 3 && !look.noShadow) groundShadow(proj, x, y, a, hx, hy, h1);
+  const fog = fogF(P[0].z);
   const N = [[0, -1], [1, 0], [0, 1], [-1, 0]];
   for (let i = 0; i < 5; i++){
     const f = i === 0 ? [4, 5, 6, 7] : [i - 1, i % 4, i % 4 + 4, i - 1 + 4], pts = f.map(j => P[j]);
@@ -1720,7 +1722,47 @@ function box3(proj, x, y, a, hx, hy, h0, h1, look){
     else { if (i) warp(im, pts[3], pts[2], pts[0], look.smooth); else warp(im, pts[0], pts[1], pts[3], look.smooth);
       if (lit < 1) polyQ(pts, `rgba(0,0,0,${(1 - lit) * 1.3})`); else polyQ(pts, `rgba(255,255,255,${(lit - 1) * .9})`); }
     if (look.edge){ g.strokeStyle = look.edge; g.lineWidth = Math.max(.5, (pts[0].s || 1) * .8); g.beginPath(); g.moveTo(pts[0].x, pts[0].y); for (const p of pts.slice(1)) g.lineTo(p.x, p.y); g.closePath(); g.stroke(); }
+    if (fog > .02 && !look.glow) polyQ(pts, fogC(fog));
   }
+}
+/* making things sit IN the world, not on top of it: soft shadows on the ground (light from the upper left, the same for everything),
+   a darker foot where things meet the ground, and distance haze in the track's own haze colour */
+const LIGHT = [.55, .75];   // shadows fall this way (world units per unit of height)
+const fogF = z => clamp((z - 650) / 2400, 0, 1) * (TRACK.fogMax == null ? .55 : TRACK.fogMax);
+const fogC = f => `rgba(${TRACK.haze || '200,230,255'},${f.toFixed(3)})`;
+const hull = pts => { pts = pts.slice().sort((a, b) => a.x - b.x || a.y - b.y); const cr = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x), lo = [], up = [];
+  for (const p of pts){ while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (let i = pts.length - 1; i >= 0; i--){ const p = pts[i]; while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  return lo.slice(0, -1).concat(up.slice(0, -1)); };
+function groundShadow(proj, x, y, a, hx, hy, h){   // the shadow a box of height h casts on the ground
+  const ca = Math.cos(a), sa = Math.sin(a), P = [], k = Math.min(h, 60) * .5;
+  for (const sh of [0, 1]) for (const [u, v] of [[-hx, -hy], [hx, -hy], [hx, hy], [-hx, hy]]){ const q = proj(x + u * ca - v * sa + LIGHT[0] * k * sh, y + u * sa + v * ca + LIGHT[1] * k * sh, 0); if (!q) return; P.push(q); }
+  polyQ(hull(P), 'rgba(0,0,0,.22)');
+}
+function blobShadow(proj, x, y, r, h, dark){   // a soft round shadow lying on the ground (for billboards: trees, people, posts)
+  const k = Math.min(h, 70) * .3, cx = x + LIGHT[0] * k, cy = y + LIGHT[1] * k, P = [];
+  for (let i = 0; i < 12; i++){ const t = i / 12 * Math.PI * 2, q = proj(cx + Math.cos(t) * r * 1.15, cy + Math.sin(t) * r, 0); if (!q) return; P.push(q); }
+  g.fillStyle = `rgba(0,0,0,${dark || .24})`; g.beginPath(); g.moveTo(P[0].x, P[0].y); for (const p of P) g.lineTo(p.x, p.y); g.closePath(); g.fill();
+  const q0 = proj(x, y, 0); if (q0){ g.fillStyle = `rgba(0,0,0,${(dark || .24) * .9})`; g.beginPath(); g.ellipse(q0.x, q0.y, r * .55 * q0.s, r * .18 * q0.s, 0, 0, 7); g.fill(); }   // dark contact right under it
+}
+const AO = new WeakMap();
+function shaded(im){   // a copy of a picture with its bottom darkened (the foot sits in its own shade) and a haze-coloured silhouette for distance fog
+  let c = AO.get(im); if (c) return c;
+  const a = document.createElement('canvas'); a.width = im.width; a.height = im.height; const k = a.getContext('2d'); k.drawImage(im, 0, 0);
+  k.globalCompositeOperation = 'source-atop'; const gr = k.createLinearGradient(0, im.height * .72, 0, im.height); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.42)'); k.fillStyle = gr; k.fillRect(0, 0, im.width, im.height);
+  const sil = document.createElement('canvas'); sil.width = im.width; sil.height = im.height; const k2 = sil.getContext('2d'); k2.drawImage(im, 0, 0); k2.globalCompositeOperation = 'source-in'; k2.fillStyle = '#fff'; k2.fillRect(0, 0, im.width, im.height);
+  c = {im: a, sil, fogFor: null, fog: null}; AO.set(im, c); return c;
+}
+function fogSil(c){ const hz = TRACK.haze || '200,230,255'; if (c.fogFor !== hz){ const f = document.createElement('canvas'); f.width = c.sil.width; f.height = c.sil.height; const k = f.getContext('2d');
+  k.drawImage(c.sil, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = `rgb(${hz})`; k.fillRect(0, 0, f.width, f.height); c.fog = f; c.fogFor = hz; } return c.fog; }
+/* a picture standing on the ground, with its shadow, shaded foot and distance haze */
+function billboard(im, q, proj, x, y, w, h, lift, pixel){
+  if (x != null) blobShadow(proj, x, y, w * .36, h);
+  const c = shaded(im), x0 = q.x - w / 2 * q.s, y0 = q.y - (h + (lift || 0)) * q.s, ww = w * q.s, hh = h * q.s;
+  if (pixel) g.imageSmoothingEnabled = false;
+  g.drawImage(c.im, x0, y0, ww, hh);
+  const f = fogF(q.z); if (f > .02){ g.globalAlpha = f; g.drawImage(fogSil(c), x0, y0, ww, hh); g.globalAlpha = 1; }
+  if (pixel) g.imageSmoothingEnabled = true;
 }
 /* the road's sideways direction at a point, and a point beside the road */
 const nrmAt = (L, i) => { const n = L.length, a = L[(i + n - 1) % n], b = L[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; };
@@ -1736,13 +1778,42 @@ function wallLine(out, dist, step, h, look){
       if (look.draw) return look.draw(a0, b0, a1, b1, q, side, i);
       if (typeof look.face === 'string') polyQ([a0, b0, b1, a1], look.face); else warp(look.face, a1, b1, a0, look.smooth);
       if (look.shade) polyQ([a0, b0, b1, a1], `rgba(0,0,0,${look.shade})`);
+      { const fg = g.createLinearGradient(0, a1.y, 0, a0.y); fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, 'rgba(0,0,0,.28)'); polyQ([a0, b0, b1, a1], fg); }   // shaded toward the foot
+      const f0 = besideRoad(TK.line, i, (dist - 14) * side), f1 = besideRoad(TK.line, j, (dist - 14) * side), c0 = proj(f0[0], f0[1], 0), c1 = proj(f1[0], f1[1], 0);
+      if (c0 && c1){ const sg = g.createLinearGradient(c0.x, c0.y, a0.x, a0.y); sg.addColorStop(0, 'rgba(0,0,0,0)'); sg.addColorStop(1, 'rgba(0,0,0,.3)'); polyQ([c0, c1, b0, a0], sg); }   // its shade on the ground
       const a2 = proj(A2[0], A2[1], h), b2 = proj(B2[0], B2[1], h);
       if (a2 && b2 && look.top) polyQ([a1, b1, b2, a2], look.top);
+      const fz = fogF(a0.z); if (fz > .02){ polyQ([a0, b0, b1, a1], fogC(fz)); if (a2 && b2 && look.top) polyQ([a1, b1, b2, a2], fogC(fz)); }
     }});
   }
 }
 /* a picture standing on the ground (billboard), w x h world units */
-const stand = (im, w, h, lift) => q => { const s = q.s; g.drawImage(im, q.x - w / 2 * s, q.y - (h + (lift || 0)) * s, w * s, h * s); };
+/* the road's direction at a point (to turn things to face the road) */
+const roadAng = (x, y) => { const L = TK.line, i = nearest(x, y).i, a = L[i], b = L[(i + 1) % L.length]; return Math.atan2(b[1] - a[1], b[0] - a[0]); };
+/* a standing cylinder (loo rolls, posts): side shaded from the left, round top */
+function cyl(proj, x, y, r, h0, h1, side, top, hole){
+  const b = proj(x, y, h0), t = proj(x, y, h1); if (!b || !t) return;
+  const f = proj(x + Math.cos(cam.a) * r, y + Math.sin(cam.a) * r, h1), rx = r * t.s, ry = f ? Math.max(.5, Math.abs(t.y - f.y)) : rx * .2, rxb = r * b.s, ryb = ry * b.s / t.s;
+  const gr = g.createLinearGradient(t.x - rx, 0, t.x + rx, 0); gr.addColorStop(0, shadeHex(side, 1.12)); gr.addColorStop(.35, shadeHex(side, 1)); gr.addColorStop(1, shadeHex(side, .55));
+  g.fillStyle = gr; g.beginPath(); g.moveTo(t.x - rx, t.y); g.lineTo(b.x - rxb, b.y); g.ellipse(b.x, b.y, rxb, ryb, 0, Math.PI, 0, true); g.lineTo(t.x + rx, t.y); g.closePath(); g.fill();
+  g.fillStyle = top; g.beginPath(); g.ellipse(t.x, t.y, rx, ry, 0, 0, 7); g.fill();
+  if (hole){ g.fillStyle = hole; g.beginPath(); g.ellipse(t.x, t.y, rx * .32, ry * .32, 0, 0, 7); g.fill(); }
+  const fz = fogF(t.z); if (fz > .02){ g.fillStyle = fogC(fz); g.beginPath(); g.moveTo(t.x - rx, t.y); g.lineTo(b.x - rxb, b.y); g.ellipse(b.x, b.y, rxb, ryb, 0, Math.PI, 0, true); g.lineTo(t.x + rx, t.y); g.ellipse(t.x, t.y, rx, ry, 0, 0, Math.PI, true); g.fill(); }
+}
+/* a flat cut-out picture given real thickness: drawn as a stack of layers along its own facing, the back ones darker (shields, signs) */
+const DARK = new WeakMap();
+function slab(proj, x, y, a, im, w, h, thick, h0, pixel){
+  let dk = DARK.get(im); if (!dk){ dk = document.createElement('canvas'); dk.width = im.width; dk.height = im.height; const k = dk.getContext('2d'); k.drawImage(im, 0, 0); k.globalCompositeOperation = 'source-atop'; k.fillStyle = 'rgba(0,0,0,.55)'; k.fillRect(0, 0, dk.width, dk.height); DARK.set(im, dk); }
+  const ca = Math.cos(a), sa = Math.sin(a), nx = -sa, ny = ca, N = Math.max(3, Math.round(thick / 1.5)), L = [];
+  for (let j = 0; j < N; j++){ const o = (j / (N - 1) - .5) * thick, cx = x + nx * o, cy = y + ny * o, c0 = proj(cx, cy, h0 || 0); if (c0) L.push({o, cx, cy, z: c0.z}); }
+  if (L.length < N) return;
+  L.sort((p, q) => q.z - p.z);
+  L.forEach((l, j) => { const A = proj(l.cx - ca * w / 2, l.cy - sa * w / 2, (h0 || 0) + h), B = proj(l.cx + ca * w / 2, l.cy + sa * w / 2, (h0 || 0) + h), C = proj(l.cx - ca * w / 2, l.cy - sa * w / 2, h0 || 0);
+    if (!A || !B || !C) return;
+    if (A.x > B.x){ const D = proj(l.cx + ca * w / 2, l.cy + sa * w / 2, h0 || 0); if (D) warp(j === L.length - 1 ? im : dk, B, A, D, !pixel); }   // seen from behind: never show it mirrored
+    else warp(j === L.length - 1 ? im : dk, A, B, C, !pixel); });
+}
+const stand = (im, w, h, lift, pixel) => (q, proj, o) => billboard(im, q, proj, o ? o.x : null, o ? o.y : null, w, h, lift, pixel);
 /* spots along the road for hazards: evenly spread, not near the start or the jumps */
 function spots(nSp, from, to){
   const L = TK.line, n = L.length, out = [];
@@ -1843,35 +1914,42 @@ THEMES.soko = (() => {
         const d = 175 + r() * 120, [x, y] = besideRoad(L, i + (r() * 10 | 0), d * side), a = r() * 3, st = 1 + (r() * 3 | 0);
         out.push({x, y, draw: (q, proj) => { for (let s2 = 0; s2 < st; s2++) box3(proj, x, y, a + s2 * .3, 16, 16, s2 * 32, s2 * 32 + 32, {top: crate, side: crate}); }}); }
     },
-    hz(){
-      const L = TK.line, sp = spots(6, .13, .9), lim = TRACK.w / 2 - CR - 4;
-      const P = sp.map((i, k2) => ({i, c: (k2 % 2 ? -1 : 1) * lim, dir: k2 % 2 ? 1 : -1, ph: 'push', t: 0, step: 0, wa: 0, x: 0, y: 0, gx: 0, gy: 0}));
+    hz(){   // two "pusher rows": 4 karate men side by side along the road, each shoving a crate across, alternating directions,
+            // so a weaving path opens and closes; time it and slip between them
+      const L = TK.line, n = L.length, lim = TRACK.w / 2 - CR - 4, P = [], ds = RL.ds, gap = Math.round(115 / ds);
+      const straight = f => { let best = 0, bv = 1e9;   // the straightest stretch near this part of the lap (rows go on straights, away from the jumps)
+        for (let i = Math.round((f - .12) * n); i < (f + .12) * n; i += 3){ let v = 0; for (let j = -10; j < gap * 4 + 10; j++) v += Math.abs(RL.kap[((i + j) % n + n) % n]);
+          for (const r of TK.ramps){ let d = i - r; if (d > n / 2) d -= n; if (d < -n / 2) d += n; if (d > -gap * 4 - 30 && d < 30) v += 99; }
+          if (v < bv){ bv = v; best = i; } } return (best + n) % n; };
+      for (const i0 of [straight(.3), straight(.72)]) for (let r = 0; r < 4; r++){ const dir = r % 2 ? -1 : 1, ph = r * .9;   // each one a little later than the one before
+        P.push({i: (i0 + r * gap) % n, c: -dir * lim, dir, ph: 'wait', t: -ph, step: 0, x: 0, y: 0, gx: 0, gy: 0}); }
       const pos = (p, off) => besideRoad(L, p.i, off);
-      const ob = [];
+      const ob = [], SPD = 62;
       return {
         update(dt){
           for (const p of P){
             p.t += dt; p.step += dt;
-            if (p.ph === 'push'){ p.c += p.dir * 38 * dt; if (Math.abs(p.c) >= lim){ p.c = Math.sign(p.c) * lim; p.ph = 'walk'; p.t = 0; } }
-            else if (p.t > 1.4){ p.ph = 'push'; p.dir = -p.dir; p.t = 0; }
-            // pusher: behind the crate while pushing; walks round it (over the top of the road side) when turning back
+            if (p.ph === 'push'){ p.c += p.dir * SPD * dt; if (Math.abs(p.c) >= lim && Math.sign(p.c) === p.dir){ p.c = p.dir * lim; p.ph = 'walk'; p.t = 0; } }
+            else if (p.ph === 'walk'){ if (p.t > 1.1){ p.ph = 'push'; p.dir = -p.dir; p.t = 0; } }
+            else if (p.t > 0){ p.ph = 'push'; p.t = 0; }
+            // pusher: behind the crate while pushing; walks round it when turning back
             let go = p.c - p.dir * (CR + 16), ga = 0;
-            if (p.ph === 'walk'){ const u = Math.min(1, p.t / 1.4); go = p.c - p.dir * (CR + 16) * Math.cos(u * Math.PI); ga = Math.sin(u * Math.PI) * (CR + 18); }
-            [p.x, p.y] = pos(p, p.c); const nr = nrmAt(L, p.i), tx = L[(p.i + 1) % L.length][0] - L[p.i][0], ty = L[(p.i + 1) % L.length][1] - L[p.i][1], tl = Math.hypot(tx, ty) || 1;
-            p.go = go; const gpt = pos(p, go); p.gx = gpt[0] + tx / tl * ga; p.gy = gpt[1] + ty / tl * ga; p.a = Math.atan2(ty, tx); void nr;
-            for (const k of karts){ bonk(k, p.x, p.y, CR + 3, 'crate', true); bonk(k, p.gx, p.gy, 13, 'guy', true); }
+            if (p.ph === 'walk'){ const u = Math.min(1, p.t / 1.1); go = p.c - p.dir * (CR + 16) * Math.cos(u * Math.PI); ga = Math.sin(u * Math.PI) * (CR + 18); }
+            [p.x, p.y] = pos(p, p.c); const tx = L[(p.i + 1) % n][0] - L[p.i][0], ty = L[(p.i + 1) % n][1] - L[p.i][1], tl = Math.hypot(tx, ty) || 1;
+            p.go = go; const gpt = pos(p, go); p.gx = gpt[0] + tx / tl * ga; p.gy = gpt[1] + ty / tl * ga; p.a = Math.atan2(ty, tx);
+            for (const k of karts){ const sp = k.me || ((raceT * 7 + k.ai.err * 13) % 1) < .35;   // rivals are bad at timing the rows, so most of their hits are just bumps
+              bonk(k, p.x, p.y, CR + 3, 'crate', sp); bonk(k, p.gx, p.gy, 13, 'guy', sp); }
           }
         },
-        obst(){ ob.length = 0; for (const p of P){ ob.push({x: p.x, y: p.y, r: CR + 4, i: p.i, off: p.c, voff: p.ph === 'push' ? p.dir * 38 : 0}); ob.push({x: p.gx, y: p.gy, r: 15, i: p.i, off: p.go}); } return ob; },
+        obst(){ ob.length = 0; for (const p of P){ ob.push({x: p.x, y: p.y, r: CR + 4, i: p.i, off: p.c, voff: p.ph === 'push' ? p.dir * 62 : 0}); ob.push({x: p.gx, y: p.gy, r: 15, i: p.i, off: p.go}); } return ob; },
         draw(items, proj){
           for (const p of P){
             const q = proj(p.x, p.y, 0); if (!q || q.x < -120 || q.x > W + 120 || q.z > 2600) continue;
             items.push({z: q.z, d: () => box3(proj, p.x, p.y, p.a, CR, CR, 0, CR * 2, {top: crate, side: crate})});
             const gq = proj(p.gx, p.gy, 0); if (!gq) continue;
             items.push({z: gq.z, d: () => { const toR = gq.x < q.x === (p.ph === 'push'); const fr = Math.floor(p.step * (p.ph === 'push' ? 3 : 5)) % 2;
-              const im = (toR ? GUY : GUYL)[fr], s = gq.s * GW;
-              g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(gq.x, gq.y, 14 * gq.s, 4 * gq.s, 0, 0, 7); g.fill();
-              g.imageSmoothingEnabled = false; g.drawImage(im, gq.x - im.width / 2 * s, gq.y - im.height * s, im.width * s, im.height * s); g.imageSmoothingEnabled = true; }});
+              const im = (toR ? GUY : GUYL)[fr];
+              billboard(im, gq, proj, p.gx, p.gy, im.width * GW, im.height * GW, 0, true); }});
           }
         }
       };
@@ -1892,7 +1970,7 @@ THEMES.blox = (() => {
       for (let s = 0; s < 3; s++){ let a = r() * 7; for (let t = 0; t < 26; t++){ a += (r() - .5) * 1.2; x = clamp(x + Math.cos(a) * 1.2, 2, 29); y = clamp(y + Math.sin(a) * 1.2, 2, 29); m[(y | 0) * CELL + (x | 0)] = 1; } }
       crackPat.push(m); } }
   return {
-    void: true, w: 165, run: 165 + 84, centre: false, nRamps: 2, grass: ['#3d9be9', '#3d9be9'], runoff: '#a8adb8', road: '#b9bfcc', road2: '#b9bfcc', curb: ['#a8adb8', '#a8adb8'],
+    void: true, w: 210, run: 210 + 96, centre: false, nRamps: 2, grass: ['#3d9be9', '#3d9be9'], runoff: '#a8adb8', road: '#b9bfcc', road2: '#b9bfcc', curb: ['#a8adb8', '#a8adb8'],
     sky: ['#3d9be9', '#86ccf8'], hills: '#7aa0c8', hills2: '#4f7aa8', haze: '210,236,255', hazeA: .7, banner: ['#ffd27a', '#e0a030', '#8a5a10'], ramp: ['#e8c050', '#2b2b33', '#9a7a2a'],
     ground: cloudTile,
     surfArr(surf, M){   // the edge follows whole squares: a square is road if its middle is on the road; ~1 in 9 squares is cracked
@@ -1945,11 +2023,115 @@ THEMES.blox = (() => {
     },
     decor(out){   // a few floating cube stones off the road edge, and big glowing goal pits as signposts
       const L = TK.line, n = L.length, r = mulberry(12);
-      for (let i = 10; i < n; i += 22) for (const side of [-1, 1]){ if (r() < .55) continue; const d = 150 + r() * 260, [x, y] = besideRoad(L, i, d * side), hgt = -40 - r() * 120, sz = 10 + r() * 16, a = r() * 3;
-        out.push({x, y, draw: (q, proj) => box3(proj, x, y, a + race.t * .1, sz, sz, hgt, hgt + sz * 2, {top: '#d8dce6', side: '#9aa0ae'})}); }
+      for (let i = 10; i < n; i += 22) for (const side of [-1, 1]){ if (r() < .55) continue;   // they hang still in the air, well away from the road (never below it: that drew them over the road)
+        const d = 250 + r() * 260, [x, y] = besideRoad(L, i, d * side); if (nearest(x, y).d < 230) continue; const hgt = 20 + r() * 110, sz = 12 + r() * 16, a = r() * 3;
+        out.push({x, y, draw: (q, proj) => box3(proj, x, y, a, sz, sz, hgt, hgt + sz * 2, {top: '#d8dce6', side: '#9aa0ae'})}); }
     }
   };
 })();
+/* the 1945 game's own planes, bullets, fire and smoke (copied from js/pacific.js so they look exactly the same), made when Beach Assault first loads */
+let PAC45 = null;
+function pac45(){ if (PAC45) return PAC45; PAC45 = (() => {
+const TAU = Math.PI * 2, PX = 2, R = Math.random;
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
+const el = (g, x, y, rx, ry) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); };
+/* the old-arcade look: a limited 1940s palette, hard edges, dithering and dark outlines */
+const hx = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const PAL = ['#0c0c10', '#2a2a30', '#4a4c52', '#7a7e86', '#aab0b8', '#dce0e4', '#fcfcfc',
+  '#2c3418', '#4a5a24', '#6e7e36', '#98a458', '#c8b878', '#ecdcaa', '#6a4a24', '#9a6a34',
+  '#14401c', '#22682a', '#3e9238', '#74bc4c', '#0c2450', '#18428a', '#2a64b4', '#4c90dc', '#8cc4f4',
+  '#6a1410', '#b4281c', '#ec4c2c', '#fc8c5c', '#d89414', '#fcc824', '#fcec8c', '#1c5a6a', '#38a0a8', '#8ce0d4'].map(hx);
+const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
+function nearest(pal, cache, r, g, b){
+  const k = (r >> 2) << 12 | (g >> 2) << 6 | b >> 2; let v = cache.get(k); if (v) return v;
+  let best = 1e9; for (const q of pal){ const d = (q[0] - r) ** 2 * .3 + (q[1] - g) ** 2 * .59 + (q[2] - b) ** 2 * .11; if (d < best){ best = d; v = q; } }
+  cache.set(k, v); return v;
+}
+function retro(c, o = {}){
+  const pal = o.pal || PAL, cache = new Map(), g = c.getContext('2d'), w = c.width, h = c.height, im = g.getImageData(0, 0, w, h), D = im.data, dith = o.dither || 0, am = o.alphaMul || 1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+    const i = (y * w + x) * 4, b = BAY[(y & 3) * 4 + (x & 3)], a = D[i + 3] / 255 * am;
+    if (o.ditherAlpha ? a <= b : a < .45){ D[i + 3] = 0; continue; }
+    D[i + 3] = 255; const j = dith ? (b - .5) * dith : 0;
+    const q = nearest(pal, cache, clamp(D[i] + j, 0, 255), clamp(D[i + 1] + j, 0, 255), clamp(D[i + 2] + j, 0, 255));
+    D[i] = q[0]; D[i + 1] = q[1]; D[i + 2] = q[2];
+  }
+  if (o.outline){
+    const ol = hx(o.outline), A = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) A[i] = D[i * 4 + 3];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+      const i = y * w + x; if (A[i]) continue;
+      if ((x > 0 && A[i - 1]) || (x < w - 1 && A[i + 1]) || (y > 0 && A[i - w]) || (y < h - 1 && A[i + w])){ D[i * 4] = ol[0]; D[i * 4 + 1] = ol[1]; D[i * 4 + 2] = ol[2]; D[i * 4 + 3] = 255; }
+    }
+  }
+  g.putImageData(im, 0, 0); return c;
+}
+const store = { get(k){ try { return localStorage.getItem(k); } catch (e){ return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch (e){} } };
+/* A sprite is drawn nose-up around (0,0). We keep a plain copy, a shadow copy, a white "hit flash" copy and a dark underside copy. */
+function sprite(w, h, draw){
+  const cw = Math.ceil(w / PX) + 2, ch = Math.ceil(h / PX) + 2, c = mk(cw, ch), g = c.getContext('2d');
+  g.translate(cw / 2, ch / 2); g.scale(1 / PX, 1 / PX); g.lineJoin = 'round'; draw(g);
+  retro(c, {outline: '#101418'}); w = cw * PX; h = ch * PX;
+  const tint = col => { const t = mk(c.width, c.height), q = t.getContext('2d'); q.drawImage(c, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, t.width, t.height); return t; };
+  return {img: c, sh: tint('rgba(0,20,45,.36)'), wh: tint('#fff'), dk: tint('#1b2230'), w, h};
+}
+const planeArt = bank => g => {
+  g.save(); g.translate(-bank * 1.5, 0); g.scale(1 - .2 * Math.abs(bank), 1);
+  const wg = g.createLinearGradient(0, -5, 0, 8); wg.addColorStop(0, '#f3f6f8'); wg.addColorStop(.5, '#b9c3ca'); wg.addColorStop(1, '#7b868e');
+  const metal = (a, b) => { const q = g.createLinearGradient(a, 0, b, 0); q.addColorStop(0, '#6f7a82'); q.addColorStop(.42, '#f0f4f6'); q.addColorStop(1, '#5f6a72'); return q; };
+  g.lineWidth = .8; g.strokeStyle = '#323a40';
+  g.fillStyle = wg; g.beginPath(); g.moveTo(-15, 19); g.lineTo(15, 19); g.lineTo(14, 24); g.lineTo(-14, 24); g.closePath(); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(-33, 1); g.quadraticCurveTo(-33, -4, -27, -4.5); g.lineTo(27, -4.5); g.quadraticCurveTo(33, -4, 33, 1); g.lineTo(30, 6.5); g.lineTo(-30, 6.5); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = 'rgba(40,50,58,.5)'; g.beginPath(); g.moveTo(-29, 4.5); g.lineTo(-17, 4.5); g.moveTo(17, 4.5); g.lineTo(29, 4.5); g.stroke();
+  for (const s of [-1, 1]){
+    const bx = s * 11;
+    g.fillStyle = metal(bx - 4.5, bx + 4.5); g.strokeStyle = '#323a40';
+    g.beginPath(); g.moveTo(bx, -21); g.bezierCurveTo(bx + 4.8, -19, bx + 4.8, -8, bx + 3.2, 4); g.lineTo(bx + 1.8, 25); g.lineTo(bx - 1.8, 25); g.lineTo(bx - 3.2, 4); g.bezierCurveTo(bx - 4.8, -8, bx - 4.8, -19, bx, -21); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#8b969e'; g.fillRect(bx - .9, 17, 1.8, 9);
+    g.fillStyle = '#4a535a'; el(g, bx, 2, 1.6, 3); g.fill();
+    g.fillStyle = '#c8322b'; el(g, bx, -20.5, 2, 2); g.fill();
+    g.fillStyle = 'rgba(25,25,25,.22)'; el(g, bx, -22, 10, 1.7); g.fill();
+    const rx = s * 23; g.fillStyle = '#fff'; el(g, rx, 1, 3.6, 3.6); g.fill(); g.fillStyle = '#1d5fa8'; el(g, rx, 1, 2.8, 2.8); g.fill(); g.fillStyle = '#fff'; el(g, rx, 1, 1, 1); g.fill();
+  }
+  g.fillStyle = metal(-5, 5); el(g, 0, -3, 4.8, 14.5); g.fill(); g.stroke();
+  g.fillStyle = '#46523c'; el(g, 0, -14, 2.4, 3.4); g.fill();
+  const cg = g.createLinearGradient(-2, -10, 2, 0); cg.addColorStop(0, '#d9f3ff'); cg.addColorStop(1, '#2f6f9c');
+  g.fillStyle = cg; el(g, 0, -5, 2.7, 6.2); g.fill(); g.strokeStyle = 'rgba(20,30,40,.6)'; g.stroke();
+  g.fillStyle = '#222'; g.fillRect(-1.2, -17.8, .8, 1.2); g.fillRect(.4, -17.8, .8, 1.2);
+  g.restore();
+  if (bank){ g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(0,10,40,${.34 * Math.abs(bank)})`; g.fillRect(bank > 0 ? 3 : -63, -40, 60, 80); g.globalCompositeOperation = 'source-over'; }
+};
+const PLANES = [-1, -.5, 0, .5, 1].map(b => sprite(70, 56, planeArt(b))), PLANE = PLANES[2];
+function fighterSprite([lt, bs, dk]){
+  return sprite(44, 40, g => {
+    const wg = g.createLinearGradient(0, -4, 0, 6); wg.addColorStop(0, lt); wg.addColorStop(.6, bs); wg.addColorStop(1, dk);
+    g.lineWidth = .7; g.strokeStyle = '#1a1a14';
+    g.fillStyle = wg; g.beginPath(); g.moveTo(-8, 12); g.quadraticCurveTo(0, 10, 8, 12); g.lineTo(7, 16); g.quadraticCurveTo(0, 15, -7, 16); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-20, 2); g.quadraticCurveTo(-20, -3.5, -14, -3.5); g.lineTo(14, -3.5); g.quadraticCurveTo(20, -3.5, 20, 2); g.lineTo(13, 5.5); g.lineTo(-13, 5.5); g.closePath(); g.fill(); g.stroke();
+    const fg = g.createLinearGradient(-4, 0, 4, 0); fg.addColorStop(0, dk); fg.addColorStop(.45, lt); fg.addColorStop(1, dk);
+    g.fillStyle = fg; el(g, 0, 1, 3.8, 15); g.fill(); g.stroke();
+    g.fillStyle = '#22241f'; el(g, 0, -12, 3.9, 3.4); g.fill();
+    g.fillStyle = '#b8a46a'; el(g, 0, -14.3, 1.3, 1.3); g.fill();
+    g.fillStyle = 'rgba(20,20,20,.25)'; el(g, 0, -15.8, 8, 1.4); g.fill();
+    g.fillStyle = '#bfe3f2'; el(g, 0, -3, 1.9, 4.2); g.fill(); g.strokeStyle = 'rgba(0,0,0,.5)'; g.stroke();
+    for (const s of [-1, 1]){ g.fillStyle = '#f2c230'; el(g, s * 13, 1, 2.6, 2.6); g.fill(); g.fillStyle = dk; el(g, s * 13, 1, 1.1, 1.1); g.fill(); }
+  });
+}
+const FIGHTER = fighterSprite(['#8fae70', '#5a7a42', '#2e4222']);
+function glow(r, stops, o = {ditherAlpha: true}){ const n = Math.ceil(r / PX), c = mk(n * 2, n * 2), g = c.getContext('2d'), gr = g.createRadialGradient(n, n, 0, n, n, n); stops.forEach(([q, col]) => gr.addColorStop(q, col)); g.fillStyle = gr; g.fillRect(0, 0, n * 2, n * 2); return retro(c, o); }
+const EB = (() => { const n = Math.ceil(24 / PX), c = mk(n * 2, n * 2), g = c.getContext('2d');
+  g.fillStyle = '#ff2848'; el(g, n, n, n * .72, n * .72); g.fill(); g.fillStyle = '#ffd9df'; el(g, n, n, n * .42, n * .42); g.fill(); g.fillStyle = '#ff2848'; el(g, n, n, n * .2, n * .2); g.fill();
+  return retro(c, {outline: '#5a0a14'}); })();
+const FIRE = glow(32, [[0, 'rgba(255,255,230,1)'], [.25, 'rgba(255,214,90,.95)'], [.55, 'rgba(255,110,30,.6)'], [1, 'rgba(200,40,10,0)']]);
+const SMOKE = glow(32, [[0, 'rgba(70,70,74,.85)'], [.6, 'rgba(60,60,64,.4)'], [1, 'rgba(50,50,54,0)']]);
+const FOAM = glow(16, [[0, 'rgba(255,255,255,.9)'], [1, 'rgba(255,255,255,0)']]);
+const PB = (() => { const c = mk(12 / PX, 28 / PX), g = c.getContext('2d'); g.scale(1 / PX, 1 / PX);
+  const gr = g.createLinearGradient(0, 0, 0, 28); gr.addColorStop(0, 'rgba(255,255,220,1)'); gr.addColorStop(.35, 'rgba(255,220,90,.95)'); gr.addColorStop(1, 'rgba(255,140,30,0)');
+  g.fillStyle = 'rgba(255,200,60,.35)'; el(g, 6, 11, 5, 11); g.fill(); g.fillStyle = gr; el(g, 6, 12, 2.4, 11); g.fill(); return retro(c); })();
+
+const FIGHTER_R = fighterSprite(['#f2826a', '#c33a2a', '#6e1a12']);
+void R; void FOAM;
+return {PLANES, FIGHTER, FIGHTER_R, EB, PB, FIRE, SMOKE};
+})(); return PAC45; }
 /* ---------- 4. 1945 Beach Assault: a sand road along a beach, tide pools across it (slow), sandbags, palms, steel beach obstacles;
    fighter planes dogfight overhead, firing tracers; hit ones smoke and spiral down into the sea ---------- */
 THEMES.beach = (() => {
@@ -1993,7 +2175,7 @@ THEMES.beach = (() => {
       const s = base(this);
       const far = skyPic(140, (k, hh) => { const sea = k.createLinearGradient(0, hh - 22, 0, hh); sea.addColorStop(0, '#5a8ab0'); sea.addColorStop(1, '#3a7aa0'); k.fillStyle = sea; k.fillRect(0, hh - 22, SKYW, 22);
         k.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 160; i++) k.fillRect((i * 97) % SKYW, hh - 20 + (i * 13) % 20, 6 + (i % 5), .6);
-        const r = mulberry(6); for (let i = 0; i < 7; i++){ const x = r() * SKYW, y = hh - 20 + r() * 6, l = 40 + r() * 50, big = r() < .5;
+        const r = mulberry(6); for (let i = 0; i < 2; i++){ const x = 200 + i * 500 + r() * 100, y = hh - 20 + r() * 6, l = 40 + r() * 50, big = r() < .5;
           k.fillStyle = 'rgba(120,120,128,.35)'; for (let j = 0; j < 8; j++){ k.beginPath(); k.arc(x + l * .3 - j * 4, y - 12 - j * 6, 4 + j * 1.6, 0, 7); k.fill(); }   // smoke
           k.fillStyle = '#4a5260'; k.beginPath(); k.moveTo(x, y); k.lineTo(x + l, y); k.lineTo(x + l - 5, y + 4); k.lineTo(x + 4, y + 4); k.fill();
           k.fillRect(x + l * .3, y - 6, l * .25, 6); k.fillRect(x + l * .36, y - 10, l * .1, 4); if (big){ k.fillRect(x + l * .62, y - 4, l * .14, 4); k.fillRect(x + l * .12, y - 3, l * .1, 3); }
@@ -2005,47 +2187,76 @@ THEMES.beach = (() => {
       const L = TK.line, n = L.length, r = mulberry(14);
       for (let i = 0; i < n; i += 11) for (const side of [-1, 1]){ const d = 260 + r() * 200, [x, y] = besideRoad(L, i, d * side); if (nearest(x, y).d < 250) continue;
         const pick = r(); if (pick < .45){ const sz = 1.3 + r() * .5; out.push({x, y, draw: stand(palm, 40 * sz, 64 * sz)}); }
-        else if (pick < .6) out.push({x, y, draw: stand(bunker, 70, 33)}); }
-      for (let i = 5; i < n; i += 15) for (const side of [-1, 1]){ if (r() < .5) continue; const [x, y] = besideRoad(L, i, (110 + r() * 100) * side); out.push({x, y, draw: stand(hedge, 22, 20)}); }
+        else if (pick < .6){ const a = roadAng(x, y);   // concrete bunker: thick walls, a dark gun slit facing the road, a flat roof slab
+          out.push({x, y, draw: (q, proj) => { box3(proj, x, y, a, 34, 20, 0, 17, {top: '#c4bca8', side: '#a8a08c'}); box3(proj, x, y, a, 30.5, 20.6, 8, 11.5, {top: '#1a1816', side: '#1a1816', noShadow: true});
+            box3(proj, x, y, a, 37, 23, 17, 22, {top: '#d0c8b2', side: '#958d78', noShadow: true}); }}); } }
+      const beam = (proj, x, y, a, p0, p1) => { const c = Math.cos(a), s2 = Math.sin(a), A = proj(x + c * p0[0] - s2 * p0[1], y + s2 * p0[0] + c * p0[1], p0[2]), B = proj(x + c * p1[0] - s2 * p1[1], y + s2 * p1[0] + c * p1[1], p1[2]);
+        if (!A || !B) return; g.lineCap = 'butt'; g.strokeStyle = '#26262c'; g.lineWidth = Math.max(.8, 3.6 * A.s); g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke();
+        g.strokeStyle = 'rgba(150,150,160,.8)'; g.lineWidth = Math.max(.4, 1.1 * A.s); g.beginPath(); g.moveTo(A.x - .8 * A.s, A.y); g.lineTo(B.x - .8 * B.s, B.y); g.stroke(); };
+      for (let i = 5; i < n; i += 15) for (const side of [-1, 1]){ if (r() < .5) continue; const [x, y] = besideRoad(L, i, (110 + r() * 100) * side), a = r() * 3;   // steel beach obstacle: three crossed girders, in 3D
+        out.push({x, y, draw: (q, proj) => { blobShadow(proj, x, y, 12, 18, .2);
+          beam(proj, x, y, a, [-11, -4, 0], [11, 4, 19]); beam(proj, x, y, a, [11, -4, 0], [-11, 4, 19]); beam(proj, x, y, a, [0, -12, 1], [0, 12, 17]); }}); }
     },
-    hz(){
-      PL.length = 0; const r = mulberry(77);
-      for (let i = 0; i < 4; i++) PL.push({cx: K.x + (r() - .5) * 900, cy: K.y + (r() - .5) * 900, R: 360 + r() * 340, a: r() * 7, w: (r() < .5 ? 1 : -1) * (.32 + r() * .14), h: 150 + r() * 90, hurt: 0, fall: 0, t: r() * 6, tr: []});
-      const sp = 260;
+    hz(){   // dogfights overhead, drawn with the 1945 game's sprites: our silver twin-boom fighters chase green and red fighters (and the other way round),
+            // yellow tracer shots and red balls fly, hit planes trail smoke and fall burning into the sea; their shadows sweep over the beach
+      const A = pac45(); PL.length = 0; const r = mulberry(77), puffs = [];
+      const NP = 6;
+      const spawn = (p, far) => { const a = Math.random() * 7, d = far ? 900 + Math.random() * 400 : 200 + Math.random() * 700;
+        Object.assign(p, {cx: K.x + Math.cos(a) * d, cy: K.y + Math.sin(a) * d, R: 110 + Math.random() * 150, a: Math.random() * 7, w: (Math.random() < .5 ? 1 : -1) * (.5 + Math.random() * .25),
+          h: 50 + Math.random() * 60, hurt: 0, fall: 0, t: Math.random() * 4, tr: [], ally: Math.random() < .55, red: Math.random() < .4}); };
+      for (let i = 0; i < NP; i++){ const p = {lane: i % 4, side: i % 2 ? 1 : -1}; spawn(p); PL.push(p); }
+      void r;
       const pos = (p, lag) => { const a = p.a - p.w * lag; return [p.cx + Math.cos(a) * p.R, p.cy + Math.sin(a) * p.R, a + Math.sign(p.w) * Math.PI / 2]; };
+      const puff = (x, y, h, k, L, sz) => puffs.push({x, y, h, k, t: 0, L, sz});
       return {
+        PL,
         update(dt){
           for (const p of PL){
-            p.a += p.w * dt; p.t += dt;
-            p.cx += (K.x + Math.cos(K.a) * 500 - p.cx) * dt * .12; p.cy += (K.y + Math.sin(K.a) * 500 - p.cy) * dt * .12;   // the fight drifts along with you
-            if (p.hurt){ p.hurt += dt; if (p.hurt > 1.2){ p.fall += dt; p.h -= (40 + p.fall * 90) * dt; if (p.h < 0){ p.hurt = 0; p.fall = 0; p.h = 150 + Math.random() * 90; p.a += Math.PI; p.t = 0; } } }
-            else if (p.t > 9 + Math.random() * 6 && Math.random() < dt){ p.hurt = .01; }
-            // tracers from the chaser toward the leader
-            if (!p.fall && (p.t % 2.2) < 1){ if (Math.random() < dt * 14){ const [x, y, h] = pos(p, .3); p.tr.push({x, y, h: 0, a: h, t: 0}); } }
-            for (const b of p.tr) b.t += dt; p.tr = p.tr.filter(b => b.t < .5);
+            p.a += p.w * dt * (p.fall ? 1.6 : 1); p.t += dt;
+            const ah = 330 + p.lane * 170, sd = p.side * (90 + p.lane * 110), ox = K.x + Math.cos(K.a) * ah - Math.sin(K.a) * sd - p.cx, oy = K.y + Math.sin(K.a) * ah + Math.cos(K.a) * sd - p.cy;
+            p.cx += ox * dt * .9; p.cy += oy * dt * .9;   // each fight keeps its place out ahead of you, so you race along under them   // the fight drifts along with you
+            if (p.hurt){ p.hurt += dt; const [x, y] = pos(p, 0); if (Math.random() < dt * 30) puff(x, y, p.h, 'smoke', 1.4, 10 + p.fall * 6);
+              if (Math.random() < dt * 10) puff(x, y, p.h, 'fire', .35, 9);
+              if (p.hurt > .8){ p.fall += dt; p.h -= (30 + p.fall * 80) * dt;
+                if (p.h < 4){ for (let q = 0; q < 6; q++) puff(x + (Math.random() - .5) * 30, y + (Math.random() - .5) * 30, Math.random() * 20, 'fire', .6 + Math.random() * .4, 26 + Math.random() * 20);
+                  for (let q = 0; q < 5; q++) puff(x, y, 10 + q * 12, 'smoke', 2.2, 24 + q * 6); spawn(p, true); } } }
+            else if (p.t > 7 + Math.random() * 5 && Math.random() < dt * .7){ p.hurt = .01; const [x, y] = pos(p, 0); puff(x, y, p.h, 'fire', .5, 22); }
+            // the chaser fires bursts at the leader
+            if (!p.hurt && (p.t % 1.8) < .8 && Math.random() < dt * 9){ const [x, y, hd] = pos(p, .32); p.tr.push({x, y, a: hd, t: 0, h: p.h}); }
+            for (const b of p.tr) b.t += dt; p.tr = p.tr.filter(b => b.t < .55);
           }
+          for (const f of puffs){ f.t += dt; if (f.k === 'smoke') f.h += 6 * dt; }
+          for (let i = puffs.length - 1; i >= 0; i--) if (puffs[i].t >= puffs[i].L) puffs.splice(i, 1);
         },
         draw(items, proj){
+          const flat = (sp, x, y, h, hd, size, shadow) => {   // a top-down sprite turned to its heading as seen on screen (or, for shadows, laid flat on the ground)
+            const c = Math.cos(hd), s2 = Math.sin(hd), hw = size * sp.w / 2, hh = size * sp.h / 2;
+            if (shadow){ const P = (u, v) => proj(x + c * u - s2 * v + 18, y + s2 * u + c * v + 26, 0);   // light from the upper left, like in 1945
+              const a = P(hh, -hw), b = P(hh, hw), d = P(-hh, -hw); if (a && b && d) warp(sp.sh, a, b, d, true); return; }
+            const q = proj(x, y, h), q2 = proj(x + c * 30, y + s2 * 30, h); if (!q || !q2) return;
+            const ang = Math.atan2(q2.y - q.y, q2.x - q.x) + Math.PI / 2, w = sp.w * size * q.s, hgt = sp.h * size * q.s;
+            g.save(); g.translate(q.x, q.y); g.rotate(ang); g.imageSmoothingEnabled = false; g.drawImage(sp.img, -w / 2, -hgt / 2, w, hgt); g.imageSmoothingEnabled = true; g.restore();
+          };
           for (const p of PL){
-            const plane = (lag, body, wing, smoke) => {
-              const [x, y, hd] = pos(p, lag), hgt = p.h + Math.sin(p.t * 1.3 + lag * 3) * 8 - (lag ? 0 : p.fall * 0), c = Math.cos(hd), s = Math.sin(hd);
-              const at = (u, v, dh) => proj(x + c * u - s * v, y + s * u + c * v, hgt + (dh || 0));
-              const nose = at(18, 0), tail = at(-16, 0), wl = at(2, -22), wr = at(2, 22), wlb = at(-5, -22), wrb = at(-5, 22), tl = at(-14, -8), trr = at(-14, 8), fin = at(-15, 0, 5);
-              if (!nose || !tail || !wl || !wr || !wlb || !wrb || !tl || !trr || !fin) return;
-              items.push({z: (nose.z + tail.z) / 2 - 2000, d: () => {
-                if (smoke){ g.fillStyle = 'rgba(60,60,60,.5)'; for (let j = 1; j < 6; j++){ const q2 = at(-16 - j * 14, (Math.random() - .5) * 4, j * 2); if (q2){ g.beginPath(); g.arc(q2.x, q2.y, (3 + j * 2) * q2.s, 0, 7); g.fill(); } }
-                  if (Math.random() < .6){ g.fillStyle = '#ff9a2a'; g.beginPath(); g.arc(tail.x, tail.y, 3 * tail.s + 1, 0, 7); g.fill(); } }
-                polyQ([wl, wr, wrb, wlb], wing); polyQ([tl, trr, at(-18, 8), at(-18, -8)].filter(Boolean), wing);
-                g.strokeStyle = body; g.lineWidth = Math.max(1, 7 * nose.s); g.lineCap = 'round'; g.beginPath(); g.moveTo(nose.x, nose.y); g.lineTo(tail.x, tail.y); g.stroke();
-                g.lineWidth = Math.max(.6, 2.5 * nose.s); g.beginPath(); g.moveTo(tail.x, tail.y); g.lineTo(fin.x, fin.y); g.stroke();
-                g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(nose.x, nose.y, Math.max(.6, 2 * nose.s), 0, 7); g.fill(); g.lineCap = 'butt';
-              }});
+            const plane = (lag, ally, hurt) => {
+              const [x, y, hd] = pos(p, lag), q = proj(x, y, p.h); if (!q || q.x < -150 || q.x > W + 150 || q.z > 2600) return;
+              const sp = ally ? A.PLANES[2 + Math.sign(p.w) * (hurt ? 2 : 1)] : (p.red ? A.FIGHTER_R : A.FIGHTER), size = ally ? .9 : 1.15;
+              const sq = proj(x, y, 0); if (sq && p.h > 8) items.push({z: sq.z + 1, d: () => flat(sp, x, y, 0, hd, size, true)});
+              items.push({z: q.z - 2000, d: () => { flat(sp, x, y, p.h, hd + (hurt ? Math.sin(p.t * 9) * .3 : 0), size);
+                if (hurt && Math.random() < .5){ g.globalCompositeOperation = 'lighter'; const r2 = 14 * q.s; g.drawImage(A.FIRE, q.x - r2, q.y - r2, r2 * 2, r2 * 2); g.globalCompositeOperation = 'source-over'; } }});
             };
-            plane(0, '#5a6048', '#6a7454', p.hurt > 0);   // leader (being chased)
-            if (!p.fall) plane(.3, '#3a4a3a', '#56663e', false);   // chaser
-            for (const b of p.tr){ const u = b.t * 900, c = Math.cos(b.a), s = Math.sin(b.a), q1 = proj(b.x + c * u, b.y + s * u, p.h), q2 = proj(b.x + c * (u + 24), b.y + s * (u + 24), p.h);
-              if (q1 && q2) items.push({z: q1.z - 2000, d: () => { g.strokeStyle = '#fff2a0'; g.lineWidth = Math.max(.8, 2 * q1.s); g.beginPath(); g.moveTo(q1.x, q1.y); g.lineTo(q2.x, q2.y); g.stroke(); }}); }
+            const leadAlly = !p.ally;   // whoever chases: p.ally = our silver fighter is the chaser
+            plane(0, leadAlly, p.hurt > 0);
+            if (!p.hurt) plane(.32, p.ally, false);
+            for (const b of p.tr){ const u = 40 + b.t * 800, c = Math.cos(b.a), s2 = Math.sin(b.a), bx = b.x + c * u, by = b.y + s2 * u;
+              const q1 = proj(bx, by, b.h); if (!q1 || q1.z > 2400) continue;
+              items.push({z: q1.z - 2000, d: () => { if (p.ally) flat({img: A.PB, w: 12, h: 28}, bx, by, b.h, b.a, 1.5);
+                else { const r2 = 14 * q1.s; g.imageSmoothingEnabled = false; g.drawImage(A.EB, q1.x - r2, q1.y - r2, r2 * 2, r2 * 2); g.imageSmoothingEnabled = true; } }}); }
           }
+          for (const f of puffs){ const q = proj(f.x, f.y, f.h); if (!q || q.z > 2600) continue; const u = f.t / f.L;
+            items.push({z: q.z - (f.h > 30 ? 2000 : 0), d: () => { const r2 = f.sz * q.s * (f.k === 'fire' ? .7 + u * .8 : .6 + u * 1.4);
+              if (f.k === 'fire'){ g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - u) * .9; } else g.globalAlpha = .55 * (1 - u);
+              g.drawImage(f.k === 'fire' ? A.FIRE : A.SMOKE, q.x - r2, q.y - r2, r2 * 2, r2 * 2); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }}); }
         }
       };
     }
@@ -2088,7 +2299,7 @@ THEMES.marauders = (() => {
     },
     decor(out){
       const L = TK.line, n = L.length;
-      for (let i = 6; i < n; i += 26) for (const side of [-1, 1]){ const [x, y] = besideRoad(L, i, 128 * side); out.push({x, y, draw: q => { g.imageSmoothingEnabled = false; stand(SHIELD, 34, 19)(q); g.imageSmoothingEnabled = true; }}); }
+      for (let i = 6; i < n; i += 26) for (const side of [-1, 1]){ const [x, y] = besideRoad(L, i, 128 * side); const a = roadAng(x, y); out.push({x, y, draw: (q, proj) => { groundShadow(proj, x, y, a, 17, 4, 19); slab(proj, x, y, a, SHIELD, 34, 19, 7, 0, true); }}); }
     },
     hz(){
       const L = TK.line, n = L.length, SQ = spots(7, .1, .92).map((i, k2) => ({i, t: 0, fire: 1 + k2 * .3, mem: [0, 1, 2].map(j => ({type: 'abc'[j], dead: 0, off: (j - 1) * 30, x: 0, y: 0}))})), bolts = [];
@@ -2168,7 +2379,7 @@ THEMES.asteroidz = (() => {
     },
     decor(out){   // big rocks floating off the road, slowly turning
       const L = TK.line, n = L.length, r = mulberry(19);
-      for (let i = 0; i < n; i += 18) for (const side of [-1, 1]){ if (r() < .45) continue; const d = 160 + r() * 300, [x, y] = besideRoad(L, i, d * side), sz = 18 + r() * 50, h = -30 + r() * 90, im = AZ_ROCKS[(r() * 5) | 0], sp = (r() - .5) * .6, ph = r() * 7;
+      for (let i = 0; i < n; i += 18) for (const side of [-1, 1]){ if (r() < .45) continue; const d = 160 + r() * 300, [x, y] = besideRoad(L, i, d * side), sz = 18 + r() * 50, h = 15 + r() * 80, im = AZ_ROCKS[(r() * 5) | 0], sp = (r() - .5) * .6, ph = r() * 7;
         out.push({x, y, draw: (q, proj) => { const q2 = proj(x, y, h + sz); if (!q2) return; const s = q2.s * sz * 2; g.save(); g.translate(q2.x, q2.y); g.rotate(ph + race.t * sp); g.drawImage(im, -s / 2, -s / 2, s, s); g.restore(); }}); }
     },
     hz(){
@@ -2268,6 +2479,11 @@ THEMES.neon = (() => {
 /* ---------- 8. Memory Lane: the Pattern Memory board as a road (navy squares, aqua edges); boost grids light up a pattern as you
    come near and then go dark: drive over the squares you remember for boosts. A giant Sequence Memory grid flashes in the sky,
    and Chimp Test number tiles beside the road turn blank as you pass ---------- */
+const CHIMP = {};
+function chimpTile(v){   // a Chimp Test square: dark with a white number, or blank cream once hidden
+  return CHIMP[v] || (CHIMP[v] = mkCv(24, 24, k => { k.fillStyle = v ? '#1e3a22' : '#f4ecd0'; k.fillRect(0, 0, 24, 24); k.strokeStyle = v ? '#fff' : '#d8ccaa'; k.lineWidth = 1.6; k.strokeRect(1.5, 1.5, 21, 21);
+    if (v){ k.fillStyle = '#fff'; k.font = 'bold 17px Arial, sans-serif'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(String(v), 12, 13); } }, 3));
+}
 THEMES.memory = (() => {
   const NOTES = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568];
   return {
@@ -2297,10 +2513,10 @@ THEMES.memory = (() => {
     decor(out){   // Chimp Test tiles on posts: numbers that turn into blank cream squares when you get close
       const L = TK.line, n = L.length, r = mulberry(8); let num = 1;
       for (let i = 12; i < n; i += 20) for (const side of [-1, 1]){ if (r() < .4) continue; const [x, y] = besideRoad(L, i, (130 + r() * 80) * side), v = num++ % 9 + 1, hgt = 20 + r() * 20;
-        out.push({x, y, draw: (q, proj) => { const t = proj(x, y, hgt); if (!t) return; const s = q.s, w = 22 * s, hide = Math.hypot(K.x - x, K.y - y) < 260;
-          g.fillStyle = '#284a2a'; g.fillRect(q.x - 1 * s, t.y, 2 * s, q.y - t.y);
-          g.fillStyle = hide ? '#f4ecd0' : '#1e3a22'; g.fillRect(t.x - w / 2, t.y - w, w, w); g.strokeStyle = hide ? '#d8ccaa' : '#fff'; g.lineWidth = Math.max(.6, 1.4 * s); g.strokeRect(t.x - w / 2, t.y - w, w, w);
-          if (!hide && s > .12){ g.fillStyle = '#fff'; g.font = `${Math.max(3, 13 * s)}px "Press Start 2P", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(v), t.x + .5 * s, t.y - w / 2 + s); } }}); }
+        const a = roadAng(x, y);
+        out.push({x, y, draw: (q, proj) => { const hide = Math.hypot(K.x - x, K.y - y) < 260;
+          cyl(proj, x, y, 1.4, 0, hgt, '#2c5230', '#2c5230'); blobShadow(proj, x, y, 9, hgt, .18);
+          slab(proj, x, y, a + Math.PI / 2, chimpTile(hide ? 0 : v), 24, 24, 3, hgt); }}); }
     },
     hz(){
       const L = TK.line, n = L.length, ZN = spots(6, .1, .9).map(i => ({i, pat: null, show: 0, state: 'wait', got: new Set(), bad: new Set(), lap: -1}));
@@ -2380,7 +2596,9 @@ THEMES.terd = (() => {
       wallLine(out, (165 + 300) / 2 + 2, 4, 30, {face: tile, top: '#f8fbfc', thick: 14});
       const L = TK.line, n = L.length, r = mulberry(23), pics = [[roll, 44, 60], [plunger, 30, 70], [duck, 40, 36], [soap, 36, 18], [roll, 44, 60]];
       for (let i = 0; i < n; i += 13) for (const side of [-1, 1]){ if (r() < .35) continue; const d = 140 + r() * 70, [x, y] = besideRoad(L, i, d * side), [im, w, h] = pics[(r() * pics.length) | 0], sz = 1.4 + r() * .8;
-        out.push({x, y, draw: stand(im, w * sz, h * sz)}); }
+        if (im === roll){ const rr = 20 * sz * .5 + 6; out.push({x, y, draw: (q, proj) => { blobShadow(proj, x, y, rr, rr * 2.4); cyl(proj, x, y, rr, 0, rr * 2.4, '#ecece6', '#fbfbf8', '#7a5432'); }}); }   // a giant loo roll standing up
+        else if (im === soap){ const a = r() * 3; out.push({x, y, draw: (q, proj) => box3(proj, x, y, a, 15 * sz, 9 * sz, 0, 9 * sz, {top: '#ffc8ec', side: '#f090c8'})}); }
+        else out.push({x, y, draw: stand(im, w * sz, h * sz)}); }
     },
     hz(){   // loo rolls rolling across the road
       const L = TK.line, n = L.length, rolls = [], ob = []; let next = 1.5;
@@ -2393,7 +2611,13 @@ THEMES.terd = (() => {
         },
         obst(){ ob.length = 0; for (const o of rolls) ob.push(o); return ob; },
         draw(items, proj){ for (const o of rolls){ const q = proj(o.x, o.y, o.r); if (!q || q.x < -60 || q.x > W + 60) continue;
-            items.push({z: q.z, d: () => { const s = q.s * o.r * 2.1; g.save(); g.translate(q.x, q.y); g.rotate(o.rot); g.drawImage(endRoll, -s / 2, -s / 2, s, s); g.restore(); }}); } }
+            items.push({z: q.z, d: () => { const nr = nrmAt(L, o.i), tx = nr[1], ty = -nr[0], hl = 17;   // axis along the road: it rolls across it
+              const e = [proj(o.x + tx * hl, o.y + ty * hl, o.r), proj(o.x - tx * hl, o.y - ty * hl, o.r)]; if (!e[0] || !e[1]) return;
+              blobShadow(proj, o.x, o.y, o.r * 1.1, o.r * 2);
+              e.sort((a, b) => b.z - a.z); const [far, near] = e;
+              g.lineCap = 'round'; g.strokeStyle = '#c8c8c0'; g.lineWidth = o.r * 2 * (far.s + near.s) / 2; g.beginPath(); g.moveTo(far.x, far.y); g.lineTo(near.x, near.y); g.stroke();
+              g.strokeStyle = '#f6f6f0'; g.lineWidth *= .55; g.beginPath(); g.moveTo(far.x, far.y - o.r * far.s * .3); g.lineTo(near.x, near.y - o.r * near.s * .3); g.stroke(); g.lineCap = 'butt';
+              const s2 = near.s * o.r * 2.1; g.save(); g.translate(near.x, near.y); g.rotate(o.rot); g.drawImage(endRoll, -s2 / 2, -s2 / 2, s2, s2); g.restore(); }}); } }
       };
     }
   };
@@ -2442,8 +2666,14 @@ THEMES.sog = (() => {
     decor(out){
       wallLine(out, (165 + 300) / 2 + 2, 3, 16, {face: rail, top: null, thick: 4, smooth: true});
       const L = TK.line, n = L.length, r = mulberry(29);
-      for (let i = 0; i < n; i += 16) for (const side of [-1, 1]){ const [x, y] = besideRoad(L, i, 110 * side); out.push({x, y, draw: stand(lamp, 16, 56)}); }
-      for (let i = 6; i < n; i += 9) for (const side of [-1, 1]){ if (r() < .6) continue; const [x, y] = besideRoad(L, i, (270 + r() * 140) * side); out.push({x, y, draw: stand(grave, 18, 22)}); }
+      for (let i = 0; i < n; i += 16) for (const side of [-1, 1]){ const [x, y] = besideRoad(L, i, 110 * side);   // iron gas lamp: post, glass box, warm glow
+        out.push({x, y, draw: (q, proj) => { box3(proj, x, y, 0, 2.6, 2.6, 0, 4, {top: '#2a2a32', side: '#18181e'}); cyl(proj, x, y, .9, 4, 50, '#22222a', '#22222a');
+          box3(proj, x, y, .6, 3.6, 3.6, 50, 58, {top: '#141418', side: '#ffcf6a', glow: true}); box3(proj, x, y, .6, 4.4, 4.4, 58, 60, {top: '#1a1a20', side: '#101014', noShadow: true});
+          const t = proj(x, y, 54); if (t){ const rr = 22 * t.s, gl = g.createRadialGradient(t.x, t.y, 0, t.x, t.y, rr); gl.addColorStop(0, 'rgba(255,210,120,.55)'); gl.addColorStop(1, 'rgba(255,170,60,0)');
+            g.globalCompositeOperation = 'lighter'; g.fillStyle = gl; g.fillRect(t.x - rr, t.y - rr, rr * 2, rr * 2); g.globalCompositeOperation = 'source-over'; } }}); }
+      for (let i = 6; i < n; i += 9) for (const side of [-1, 1]){ if (r() < .6) continue; const [x, y] = besideRoad(L, i, (270 + r() * 140) * side), a = roadAng(x, y) + (r() - .5) * .3, tall = 16 + r() * 8;   // stone headstone with a rounded top
+        out.push({x, y, draw: (q, proj) => { box3(proj, x, y, a, 7, 2.2, 0, tall, {top: '#5a5a64', side: '#4a4a54'}); cyl(proj, x, y, 2.2, tall - 1, tall + 3, '#4a4a54', '#5a5a64');
+          box3(proj, x, y, a, 9, 3.4, 0, 2, {top: '#3a3a42', side: '#2a2a32', noShadow: true}); }}); }
     },
     hz(){   // manholes in the road: they glow red, then a column of hellfire bursts out for a moment
       const L = TK.line, n = L.length, MH = []; spots(8, .1, .93).forEach((i, k2) => { const [x, y] = besideRoad(L, i, ((k2 % 3) - 1) * 45); MH.push({x, y, i, off: ((k2 % 3) - 1) * 45, t: k2 * .9, per: 4.2 + (k2 % 3) * .6}); });
