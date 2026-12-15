@@ -14,9 +14,9 @@ const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 /* ================= tuning (every number the driving feel depends on) ================= */
 const TUNE_DEF = [
   // key, label, default, min, max, step, group
-  ['top', 'Top speed', 290, 150, 500, 5, 'Speed'],
-  ['accel', 'Acceleration', 210, 80, 500, 5, 'Speed'],
-  ['brake', 'Brakes', 420, 100, 900, 10, 'Speed'],
+  ['top', 'Top speed', 410, 200, 700, 5, 'Speed'],
+  ['accel', 'Acceleration', 290, 80, 700, 5, 'Speed'],
+  ['brake', 'Brakes', 580, 100, 1200, 10, 'Speed'],
   ['coast', 'Rolling friction', .35, 0, 2, .05, 'Speed'],
   ['offroad', 'Off-road top speed (x)', .42, .15, 1, .01, 'Speed'],
   ['turn', 'Steering', 1.85, .8, 4.5, .05, 'Handling'],
@@ -47,11 +47,11 @@ resetTune(); Object.assign(T, load('moTune', {}));
    pts: centre line (closed loop, in map units); w: road width. Everything else (curbs, run-off, barriers, lap checkpoints)
    is made from this, so the same data can drive computer racers and later a real 3D version. */
 const TRACK = {
-  name: 'Test Circuit', size: 2048, w: 118,
-  pts: [[300, 1580], [300, 1250], [300, 950], [320, 800], [390, 690], [540, 630], [690, 690], [770, 830], [790, 1000], [840, 1110],
-        [960, 1170], [1110, 1150], [1240, 1080], [1345, 960], [1395, 800], [1410, 560], [1440, 390], [1520, 290], [1625, 260], [1730, 290],
-        [1810, 370], [1840, 480], [1850, 800], [1840, 1150], [1810, 1400], [1700, 1560], [1550, 1620], [1300, 1650], [1100, 1700], [900, 1790],
-        [700, 1830], [520, 1835], [390, 1790], [320, 1700]],
+  name: 'Test Circuit', size: 2816, w: 150,
+  pts: [[420, 2212], [420, 1750], [420, 1330], [448, 1120], [546, 966], [756, 882], [966, 966], [1078, 1162], [1106, 1400], [1176, 1554],
+        [1344, 1638], [1554, 1610], [1736, 1512], [1883, 1344], [1953, 1120], [1974, 784], [2016, 546], [2128, 406], [2275, 364], [2422, 406],
+        [2534, 518], [2576, 672], [2590, 1120], [2576, 1610], [2534, 1960], [2380, 2184], [2170, 2268], [1820, 2310], [1540, 2380], [1260, 2506],
+        [980, 2562], [728, 2569], [546, 2506], [448, 2380]],
   grass: ['#4fae3c', '#47a236'], runoff: '#d9c07a', road: '#6d6d78', road2: '#64646e', curb: ['#e02a2a', '#f4f4f4'], wall: ['#2a2a34', '#f4f4f4', '#e02a2a'],
   sky: ['#2f7dff', '#a9dcff'], hills: '#6a7ad8', hills2: '#4f9a52'
 };
@@ -220,6 +220,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyR') restart();
   if (e.code === 'KeyT') toggleTune();
   if (e.code === 'KeyM') setMute(!muted);
+  if (e.code === 'KeyN') setMusic(!musicOn);
   if (e.code === 'KeyP') paused = !paused;
   audioOn();
 });
@@ -345,8 +346,11 @@ function step(dt){
   const lag = T.camLag;
   let da = K.a - cam.a; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
   cam.a += da * Math.min(1, dt * lag);
+  /* the view widens as you go faster (and more in a boost), so speed is felt */
+  const zT = 1 - .15 * Math.min(1, (sp / T.top) ** 2) - (K.boost > 0 ? .08 : 0);
+  cam.fz = lerp(cam.fz || 1, zT, Math.min(1, dt * 2.5));
   shake = Math.max(0, shake - dt * 10);
-  engine(sp / T.top, K.boost > 0, K.drift !== 0, off);
+  engine(sp / T.top, K.boost > 0, K.drift !== 0, off, inp.gas && !inp.brake);
   raceT += dt;
 }
 /* skid marks: drifting tyres darken the road picture itself, so the marks stay on the track */
@@ -372,7 +376,7 @@ let ban = null; const banner = (txt, col) => { ban = {txt, col, t: 0}; };
 /* ================= drawing ================= */
 const img = g.createImageData(W, H), buf = new Uint32Array(img.data.buffer);
 function render(){
-  const hor = Math.round(T.hor), camH = T.camH, F = T.fov;
+  const hor = Math.round(T.hor), camH = T.camH, F = T.fov * (cam.fz || 1);
   const ca = cam.a, fx = Math.cos(ca), fy = Math.sin(ca), rx = -fy, ry = fx;
   const sx = (Math.random() - .5) * shake, sy = (Math.random() - .5) * shake;
   const cx = K.x - fx * T.camBack, cy = K.y - fy * T.camBack, ch = camH + K.hop * .3;
@@ -410,7 +414,8 @@ function render(){
   { const q = proj(K.x, K.y, K.hop); if (q) items.push({z: q.z - .01, d: () => drawKart(q)}); }
   items.sort((a, b) => b.z - a.z).forEach(it => it.d());
   /* speed lines while boosting */
-  if (K.boost > 0){ g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1; for (let i = 0; i < 8; i++){ const a = Math.random() * Math.PI * 2, r0 = 120 + Math.random() * 40; g.beginPath(); g.moveTo(W / 2 + Math.cos(a) * r0, hor + 40 + Math.sin(a) * r0 * .55); g.lineTo(W / 2 + Math.cos(a) * (r0 + 40), hor + 40 + Math.sin(a) * (r0 + 40) * .55); g.stroke(); } }
+  const spd = Math.hypot(K.vx, K.vy) / T.top, nl = K.boost > 0 ? 8 : spd > .88 ? 3 : 0;
+  if (nl){ g.strokeStyle = K.boost > 0 ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.22)'; g.lineWidth = 1; for (let i = 0; i < nl; i++){ const a = Math.random() * Math.PI * 2, r0 = 120 + Math.random() * 40; g.beginPath(); g.moveTo(W / 2 + Math.cos(a) * r0, hor + 40 + Math.sin(a) * r0 * .55); g.lineTo(W / 2 + Math.cos(a) * (r0 + 40), hor + 40 + Math.sin(a) * (r0 + 40) * .55); g.stroke(); } }
   hud();
   cv.style.transform = shake > .2 ? `translate(${sx}px,${sy}px)` : '';
 }
@@ -486,34 +491,95 @@ function hud(){
 }
 
 /* ================= sound (all made with Web Audio) ================= */
-let AC = null, muted = load('moMute', false), eng = null;
+let AC = null, muted = load('moMute', false), musicOn = load('moMusic', true), eng = null, mus = null, NB = null;
 function audioOn(){
   if (muted || AC) return;
   try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
-  // everything goes through one gentle compressor and a master volume, so nothing ever gets harsh or loud
+  // sound effects go through one gentle compressor; the music has its own volume and skips the compressor (so it never pumps)
   const comp = AC.createDynamicsCompressor(); comp.threshold.value = -24; comp.ratio.value = 4;
   const master = AC.createGain(); master.gain.value = .8; comp.connect(master).connect(AC.destination);
-  // engine: a low rounded tone with a soft putt-putt (tremolo) and a lowpass that opens a little with speed
-  const o = AC.createOscillator(), o2 = AC.createOscillator(), f = AC.createBiquadFilter(), gn = AC.createGain(), trem = AC.createGain(), lfo = AC.createOscillator(), lfoAmt = AC.createGain();
-  o.type = 'sawtooth'; o2.type = 'triangle'; f.type = 'lowpass'; f.frequency.value = 220; f.Q.value = .7; gn.gain.value = 0; trem.gain.value = .75;
-  lfo.type = 'sine'; lfo.frequency.value = 18; lfoAmt.gain.value = .25; lfo.connect(lfoAmt).connect(trem.gain);
-  const o2g = AC.createGain(); o2g.gain.value = .6; o.connect(f); o2.connect(o2g).connect(f); f.connect(trem).connect(gn).connect(comp); o.start(); o2.start(); lfo.start();
-  // noise: tyre squeal (drift) and gravel rumble (off-road), each with its own filter
-  const nb = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  const mk = (type, fr, q) => { const src = AC.createBufferSource(); src.buffer = nb; src.loop = true; const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.value = fr; fl.Q.value = q; const g2 = AC.createGain(); g2.gain.value = 0; src.connect(fl).connect(g2).connect(comp); src.start(); return {fl, g: g2}; };
-  const sq = mk('bandpass', 1500, 9), rb = mk('lowpass', 320, .7);
-  eng = {o, o2, f, gn, lfo, sq, rb, comp};
+  NB = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = NB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  // engine: two slightly detuned saws + a sub, through a lowpass that opens when you press the gas. It goes up through
+  // 5 gears, so the pitch climbs, drops at each gear change and climbs again (instead of one long drone)
+  const o = AC.createOscillator(), o2 = AC.createOscillator(), sub = AC.createOscillator(), f = AC.createBiquadFilter(), gn = AC.createGain(), mix = AC.createGain();
+  o.type = o2.type = 'sawtooth'; sub.type = 'sine'; f.type = 'lowpass'; f.Q.value = 1.4; f.frequency.value = 300; gn.gain.value = 0;
+  const og = AC.createGain(), o2g = AC.createGain(), sg = AC.createGain(); og.gain.value = .5; o2g.gain.value = .4; sg.gain.value = .9;
+  o.connect(og).connect(f); o2.connect(o2g).connect(f); sub.connect(sg).connect(mix); f.connect(mix); mix.connect(gn).connect(comp);
+  o.start(); o2.start(); sub.start();
+  const mk = (type, fr, q) => { const src = AC.createBufferSource(); src.buffer = NB; src.loop = true; const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.value = fr; fl.Q.value = q; const g2 = AC.createGain(); g2.gain.value = 0; src.connect(fl).connect(g2).connect(comp); src.start(); return {fl, g: g2}; };
+  const sq = mk('bandpass', 1300, 6), rb = mk('lowpass', 320, .7), wind = mk('bandpass', 900, .4);
+  eng = {o, o2, sub, f, gn, sq, rb, wind, comp, gear: 0, shiftT: 0};
+  mus = {gain: AC.createGain(), next: 0, step: 0};
+  mus.gain.gain.value = musicOn ? .5 : 0; mus.gain.connect(AC.destination);
+  setInterval(music, 50);
 }
-function engine(r, boost, drift, off){
+const GEARS = [0, .26, .5, .74, .98, 1.7];
+function engine(r, boost, drift, off, gas){
   if (!eng || !AC) return; const t = AC.currentTime, on = !(muted || paused);
-  const base = 42 + r * 88 + (boost ? 14 : 0);
-  eng.o.frequency.setTargetAtTime(base, t, .12); eng.o2.frequency.setTargetAtTime(base * 1.5, t, .12);
-  eng.lfo.frequency.setTargetAtTime(10 + r * 26, t, .12);
-  eng.f.frequency.setTargetAtTime(180 + r * 520 + (boost ? 200 : 0), t, .12);
-  eng.gn.gain.setTargetAtTime(on ? .05 + r * .035 : 0, t, .1);
-  eng.sq.g.gain.setTargetAtTime(on && drift ? .022 : 0, t, drift ? .12 : .06);
-  eng.sq.fl.frequency.setTargetAtTime(1300 + r * 400, t, .1);
+  // gear changes, with a little overlap so it doesn't flicker between two gears
+  if (r > GEARS[eng.gear + 1] && eng.gear < 4){ eng.gear++; eng.shiftT = t; eng.gn.gain.cancelScheduledValues(t); eng.gn.gain.setTargetAtTime(.006, t, .02); }
+  else if (eng.gear > 0 && r < GEARS[eng.gear] - .05) eng.gear--;
+  const g0 = GEARS[eng.gear], g1 = GEARS[eng.gear + 1], rpm = clamp((r - g0) / (g1 - g0), 0, 1) * .85 + (eng.gear ? .15 : .12 + r * .5);
+  const base = 46 + rpm * 74 + eng.gear * 7 + (boost ? 10 : 0);
+  const shifting = t - eng.shiftT < .09;
+  eng.o.frequency.setTargetAtTime(base, t, shifting ? .03 : .05); eng.o2.frequency.setTargetAtTime(base * 1.007, t, .05); eng.sub.frequency.setTargetAtTime(base / 2, t, .05);
+  eng.f.frequency.setTargetAtTime(gas ? 320 + rpm * 900 + (boost ? 400 : 0) : 220 + rpm * 260, t, .08);
+  if (!shifting) eng.gn.gain.setTargetAtTime(on ? (gas ? .03 + rpm * .014 : .017) : 0, t, .06);
+  // tyres squeal with a little wobble, gravel rumbles off-road, and the wind gets louder with speed
+  eng.sq.g.gain.setTargetAtTime(on && drift ? .013 : 0, t, drift ? .1 : .05);
+  eng.sq.fl.frequency.setTargetAtTime(1050 + r * 300 + Math.sin(t * 9) * 90 + Math.sin(t * 3.3) * 60, t, .05);
   eng.rb.g.gain.setTargetAtTime(on && off ? .05 * r + .01 : 0, t, .08);
+  eng.wind.g.gain.setTargetAtTime(on ? .022 * Math.min(1.4, r) ** 2 + (boost ? .012 : 0) : 0, t, .15);
+  eng.wind.fl.frequency.setTargetAtTime(600 + r * 900, t, .2);
+}
+
+/* ================= music: a bouncy little race tune made from notes (150 beats a minute, 16 bars, two parts) ================= */
+const MUS = (() => {
+  const C = [60, 64, 67], G = [59, 62, 67], Am = [57, 60, 64], F = [57, 60, 65], Em = [59, 64, 67];
+  const _ = -1;
+  return {
+    chords: [C, G, Am, F, C, G, F, G,  F, G, Em, Am, F, G, C, C],
+    bass:   [36, 43, 45, 41, 36, 43, 41, 43,  41, 43, 40, 45, 41, 43, 36, 36],
+    lead: [76,_,79,_,84,_,79,76,  74,_,79,_,83,_,81,79,  72,_,76,_,81,_,79,76,  77,_,81,_,84,_,81,_,
+           76,79,84,_,83,84,86,_,  86,_,83,_,79,_,74,_,  84,_,81,_,77,_,81,84,  83,_,_,_,86,_,_,_,
+           69,_,72,_,77,_,76,_,  74,_,_,71,_,74,79,_,  76,_,79,_,83,_,81,79,  81,_,_,_,76,_,_,_,
+           77,_,81,_,84,_,81,77,  79,_,83,_,86,_,83,79,  84,_,_,79,_,76,_,79,  84,_,_,_,_,_,_,_]
+  };
+})();
+const STEP = 60 / 150 / 2;   // one eighth note
+const mtof = m => 440 * 2 ** ((m - 69) / 12);
+function tone(type, freq, t, len, vol, cut, to){
+  const o = AC.createOscillator(), gn = AC.createGain(); o.type = type; o.frequency.setValueAtTime(freq, t);
+  let n = o; if (cut){ const fl = AC.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = cut; o.connect(fl); n = fl; }
+  gn.gain.setValueAtTime(.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + .008); gn.gain.setValueAtTime(vol, t + len * .6); gn.gain.exponentialRampToValueAtTime(.0001, t + len);
+  n.connect(gn).connect(to || mus.gain); o.start(t); o.stop(t + len + .02); return o;
+}
+function noiseHit(t, len, vol, type, fr){
+  const src = AC.createBufferSource(), fl = AC.createBiquadFilter(), gn = AC.createGain(); src.buffer = NB; fl.type = type; fl.frequency.value = fr;
+  gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(.0001, t + len);
+  src.connect(fl).connect(gn).connect(mus.gain); src.start(t, Math.random() * 1.5); src.stop(t + len + .02);
+}
+function music(){
+  if (!AC || !mus) return; const now = AC.currentTime;
+  if (muted || !musicOn || paused){ mus.next = now + .1; return; }
+  if (mus.next < now) mus.next = now + .05;
+  while (mus.next < now + .25){
+    const t = mus.next, st = mus.step % 128, bar = st >> 3, b = st & 7, ch = MUS.chords[bar], fill = (bar === 7 || bar === 15) && b >= 4;
+    // drums
+    if (b === 0 || b === 4 || (b === 7 && bar % 2)){ const k = tone('sine', 150, t, .16, .32); k.frequency.exponentialRampToValueAtTime(42, t + .14); }
+    if (b === 2 || b === 6 || fill){ noiseHit(t, .13, fill ? .07 : .09, 'bandpass', 1900); tone('triangle', 200, t, .06, .05); }
+    noiseHit(t, b & 1 ? .05 : .025, b & 1 ? .035 : .02, 'highpass', 7500);
+    // bass: root and its octave, bouncing
+    const bn = MUS.bass[bar] + (b & 1 ? 12 : 0) + (b === 6 ? 7 : 0);
+    tone('triangle', mtof(bn), t, STEP * .9, .16); tone('square', mtof(bn), t, STEP * .7, .025, 500);
+    // chord stabs on the off-beats
+    if (b & 1) for (const n of ch) tone('square', mtof(n), t, .09, .011, 1800);
+    // tune: each note lasts until the next one (at most half a bar)
+    const ln = MUS.lead[st];
+    if (ln > 0){ let k = 1; while (k < 4 && MUS.lead[(st + k) % 128] === -1) k++;
+      tone('square', mtof(ln), t, STEP * k * .92, .04, 2600); tone('triangle', mtof(ln + 12), t, STEP * k * .8, .015); }
+    mus.next += STEP; mus.step++;
+  }
 }
 function blip(f, len, type, vol, slide){
   if (!AC || muted) return; const t = AC.currentTime, o = AC.createOscillator(), gn = AC.createGain();
@@ -536,6 +602,9 @@ const sfx = {
 };
 function setMute(m){ muted = m; store('moMute', m); $('mosound').textContent = 'Sound: ' + (m ? 'off' : 'on'); if (!m) audioOn(); }
 $('mosound').onclick = e => { setMute(!muted); e.currentTarget.blur(); };
+function setMusic(m){ musicOn = m; store('moMusic', m); $('momusic').textContent = 'Music: ' + (m ? 'on' : 'off'); if (mus) mus.gain.gain.setTargetAtTime(m ? .5 : 0, AC.currentTime, .05); }
+$('momusic').onclick = e => { setMusic(!musicOn); e.currentTarget.blur(); };
+setMusic(musicOn);
 setMute(muted);
 
 /* ================= the tuning panel ================= */
@@ -583,12 +652,12 @@ function frame(now){
   let dt = Math.min(.1, (now - last) / 1000); last = now;
   if (document.hidden) dt = 0;
   if (!paused){ acc += dt; while (acc >= 1 / 120){ step(1 / 120); acc -= 1 / 120; } }
-  else engine(0, false, false, false);
+  else engine(0, false, false, false, false);
   render();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
 /* for tests and card drawing */
-window.MOTO = {K: () => K, laps: () => laps, KART: (y, w) => KART(y, w), keys, T, TK, restart, step, render, set paused(v){ paused = v; }};
+window.MOTO = {audio: () => ({state: AC && AC.state, step: mus && mus.step, gear: eng && eng.gear}), K: () => K, laps: () => laps, KART: (y, w) => KART(y, w), keys, T, TK, restart, step, render, set paused(v){ paused = v; }};
 })();
