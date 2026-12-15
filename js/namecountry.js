@@ -165,6 +165,14 @@ function lev(a, b){
   return d[m][n];
 }
 const slack = len => len <= 4 ? 1 : len <= 7 ? 2 : len <= 11 ? 3 : 4;   // mistakes allowed, by the length of the real name
+/* look-alike countries (Iran/Iraq, Niger/Nigeria, Chile/China...) must be spelled exactly (owner asked): any two names
+   of the same letter within 2 mistakes of each other; 2-3 letter short forms (UK/US) are left out */
+const LOOK = {};
+{ const e = [...NAMES.entries()].filter(([k]) => k.length >= 4);
+  for (let i = 0; i < e.length; i++) for (let j = i + 1; j < e.length; j++){
+    const [a, x] = e[i], [b, y] = e[j];
+    if (x.code !== y.code && x.letter === y.letter && lev(a, b) <= 2){ (LOOK[x.code] = LOOK[x.code] || new Set()).add(y.code); (LOOK[y.code] = LOOK[y.code] || new Set()).add(x.code); }
+  } }
 function wrong(n){
   const L = cur(), by = new Map();   // code -> closest of its names for this letter
   for (const [k, v] of NAMES){ if (v.letter !== L) continue; const d = lev(n, k); const o = by.get(v.code); if (!o || d < o.d) by.set(v.code, {d, k, v}); }
@@ -172,21 +180,22 @@ function wrong(n){
   const ok = x => x && x.d <= slack(x.k.length);
   const c = all.filter(x => !used(x)), b = c[0] || {d: 99};
   if (!ok(b) && ok(all[0]) && used(all[0])){ msg(`You already named <b>${all.filter(x => x.d === all[0].d && used(x)).map(x => C[x.v.code].name).join('</b> and <b>')}</b>.`, 'warn'); input.value = ''; sfx.bad(); return; }
+  const look = c.filter(x => ok(x) && x.d <= b.d + 1 && LOOK[x.v.code]);
+  if (look.length){   // close to a look-alike: no guessing, it has to be exact
+    sfx.bad();
+    msg(`Close, but that's very like another country's name, so it has to be spelled exactly.`, 'bad');
+    return;
+  }
   if (ok(b) && !(c[1] && c[1].d === b.d)){   // one clear winner: count it
     const name = C[b.v.code].name, shown = norm(name)[0].toUpperCase() === L ? name : b.v.shown;
     take({code: b.v.code, letter: L, shown}, '<span class="nc-close">close enough!</span> ');
     return;
   }
   sfx.bad();
-  const opts = c.filter(x => x.d <= b.d + 1 && x.d <= slack(x.k.length) + 1).slice(0, 3);
-  if (opts.length){
-    msg(`Not quite. Did you mean ${opts.map((x, i) => `<button type="button" class="nc-dym" data-i="${i}">${x.v.shown}</button>`).join(' or ')}?`, 'bad');
-    $('ncmsg').querySelectorAll('.nc-dym').forEach(btn => btn.onclick = () => { const x = opts[+btn.dataset.i]; take({code: x.v.code, letter: L, shown: x.v.shown}, ''); input.focus(); });
-    return;
-  }
+  if (b.d <= slack(b.k.length) + 1 || (c[1] && ok(c[1]))){ msg(`Not quite. Check the spelling and try again.`, 'bad'); return; }   // near miss: no answer shown
   // maybe a close spelling of a country for another letter
   let o = null; for (const [k, v] of NAMES){ if (v.letter === L) continue; const d = lev(n, k); if (d <= slack(k.length) && (!o || d < o.d)) o = {d, v}; }
-  if (o) msg(`That looks like <b>${C[o.v.code].name}</b>, which starts with ${o.v.letter}. We're on <b>${L}</b> now!`, 'warn');
+  if (o) msg(`That looks like a country starting with <b>${o.v.letter}</b>. We're on <b>${L}</b> now!`, 'warn');
   else msg(`"${input.value.trim().replace(/[<>&]/g, '')}" isn't a country starting with <b>${L}</b>.`, 'bad');
 }
 input.addEventListener('input', () => { if (!started && input.value.trim()){ started = true; last = performance.now(); } tryAccept(false); });
