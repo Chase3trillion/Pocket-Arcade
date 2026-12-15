@@ -180,7 +180,7 @@ function wrong(n){
   const ok = x => x && x.d <= slack(x.k.length);
   const c = all.filter(x => !used(x)), b = c[0] || {d: 99};
   if (!ok(b) && ok(all[0]) && used(all[0])){ msg(`You already named <b>${all.filter(x => x.d === all[0].d && used(x)).map(x => C[x.v.code].name).join('</b> and <b>')}</b>.`, 'warn'); input.value = ''; sfx.bad(); return; }
-  const look = c.filter(x => ok(x) && x.d <= b.d + 1 && LOOK[x.v.code]);
+  const look = c.filter(x => ok(x) && x.d <= b.d && LOOK[x.v.code]);
   if (look.length){   // close to a look-alike: no guessing, it has to be exact
     sfx.bad();
     msg(`Close, but that's very like another country's name, so it has to be spelled exactly.`, 'bad');
