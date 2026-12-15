@@ -270,479 +270,33 @@ function baseSky(TRACK){
   return {far, near, clouds: cl};
 }
 
-/* ================= the kart: a little 3D model (prisms, cylinders for wheels) drawn fresh every frame at the exact angle =================
-   x = across (right +), y = up, z = along (forward +). Light comes from above and the left. */
-const KW = 80, KH = 74, KS = 2.6;   // KS = sprite pixels per world unit (so it shows about 1:1 behind the default camera)
-/* the kart's parts: [profile in (y, z) (convex), x0, x1, colour key, caps] ; colour keys: b = body, t = trim, or a colour */
-const KPARTS = [
-  [[[1.6, -9.5], [1.6, 9], [2.6, 9], [2.6, -9.5]], -6, 6, '#2b2b33'],                                     // floor pan
-  [[[2.6, -7.1], [2.6, -6.1], [3.5, -6.1], [3.5, -7.1]], -8.4, 8.4, '#8a8e9a'],                         // rear axle
-  [[[2.2, 6.2], [2.2, 7], [2.9, 7], [2.9, 6.2]], -8.2, 8.2, '#8a8e9a'],                                  // front axle
-  [[[2.6, -5], [2.6, 4.5], [4.2, 5.6], [5.7, 3], [5.7, -4.2], [4.6, -5.6]], 4.2, 7.5, 'b'],             // side pods
-  [[[2.6, -5], [2.6, 4.5], [4.2, 5.6], [5.7, 3], [5.7, -4.2], [4.6, -5.6]], -7.5, -4.2, 'b'],
-  [[[5.7, -3.8], [5.7, 2.6], [6.1, 2.4], [6.1, -3.6]], 4.6, 7.2, 't'],                                   // pod stripes on top
-  [[[5.7, -3.8], [5.7, 2.6], [6.1, 2.4], [6.1, -3.6]], -7.2, -4.6, 't'],
-  [[[2.6, 3.8], [2.6, 10.6], [3.7, 11.4], [5.3, 9.4], [6.8, 4]], -4.3, -1.1, 'b', [1, 0]],               // nose: body, stripe, body
-  [[[2.6, 3.8], [2.6, 10.6], [3.7, 11.4], [5.3, 9.4], [6.85, 4]], -1.1, 1.1, 't', [0, 0]],
-  [[[2.6, 3.8], [2.6, 10.6], [3.7, 11.4], [5.3, 9.4], [6.8, 4]], 1.1, 4.3, 'b', [0, 1]],
-  [[[3.9, 9.9], [3.9, 10.9], [4.6, 10.5], [4.6, 9.6]], 2.4, 3.6, '#fff4c0'],                           // headlights
-  [[[3.9, 9.9], [3.9, 10.9], [4.6, 10.5], [4.6, 9.6]], -3.6, -2.4, '#fff4c0'],
-  [[[2.1, 10.9], [2.1, 12.2], [3.7, 12.2], [3.7, 10.9]], -6.6, 6.6, '#33333c'],                       // front bumper
-  [[[6.6, 3.6], [6.6, 4.6], [8.4, 3.8], [8.4, 2.9]], -1, 1, '#3a3a44'],                                // steering column
-  [[[4.6, -6.6], [4.6, -3.2], [6, -3.2], [11.8, -5.6], [11.8, -7.3]], -3.8, 3.8, '#26262e'],            // seat
-  [[[3, -10.6], [3, -7], [7.4, -7], [7.4, -10.6]], -3.5, 3.5, '#6a6e7a'],                              // engine
-  [[[7.4, -10.2], [7.4, -7.4], [8, -7.6], [8, -10]], -2.6, 2.6, '#454852'],                             // engine top
-  [[[5.2, -12.1], [5.2, -10.6], [6.4, -10.6], [6.4, -12.1]], 1.3, 2.7, '#d8dce6'],                     // exhausts
-  [[[5.2, -12.1], [5.2, -10.6], [6.4, -10.6], [6.4, -12.1]], -2.7, -1.3, '#d8dce6'],
-  [[[2.4, -12], [2.4, -10.6], [4.1, -10.6], [4.1, -12]], -7.2, 7.2, '#33333c'],                       // rear bumper
-  [[[7.4, -9.9], [7.4, -9.2], [9.4, -9.4], [9.4, -10.1]], 3.2, 3.9, '#33333c'],                       // wing struts
-  [[[7.4, -9.9], [7.4, -9.2], [9.4, -9.4], [9.4, -10.1]], -3.9, -3.2, '#33333c'],
-  [[[9.2, -11.4], [9.4, -8.7], [10.2, -9], [10.5, -11.4]], -6.4, 6.4, 't']                              // rear wing
-];
-const KWHEELS = [[-9.3, -6.6, 3.1, 3.5, 0], [9.3, -6.6, 3.1, 3.5, 0], [-9.3, 6.7, 2.6, 2.8, 1], [9.3, 6.7, 2.6, 2.8, 1]];   // x, z, radius, width, steers
+/* ================= the karts and drivers: low-poly 3D models (js/motomania-models.js) drawn fresh every frame at the exact angle,
+   then given a soft shadow here. x = across (right +), y = up, z = along (forward +). ================= */
+const KW = 80, KH = 86, KS = 2.6;   // KS = sprite pixels per world unit (so it shows about 1:1 behind the default camera)
 const shadeHex = (hex, f) => { const n = parseInt(hex.slice(1), 16); const r = Math.min(255, (n >> 16) * f) | 0, gg = Math.min(255, ((n >> 8) & 255) * f) | 0, b = Math.min(255, (n & 255) * f) | 0; return `rgb(${r},${gg},${b})`; };
-function buildKart(body, trim, suit, helmet, ch){   // returns (yaw, wheel, rotFront, rotBack, opts) => canvas; ch = a character (CHARS) driving it instead of the helmeted stand-in
-  const shade = shadeHex;
-  // turn the profiles into faces once: each face = 3D corners, outward normal, colour
-  const parts = (ch && ch.noSeat ? KPARTS.filter(p => p[3] !== '#26262e') : KPARTS).concat(ch ? (ch.boxes || []).map(b => [[[b[2], b[4]], [b[2], b[5]], [b[3], b[5]], [b[3], b[4]]], b[0], b[1], b[6]])
-                                 : [[[[5.5, -3], [5.5, 1.5], [12, 1.5], [12, -3]], -3.2, 3.2, suit]]);
-  const FACES = [];
-  for (const [prof, x0, x1, ck, caps] of parts){
-    const col = ck === 'b' ? body : ck === 't' ? trim : ck, n = prof.length;
-    let cy0 = 0, cz0 = 0; for (const p of prof){ cy0 += p[0] / n; cz0 += p[1] / n; }
-    for (let i = 0; i < n; i++){ const a = prof[i], b = prof[(i + 1) % n]; let ny = -(b[1] - a[1]), nz = b[0] - a[0]; const l = Math.hypot(ny, nz) || 1; ny /= l; nz /= l;
-      if (ny * ((a[0] + b[0]) / 2 - cy0) + nz * ((a[1] + b[1]) / 2 - cz0) < 0){ ny = -ny; nz = -nz; }
-      FACES.push({v: [[x0, a[0], a[1]], [x1, a[0], a[1]], [x1, b[0], b[1]], [x0, b[0], b[1]]], n: [0, ny, nz], col}); }
-    const cp = caps || [1, 1];
-    if (cp[0]) FACES.push({v: prof.map(p => [x0, p[0], p[1]]), n: [-1, 0, 0], col});
-    if (cp[1]) FACES.push({v: prof.map(p => [x1, p[0], p[1]]), n: [1, 0, 0], col});
-  }
-  const mk = () => { const c = document.createElement('canvas'); c.width = KW * R; c.height = KH * R; return [c, c.getContext('2d')]; };
-  const [c, k] = mk(), [sil, ks] = mk(), [out, ko] = mk();   // c = the kart, sil = its black silhouette, out = shadow + outline + kart
+const MODEL = MOTO3D.make({w: KW * R, h: KH * R, s: KS * R, base: (KH - 9) * R, pitch: .34});
+function buildKart(body, trim, chId){   // returns (yaw, wheel, rotFront, rotBack, opts) => canvas
+  const draw = MODEL(body, trim, chId);
+  const out = document.createElement('canvas'); out.width = KW * R; out.height = KH * R; const ko = out.getContext('2d');
+  let last = null;
   return (yaw, wheel, rotF, rotB, opts) => {
     opts = opts || {};
-    k.setTransform(1, 0, 0, 1, 0, 0); k.clearRect(0, 0, KW * R, KH * R); k.setTransform(R, 0, 0, R, 0, 0); k.lineJoin = 'round';
-    const cy = Math.cos(yaw), sy = Math.sin(yaw), pitch = .34, cp = Math.cos(pitch), sp = Math.sin(pitch), S = KS;
-    // view space: x right, y up, z away from the camera. yaw 0 = kart faces away from the camera; camera above and behind
-    const P = (x, y, z) => { const rx = x * cy + z * sy, rz = -x * sy + z * cy; const vy = y * cp + rz * sp, vz = rz * cp - y * sp; return [KW / 2 + rx * S, KH - 9 - vy * S, vz]; };
-    const viewZ = (nx, ny, nz) => { const rz = -nx * sy + nz * cy; return rz * cp - ny * sp; };
-    const items = [];
-    for (const f of FACES){
-      const [nx, ny, nz] = f.n; if (viewZ(nx, ny, nz) >= -1e-3) continue;   // facing away
-      const q = f.v.map(v => P(v[0], v[1], v[2])), wx = nx * cy + nz * sy;
-      const light = .7 + .3 * ny + .16 * (-wx) + (nz < 0 ? .03 : 0);
-      let d = 0; for (const p of q) d += p[2] / q.length;
-      const fill = shade(f.col, light);
-      items.push({d, draw: () => { k.fillStyle = k.strokeStyle = fill; k.lineWidth = .35; k.beginPath(); k.moveTo(q[0][0], q[0][1]); for (let i = 1; i < q.length; i++) k.lineTo(q[i][0], q[i][1]); k.closePath(); k.fill(); k.stroke(); }});
-    }
-    /* wheels: real cylinders. The tread band shows rolling stripes, the outer side shows a rim with spokes, both turn with the wheel */
-    for (const [wx0, wz0, r, ww, steers] of KWHEELS){
-      const st = steers ? wheel : 0, cw = Math.cos(st), sw = Math.sin(st), side = wx0 < 0 ? -1 : 1, rot = steers ? rotF : rotB;
-      const ax = [cw, 0, -sw], vv = [sw, 0, cw];
-      const pt = (t, off) => P(wx0 + ax[0] * off + vv[0] * r * Math.cos(t), r + r * Math.sin(t), wz0 + ax[2] * off + vv[2] * r * Math.cos(t));
-      const N = 18, capO = [], capI = [];
-      for (let i = 0; i < N; i++){ const t = i / N * Math.PI * 2; capO.push(pt(t, side * ww / 2)); capI.push(pt(t, -side * ww / 2)); }
-      const cen = P(wx0, r, wz0), outVis = viewZ(ax[0] * side, 0, ax[2] * side) < 0;
-      items.push({d: cen[2] + .2, draw: () => {
-        k.fillStyle = '#17171d'; CH.poly(k, CH.hull(capO.concat(capI))); k.fill();
-        // tread: stripes across the tyre at fixed spacing, turning with the wheel (lighter on top where the light hits)
-        for (let i = 0; i < 9; i++){ const t = rot + i / 9 * Math.PI * 2, nzv = viewZ(vv[0] * Math.cos(t), Math.sin(t), vv[2] * Math.cos(t)); if (nzv > -.05) continue;
-          const a = pt(t, side * ww / 2 * .92), b = pt(t, -side * ww / 2 * .92); k.strokeStyle = Math.sin(t) > .3 ? '#3e3e4a' : '#0e0e14'; k.lineWidth = .4 * S * (opts.skid && !steers ? 1.6 : 1);
-          k.globalAlpha = opts.skid && !steers ? .55 : 1; k.beginPath(); k.moveTo(a[0], a[1]); k.lineTo(b[0], b[1]); k.stroke(); k.globalAlpha = 1; }
-        const cap = outVis ? capO : capI;
-        k.fillStyle = '#24242c'; CH.poly(k, cap); k.fill();
-        // rim and spokes on the side facing us
-        const rim = [], hub = cap === capO ? side * ww / 2 + .05 * side : -side * ww / 2;
-        for (let i = 0; i < N; i++){ const t = i / N * Math.PI * 2; rim.push(P(wx0 + ax[0] * hub + vv[0] * r * .6 * Math.cos(t), r + r * .6 * Math.sin(t), wz0 + ax[2] * hub + vv[2] * r * .6 * Math.cos(t))); }
-        const rg = k.createLinearGradient(cen[0] - r * S, cen[1] - r * S, cen[0] + r * S, cen[1] + r * S); rg.addColorStop(0, '#f2f4f8'); rg.addColorStop(1, '#7b808e');
-        k.fillStyle = rg; CH.poly(k, rim); k.fill();
-        k.strokeStyle = '#5a5e6a'; k.lineWidth = .45 * S;
-        for (let i = 0; i < 5; i++){ const t = rot + i / 5 * Math.PI * 2, e = P(wx0 + ax[0] * hub + vv[0] * r * .58 * Math.cos(t), r + r * .58 * Math.sin(t), wz0 + ax[2] * hub + vv[2] * r * .58 * Math.cos(t));
-          const h0 = P(wx0 + ax[0] * hub, r, wz0 + ax[2] * hub); k.beginPath(); k.moveTo(h0[0], h0[1]); k.lineTo(e[0], e[1]); k.stroke(); }
-        const hb = P(wx0 + ax[0] * (hub + side * .1), r, wz0 + ax[2] * (hub + side * .1)); k.fillStyle = trim; k.beginPath(); k.arc(hb[0], hb[1], r * .2 * S, 0, 7); k.fill();
-      }});
-    }
-    /* steering wheel (a small ring tilted toward the driver) and the driver's arms */
-    { const sc = [0, 9.1, 3.4], ring = []; for (let i = 0; i < 14; i++){ const t = i / 14 * Math.PI * 2; ring.push(P(sc[0] + Math.cos(t) * 2.1, sc[1] + Math.sin(t) * 1.5, sc[2] - Math.sin(t) * 1.1)); }
-      const cc = P(...sc); items.push({d: cc[2] - .5, draw: () => { k.strokeStyle = '#1c1c22'; k.lineWidth = .8 * S; CH.poly(k, ring); k.stroke(); }}); }
-    const arms = ch ? ch.arms : {col: suit, hand: '#f0c8a6'};
-    if (arms) for (const sd of [-1, 1]){
-      const sh = P(sd * 3.3, 10.8, -.6), el = P(sd * 3.9, 8.4, 1.4), hd = P(sd * 1.9, 9.1, 3.3);
-      items.push({d: Math.min(sh[2], hd[2]) - .3, draw: () => {
-        k.lineCap = 'round'; k.lineJoin = 'round';
-        if (arms.edge){ k.strokeStyle = arms.edge; k.lineWidth = (arms.w || 1.7) * S + 1.2; k.beginPath(); k.moveTo(sh[0], sh[1]); k.lineTo(el[0], el[1]); k.lineTo(hd[0], hd[1]); k.stroke(); }
-        k.strokeStyle = arms.col; k.lineWidth = (arms.w || 1.7) * S; k.beginPath(); k.moveTo(sh[0], sh[1]); k.lineTo(el[0], el[1]); k.lineTo(hd[0], hd[1]); k.stroke();
-        k.strokeStyle = 'rgba(0,0,0,.18)'; k.lineWidth = .5 * S; k.beginPath(); k.moveTo(el[0], el[1] + .4 * S); k.lineTo(hd[0], hd[1] + .4 * S); k.stroke();
-        CH.ball(k, hd, (arms.hr || .95) * S, arms.hand, shade);
-      }});
-    }
-    if (ch && ch.under) ch.under(k, P, S, shade, yaw, items, opts);
-    items.sort((a, b) => b.d - a.d); for (const it of items) it.draw();
-    if (ch) ch.draw(k, P, S, shade, yaw, opts);
-    else {   // stand-in driver: a shaded helmet with a dark tinted visor
-      const hp = P(0, 14, -1), hr = 4.4 * S;
-      const hg = k.createRadialGradient(hp[0] - hr * .4, hp[1] - hr * .45, hr * .1, hp[0], hp[1], hr * 1.05);
-      hg.addColorStop(0, shade(helmet, 1.25)); hg.addColorStop(.45, helmet); hg.addColorStop(1, shade(helmet, .5));
-      k.fillStyle = hg; k.beginPath(); k.arc(hp[0], hp[1], hr, 0, 7); k.fill();
-      k.fillStyle = shade(trim, .95); k.fillRect(hp[0] - hr * .12, hp[1] - hr, hr * .24, hr * 1.2);
-      const vis = P(0, 14, 2.5);
-      if (vis[2] < hp[2]){
-        const vw = (3.3 * Math.abs(cy) + .9) * S, vh = 1.9 * S, vx = vis[0], vy = vis[1] - .5;
-        const vg = k.createLinearGradient(0, vy - vh, 0, vy + vh); vg.addColorStop(0, '#4d5f78'); vg.addColorStop(.5, '#1c2433'); vg.addColorStop(1, '#0d1119');
-        k.fillStyle = vg; k.beginPath(); k.ellipse(vx, vy, vw, vh, 0, 0, 7); k.fill();
-        k.fillStyle = 'rgba(200,225,255,.45)'; k.fillRect(vx - vw * .55, vy - vh * .55, vw * .5, Math.max(.5, vh * .25));
-      }
-    }
-    // a soft shadow under it, then a hairline darker rim so it reads against the road (no thick outline)
-    ks.globalCompositeOperation = 'source-over'; ks.clearRect(0, 0, KW * R, KH * R); ks.drawImage(c, 0, 0);
-    ks.globalCompositeOperation = 'source-in'; ks.fillStyle = 'rgba(10,10,16,.55)'; ks.fillRect(0, 0, KW * R, KH * R);
+    // far-away karts are small: keep the last picture unless they turned a fair bit (saves drawing 3D models nobody can see in detail)
+    if (opts.far && last && Math.abs(Math.atan2(Math.sin(yaw - last.y), Math.cos(yaw - last.y))) < .1 && last.air === !!opts.air && performance.now() - last.t < 250) return out;
+    last = {y: yaw, air: !!opts.air, t: performance.now()};
+    const c = draw(yaw, wheel, rotF, rotB, opts);
     ko.clearRect(0, 0, KW * R, KH * R);
-    const sg = ko.createRadialGradient(KW / 2 * R, (KH - 8) * R, 0, KW / 2 * R, (KH - 8) * R, 13 * S * R);
-    sg.addColorStop(0, 'rgba(0,0,0,.42)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
-    if (!opts.air){ ko.save(); ko.translate(KW / 2 * R, (KH - 8) * R); ko.scale(1, .34); ko.translate(-KW / 2 * R, -(KH - 8) * R); ko.fillStyle = sg; ko.beginPath(); ko.arc(KW / 2 * R, (KH - 8) * R, 13 * S * R, 0, 7); ko.fill(); ko.restore(); }
-    for (let a = 0; a < 4; a++) ko.drawImage(sil, [1, -1, 0, 0][a], [0, 0, 1, -1][a]);
+    if (!opts.air){   // a soft round shadow on the ground under it
+      const sg = ko.createRadialGradient(KW / 2 * R, (KH - 8) * R, 0, KW / 2 * R, (KH - 8) * R, 13 * KS * R);
+      sg.addColorStop(0, 'rgba(0,0,0,.42)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
+      ko.save(); ko.translate(KW / 2 * R, (KH - 8) * R); ko.scale(1, .34); ko.translate(-KW / 2 * R, -(KH - 8) * R); ko.fillStyle = sg; ko.beginPath(); ko.arc(KW / 2 * R, (KH - 8) * R, 13 * KS * R, 0, 7); ko.fill(); ko.restore();
+    }
     ko.drawImage(c, 0, 0);
-    if (opts.glow){ ko.save(); ko.globalCompositeOperation = 'lighter'; ko.globalAlpha = .35 * opts.glow; ko.drawImage(c, 0, 0); ko.restore(); }
+    if (opts.glow){ ko.save(); ko.globalCompositeOperation = 'lighter'; ko.globalAlpha = .25 * opts.glow; ko.drawImage(c, 0, 0); ko.restore(); }
     return out;
   };
 }
-const KART = buildKart('#e02a2a', '#f2f2f2', '#2a5adf', '#ffd34a');
-
-/* ================= drivers (stage 5 start): each draws its own head, hat, hair and face in the same tiny 3D view as the kart,
-   so they turn with it. Points are placed on the head in 3D and only the ones facing the camera are drawn. ================= */
-const CH = {   // drawing helpers: k = canvas, P = 3D -> [screen x, screen y, depth]
-  ball(k, p, r, col, shade){ const g2 = k.createRadialGradient(p[0] - r * .4, p[1] - r * .45, r * .1, p[0], p[1], r * 1.05);
-    g2.addColorStop(0, shade(col, 1.22)); g2.addColorStop(.5, col); g2.addColorStop(1, shade(col, .55)); k.fillStyle = g2; k.beginPath(); k.arc(p[0], p[1], r, 0, 7); k.fill(); },
-  // a flat disc in 3D: plane 'y' = flat like a hat brim, plane 'z' = upright facing forward (like a glasses lens)
-  disc(P, c, r, plane, n){ const pts = []; n = n || 18; for (let i = 0; i < n; i++){ const a = i / n * Math.PI * 2, u = Math.cos(a) * r, v = Math.sin(a) * r;
-    pts.push(plane === 'y' ? P(c[0] + u, c[1], c[2] + v) : P(c[0] + u, c[1] + v, c[2])); } return pts; },
-  poly(k, pts){ k.beginPath(); k.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) k.lineTo(pts[i][0], pts[i][1]); k.closePath(); },
-  hull(pts){ pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-    const lo = [], up = []; for (const p of pts){ while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
-    for (let i = pts.length - 1; i >= 0; i--){ const p = pts[i]; while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
-    return lo.slice(0, -1).concat(up.slice(0, -1)); },
-  // a point on the head (sphere centre c, radius r) in the direction (dx, dy, dz); front = facing the camera
-  on(P, c, r, dx, dy, dz){ const l = Math.hypot(dx, dy, dz); return P(c[0] + dx / l * r, c[1] + dy / l * r, c[2] + dz / l * r); },
-  face(P, c, r, dx, dy, dz){ const p = CH.on(P, c, r, dx, dy, dz), q = P(c[0], c[1], c[2]); return p[2] < q[2] - r * .12 ? p : null; },
-  ring(k, P, c, r, w, col){ const q = P(c[0], c[1], c[2]); k.strokeStyle = col; k.lineWidth = w; k.lineCap = 'butt'; k.beginPath(); let on = false;
-    for (let i = 0; i <= 36; i++){ const a = i / 36 * Math.PI * 2, p = P(c[0] + Math.cos(a) * r, c[1], c[2] + Math.sin(a) * r);
-      if (p[2] <= q[2] + r * .1){ on ? k.lineTo(p[0], p[1]) : k.moveTo(p[0], p[1]); on = true; } else on = false; } k.stroke(); },
-  dot(k, p, r, col){ if (!p) return; k.fillStyle = col; k.beginPath(); k.arc(p[0], p[1], r, 0, 7); k.fill(); }
-};
-const CHARS = {
-  /* Hector: short and stocky, big bushy moustache whose tips show from behind, striped poncho, wide straw sombrero */
-  hector: {boxes: [
-      [-5, 5, 5.5, 6.6, -3.8, 2.2, '#c8302a'], [-4.8, 4.8, 6.6, 7.3, -3.7, 2.1, '#ffd23f'], [-4.6, 4.6, 7.3, 8.3, -3.6, 2, '#c8302a'],
-      [-4.4, 4.4, 8.3, 8.9, -3.5, 1.9, '#2a9a4a'], [-4.2, 4.2, 8.9, 9.8, -3.4, 1.8, '#c8302a'], [-3.9, 3.9, 9.8, 10.4, -3.2, 1.6, '#2a7ad0'],
-      [-1.2, 1.2, 10.4, 11, -2, -.2, '#b87a4a']],
-    arms: {col: '#b8282a', hand: '#c98a5a'},
-    draw(k, P, S, shade){
-      const c = [0, 12.6, -.8], r = 3.9, hp = P(...c), skin = '#c98a5a';
-      CH.ball(k, hp, r * S, skin, shade);
-      for (const sd of [-1, 1]){ CH.dot(k, CH.face(P, c, r, sd * .42, .2, 1), .55 * S, '#1b120c');   // eyes, thick brows, rosy cheeks
-        const b = CH.face(P, c, r, sd * .45, .45, 1); if (b){ k.fillStyle = '#2a190e'; k.fillRect(b[0] - .9 * S, b[1] - .35 * S, 1.8 * S, .7 * S); }
-        const ck = CH.face(P, c, r, sd * .62, -.15, 1); if (ck){ k.fillStyle = 'rgba(220,90,70,.35)'; k.beginPath(); k.arc(ck[0], ck[1], .8 * S, 0, 7); k.fill(); } }
-      const nose = CH.face(P, c, r, 0, -.02, 1); if (nose) CH.ball(k, nose, 1.15 * S, shade(skin, .92), shade);
-      // the moustache: a row of dark bushy blobs across the face, the ends drooping down past the cheeks (they show from behind too)
-      for (let i = -7; i <= 7; i++){ const t = i / 7, x = t * 5.4, y = c[1] - 1.3 - Math.max(0, Math.abs(t) - .3) * 2.8, inside = Math.abs(x) < r * .95;
-        const z = inside ? c[2] + Math.sqrt(r * r - x * x) * .97 : c[2] + .8, p = P(x, y, z);
-        if (p[2] > hp[2] && (inside || Math.abs(t) < .75)) continue;
-        CH.dot(k, p, (1.35 - Math.abs(t) * .4) * S, i % 2 ? '#3a2416' : '#2a190e'); }
-      // the sombrero: a wide straw brim, a rounded crown with a red band and green trim, a little ball fringe round the brim
-      const by = c[1] + 3.3, brim = CH.disc(P, [0, by, c[2]], 8.6, 'y', 30);
-      k.fillStyle = '#9a7020'; CH.poly(k, brim.map(p => [p[0], p[1] + .7 * S])); k.fill();
-      const bg = k.createLinearGradient(0, hp[1] - 9 * S, 0, hp[1]); bg.addColorStop(0, '#f2d27a'); bg.addColorStop(1, '#c9a043');
-      k.fillStyle = bg; CH.poly(k, brim); k.fill();
-      k.strokeStyle = 'rgba(120,80,20,.45)'; k.lineWidth = .3 * S; for (const rr of [7, 5.4]){ CH.poly(k, CH.disc(P, [0, by + .05, c[2]], rr, 'y', 28)); k.stroke(); }
-      for (const p of CH.disc(P, [0, by - .2, c[2]], 8.7, 'y', 22)) CH.dot(k, [p[0], p[1] + .9 * S], .45 * S, '#c8302a');
-      const base = CH.disc(P, [0, by, c[2]], 3.9, 'y', 16), top = CH.disc(P, [0, by + 4.8, c[2] - .3], 2.6, 'y', 16);
-      const cg = k.createLinearGradient(hp[0] - 4 * S, 0, hp[0] + 4 * S, 0); cg.addColorStop(0, '#f6dc8a'); cg.addColorStop(1, '#b88a32');
-      k.fillStyle = cg; CH.poly(k, CH.hull(base.concat(top))); k.fill();
-      k.fillStyle = '#f8e29a'; CH.poly(k, top); k.fill();
-      CH.ring(k, P, [0, by + .9, c[2] - .1], 3.75, 1.2 * S, '#c8302a');
-      CH.ring(k, P, [0, by + .9, c[2] - .1], 3.8, .35 * S, '#2a9a4a');
-    }},
-  /* C-Terd: the log from Crappy Terd (no face) sitting in a toilet-bowl seat, a toilet-paper streamer flapping behind, flies buzzing round */
-  terd: {boxes: [
-      [-4.2, 4.2, 4.6, 7.4, -6.6, .8, '#f4f4f0'], [-3.8, 3.8, 7.4, 12.2, -8.6, -6.6, '#f4f4f0'], [-4.1, 4.1, 12.2, 12.9, -8.8, -6.4, '#e4e4e0'],
-      [2.6, 3.4, 12.9, 13.4, -8, -7.4, '#b8bcc4']],
-    noSeat: true, arms: null,
-    draw(k, P, S, shade){
-      const t0 = performance.now() / 1000, sc = [0, 7.5, -2.8];
-      // toilet seat: back half first, then the log, then the front half on top
-      const seat = (front, col) => { const q = P(...sc); k.strokeStyle = col; k.lineWidth = 1.6 * S; k.lineCap = 'round'; k.beginPath(); let on = false;
-        for (let i = 0; i <= 36; i++){ const a = i / 36 * Math.PI * 2, p = P(sc[0] + Math.cos(a) * 3.9, sc[1], sc[2] + Math.sin(a) * 3.4);
-          if ((p[2] <= q[2]) === front){ on ? k.lineTo(p[0], p[1]) : k.moveTo(p[0], p[1]); on = true; } else on = false; } k.stroke(); };
-      seat(false, '#d8d8d4');
-      // the log = the union of round slices along the spine (a smooth capsule from any angle), shaded like a cylinder lit from the left
-      const N = 28, sp = [], rad = [];
-      for (let i = 0; i <= N; i++){ const t = i / N; sp.push(P(Math.sin(t * 2.4) * .5, 6.4 + t * 9.4, -2.8 - Math.sin(t * 2.6) * 1.5 + Math.max(0, t - .75) * 7));
-        rad.push((t < .55 ? 3.3 - t * .3 : 3.13 - Math.pow((t - .55) / .45, 1.6) * 2.2) * S); }
-      let x0 = 1e9, x1 = -1e9; k.beginPath();
-      for (let i = 0; i <= N; i++){ k.moveTo(sp[i][0] + rad[i], sp[i][1]); k.arc(sp[i][0], sp[i][1], rad[i], 0, 7); x0 = Math.min(x0, sp[i][0] - rad[i]); x1 = Math.max(x1, sp[i][0] + rad[i]); }
-      const lg = k.createLinearGradient(x0, 0, x1, 0); lg.addColorStop(0, '#9e6634'); lg.addColorStop(.3, '#8a5428'); lg.addColorStop(.75, '#5e3616'); lg.addColorStop(1, '#3e220c');
-      k.fillStyle = lg; k.fill('nonzero');
-      const tg = k.createRadialGradient(sp[N][0] - rad[N] * .3, sp[N][1] - rad[N] * .4, 0, sp[N][0], sp[N][1], rad[N] * 1.6); tg.addColorStop(0, 'rgba(255,220,170,.25)'); tg.addColorStop(1, 'rgba(255,220,170,0)');
-      k.fillStyle = tg; k.beginPath(); k.arc(sp[N][0], sp[N][1], rad[N], 0, 7); k.fill();
-      k.strokeStyle = 'rgba(40,20,6,.55)'; k.lineWidth = .35 * S; k.lineCap = 'round';
-      for (const t of [.22, .47, .66]){ const i = Math.round(t * N), c0 = sp[i], r0 = rad[i]; k.beginPath(); k.moveTo(c0[0] - r0 * .7, c0[1] + r0 * .12); k.quadraticCurveTo(c0[0], c0[1] + r0 * .38, c0[0] + r0 * .55, c0[1] + r0 * .1); k.stroke(); }
-      const sh = sp[Math.round(N * .4)]; k.fillStyle = 'rgba(255,230,190,.3)'; k.beginPath(); k.ellipse(sh[0] - rad[11] * .45, sh[1], rad[11] * .16, rad[11] * 1.4, 0, 0, 7); k.fill();
-      seat(true, '#fbfbf8');
-      // toilet roll on the tank with a paper streamer flapping out behind
-      const roll = P(3, 13.9, -7.7); CH.ball(k, roll, 1.3 * S, '#fbfbf6', shade);
-      k.strokeStyle = '#f4f4ee'; k.lineWidth = 1.1 * S; k.lineCap = 'butt'; k.beginPath(); k.moveTo(roll[0], roll[1]);
-      for (let i = 1; i <= 8; i++){ const p = P(3 + Math.sin(t0 * 11 + i) * .5 * i / 8, 13.6 + Math.sin(t0 * 13 - i * .9) * .7 * i / 8, -7.7 - i * .9); k.lineTo(p[0], p[1]); } k.stroke();
-      for (let f = 0; f < 3; f++){ const a = t0 * (3.2 + f * .7) + f * 2.1, p = P(Math.cos(a) * (6 + f), 15 + Math.sin(a * 1.7 + f) * 3, -1.5 + Math.sin(a) * (6 + f));
-        k.fillStyle = 'rgba(255,255,255,.6)'; k.beginPath(); k.ellipse(p[0] - .5 * S, p[1] - .6 * S, .55 * S, .35 * S, 0, 0, 7); k.ellipse(p[0] + .5 * S, p[1] - .6 * S, .55 * S, .35 * S, 0, 0, 7); k.fill();
-        CH.dot(k, p, .5 * S, '#111'); }
-    }},
-  /* Soko-Man: the karate fighter from our Sokoban: spiky black hair, red headband with flying tails, white gi with a V neck, black belt, fierce face */
-  soko: {boxes: [
-      [-3.3, 3.3, 5.5, 12, -3, 1.5, '#f5f5f7'], [-3.36, 3.36, 8, 8.9, -3.06, 1.56, '#1b1620'], [-1.4, 1.4, 10.6, 12.06, .9, 1.58, '#f6cfa3'],
-      [-.7, .1, 6.6, 8, 1.5, 1.7, '#1b1620'], [.2, .9, 6.9, 8, 1.5, 1.7, '#1b1620'], [-1, 1, 12, 13.2, -1.6, -.4, '#f6cfa3']],
-    arms: {col: '#f5f5f7', hand: '#f6cfa3', w: 1.8},
-    draw(k, P, S, shade){
-      const c = [0, 14.6, -1], r = 4, hp = P(...c), skin = '#f6cfa3', t0 = performance.now() / 1000;
-      for (const sd of [-1, 1]){ const a = P(sd * .6, c[1] + 1.2, c[2] - r), w = Math.sin(t0 * 14 + sd) * .9;   // headband tails flapping out behind
-        const b = P(sd * 2.2, c[1] + .2 + w, c[2] - r - 4.6), m = P(sd * 1.2, c[1] + .9 - w * .5, c[2] - r - 2.2);
-        k.strokeStyle = '#e5262e'; k.lineWidth = .9 * S; k.lineCap = 'round'; k.beginPath(); k.moveTo(a[0], a[1]); k.quadraticCurveTo(m[0], m[1], b[0], b[1]); k.stroke(); }
-      CH.ball(k, hp, r * S, skin, shade);
-      k.save(); k.beginPath(); k.arc(hp[0], hp[1], r * S, 0, 7); k.clip();
-      CH.ball(k, P(c[0], c[1] + 1.9, c[2] - 1.4), r * .98 * S, '#2b2433', shade); k.restore();
-      k.fillStyle = '#2b2433';
-      for (const [x, z] of [[-2.2, -1], [0, -1.6], [2.2, -1], [-1.2, -3.2], [1.2, -3.2], [0, .4]]){
-        const b1 = P(x - 1, c[1] + 2.6, c[2] + z), b2 = P(x + 1, c[1] + 2.6, c[2] + z), tp = P(x * 1.25, c[1] + 5.2, c[2] + z - 1.2);
-        k.beginPath(); k.moveTo(b1[0], b1[1]); k.lineTo(tp[0], tp[1]); k.lineTo(b2[0], b2[1]); k.closePath(); k.fill(); }
-      CH.ring(k, P, [c[0], c[1] + 1.3, c[2]], r * 1.01, 1.05 * S, '#e5262e');
-      for (const sd of [-1, 1]){ const e = CH.face(P, c, r, sd * .38, .05, 1), br = CH.face(P, c, r, sd * .42, .26, 1);
-        if (e){ k.fillStyle = '#fff'; k.fillRect(e[0] - .7 * S, e[1] - .35 * S, 1.4 * S, .7 * S); k.fillStyle = '#1b1620'; k.fillRect(e[0] - .3 * S, e[1] - .35 * S, .6 * S, .7 * S); }
-        if (br){ k.strokeStyle = '#1b1620'; k.lineWidth = .5 * S; k.beginPath(); k.moveTo(br[0] - .9 * S * sd, br[1] - .35 * S); k.lineTo(br[0] + .9 * S * sd, br[1] + .35 * S); k.stroke(); } }
-      const m = CH.face(P, c, r, 0, -.45, 1); if (m){ k.strokeStyle = '#7a3a2a'; k.lineWidth = .4 * S; k.beginPath(); k.moveTo(m[0] - .8 * S, m[1] + .2 * S); k.lineTo(m[0] + .8 * S, m[1]); k.stroke(); }
-    }},
-  /* Ace: a WW2 fighter pilot from 1945: brown leather jacket with a sheepskin collar, leather flying helmet with ear flaps,
-     goggles pushed up on the forehead (their strap goes round the back), white silk scarf flying out behind, pencil moustache */
-  ace: {boxes: [
-      [-3.4, 3.4, 5.5, 12, -3, 1.5, '#6a3e1e'], [-3.6, 3.6, 11.2, 12.6, -3.2, 1.7, '#efe2c4'], [-1.2, 1.2, 9, 12.4, 1.5, 1.9, '#f8f8f4'],
-      [-.25, .25, 6, 11, 1.5, 1.62, '#3a2210'], [-1, 1, 12.4, 13.3, -1.6, -.4, '#f0c8a0']],
-    arms: {col: '#6a3e1e', hand: '#3a2414'},
-    draw(k, P, S, shade){
-      const c = [0, 14.7, -1], r = 3.9, hp = P(...c), skin = '#f0c8a0', t0 = performance.now() / 1000;
-      for (const sd of [-1, 1]){ const a = P(sd * .5, 12.6, -3.2), w = Math.sin(t0 * 13 + sd * 2) * .8;   // scarf tails flying out behind
-        const m = P(sd * 1.4, 12.4 + w * .4, -6), b = P(sd * 2.6, 12 + w, -9.5); k.strokeStyle = '#f8f8f4'; k.lineWidth = 1.2 * S; k.lineCap = 'round';
-        k.beginPath(); k.moveTo(a[0], a[1]); k.quadraticCurveTo(m[0], m[1], b[0], b[1]); k.stroke(); }
-      CH.ball(k, hp, r * S, skin, shade);
-      k.save(); k.beginPath(); k.arc(hp[0], hp[1], r * S, 0, 7); k.clip();   // leather helmet over the top and back
-      CH.ball(k, P(c[0], c[1] + 1.7, c[2] - 1.7), r * S, '#5a3418', shade); k.restore();
-      for (const sd of [-1, 1]){ const f = CH.on(P, c, r * 1.02, sd, -.25, -.1); k.fillStyle = '#4a2a12'; k.beginPath(); k.ellipse(f[0], f[1], 1.3 * S, 2.1 * S, 0, 0, 7); k.fill();   // ear flaps
-        const e = CH.face(P, c, r, sd * .38, .02, 1); CH.dot(k, e, .5 * S, '#1a120c');
-        const br = CH.face(P, c, r, sd * .4, .22, 1); if (br){ k.fillStyle = '#4a2a12'; k.fillRect(br[0] - .8 * S, br[1] - .2 * S, 1.6 * S, .4 * S); } }
-      const ms = CH.face(P, c, r, 0, -.32, 1); if (ms){ k.fillStyle = '#3a2210'; k.fillRect(ms[0] - 1.2 * S, ms[1] - .2 * S, 2.4 * S, .4 * S); }   // pencil moustache
-      const sm = CH.face(P, c, r, 0, -.5, 1); if (sm){ k.strokeStyle = '#8a3a2a'; k.lineWidth = .35 * S; k.beginPath(); k.arc(sm[0], sm[1] - .6 * S, 1 * S, .4, Math.PI - .4); k.stroke(); }
-      CH.ring(k, P, [c[0], c[1] + 2.1, c[2]], r * 1.05, .7 * S, '#2a1a0c');   // goggle strap round the back
-      for (const sd of [-1, 1]){ const g0 = CH.face(P, c, r * 1.08, sd * .36, .52, 1); if (!g0) continue;
-        k.fillStyle = '#b89040'; k.beginPath(); k.arc(g0[0], g0[1], 1.25 * S, 0, 7); k.fill();
-        const gg = k.createRadialGradient(g0[0] - .3 * S, g0[1] - .3 * S, 0, g0[0], g0[1], .95 * S); gg.addColorStop(0, '#ffe8a0'); gg.addColorStop(1, '#a86a18');
-        k.fillStyle = gg; k.beginPath(); k.arc(g0[0], g0[1], .95 * S, 0, 7); k.fill(); }
-    }},
-  /* the King: like the kings on our Solitaire cards: gold crown with points, jewels and a red velvet cap, long wavy golden hair and curly beard,
-     red robe with a gold-and-blue band down the front, white ermine collar with black spots */
-  king: {boxes: [
-      [-3.6, 3.6, 5.5, 12, -3.2, 1.6, '#b8202a'], [-1.1, 1.1, 5.5, 11.6, 1.6, 1.8, '#f2c230'], [-.45, .45, 5.5, 11.6, 1.8, 1.92, '#2a4aa0'],
-      [-3.8, 3.8, 11.2, 12.5, -3.4, 1.8, '#f6f4ec'], [-1, 1, 12.5, 13.3, -1.6, -.4, '#f0c8a0']],
-    arms: {col: '#b8202a', hand: '#f0c8a0'},
-    draw(k, P, S, shade){
-      const c = [0, 14.7, -1], r = 3.7, hp = P(...c), skin = '#f0c8a0', hair = '#e2a634', hair2 = '#b87a1a';
-      for (let i = 0; i < 9; i++){ const t = (i / 8 - .5) * 2.6, p = P(Math.sin(t) * 3.4, 12.2 - Math.abs(Math.sin(t * 3)) * .6, c[2] - Math.cos(t) * 2.8);   // hair falling down the back
-        if (p[2] > hp[2]) CH.dot(k, p, 1.5 * S, i % 2 ? hair : hair2); }
-      for (const [x, z] of [[-3, -2], [3, -2], [0, -3.6], [-2.2, -3.2], [2.2, -3.2]]){ const p = P(x, 11.4, c[2] + z); CH.dot(k, p, 1.1 * S, '#1a1a1a'); }   // ermine spots
-      CH.ball(k, hp, r * S, skin, shade);
-      k.save(); k.beginPath(); k.arc(hp[0], hp[1], r * S, 0, 7); k.clip(); CH.ball(k, P(c[0], c[1] + 1.4, c[2] - 2.3), r * S, hair, shade); k.restore();
-      for (let i = 0; i < 9; i++){ const t = (i / 8 - .5) * 2.6, p = P(Math.sin(t) * 3.4, 12.2 - Math.abs(Math.sin(t * 3)) * .6, c[2] - Math.cos(t) * 2.8);
-        if (p[2] <= hp[2]) CH.dot(k, p, 1.5 * S, i % 2 ? hair : hair2); }
-      for (const sd of [-1, 1]){ const e = CH.face(P, c, r, sd * .36, .08, 1); if (e){ k.fillStyle = '#fff'; k.beginPath(); k.ellipse(e[0], e[1], .7 * S, .4 * S, 0, 0, 7); k.fill(); CH.dot(k, [e[0] - .2 * S, e[1]], .33 * S, '#1a2a6a'); }
-        const br = CH.face(P, c, r, sd * .38, .26, 1); if (br){ k.strokeStyle = hair2; k.lineWidth = .4 * S; k.beginPath(); k.moveTo(br[0] - .8 * S, br[1] + .1 * S); k.quadraticCurveTo(br[0], br[1] - .4 * S, br[0] + .8 * S, br[1] + .1 * S); k.stroke(); } }
-      // curly beard and moustache (the beard hangs below the chin, so it shows from the sides too)
-      for (let i = 0; i < 14; i++){ const a = i / 13 * Math.PI, x = Math.cos(a) * 2.7, y = c[1] - 1.9 - Math.sin(a) * 2, z = c[2] + Math.sqrt(Math.max(0, r * r - x * x)) * .8 + .3, p = P(x, y, z);
-        if (p[2] < hp[2] + 1.5) CH.dot(k, p, .85 * S, i % 2 ? hair : hair2); }
-      for (const sd of [-1, 1]){ const m = CH.face(P, c, r, sd * .3, -.28, 1); if (m){ k.fillStyle = hair2; k.beginPath(); k.ellipse(m[0], m[1], 1.1 * S, .45 * S, sd * .3, 0, 7); k.fill(); } }
-      // crown: red velvet cap, gold band with jewels, gold points with little balls on top
-      const cy0 = c[1] + 2.3, base = CH.disc(P, [0, cy0, c[2]], r * .92, 'y', 18), top = CH.disc(P, [0, cy0 + 2, c[2]], r * .98, 'y', 18);
-      CH.ball(k, P(c[0], cy0 + 1.6, c[2]), 2.6 * S, '#a01828', shade);
-      const back = [], front = [];
-      for (let i = 0; i < 7; i++){ const a = i / 7 * Math.PI * 2, b1 = P(Math.cos(a) * r * .95, cy0 + 1.8, c[2] + Math.sin(a) * r * .95), tp = P(Math.cos(a) * r * 1.05, cy0 + 4.4, c[2] + Math.sin(a) * r * 1.05);
-        (b1[2] > hp[2] ? back : front).push([b1, tp, a]); }
-      const point = ([b1, tp, a]) => { const l = P(Math.cos(a - .32) * r * .95, cy0 + 1.8, c[2] + Math.sin(a - .32) * r * .95), rr = P(Math.cos(a + .32) * r * .95, cy0 + 1.8, c[2] + Math.sin(a + .32) * r * .95);
-        k.fillStyle = '#e8b828'; k.beginPath(); k.moveTo(l[0], l[1]); k.lineTo(tp[0], tp[1]); k.lineTo(rr[0], rr[1]); k.closePath(); k.fill(); CH.dot(k, tp, .55 * S, '#fff0a0'); void b1; };
-      back.forEach(point);
-      const cg = k.createLinearGradient(hp[0] - 4 * S, 0, hp[0] + 4 * S, 0); cg.addColorStop(0, '#fff0a0'); cg.addColorStop(.4, '#e8b828'); cg.addColorStop(1, '#8a5a08');
-      k.fillStyle = cg; CH.poly(k, CH.hull(base.concat(top))); k.fill();
-      for (let i = 0; i < 8; i++){ const a = i / 8 * Math.PI * 2, p = P(Math.cos(a) * r, cy0 + 1, c[2] + Math.sin(a) * r); if (p[2] < hp[2]) CH.dot(k, p, .5 * S, i % 2 ? '#d01828' : '#2a5ad0'); }
-      front.forEach(point);
-    }},
-  /* Coupanye (from Chess vs Bots): a wild sage: huge spiky white mane, dark headband with a metal plate engraved with a rook,
-     bushy white brows, shouting grin, crimson vest over a grey-green robe */
-  coupanye: {boxes: [
-      [-3.5, 3.5, 5.5, 12, -3.1, 1.5, '#c0283a'], [-1.2, 1.2, 5.5, 12, 1.5, 1.68, '#7d8a72'], [-1, 1, 12, 13.2, -1.6, -.4, '#f2c9a0']],
-    arms: {col: '#7d8a72', hand: '#f2c9a0', w: 1.9},
-    draw(k, P, S, shade){
-      const c = [0, 14.6, -1], r = 3.8, hp = P(...c), skin = '#f2c9a0', N = 15, sp = [];
-      for (let i = 0; i < N; i++){ const t = -.35 * Math.PI + i / (N - 1) * 1.7 * Math.PI, L = 3 + (i % 3) * 1.1 + (i % 2) * .6;   // the mane: spikes all round the back of the head
-        const dx = Math.cos(t), dy = Math.sin(t), b = [c[0] + dx * r * .7, c[1] + dy * r * .7 + .6, c[2] - r * .55], tp = [b[0] + dx * L, b[1] + dy * L * .85 + .6, b[2] - 3 - (i % 2) * 1.5];
-        const w = [-dy * 1.6, dx * 1.6]; sp.push({p: [P(b[0] + w[0], b[1] + w[1], b[2]), P(...tp), P(b[0] - w[0], b[1] - w[1], b[2])], z: P(...b)[2]}); }
-      const spike = s => { k.fillStyle = '#f4f4f8'; CH.poly(k, s.p); k.fill(); k.strokeStyle = '#c8ccd8'; k.lineWidth = .35 * S; k.beginPath(); k.moveTo(s.p[0][0] * .5 + s.p[2][0] * .5, s.p[0][1] * .5 + s.p[2][1] * .5); k.lineTo(s.p[1][0], s.p[1][1]); k.stroke(); };
-      sp.filter(s => s.z > hp[2]).forEach(spike);
-      CH.ball(k, hp, r * S, skin, shade);
-      k.save(); k.beginPath(); k.arc(hp[0], hp[1], r * S, 0, 7); k.clip(); CH.ball(k, P(c[0], c[1] + 1.8, c[2] - 1.6), r * S, '#f4f4f8', shade); k.restore();
-      for (const [x, z] of [[-2.2, .6], [0, 1.2], [2.2, .6], [-1.1, -.4], [1.1, -.4]]){ const b1 = P(x - 1, c[1] + 2.4, c[2] + z), b2 = P(x + 1, c[1] + 2.4, c[2] + z), tp = P(x * 1.4, c[1] + 5.4, c[2] + z - .6);
-        k.fillStyle = '#f4f4f8'; k.beginPath(); k.moveTo(b1[0], b1[1]); k.lineTo(tp[0], tp[1]); k.lineTo(b2[0], b2[1]); k.closePath(); k.fill(); }
-      CH.ring(k, P, [c[0], c[1] + 1.5, c[2]], r * 1.02, 1.2 * S, '#3a4250');
-      const pl = CH.face(P, c, r * 1.04, 0, .4, 1); if (pl){ k.fillStyle = '#c9d0da'; k.fillRect(pl[0] - 1.3 * S, pl[1] - .75 * S, 2.6 * S, 1.5 * S); k.fillStyle = '#5a6474';   // the plate with a little rook on it
-        k.fillRect(pl[0] - .5 * S, pl[1] - .2 * S, 1 * S, .75 * S); for (const dx of [-.5, -.1, .3]) k.fillRect(pl[0] + dx * S, pl[1] - .45 * S, .22 * S, .3 * S); }
-      for (const sd of [-1, 1]){ const e = CH.face(P, c, r, sd * .36, .02, 1); if (e){ k.fillStyle = '#fff'; k.beginPath(); k.ellipse(e[0], e[1], .7 * S, .38 * S, 0, 0, 7); k.fill(); CH.dot(k, e, .3 * S, '#2a1a10'); }
-        const br = CH.face(P, c, r, sd * .38, .2, 1); if (br){ k.strokeStyle = '#e8e8f0'; k.lineWidth = .7 * S; k.lineCap = 'round'; k.beginPath(); k.moveTo(br[0] + sd * 1 * S, br[1] - .45 * S); k.lineTo(br[0] - sd * .7 * S, br[1] + .3 * S); k.stroke(); } }
-      const m = CH.face(P, c, r, 0, -.45, 1); if (m){ k.fillStyle = '#6a1a20'; k.beginPath(); k.moveTo(m[0] - 1.3 * S, m[1] - .5 * S); k.quadraticCurveTo(m[0], m[1] - .2 * S, m[0] + 1.3 * S, m[1] - .5 * S); k.quadraticCurveTo(m[0], m[1] + 1.6 * S, m[0] - 1.3 * S, m[1] - .5 * S); k.fill();
-        k.fillStyle = '#fff'; k.fillRect(m[0] - 1.05 * S, m[1] - .45 * S, 2.1 * S, .35 * S); }   // shouting
-      sp.filter(s => s.z <= hp[2]).forEach(spike);
-    }},
-  /* Frog Man: our own wild frog in a sharp black suit, white shirt and red tie: wide green head, big bulging eyes on top
-     (one pupil bigger than the other), a huge grin */
-  frog: {boxes: [
-      [-3.4, 3.4, 5.5, 12, -3, 1.5, '#1c1c24'], [-1.2, 1.2, 8.4, 12, 1.5, 1.65, '#f4f4f4'], [-.4, .4, 7.2, 11.8, 1.65, 1.82, '#d81e2a'],
-      [-1.3, 1.3, 12, 12.6, -1.6, .2, '#f4f4f4'], [-1, 1, 12.6, 13, -1.4, -.2, '#4cc23a']],
-    arms: {col: '#1c1c24', hand: '#5ac83a'},
-    draw(k, P, S, shade){
-      const c = [0, 14.3, -.8], r = 4, hp = P(...c), skin = '#4cc23a';
-      const eyes = [-1, 1].map(sd => ({c: [sd * 2.3, c[1] + 2.9, c[2] + .9], sd})), z0 = hp[2];
-      const eye = e => { const p = P(...e.c); CH.ball(k, p, 1.9 * S, skin, shade);
-        const w = CH.face(P, e.c, 1.9, 0, .1, 1); if (w){ CH.ball(k, w, 1.3 * S, '#ffffff', shade); CH.dot(k, [w[0] + e.sd * .25 * S, w[1] + .1 * S], (e.sd < 0 ? .75 : .45) * S, '#111'); } };
-      eyes.filter(e => P(...e.c)[2] > z0).forEach(eye);
-      k.save(); k.translate(hp[0], hp[1]); k.scale(1.18, .88); CH.ball(k, [0, 0], r * S, skin, shade); k.restore();   // wide, flat frog head
-      const ch = CH.face(P, c, r, 0, -.5, .8); if (ch){ k.fillStyle = 'rgba(220,240,120,.55)'; k.beginPath(); k.ellipse(ch[0], ch[1] + .4 * S, 3 * S, 1.4 * S, 0, 0, 7); k.fill(); }
-      const ml = CH.face(P, c, r, -.85, -.15, .6), mr = CH.face(P, c, r, .85, -.15, .6), mm = CH.face(P, c, r, 0, -.42, 1);   // the big grin
-      if (mm && ml && mr){ k.strokeStyle = '#7a1418'; k.lineWidth = .55 * S; k.lineCap = 'round'; k.beginPath(); k.moveTo(ml[0], ml[1]); k.quadraticCurveTo(mm[0], mm[1] + 1.4 * S, mr[0], mr[1]); k.stroke(); }
-      for (const sd of [-1, 1]){ const n = CH.face(P, c, r, sd * .14, .05, 1); CH.dot(k, n, .22 * S, '#1e6a1a'); }
-      eyes.filter(e => P(...e.c)[2] <= z0).forEach(eye);
-    }},
-  /* Snake: the snake from our Snake game: neon-green square segments coiled up in the seat, square yellow head, flicking red tongue */
-  snake: {boxes: (() => { const out = [], path = [[-2.2, 5.4, -3.4], [0, 5.4, -3.4], [2.2, 5.4, -3.4], [2.2, 5.4, -1.2], [2.2, 7.6, -1.2], [0, 7.6, -1.2], [-2.2, 7.6, -1.2], [-2.2, 9.8, -1.2], [0, 9.8, -1.2]];
-      path.forEach(([x, y, z], i) => out.push([x - 1.05, x + 1.05, y, y + 2.1, z - 1.05, z + 1.05, i % 2 ? '#2ccf4a' : '#39ff6a']));
-      out.push([-2.2, 2.2, 11.9, 16.3, -3.3, 1.1, '#ffd21a']); return out; })(),
-    noSeat: true, arms: null,
-    draw(k, P, S, shade){
-      const t0 = performance.now() / 1000, fz = 1.12;
-      for (const sd of [-1, 1]){ const e = P(sd * 1.1, 14.8, fz), ctr = P(0, 14, -1.1); if (e[2] < ctr[2]){ k.fillStyle = '#111'; k.fillRect(e[0] - .6 * S, e[1] - .6 * S, 1.2 * S, 1.2 * S); k.fillStyle = '#fff'; k.fillRect(e[0] - .4 * S, e[1] - .45 * S, .4 * S, .4 * S); } }
-      if (Math.sin(t0 * 5) > .2){ const a = P(0, 12.8, fz + .1), b = P(0, 12.7, fz + 2); if (a[2] < P(0, 12.8, -1)[2]){ k.strokeStyle = '#ff2a3a'; k.lineWidth = .35 * S; k.beginPath(); k.moveTo(a[0], a[1]); k.lineTo(b[0], b[1]);
-          k.moveTo(b[0], b[1]); k.lineTo(b[0] - .5 * S, b[1] + .4 * S); k.moveTo(b[0], b[1]); k.lineTo(b[0] + .5 * S, b[1] + .4 * S); k.stroke(); } }
-    }},
-  /* Hangman: the chalk stick man from our Hangman game, drawn in chalk, with a noose round his neck hanging from a little chalk gallows on the back of the kart */
-  hang: {boxes: [], arms: {col: '#f0f0e6', hand: '#f0f0e6', w: .55, hr: .45},
-    draw(k, P, S, shade, yaw){
-      const ch = (pts, w, col) => { for (let j = 0; j < 2; j++){ k.strokeStyle = col || '#f2f2e8'; k.globalAlpha = j ? .45 : .9; k.lineWidth = (j ? w * 1.7 : w) * S; k.lineCap = 'round'; k.lineJoin = 'round';
-          k.beginPath(); pts.forEach((p, i) => { const jx = j ? Math.sin(i * 7.1 + p[0]) * .25 * S : 0; i ? k.lineTo(p[0] + jx, p[1] + jx) : k.moveTo(p[0] + jx, p[1]); }); k.stroke(); } k.globalAlpha = 1; };
-      const c = [0, 14.6, -1.4], r = 3, hp = P(...c), post = [-5.2, -7.5], beamY = 23.5, knot = [1.6, 12.6, -1.2];
-      const gal = () => { ch([P(post[0], 5.5, post[1]), P(post[0], beamY, post[1]), P(knot[0] * .4, beamY, -1.6)], .55);   // gallows: post, beam, brace
-        ch([P(post[0], beamY - 4, post[1]), P(post[0] + 3, beamY, post[1] + 2.4)], .4);
-        ch([P(knot[0] * .4, beamY, -1.6), P(knot[0] * .5, 18.2, -1.5), P(knot[0], knot[1] + 1.6, knot[2])], .4, '#e8dcb0'); };
-      const behind = P(post[0], 14, post[1])[2] > hp[2];
-      if (behind) gal();
-      ch([P(0, 6, -2.4), P(0, 11.6, -1.8)], .55);   // body
-      for (const sd of [-1, 1]) ch([P(sd * .1, 11.2, -1.8), P(sd * 3.3, 10.8, -.6)], .5);
-      k.fillStyle = '#2f5a3a'; k.beginPath(); k.arc(hp[0], hp[1], r * S, 0, 7); k.fill();   // head: a chalk circle on blackboard green
-      const ring = []; for (let i = 0; i <= 20; i++){ const a = i / 20 * Math.PI * 2; ring.push([hp[0] + Math.cos(a) * r * S, hp[1] + Math.sin(a) * r * S]); } ch(ring, .5);
-      for (const sd of [-1, 1]){ const e = CH.face(P, c, r, sd * .36, .1, 1); CH.dot(k, e, .38 * S, '#f2f2e8'); }
-      const m = CH.face(P, c, r, 0, -.42, 1); if (m) ch([[m[0] - .9 * S, m[1] + .5 * S], [m[0], m[1] - .1 * S], [m[0] + .9 * S, m[1] + .5 * S]], .3);   // worried frown
-      const sw = CH.face(P, c, r, .7, .3, .7); if (sw){ k.fillStyle = 'rgba(180,220,255,.8)'; k.beginPath(); k.ellipse(sw[0], sw[1], .3 * S, .5 * S, 0, 0, 7); k.fill(); }
-      CH.ring(k, P, [0, 12.2, -1.6], 1.5, .7 * S, '#e8dcb0');   // the noose round his neck, and its coiled knot
-      for (let i = 0; i < 4; i++) ch([P(knot[0] - .6, knot[1] + i * .5, knot[2]), P(knot[0] + .6, knot[1] + i * .5, knot[2])], .35, '#e8dcb0');
-      if (!behind) gal();
-      void yaw; void shade;
-    }},
-  /* Hazmat: a yellow hazmat suit with a round hood, a big face window with a black respirator inside (two filters sticking out),
-     black tape at the joins, an air tank on the back and a radiation sticker on the back of the hood */
-  hazmat: {boxes: [
-      [-3.7, 3.7, 5.5, 12.2, -3.2, 1.6, '#f4cc20'], [-3.75, 3.75, 8, 8.7, -3.25, 1.65, '#202024'], [-1.3, 1.3, 6.5, 11.6, -4.8, -3.2, '#b8bcc4'],
-      [-1.4, 1.4, 11.6, 12.2, -4.9, -3.1, '#5a5e66'], [-1.4, 1.4, 12.2, 13.2, -1.8, -.2, '#202024']],
-    arms: {col: '#f4cc20', hand: '#1a1a1e', w: 2},
-    draw(k, P, S, shade){
-      const c = [0, 15, -1], r = 4.3, hp = P(...c);
-      CH.ball(k, hp, r * S, '#f4cc20', shade);
-      const q = [[-.52, .45], [.52, .45], [.52, -.42], [-.52, -.42]].map(([x, y]) => CH.face(P, c, r, x, y, .85));
-      if (q.every(Boolean)){ k.fillStyle = '#20242a'; CH.poly(k, q); k.fill(); k.strokeStyle = '#202024'; k.lineWidth = .6 * S; CH.poly(k, q); k.stroke();
-        const sn = CH.face(P, c, r, 0, -.18, 1); CH.dot(k, sn, 1.2 * S, '#3a3a40');
-        for (const sd of [-1, 1]){ const f = CH.face(P, c, r * 1.1, sd * .38, -.28, 1); if (f){ CH.ball(k, f, 1 * S, '#6a6e76', shade); CH.dot(k, f, .45 * S, '#2a2c30'); } }
-        for (const sd of [-1, 1]){ const e = CH.face(P, c, r, sd * .26, .2, 1); CH.dot(k, e, .35 * S, '#e8f0ff'); }
-        const gl = CH.face(P, c, r, -.35, .38, .9); if (gl){ k.fillStyle = 'rgba(255,255,255,.45)'; k.fillRect(gl[0], gl[1], 1.6 * S, .4 * S); } }
-      const bk = CH.face(P, c, r, 0, .1, -1); if (bk){ k.fillStyle = '#ffe24a'; k.beginPath(); k.arc(bk[0], bk[1], 1.8 * S, 0, 7); k.fill(); k.fillStyle = '#111';   // radiation sticker on the back
-        for (let i = 0; i < 3; i++){ const a = -Math.PI / 2 + i * Math.PI * 2 / 3; k.beginPath(); k.moveTo(bk[0], bk[1]); k.arc(bk[0], bk[1], 1.5 * S, a - .5, a + .5); k.closePath(); k.fill(); }
-        k.fillStyle = '#ffe24a'; k.beginPath(); k.arc(bk[0], bk[1], .45 * S, 0, 7); k.fill(); k.fillStyle = '#111'; k.beginPath(); k.arc(bk[0], bk[1], .28 * S, 0, 7); k.fill(); }
-      CH.ring(k, P, [c[0], c[1] - 3.2, c[2]], 2.4, .8 * S, '#202024');
-    }},
-  /* Gas Mask: a guy in an army jacket wearing an old black rubber gas mask: big round glass eyes with brass rims, a filter snout,
-     a ribbed hose down to a canister on his chest, straps crossing the back of his head over a buzz cut */
-  gasmask: {boxes: [
-      [-3.4, 3.4, 5.5, 12, -3, 1.5, '#55613f'], [-3.45, 3.45, 7.4, 8, -3.05, 1.55, '#3a2e20'], [-1.3, 1.3, 7, 9.6, 1.5, 2.7, '#6a705a'],
-      [-1, 1, 12, 13.2, -1.6, -.4, '#3a3c3e']],
-    arms: {col: '#55613f', hand: '#2a2a2a'},
-    draw(k, P, S, shade){
-      const c = [0, 14.6, -1], r = 3.8, hp = P(...c);
-      CH.ball(k, hp, r * S, '#36383a', shade);
-      k.save(); k.beginPath(); k.arc(hp[0], hp[1], r * S, 0, 7); k.clip(); CH.ball(k, P(c[0], c[1] + 1.4, c[2] - 2), r * S, '#5a4630', shade); k.restore();   // buzz cut at the back
-      for (const [a, b] of [[[-1, .1, -.1], [0, .7, -.7]], [[1, .1, -.1], [0, .7, -.7]], [[-1, -.3, -.1], [0, -.1, -1]], [[1, -.3, -.1], [0, -.1, -1]]]){   // head straps
-        const p1 = CH.face(P, c, r * 1.02, ...a), p2 = CH.face(P, c, r * 1.02, ...b); if (p1 && p2){ k.strokeStyle = '#141414'; k.lineWidth = .6 * S; k.beginPath(); k.moveTo(p1[0], p1[1]); k.lineTo(p2[0], p2[1]); k.stroke(); } }
-      const sn = CH.face(P, c, r * 1.15, 0, -.35, 1), cn = P(0, 9, 2.7);
-      if (sn){ k.strokeStyle = '#1e1e20'; k.lineWidth = 1.3 * S; k.lineCap = 'round'; const m = P(1.4, 10.6, 3.4); k.beginPath(); k.moveTo(sn[0], sn[1]); k.quadraticCurveTo(m[0], m[1], cn[0], cn[1]); k.stroke();   // the hose
-        k.strokeStyle = '#3a3a3e'; k.lineWidth = .3 * S; for (let i = 1; i < 6; i++){ const t = i / 6, x = (1 - t) * (1 - t) * sn[0] + 2 * t * (1 - t) * m[0] + t * t * cn[0], y = (1 - t) * (1 - t) * sn[1] + 2 * t * (1 - t) * m[1] + t * t * cn[1]; k.beginPath(); k.moveTo(x - .6 * S, y); k.lineTo(x + .6 * S, y); k.stroke(); }
-        CH.ball(k, sn, 1.25 * S, '#2a2a2c', shade); k.fillStyle = '#6a6e74'; k.beginPath(); k.arc(sn[0], sn[1], .7 * S, 0, 7); k.fill(); }
-      for (const sd of [-1, 1]){ const e = CH.face(P, c, r * 1.02, sd * .38, .16, 1); if (!e) continue;
-        k.fillStyle = '#b89040'; k.beginPath(); k.arc(e[0], e[1], 1.3 * S, 0, 7); k.fill();
-        const gg = k.createRadialGradient(e[0] - .35 * S, e[1] - .35 * S, 0, e[0], e[1], 1 * S); gg.addColorStop(0, '#d8f0e0'); gg.addColorStop(1, '#3a5a4a');
-        k.fillStyle = gg; k.beginPath(); k.arc(e[0], e[1], 1 * S, 0, 7); k.fill(); }
-    }},
-  /* Scrib Jiblet: a scruffy hobo: battered top hat with a patch, tufts of hair, stubble and a grey beard, red nose, patched brown coat,
-     ragged red scarf, and a bindle (a stick with a red spotted bundle) tied behind the seat */
-  scrib: {boxes: [
-      [-3.4, 3.4, 5.5, 12, -3, 1.5, '#6a5038'], [-3.5, -1.8, 8.6, 10.4, -1.2, .8, '#8a6a2a'], [1.2, 2.8, 6.4, 8, -3.06, -2.9, '#5a6a4a'], [2, 3.45, 6, 7.4, .4, 1.55, '#8a3a2a'],
-      [-1.7, 1.7, 11.6, 12.7, -2.2, .2, '#a83a2a'], [-1, 1, 12.7, 13.2, -1.6, -.4, '#d8a880']],
-    arms: {col: '#6a5038', hand: '#d8a880'},
-    draw(k, P, S, shade){
-      const c = [0, 14.5, -1], r = 3.8, hp = P(...c), skin = '#d8a880', t0 = performance.now() / 1000;
-      const st = P(2.6, 9, -4), tp = P(5.2, 17.6, -10.5 + Math.sin(t0 * 3) * .3), bag = P(5.6, 17.2, -11.4);   // the bindle
-      const bindle = () => { k.strokeStyle = '#7a5a2a'; k.lineWidth = .7 * S; k.lineCap = 'round'; k.beginPath(); k.moveTo(st[0], st[1]); k.lineTo(tp[0], tp[1]); k.stroke();
-        CH.ball(k, bag, 2.5 * S, '#c8282a', shade); k.fillStyle = '#fff'; for (const [dx, dy] of [[-.9, -.6], [.7, -.9], [.2, .5], [-1, .9], [1.1, .4]]){ k.beginPath(); k.arc(bag[0] + dx * S, bag[1] + dy * S, .32 * S, 0, 7); k.fill(); } };
-      const bBehind = bag[2] > hp[2]; if (bBehind) bindle();
-      CH.ball(k, hp, r * S, skin, shade);
-      for (let i = 0; i < 12; i++){ const a = i / 11 * Math.PI, f = CH.face(P, c, r, Math.cos(a) * .8, -.3 - Math.sin(a) * .5, .7); if (f) CH.dot(k, f, .8 * S, i % 2 ? '#8a8478' : '#6a6458'); }   // scruffy grey beard
-      for (let i = 0; i < 10; i++){ const f = CH.face(P, c, r, ((i * 37) % 10) / 10 * 1.6 - .8, -.05 - (i % 3) * .1, .8); if (f) CH.dot(k, f, .18 * S, '#4a4038'); }   // stubble
-      for (const sd of [-1, 1]){ const e = CH.face(P, c, r, sd * .36, .12, 1); if (e){ k.fillStyle = '#f4ead8'; k.beginPath(); k.ellipse(e[0], e[1], .6 * S, .35 * S, 0, 0, 7); k.fill(); CH.dot(k, [e[0], e[1] + .05 * S], .26 * S, '#2a2018');
-          k.strokeStyle = '#7a5a40'; k.lineWidth = .35 * S; k.beginPath(); k.moveTo(e[0] - .7 * S, e[1] - .2 * S); k.lineTo(e[0] + .7 * S, e[1] - .2 * S); k.stroke(); }   // droopy lids
-        const tuft = CH.on(P, c, r, sd * 1, .15, -.2); for (let j = 0; j < 3; j++) CH.dot(k, [tuft[0] + sd * j * .5 * S, tuft[1] + (j - 1) * .7 * S], .65 * S, '#7a7468'); }
-      const nose = CH.face(P, c, r, 0, -.05, 1); if (nose) CH.ball(k, nose, .95 * S, '#d8504a', shade);
-      // battered top hat, tilted, with a dent and a patch
-      const hb = [0, c[1] + 2.8, c[2] - .2], brim = CH.disc(P, hb, 5.4, 'y', 24).map((p, i) => [p[0], p[1] + Math.sin(i / 24 * Math.PI * 2) * .5 * S]);
-      k.fillStyle = '#1e1a18'; CH.poly(k, brim.map(p => [p[0], p[1] + .5 * S])); k.fill(); k.fillStyle = '#2e2a28'; CH.poly(k, brim); k.fill();
-      const b0 = CH.disc(P, [hb[0], hb[1] + .2, hb[2]], 3.2, 'y', 16), b1 = CH.disc(P, [hb[0] + .5, hb[1] + 5.8, hb[2] - .6], 3, 'y', 16);
-      const cg = k.createLinearGradient(hp[0] - 3.5 * S, 0, hp[0] + 3.5 * S, 0); cg.addColorStop(0, '#4a4440'); cg.addColorStop(1, '#1a1614');
-      k.fillStyle = cg; CH.poly(k, CH.hull(b0.concat(b1))); k.fill(); k.fillStyle = '#3a3430'; CH.poly(k, b1); k.fill();
-      CH.ring(k, P, [hb[0], hb[1] + 1, hb[2]], 3.15, .8 * S, '#5a4a3a');
-      const pt = P(hb[0] - 1.2, hb[1] + 3.6, hb[2] + 2.7); if (pt[2] < hp[2]){ k.fillStyle = '#7a6a4a'; k.fillRect(pt[0] - .9 * S, pt[1] - .8 * S, 1.8 * S, 1.6 * S); k.strokeStyle = '#d8c8a0'; k.lineWidth = .2 * S; k.setLineDash([.4 * S, .3 * S]); k.strokeRect(pt[0] - .9 * S, pt[1] - .8 * S, 1.8 * S, 1.6 * S); k.setLineDash([]); }
-      if (!bBehind) bindle();
-    }},
-  /* the Stickman of God: a dark stick man with a bone-white outline and a small gold cross (a regular man, no wings or halo); he glows gold when boosting */
-  stick: {boxes: [], arms: {col: '#141418', edge: '#ece6d6', w: .9, hand: '#141418', hr: .75},
-    draw(k, P, S, shade, yaw, opts){
-      const hip = P(0, 5.6, -2.6), neck = P(0, 12.4, -2), c = [0, 15.2, -1.6], hp = P(...c), r = 3.1;
-      const line = (a, b, w) => { k.lineCap = 'round'; k.strokeStyle = '#ece6d6'; k.lineWidth = w * S + 1.3; k.beginPath(); k.moveTo(a[0], a[1]); k.lineTo(b[0], b[1]); k.stroke();
-        k.strokeStyle = '#141418'; k.lineWidth = w * S; k.beginPath(); k.moveTo(a[0], a[1]); k.lineTo(b[0], b[1]); k.stroke(); };
-      line(hip, neck, 1.3);
-      for (const sd of [-1, 1]) line(P(sd * .2, 12, -1.9), P(sd * 3.3, 10.8, -.6), .9);   // shoulders out to the arms
-      const cr = P(0, 10.2, -1.2); if (cr[2] < P(0, 10.2, -2.4)[2]){ k.fillStyle = '#ffd34a'; k.fillRect(cr[0] - .25 * S, cr[1] - 1.1 * S, .5 * S, 2 * S); k.fillRect(cr[0] - .7 * S, cr[1] - .6 * S, 1.4 * S, .45 * S); }
-      if (opts && opts.glow){ k.fillStyle = `rgba(255,214,90,${.35 * opts.glow})`; k.beginPath(); k.arc(hp[0], hp[1], (r + 2) * S, 0, 7); k.fill(); }
-      k.fillStyle = '#ece6d6'; k.beginPath(); k.arc(hp[0], hp[1], r * S + .9, 0, 7); k.fill();
-      const hg = k.createRadialGradient(hp[0] - r * S * .35, hp[1] - r * S * .4, 0, hp[0], hp[1], r * S); hg.addColorStop(0, '#3a3a44'); hg.addColorStop(1, '#0c0c10');
-      k.fillStyle = hg; k.beginPath(); k.arc(hp[0], hp[1], r * S, 0, 7); k.fill();
-      for (const sd of [-1, 1]){ const e = CH.face(P, c, r, sd * .38, .08, 1); if (e){ k.fillStyle = '#f4f0e4'; k.beginPath(); k.ellipse(e[0], e[1], .55 * S, .32 * S, sd * -.25, 0, 7); k.fill(); } }
-    }}
-};
+const KART = buildKart('#e02a2a', '#f2f2f2', null);
 
 /* ================= input ================= */
 const keys = {}; let tapDrift = false;
@@ -789,12 +343,11 @@ const DRIVERS = [   // the characters: name, kart body, kart trim, (unused), (un
   ['HANGMAN', '#2f5a3a', '#a8763a', '', '', 'hang'], ['HAZMAT', '#f2c81e', '#26262c', '', '', 'hazmat'], ['GAS MASK', '#4a5a3a', '#c8c0a0', '', '', 'gasmask'],
   ['SCRIB JIBLET', '#8a5a3a', '#5a6a7a', '', '', 'scrib'], ['C-TERD', '#f4f4f0', '#8a5a2a', '#7a4a22', '#7a4a22', 'terd'], ['SOKO-MAN', '#d8262e', '#f5f5f7', '#f5f5f7', '#2b2433', 'soko'],
   ['STICKMAN', '#22222c', '#e8c25a', '#141418', '#ece6d6', 'stick']];
-const STANDIN = ['YOU', '#e02a2a', '#f2f2f2', '#2a5adf', '#ffd34a'];
 let myDriver = load('moDriver', 'HECTOR');
 const myLook = () => DRIVERS.find(d => d[0] === myDriver) || DRIVERS[0];   // (a saved driver that was removed, like McNerdly, falls back to Hector)
 const LAPS = 3, NKART = 8, GO = 3.6;   // laps per race, racers, seconds of countdown before GO
 const SPRITES = {};
-const spriteFor = r => SPRITES[r[0]] || (SPRITES[r[0]] = buildKart(r[1], r[2], r[3], r[4], r[5] ? CHARS[r[5]] : null));
+const spriteFor = r => SPRITES[r[0]] || (SPRITES[r[0]] = buildKart(r[1], r[2], r[5] || null));
 
 /* the racing line: the centre line pulled tight like a rubber band (inside the road), so it cuts corners the way a good driver does,
    plus how sharp it bends at each point (curvature, + = bending right) */
@@ -1491,7 +1044,7 @@ function drawBolts(proj){
 }
 function drawKart(k, q){
   let rel = k.a + k.slip + (k.spinA || 0) - cam.a; rel = ((rel / (Math.PI * 2)) % 1 + 1) % 1;
-  const im = k.spr(rel * Math.PI * 2, k.wheel, k.rotF || 0, k.rotB || 0, {air: k.air > 1 || k.fallT > 0, skid: k.drift && k.hop === 0, glow: k.boost > 0 ? .6 + .4 * Math.sin(race.t * 30) : 0});
+  const im = k.spr(rel * Math.PI * 2, k.wheel, k.rotF || 0, k.rotB || 0, {air: k.air > 1 || k.fallT > 0, skid: k.drift && k.hop === 0, glow: k.boost > 0 ? .6 + .4 * Math.sin(race.t * 30) : 0, far: q.s / KS < .38 && !k.me});
   const s = q.s / KS, w = KW * s, h = KH * s;
   const bob = k.boost > 0 || (k.surf !== SURF.ROAD && Math.abs(k.vx) + Math.abs(k.vy) > 40) ? (Math.random() < .5 ? 1 : 0) : 0;
   if (k.rocketT > 0){   // rocket ride: a big flame out the back and a hot glow
@@ -2868,6 +2421,106 @@ THEMES.sog = (() => {
           }
         }
       };
+    }
+  };
+})();
+
+/* Sunshine Circuit in the style of late-90s 3D platform games: lush painted grass, warm stone paving, a dreamy pastel sky with
+   round green hills and castle towers, scenery made from little 3D models (js/motomania-models.js) */
+THEMES.sunshine = (() => {
+  const D = MOTO3D, mixc = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+  const grassTile = () => tile512((x, y, lo, gr) => {   // bright painted grass: soft big patches, faint swirls, a few dark tufts
+    const v = clamp((lo - .25) * 1.6, 0, 1), sw = .5 + .5 * Math.sin(lo * 34 + x * .02);
+    let c = mixc([46, 142, 34], [112, 206, 58], v); const f = .93 + .07 * sw + .06 * (gr - .5); c = c.map(q => q * f);
+    if (gr > .985) c = c.map(q => q * .72); else if (gr < .004) c = [250, 236, 120];
+    return c; });
+  const STONE = [[216, 194, 168], [224, 204, 176], [208, 184, 162], [220, 196, 184], [204, 190, 170]];
+  // little 3D models for the scenery
+  const roundTree = seed => D.prop(M => { const r = mulberry(seed);
+    D.tube(M, D.bez([0, 0, 0], [.6, 8, 0], [0, 15, .4], 6), v => 2.2 - v * 1.1, (u, v) => Math.floor(u * 8 + v * 3) % 2 ? '#7a4a28' : '#6a3e20', {seg: 8, tex: .1});
+    const blobs = [[0, 21, 0, 9], [-6, 18, 1, 6], [6, 18.5, -1, 6.5], [0, 26, -1, 6.5], [-3, 23, 4, 5.5], [4, 22, 4, 5]];
+    for (const [x, y, z, rr] of blobs){ const k2 = .9 + r() * .2;
+      D.ell(M, [x, y, z], [rr * k2, rr * .9, rr * k2], (u, v, p) => D.hash(D.scl(p, .7)) > .5 ? '#46b43a' : '#3a9e32', {seg: 12, rings: 9, shine: .15, tex: .08}); }
+  }, {w: 34, h: 40, s: 4, yaw: .5});
+  const pineTree = () => D.prop(M => {
+    D.tube(M, [[0, 0, 0], [0, 8, 0]], 1.6, '#6a3e20', {seg: 8});
+    for (let i = 0; i < 4; i++){ const y = 5 + i * 7, rr = 10 - i * 2.2;
+      D.lathe(M, [[0, y + 11], [rr * .25, y + 8], [rr, y + .5], [rr * .85, y], [0, y]], (u, v, p) => Math.floor(u * 10) % 2 ? '#2e8e48' : '#277e3e', {seg: 10, shine: .1, tex: .08}); }
+  }, {w: 24, h: 46, s: 4, yaw: .3});
+  const rock = seed => D.prop(M => { const r = mulberry(seed), bump = []; for (let i = 0; i < 6; i++) bump.push([r() * 6, r() * 6, r() * .25]);
+    D.grid(M, 7, 12, (u, v) => { const ph = u * Math.PI * 2, th = v * Math.PI, n = 1 + bump.reduce((a, b) => a + Math.sin(ph * 2 + b[0]) * Math.sin(th * 3 + b[1]) * b[2], 0);
+      return [Math.sin(th) * Math.cos(ph) * 6 * n, Math.max(-1, Math.cos(th) * 4.5 * n + 3), Math.sin(th) * Math.sin(ph) * 5 * n]; }, (u, v, p) => p[1] > 5 ? '#b8acc4' : '#9a8eaa', {shine: .1, tex: .1});
+  }, {w: 16, h: 10, s: 4, yaw: .4});
+  const bush = () => D.prop(M => { for (const [x, z, rr] of [[0, 0, 4.2], [-3.4, 1, 3.2], [3.3, -.5, 3.4]]) D.ell(M, [x, rr * .7, z], [rr, rr * .8, rr], '#3fa83a', {seg: 12, rings: 8, tex: .1});
+    const r = mulberry(4); for (let i = 0; i < 9; i++){ const a = r() * 6.3, x = Math.cos(a) * 3.6, z = Math.sin(a) * 2.4 + 1.5; D.ell(M, [x, 3.6 + r() * 1.6, z], .75, i % 3 ? '#ff7ab0' : '#fff070', {seg: 7, rings: 5, tex: 0}); }
+  }, {w: 16, h: 9, s: 4, yaw: .4});
+  const tyres = () => D.prop(M => { for (let i = 0; i < 3; i++) D.lathe(M, [[2.2, i * 2.7], [4.1, i * 2.7 + .2], [4.6, i * 2.7 + 1.35], [4.1, i * 2.7 + 2.5], [2.2, i * 2.7 + 2.7]],
+    (u, v) => v > .3 && v < .7 ? (i % 2 ? '#e0403a' : '#f4f0e8') : '#2a2a32', {seg: 16, shine: .25}); }, {w: 11, h: 9, s: 4, yaw: .3});
+  return {
+    grass: ['#4cb43a', '#46aa34'], runoff: '#ecd2a0', road: '#9a8f86', road2: '#9a8f86', curb: ['#e0463c', '#fff6e4'], wall: ['#8a7a68', '#e2d2b8', '#c0ac90'], centre: false,
+    sky: ['#4f86f0', '#ffd6c4'], haze: '255,224,230', hazeA: .5, fogMax: .5, banner: ['#9a7ae8', '#6a48c8', '#3a2480'],
+    ground: grassTile,
+    px(sf, x, y, col, lo, gr){
+      if (sf === SURF.RUNOFF){ const f = .9 + .12 * lo + .04 * (gr - .5) - (gr > .97 ? .12 : 0); return C32(238 * f, 212 * f, 164 * f); }   // smooth warm sand
+      if (sf !== SURF.ROAD) return;
+      const lum = (col & 255) * .3 + (col >> 8 & 255) * .59 + (col >> 16 & 255) * .11; if (lum < 60 || lum > 215) return;   // start line and grid boxes stay
+      // rounded paving stones in rows: each row has its own stone lengths, a thin dark gap, edges shaded like a soft bevel
+      const RH2 = 11, row = Math.floor(y / RH2), sw = 13 + Math.floor(hsh(row, 1, 9) * 6), xo = x + hsh(row, 2, 9) * 40, ci = Math.floor(xo / sw), fx = xo - ci * sw, fy = y - row * RH2;
+      const e = Math.min(fx, sw - fx, fy, RH2 - fy), base = STONE[Math.floor(hsh(ci, row, 5) * STONE.length)];
+      let f = .92 + .12 * lo + .05 * (gr - .5); if (e < 1) f *= .58; else f *= .86 + .14 * Math.min(1, (e - 1) / 2.5) + ((fx < 3 || fy < 2.5) ? .05 : 0);
+      return C32(base[0] * f, base[1] * f, base[2] * f);
+    },
+    skyBack(hor){ const sg = g.createLinearGradient(0, 0, 0, hor); sg.addColorStop(0, '#4a7ee8'); sg.addColorStop(.5, '#a99be6'); sg.addColorStop(.85, '#f4b8c8'); sg.addColorStop(1, '#ffdcc0');
+      g.fillStyle = sg; g.fillRect(0, 0, W, hor + 1); },
+    makeSky(){
+      const mound = (k, cx, top, rx, ry, c0, c1, c2) => { const gr2 = k.createRadialGradient(cx - rx * .35, top + ry * .25, ry * .1, cx, top + ry * .9, Math.max(rx, ry) * 1.25);
+        gr2.addColorStop(0, c0); gr2.addColorStop(.5, c1); gr2.addColorStop(1, c2); k.fillStyle = gr2; k.beginPath(); k.ellipse(cx, top + ry, rx, ry, 0, Math.PI, 0); k.lineTo(cx + rx, 141); k.lineTo(cx - rx, 141); k.fill(); };
+      const tower = (k, x, base, w, h, roof) => {   // a storybook castle tower: shaded round wall, a pointy roof, a window and a flag
+        const wg = k.createLinearGradient(x - w / 2, 0, x + w / 2, 0); wg.addColorStop(0, '#fbe6d4'); wg.addColorStop(.45, '#e8c4b0'); wg.addColorStop(1, '#a88aa0');
+        k.fillStyle = wg; k.fillRect(x - w / 2, base - h, w, h);
+        const rg = k.createLinearGradient(x - w * .7, 0, x + w * .7, 0); rg.addColorStop(0, roof[0]); rg.addColorStop(1, roof[1]);
+        k.fillStyle = rg; k.beginPath(); k.moveTo(x - w * .68, base - h + 1); k.lineTo(x + w * .68, base - h + 1); k.lineTo(x, base - h - w * 1.5); k.fill();
+        k.fillStyle = '#5a4a7a'; k.beginPath(); k.ellipse(x, base - h * .62, w * .12, w * .2, 0, 0, 7); k.fill();
+        k.strokeStyle = '#7a6a7a'; k.lineWidth = .5; k.beginPath(); k.moveTo(x, base - h - w * 1.5); k.lineTo(x, base - h - w * 1.5 - 6); k.stroke();
+        k.fillStyle = '#ffd040'; k.beginPath(); k.moveTo(x, base - h - w * 1.5 - 6); k.lineTo(x + 5, base - h - w * 1.5 - 4.5); k.lineTo(x, base - h - w * 1.5 - 3); k.fill(); };
+      const far = skyPic(140, k => {
+        const r = mulberry(3);
+        for (let i = 0; i < 14; i++){ const cx = i / 14 * SKYW + r() * 40, rx = 70 + r() * 60, ry = 28 + r() * 26; mound(k, cx, 138 - ry - 8, rx, ry + 8, '#b8c8f0', '#98a8e0', '#8a90cc'); }
+        for (const [x, n] of [[180, 3], [610, 4], [900, 2]]){   // castles on the far hills
+          const base = 112; k.fillStyle = '#e4c0b0'; k.fillRect(x - 6, base - 14, n * 22 - 10, 14);
+          for (let j = 0; j < n; j++) tower(k, x + j * 22 - 8, base, 9 + (j % 2) * 3, 22 + (j % 2) * 12, j % 2 ? ['#7a8af0', '#4a4ab8'] : ['#c07ae0', '#7a3aa8']); }
+      });
+      const near = skyPic(140, k => {
+        const r = mulberry(8);
+        for (let i = 0; i < 18; i++){ const cx = i / 18 * SKYW + r() * 30, rx = 46 + r() * 40, ry = 16 + r() * 16; mound(k, cx, 138 - ry, rx, ry, '#9ae66a', '#56b840', '#2e8a34'); }
+        for (let i = 0; i < 40; i++){ const x = r() * SKYW, y = 128 - r() * 14, rr = 3 + r() * 3.5;   // round trees on the hills
+          k.fillStyle = '#5a3a22'; k.fillRect(x - .6, y, 1.2, rr * 1.1);
+          const tg = k.createRadialGradient(x - rr * .4, y - rr * .4, rr * .1, x, y, rr); tg.addColorStop(0, '#7ad85a'); tg.addColorStop(1, '#2a8a34'); k.fillStyle = tg; k.beginPath(); k.arc(x, y, rr, 0, 7); k.fill(); }
+      });
+      const clouds = skyPic(80, k => {
+        const r = mulberry(12);
+        for (let i = 0; i < 9; i++){ const x = r() * SKYW, y = 16 + r() * 36, s = 9 + r() * 9;
+          for (let j = 0; j < 5; j++){ const px = x + (j - 2) * s * .9, py = y - Math.sin(j / 4 * Math.PI) * s * .55, pr = s * (.7 + .45 * Math.sin(j / 4 * Math.PI));
+            const cg = k.createRadialGradient(px - pr * .3, py - pr * .4, pr * .1, px, py, pr); cg.addColorStop(0, 'rgba(255,255,255,.98)'); cg.addColorStop(.7, 'rgba(255,236,246,.95)'); cg.addColorStop(1, 'rgba(220,196,236,.0)');
+            k.fillStyle = cg; k.beginPath(); k.arc(px, py, pr, 0, 7); k.fill(); } }
+      });
+      return {far, near, clouds};
+    },
+    decor(out, h){
+      const TR = [roundTree(1), roundTree(2), roundTree(3), pineTree()], RK = [rock(5), rock(6)], BU = bush(), TY = tyres(), {L, n, w, rnd} = h;
+      for (let i = 0; i < n; i += 9){
+        const p = L[i], q = L[(i + 1) % n], a = Math.atan2(q[1] - p[1], q[0] - p[0]), nx = -Math.sin(a), ny = Math.cos(a);
+        for (const side of [-1, 1]){
+          const d = w / 2 + 175 + rnd() * 170, x = p[0] + nx * d * side, y = p[1] + ny * d * side;
+          if (nearest(x, y).d < w / 2 + 165) continue;
+          const pick = rnd(), sz = .95 + rnd() * .35;
+          if (pick < .62){ const t = TR[(rnd() * 4) | 0]; out.push({x, y, draw: (q2, proj) => billboard(t, q2, proj, x, y, t.width / 4 * sz, t.height / 4 * sz, -1)}); }
+          else if (pick < .8){ const t = RK[(rnd() * 2) | 0]; out.push({x, y, draw: (q2, proj) => billboard(t, q2, proj, x, y, 16 * sz, 10 * sz, -.5)}); }
+          else out.push({x, y, draw: (q2, proj) => billboard(BU, q2, proj, x, y, 16 * sz, 9 * sz, -.5)});
+        }
+        if (i % 27 === 0) for (const side of [-1, 1]){ const d = w / 2 + 158, x = p[0] + nx * d * side, y = p[1] + ny * d * side;
+          out.push({x, y, draw: (q2, proj) => billboard(TY, q2, proj, x, y, 11, 9, -.5)}); }
+      }
     }
   };
 })();
