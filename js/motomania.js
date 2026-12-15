@@ -255,7 +255,7 @@ const sky = (() => {
 /* ================= the kart: a few boxes drawn with a tiny 3D projection, pre-rendered at 32 angles =================
    (a stand-in for stage 1; the real characters will be modelled in 3D and photographed into sprites in a later stage) */
 const KW = 80, KH = 64, KS = 2.6;   // KS = sprite pixels per world unit (so it shows about 1:1 behind the default camera)
-function buildKart(body, trim, suit, helmet){   // returns a function that draws the kart at any exact angle, with steered front wheels
+function buildKart(body, trim, suit, helmet, ch){   // returns a function that draws the kart at any exact angle, with steered front wheels; ch = a character (CHARS) driving it instead of the helmeted stand-in
   const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); const r = Math.min(255, (n >> 16) * f) | 0, gg = Math.min(255, ((n >> 8) & 255) * f) | 0, b = Math.min(255, (n & 255) * f) | 0; return `rgb(${r},${gg},${b})`; };
   // boxes: [x0,x1, y0,y1 (height), z0,z1 (length, + = forward), colour]
   const boxes = [
@@ -270,6 +270,7 @@ function buildKart(body, trim, suit, helmet){   // returns a function that draws
     [-3.2, 3.2, 5.5, 12, -3, 1.5, suit],      // driver body
     [-5, 5, 8, 10, 6.5, 8.2, '#333']          // bumper
   ];
+  if (ch){ const i = boxes.findIndex(b => b[6] === suit && b[0] === -3.2); boxes.splice(i, 1, ...(ch.boxes || [])); }
   const mk = () => { const c = document.createElement('canvas'); c.width = KW * R; c.height = KH * R; return [c, c.getContext('2d')]; };
   const [c, k] = mk(), [sil, ks] = mk(), [out, ko] = mk();   // c = the kart, sil = its black silhouette, out = shadow + outline + kart
   return (yaw, wheel) => {
@@ -296,8 +297,10 @@ function buildKart(body, trim, suit, helmet){   // returns a function that draws
     faces.sort((a, b) => b.d - a.d);
     k.lineWidth = .35;
     for (const fc of faces){ k.fillStyle = k.strokeStyle = fc.col; k.beginPath(); k.moveTo(fc.q[0][0], fc.q[0][1]); for (let i = 1; i < 4; i++) k.lineTo(fc.q[i][0], fc.q[i][1]); k.closePath(); k.fill(); k.stroke(); }
+    if (ch) ch.draw(k, P, S, shade, yaw);
     // helmet: a shaded ball (light from the upper left) with a dark tinted visor
     const hp = P(0, 14, -1), hr = 4.4 * S;
+    if (!ch){
     const hg = k.createRadialGradient(hp[0] - hr * .4, hp[1] - hr * .45, hr * .1, hp[0], hp[1], hr * 1.05);
     hg.addColorStop(0, shade(helmet, 1.25)); hg.addColorStop(.45, helmet); hg.addColorStop(1, shade(helmet, .5));
     k.fillStyle = hg; k.beginPath(); k.arc(hp[0], hp[1], hr, 0, 7); k.fill();
@@ -308,6 +311,7 @@ function buildKart(body, trim, suit, helmet){   // returns a function that draws
       const vg = k.createLinearGradient(0, vy - vh, 0, vy + vh); vg.addColorStop(0, '#4d5f78'); vg.addColorStop(.5, '#1c2433'); vg.addColorStop(1, '#0d1119');
       k.fillStyle = vg; k.beginPath(); k.ellipse(vx, vy, vw, vh, 0, 0, 7); k.fill();
       k.fillStyle = 'rgba(200,225,255,.45)'; k.fillRect(vx - vw * .55, vy - vh * .55, vw * .5, Math.max(.5, vh * .25));
+    }
     }
     // a soft shadow under it, then a hairline darker rim so it reads against the road (no thick outline)
     ks.globalCompositeOperation = 'source-over'; ks.clearRect(0, 0, KW * R, KH * R); ks.drawImage(c, 0, 0);
@@ -323,6 +327,136 @@ function buildKart(body, trim, suit, helmet){   // returns a function that draws
 }
 const KART = buildKart('#e02a2a', '#f2f2f2', '#2a5adf', '#ffd34a');
 
+/* ================= drivers (stage 5 start): each draws its own head, hat, hair and face in the same tiny 3D view as the kart,
+   so they turn with it. Points are placed on the head in 3D and only the ones facing the camera are drawn. ================= */
+const CH = {   // drawing helpers: k = canvas, P = 3D -> [screen x, screen y, depth]
+  ball(k, p, r, col, shade){ const g2 = k.createRadialGradient(p[0] - r * .4, p[1] - r * .45, r * .1, p[0], p[1], r * 1.05);
+    g2.addColorStop(0, shade(col, 1.22)); g2.addColorStop(.5, col); g2.addColorStop(1, shade(col, .55)); k.fillStyle = g2; k.beginPath(); k.arc(p[0], p[1], r, 0, 7); k.fill(); },
+  // a flat disc in 3D: plane 'y' = flat like a hat brim, plane 'z' = upright facing forward (like a glasses lens)
+  disc(P, c, r, plane, n){ const pts = []; n = n || 18; for (let i = 0; i < n; i++){ const a = i / n * Math.PI * 2, u = Math.cos(a) * r, v = Math.sin(a) * r;
+    pts.push(plane === 'y' ? P(c[0] + u, c[1], c[2] + v) : P(c[0] + u, c[1] + v, c[2])); } return pts; },
+  poly(k, pts){ k.beginPath(); k.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) k.lineTo(pts[i][0], pts[i][1]); k.closePath(); },
+  hull(pts){ pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], up = []; for (const p of pts){ while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+    for (let i = pts.length - 1; i >= 0; i--){ const p = pts[i]; while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+    return lo.slice(0, -1).concat(up.slice(0, -1)); },
+  // a point on the head (sphere centre c, radius r) in the direction (dx, dy, dz); front = facing the camera
+  on(P, c, r, dx, dy, dz){ const l = Math.hypot(dx, dy, dz); return P(c[0] + dx / l * r, c[1] + dy / l * r, c[2] + dz / l * r); },
+  face(P, c, r, dx, dy, dz){ const p = CH.on(P, c, r, dx, dy, dz), q = P(c[0], c[1], c[2]); return p[2] < q[2] - r * .12 ? p : null; },
+  ring(k, P, c, r, w, col){ const q = P(c[0], c[1], c[2]); k.strokeStyle = col; k.lineWidth = w; k.lineCap = 'butt'; k.beginPath(); let on = false;
+    for (let i = 0; i <= 36; i++){ const a = i / 36 * Math.PI * 2, p = P(c[0] + Math.cos(a) * r, c[1], c[2] + Math.sin(a) * r);
+      if (p[2] <= q[2] + r * .1){ on ? k.lineTo(p[0], p[1]) : k.moveTo(p[0], p[1]); on = true; } else on = false; } k.stroke(); },
+  dot(k, p, r, col){ if (!p) return; k.fillStyle = col; k.beginPath(); k.arc(p[0], p[1], r, 0, 7); k.fill(); }
+};
+const CHARS = {
+  /* Hector: short, big drooping moustache, striped poncho, wide straw sombrero */
+  hector: {boxes: [
+      [-4.6, 4.6, 5.5, 10, -3.6, 2, '#c8302a'], [-4.66, 4.66, 7.1, 7.8, -3.66, 2.06, '#ffd23f'], [-4.68, 4.68, 8.4, 8.9, -3.68, 2.08, '#2a9a4a'],
+      [-4.7, 4.7, 6, 6.4, -3.7, 2.1, '#2a7ad0']],
+    draw(k, P, S, shade){
+      const c = [0, 12.2, -.8], r = 3.9, hp = P(...c), skin = '#c98a5a';
+      CH.ball(k, hp, r * S, skin, shade);
+      for (const sd of [-1, 1]) CH.dot(k, CH.face(P, c, r, sd * .42, .22, 1), .5 * S, '#1b120c');   // eyes
+      const nose = CH.face(P, c, r, 0, -.05, 1); if (nose) CH.ball(k, nose, 1.05 * S, shade(skin, .92), shade);
+      // the moustache: a row of dark bushy blobs across the face, the ends drooping down past the cheeks (they show from behind too)
+      for (let i = -6; i <= 6; i++){ const t = i / 6, x = t * 5, y = c[1] - 1.25 - Math.max(0, Math.abs(t) - .35) * 2.4, inside = Math.abs(x) < r * .95;
+        const z = inside ? c[2] + Math.sqrt(r * r - x * x) * .97 : c[2] + .8, p = P(x, y, z);
+        if (inside && p[2] > hp[2]) continue;
+        CH.dot(k, p, (1.3 - Math.abs(t) * .4) * S, i % 2 ? '#3a2416' : '#2a190e'); }
+      // the sombrero: a wide straw brim seen from above, a rounded crown with a red and green band
+      const by = c[1] + 3.3, brim = CH.disc(P, [0, by, c[2]], 8.4, 'y', 28);
+      k.fillStyle = '#9a7020'; CH.poly(k, brim.map(p => [p[0], p[1] + .7 * S])); k.fill();   // the brim's edge, a little below
+      const bg = k.createLinearGradient(0, hp[1] - 9 * S, 0, hp[1]); bg.addColorStop(0, '#f2d27a'); bg.addColorStop(1, '#c9a043');
+      k.fillStyle = bg; CH.poly(k, brim); k.fill();
+      k.strokeStyle = 'rgba(120,80,20,.5)'; k.lineWidth = .35 * S; CH.poly(k, CH.disc(P, [0, by + .05, c[2]], 6.8, 'y', 28)); k.stroke();
+      const base = CH.disc(P, [0, by, c[2]], 3.9, 'y', 16), top = CH.disc(P, [0, by + 4.6, c[2] - .3], 2.7, 'y', 16);
+      const cg = k.createLinearGradient(hp[0] - 4 * S, 0, hp[0] + 4 * S, 0); cg.addColorStop(0, '#f6dc8a'); cg.addColorStop(1, '#b88a32');
+      k.fillStyle = cg; CH.poly(k, CH.hull(base.concat(top))); k.fill();
+      k.fillStyle = '#f8e29a'; CH.poly(k, top); k.fill();
+      CH.ring(k, P, [0, by + .9, c[2] - .1], 3.75, 1.1 * S, '#c8302a');
+      CH.ring(k, P, [0, by + .9, c[2] - .1], 3.8, .35 * S, '#2a9a4a');
+    }},
+  /* McNerdly: skinny, sweater vest, neat dark hair, huge round glasses (the arms show from behind), mouth hanging open */
+  nerd: {boxes: [
+      [-2.6, 2.6, 5.5, 12.4, -2.8, 1.2, '#c8a05a'], [-2.65, 2.65, 11.2, 12.45, -2.85, 1.25, '#f4f4f4'], [-.9, .9, 12, 13.8, -1.6, -.2, '#f0c8a6']],
+    draw(k, P, S, shade){
+      const c = [0, 15.4, -.8], r = 3.7, hp = P(...c), skin = '#f0c8a6';
+      CH.ball(k, hp, r * S, skin, shade);
+      // hair: a dark cap on top and the back of the head, with a side parting
+      k.save(); k.beginPath(); k.arc(hp[0], hp[1], r * S, 0, 7); k.clip();
+      const hc = P(c[0] + .3, c[1] + 1.7, c[2] - 1.3); CH.ball(k, hc, r * .95 * S, '#2c1f16', shade); k.restore();
+      const ear = sd => CH.on(P, c, r, sd, .05, -.1);
+      for (const sd of [-1, 1]) CH.dot(k, ear(sd), .9 * S, shade(skin, .92));
+      // dopey face: open mouth, eyes a bit crossed (drawn inside the lenses)
+      const mouth = CH.face(P, c, r, .12, -.5, 1); if (mouth){ k.fillStyle = '#5a1e1e'; k.beginPath(); k.ellipse(mouth[0], mouth[1], .75 * S, 1 * S, 0, 0, 7); k.fill();
+        k.fillStyle = '#fffbe8'; k.fillRect(mouth[0] - .55 * S, mouth[1] - 1 * S, .5 * S, .75 * S); k.fillRect(mouth[0] + .05 * S, mouth[1] - 1 * S, .5 * S, .75 * S); }   // buck teeth
+      // huge round glasses: two lenses standing in front of the face, joined by a bridge, arms back to the ears
+      const zL = c[2] + r * .92, lens = [[-2.05, c[1] + .4, zL], [2.05, c[1] + .4, zL]];
+      const front = P(0, c[1], zL)[2] < hp[2];
+      k.strokeStyle = '#141414'; k.lineWidth = .5 * S;
+      for (const sd of [0, 1]){ const a = CH.on(P, c, r, sd ? 1 : -1, .12, .05), b = P(lens[sd][0] + (sd ? 1.9 : -1.9), lens[sd][1], zL - .3);
+        k.beginPath(); k.moveTo(a[0], a[1]); k.lineTo(b[0], b[1]); k.stroke(); }
+      if (front){
+        for (const [i, L] of lens.entries()){ const rim = CH.disc(P, L, 1.95, 'z', 18);
+          k.fillStyle = 'rgba(225,240,255,.75)'; CH.poly(k, rim); k.fill();
+          const e = P(L[0] + (i ? -.55 : .5), L[1] - .1, L[2] + .05); CH.dot(k, e, .55 * S, '#1a1a1a');   // cross-eyed
+          k.fillStyle = 'rgba(255,255,255,.8)'; const gl = P(L[0] - .7, L[1] + .8, L[2] + .1); k.fillRect(gl[0], gl[1], .7 * S, .35 * S);
+          k.lineWidth = .75 * S; CH.poly(k, rim); k.stroke(); }
+        const b1 = P(-.1, c[1] + .6, zL), b2 = P(.1, c[1] + .6, zL); k.lineWidth = .5 * S; k.beginPath(); k.moveTo(b1[0] - .5 * S, b1[1]); k.lineTo(b2[0] + .5 * S, b2[1]); k.stroke();
+      }
+    }},
+  /* Terd: the log from Crappy Terd (no face), standing in a porcelain-white kart, with flies buzzing round it */
+  terd: {boxes: [],
+    draw(k, P, S, shade, yaw){
+      // the spine of the log in 3D, then its outline in screen space, filled with a cylinder-shaded gradient
+      const N = 28, sp = [], rad = [];
+      for (let i = 0; i <= N; i++){ const t = i / N; sp.push(P(Math.sin(t * 2.4) * .5, 5 + t * 9.8, -1.8 - Math.sin(t * 2.6) * 1.6 + Math.max(0, t - .75) * 7));
+        rad.push((t < .55 ? 3.6 - t * .3 : 3.43 - Math.pow((t - .55) / .45, 1.6) * 2.4) * S); }
+      // the log = the union of round slices along the spine (a smooth capsule from any angle), shaded like a cylinder lit from the left
+      let x0 = 1e9, x1 = -1e9; k.beginPath();
+      for (let i = 0; i <= N; i++){ k.moveTo(sp[i][0] + rad[i], sp[i][1]); k.arc(sp[i][0], sp[i][1], rad[i], 0, 7); x0 = Math.min(x0, sp[i][0] - rad[i]); x1 = Math.max(x1, sp[i][0] + rad[i]); }
+      const lg = k.createLinearGradient(x0, 0, x1, 0); lg.addColorStop(0, '#9a6332'); lg.addColorStop(.3, '#8a5428'); lg.addColorStop(.75, '#5e3616'); lg.addColorStop(1, '#3e220c');
+      k.fillStyle = lg; k.fill('nonzero');
+      const tg = k.createRadialGradient(sp[N][0] - rad[N] * .3, sp[N][1] - rad[N] * .4, 0, sp[N][0], sp[N][1], rad[N] * 1.6); tg.addColorStop(0, 'rgba(255,220,170,.25)'); tg.addColorStop(1, 'rgba(255,220,170,0)');
+      k.fillStyle = tg; k.beginPath(); k.arc(sp[N][0], sp[N][1], rad[N], 0, 7); k.fill();
+      // cracks across it and a wet shine down one side
+      k.strokeStyle = 'rgba(40,20,6,.55)'; k.lineWidth = .35 * S; k.lineCap = 'round';
+      for (const t of [.22, .47, .66]){ const i = Math.round(t * N), c0 = sp[i], r0 = rad[i]; k.beginPath(); k.moveTo(c0[0] - r0 * .7, c0[1] + r0 * .12); k.quadraticCurveTo(c0[0], c0[1] + r0 * .38, c0[0] + r0 * .55, c0[1] + r0 * .1); k.stroke(); }
+      const sh = sp[Math.round(N * .4)]; k.fillStyle = 'rgba(255,230,190,.28)'; k.beginPath(); k.ellipse(sh[0] - rad[6] * .45, sh[1], rad[6] * .16, rad[6] * 1.5, 0, 0, 7); k.fill();
+      const t0 = performance.now() / 1000;
+      for (let f = 0; f < 3; f++){ const a = t0 * (3.2 + f * .7) + f * 2.1, p = P(Math.cos(a) * (6 + f), 15 + Math.sin(a * 1.7 + f) * 3, -1.5 + Math.sin(a) * (6 + f));
+        k.fillStyle = 'rgba(255,255,255,.6)'; k.beginPath(); k.ellipse(p[0] - .5 * S, p[1] - .6 * S, .55 * S, .35 * S, 0, 0, 7); k.ellipse(p[0] + .5 * S, p[1] - .6 * S, .55 * S, .35 * S, 0, 0, 7); k.fill();
+        CH.dot(k, p, .5 * S, '#111'); }
+    }},
+  /* Soko: the karate fighter from our Sokoban: spiky black hair, red headband with flying tails, white gi, black belt */
+  soko: {boxes: [
+      [-3.2, 3.2, 5.5, 12, -3, 1.5, '#f5f5f7'], [-3.26, 3.26, 8, 8.9, -3.06, 1.56, '#1b1620'], [-1.4, 1.4, 11.2, 12.06, .6, 1.56, '#f6cfa3']],
+    draw(k, P, S, shade){
+      const c = [0, 14.2, -1], r = 4, hp = P(...c), skin = '#f6cfa3', t0 = performance.now() / 1000;
+      // headband tails flapping out behind (drawn first: they're behind the head)
+      for (const sd of [-1, 1]){ const a = P(sd * .6, c[1] + 1.2, c[2] - r), w = Math.sin(t0 * 14 + sd) * .9;
+        const b = P(sd * 2.2, c[1] + .2 + w, c[2] - r - 4.6), m = P(sd * 1.2, c[1] + .9 - w * .5, c[2] - r - 2.2);
+        k.strokeStyle = '#e5262e'; k.lineWidth = .9 * S; k.lineCap = 'round'; k.beginPath(); k.moveTo(a[0], a[1]); k.quadraticCurveTo(m[0], m[1], b[0], b[1]); k.stroke(); }
+      CH.ball(k, hp, r * S, skin, shade);
+      // spiky black hair: a cap plus spikes sticking up and back
+      k.save(); k.beginPath(); k.arc(hp[0], hp[1], r * S, 0, 7); k.clip();
+      CH.ball(k, P(c[0], c[1] + 1.9, c[2] - 1.4), r * .98 * S, '#2b2433', shade); k.restore();
+      k.fillStyle = '#2b2433';
+      for (const [x, z] of [[-2.2, -1], [0, -1.6], [2.2, -1], [-1.2, -3.2], [1.2, -3.2], [0, .4]]){
+        const b1 = P(x - 1, c[1] + 2.6, c[2] + z), b2 = P(x + 1, c[1] + 2.6, c[2] + z), tp = P(x * 1.25, c[1] + 5.2, c[2] + z - 1.2);
+        k.beginPath(); k.moveTo(b1[0], b1[1]); k.lineTo(tp[0], tp[1]); k.lineTo(b2[0], b2[1]); k.closePath(); k.fill(); }
+      // the headband: the half of the ring that faces us
+      k.strokeStyle = '#e5262e'; k.lineWidth = 1.05 * S; k.lineCap = 'butt';
+      const ring = []; for (let i = 0; i <= 32; i++){ const a = i / 32 * Math.PI * 2; ring.push(P(c[0] + Math.cos(a) * r * 1.01, c[1] + 1.3, c[2] + Math.sin(a) * r * 1.01)); }
+      k.beginPath(); let on = false; for (const p of ring){ if (p[2] <= hp[2] + .4){ on ? k.lineTo(p[0], p[1]) : k.moveTo(p[0], p[1]); on = true; } else on = false; } k.stroke();
+      // fierce face: frowning brows and narrow eyes
+      for (const sd of [-1, 1]){ const e = CH.face(P, c, r, sd * .38, .05, 1), br = CH.face(P, c, r, sd * .42, .26, 1);
+        if (e){ k.fillStyle = '#1b1620'; k.fillRect(e[0] - .6 * S, e[1] - .25 * S, 1.2 * S, .5 * S); }
+        if (br){ k.strokeStyle = '#1b1620'; k.lineWidth = .45 * S; k.beginPath(); k.moveTo(br[0] - .8 * S, br[1] - sd * -.1 * S - .3 * S * sd); k.lineTo(br[0] + .8 * S, br[1] + .3 * S * sd); k.stroke(); } }
+      const m = CH.face(P, c, r, 0, -.45, 1); if (m){ k.strokeStyle = '#7a3a2a'; k.lineWidth = .35 * S; k.beginPath(); k.moveTo(m[0] - .8 * S, m[1]); k.lineTo(m[0] + .8 * S, m[1]); k.stroke(); }
+    }}
+};
+
 /* ================= input ================= */
 const keys = {};
 addEventListener('keydown', e => {
@@ -332,6 +466,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyR' || (e.code === 'Enter' && K.fin)) restart();
   if (e.code === 'KeyG') setMode(mode === 'race' ? 'tt' : 'race');
   if (e.code === 'KeyT') toggleTune();
+  if (e.code === 'KeyC') nextDriver();
   if (e.code === 'KeyM') setMute(!muted);
   if (e.code === 'KeyN') setMusic(!musicOn);
   if (e.code === 'KeyP') paused = !paused;
@@ -365,10 +500,15 @@ const ROSTER = [   // name, body, trim, suit, helmet
   ['ROBIN', '#2e7a2e', '#8a5a2a', '#3a5a2a', '#5aa04a'], ['SANTA', '#d01818', '#ffffff', '#c01010', '#ffffff'],
   ['TIN MAN', '#a8b0bc', '#6a7380', '#c0c8d4', '#d8dee6'], ['COUPANYE', '#8a1a1a', '#e8e8e8', '#6a7a5a', '#f4f4f4']
 ];
-const ME = ['YOU', '#e02a2a', '#f2f2f2', '#2a5adf', '#ffd34a'];
+const DRIVERS = [   // the finished characters: name, kart body, trim, (unused), (unused), character
+  ['HECTOR', '#e8682a', '#2ec4b6', '#c8302a', '#ffd23f', 'hector'], ['MCNERDLY', '#3c78d8', '#ffd23f', '#c8a05a', '#2c1f16', 'nerd'],
+  ['TERD', '#f4f4f0', '#8a5a2a', '#7a4a22', '#7a4a22', 'terd'], ['SOKO', '#d8262e', '#f5f5f7', '#f5f5f7', '#2b2433', 'soko']];
+const STANDIN = ['YOU', '#e02a2a', '#f2f2f2', '#2a5adf', '#ffd34a'];
+let myDriver = load('moDriver', 'HECTOR');
+const myLook = () => DRIVERS.find(d => d[0] === myDriver) || STANDIN;
 const LAPS = 3, NKART = 8, GO = 3.6;   // laps per race, racers, seconds of countdown before GO
 const SPRITES = {};
-const spriteFor = r => SPRITES[r[0]] || (SPRITES[r[0]] = buildKart(r[1], r[2], r[3], r[4]));
+const spriteFor = r => SPRITES[r[0]] || (SPRITES[r[0]] = buildKart(r[1], r[2], r[3], r[4], r[5] ? CHARS[r[5]] : null));
 
 /* the racing line: the centre line pulled tight like a rubber band (inside the road), so it cuts corners the way a good driver does,
    plus how sharp it bends at each point (curvature, + = bending right) */
@@ -411,9 +551,11 @@ function newKart(look, slot, me){
 }
 function restart(){
   speedPlan();
-  const pool = ROSTER.slice().sort(() => Math.random() - .5), n = mode === 'race' ? NKART : 1;
+  const me = myLook(), n = mode === 'race' ? NKART : 1;
+  // the finished characters always race (shuffled), then stand-in karts fill the grid
+  const pool = DRIVERS.filter(d => d !== me).sort(() => Math.random() - .5).concat(ROSTER.slice().sort(() => Math.random() - .5)).slice(0, n - 1).sort(() => Math.random() - .5);
   karts = [];
-  for (let s = 0; s < n; s++) karts.push(s === n - 1 ? newKart(ME, s, true) : newKart(pool[s], s, false));
+  for (let s = 0; s < n; s++) karts.push(s === n - 1 ? newKart(me, s, true) : newKart(pool[s], s, false));
   // rivals: the ones starting at the front are a little quicker
   karts.forEach((k, s) => { if (!k.me) k.pace = 1 - s * .006 + (Math.random() - .5) * .01; });
   K = karts[karts.length - 1];
@@ -603,6 +745,9 @@ function bumps(){
     const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
     if (a.rocketT > 0 || b.rocketT > 0){ if (a.rocketT > 0) hit(b, 'rocket', a); if (b.rocketT > 0) hit(a, 'rocket', b); }
     if (rel >= 0) continue;
+    // ramming someone while boosting (nitro, drift boost, slipstream) spins them out, like in Mario Kart; a head-on hit between two boosters just bounces
+    if (-rel > 130){ const ab = a.boost > 0 && !(b.boost > 0), bb = b.boost > 0 && !(a.boost > 0);
+      if (ab) hit(b, 'ram', a); else if (bb) hit(a, 'ram', b); }
     // bounce: equal weights, restitution .55, and at least a firm shove so every hit is felt
     const imp = Math.max(-rel * (1 + .55) / 2, 38);
     a.vx -= nx * imp; a.vy -= ny * imp; b.vx += nx * imp; b.vy += ny * imp;
@@ -688,8 +833,8 @@ function hit(k, kind, by){
   if (k.shield > 0){ k.shield = 0; burst(k.x, k.y, 10, ['#bff4ff', '#ffffff'], 8); if (k.me || (by && by.me)) sfx.pop(); return true; }
   k.spinT = kind === 'bolt' ? 1.6 : 1.15; k.drift = 0; k.charge = 0; k.boost = 0; k.hopV = 70; k.hop = Math.max(k.hop, .01);
   burst(k.x, k.y, 12, kind === 'oil' ? ['#2a2a30', '#6a5aff', '#3aff9a'] : ['#ffffff', '#ffd34a', '#ff6a3a'], 6);
-  if (k.me){ sfx.spin(); shake = Math.max(shake, 4); banner(kind === 'oil' ? 'SLIPPED!' : kind === 'bolt' ? 'ZAPPED!' : 'OUCH!', '#ff6a5a'); }
-  else if (by && by.me){ sfx.hitIt(); banner('HIT! ' + k.look[0], '#7dff6a'); }
+  if (k.me){ sfx.spin(); shake = Math.max(shake, 4); banner(kind === 'oil' ? 'SLIPPED!' : kind === 'bolt' ? 'ZAPPED!' : kind === 'ram' ? 'RAMMED!' : 'OUCH!', '#ff6a5a'); }
+  else if (by && by.me){ sfx.hitIt(); banner((kind === 'ram' ? 'BUMPED! ' : 'HIT! ') + k.look[0], '#7dff6a'); }
   return true;
 }
 function wallNormal(x, y, from){ const nr = nearest(x, y, from), c = TK.line[nr.i]; let ux = c[0] - x, uy = c[1] - y; const l = Math.hypot(ux, uy) || 1; return [ux / l, uy / l, nr.i]; }
@@ -1246,6 +1391,10 @@ const sfx = {
   zap: () => { whoosh(.5, .12, 5000, 200); blip(60, .4, 'square', .08, .5); },
   finish: p => (p <= 3 ? [523, 659, 784, 1047, 1319] : [392, 349, 330, 262]).forEach((f, i) => setTimeout(() => blip(f, .35, 'triangle', .055), i * 130))
 };
+function nextDriver(){ const i = DRIVERS.findIndex(d => d[0] === myDriver); myDriver = DRIVERS[(i + 1) % DRIVERS.length][0]; store('moDriver', myDriver);
+  $('modriver').textContent = 'Driver: ' + myDriver; restart(); }
+$('modriver').onclick = e => { nextDriver(); e.currentTarget.blur(); };
+$('modriver').textContent = 'Driver: ' + myLook()[0];
 function setMode(m){ mode = m; store('moMode', m); $('momode').textContent = 'Mode: ' + (m === 'race' ? 'Race' : 'Time trial'); restart(); }
 $('momode').onclick = e => { setMode(mode === 'race' ? 'tt' : 'race'); e.currentTarget.blur(); };
 $('momode').textContent = 'Mode: ' + (mode === 'race' ? 'Race' : 'Time trial');
@@ -1308,5 +1457,5 @@ function frame(now){
 requestAnimationFrame(frame);
 
 /* for tests and card drawing */
-window.MOTO = {audio: () => ({state: AC && AC.state, step: mus && mus.step, gear: eng && eng.gear}), K: () => K, shots: () => shots, boxes: () => boxes, useItem, give: (k, it) => { k.item = it; k.itemN = it === 'nitro3' ? 3 : 1; }, laps: () => ({n: Math.max(0, K.lapsDone), times: K.times.slice().reverse()}), karts: () => karts, race: () => race, raceT: () => raceT, RL, place, setMode, KART: (y, w) => KART(y, w), keys, T, TK, restart, step, render, set paused(v){ paused = v; }};
+window.MOTO = {DRIVERS, spr: spriteFor, audio: () => ({state: AC && AC.state, step: mus && mus.step, gear: eng && eng.gear}), K: () => K, shots: () => shots, boxes: () => boxes, useItem, give: (k, it) => { k.item = it; k.itemN = it === 'nitro3' ? 3 : 1; }, laps: () => ({n: Math.max(0, K.lapsDone), times: K.times.slice().reverse()}), karts: () => karts, race: () => race, raceT: () => raceT, RL, place, setMode, KART: (y, w) => KART(y, w), keys, T, TK, restart, step, render, set paused(v){ paused = v; }};
 })();
