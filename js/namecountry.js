@@ -24,18 +24,19 @@ for (const line of FLAG_COUNTRIES.trim().split('\n')){
     (BY[L] = BY[L] || new Set()).add(code);
   }
 }
-const need = c => c === 0 ? 0 : c <= 2 ? 1 : c <= 4 ? 2 : c <= 7 ? 3 : c <= 11 ? 4 : c <= 19 ? 5 : 6;
+const need = c => c === 0 ? 0 : Math.ceil(c * .4 - 1e-9);   // about 40% of the countries for each letter, rounded up (J: 3 -> 2, S: 27 -> 11)
 const NEED = {}; let TOTAL = 0;
 for (const L of LETTERS){ NEED[L] = need(BY[L] ? BY[L].size : 0); TOTAL += NEED[L]; }
 const flagURL = code => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(FLAG_SVG[code] || '');
 
 /* ---------- state (a game in progress is kept, so a refresh doesn't lose it) ---------- */
+const SEQ = LETTERS.filter(L => NEED[L] > 0);   // W and X have no countries
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-let G = load('ncGame', null), best = load('ncBest', null), muted = load('ncMute', false);
-if (!G || !G.found) G = {found: [], t: 0, over: false, gaveUp: false};   // found: [{code, letter, shown}]
-let started = G.found.length > 0 || G.t > 0, last = performance.now(), giveArm = 0, newArm = 0, pendT = null;
-
+const fresh = () => ({i: 0, found: [], skipped: [], t: 0, over: false});   // found: [{code, letter, shown}]
+let G = load('ncGame2', null), best = load('ncBest2', null), muted = load('ncMute', false);   // best: {pts, t}
+if (!G || !G.found || G.i == null) G = fresh();
+let started = G.found.length > 0 || G.t > 0, last = performance.now(), newArm = 0, pendT = null, busy = false;
 /* ---------- sound ---------- */
 let AC = null;
 function ac(){ if (!AC){ try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
@@ -70,41 +71,52 @@ function flapText(el, text, delay){
   });
 }
 
-/* ---------- the board ---------- */
-const grid = $('ncgrid'), cards = {};
-function build(){
-  grid.innerHTML = '';
-  for (const L of LETTERS){
-    const c = document.createElement('div'); c.className = 'nc-letter' + (NEED[L] ? '' : ' none');
-    const total = BY[L] ? BY[L].size : 0;
-    c.innerHTML = `<div class="nc-lh"><div class="nc-tile"><b>${L}</b></div><div class="nc-need">${NEED[L] ? `<span>NAME ${NEED[L]}</span><em>${total} countr${total === 1 ? 'y' : 'ies'}</em>` : '<span>NO COUNTRIES</span><em>free letter!</em>'}</div><div class="nc-pips"></div></div><div class="nc-slots"></div>`;
-    const slots = c.querySelector('.nc-slots'), pips = c.querySelector('.nc-pips');
-    for (let i = 0; i < NEED[L]; i++){ slots.insertAdjacentHTML('beforeend', '<div class="nc-slot"><span class="nc-flag"></span><span class="nc-name"></span></div>'); pips.insertAdjacentHTML('beforeend', '<i></i>'); }
-    grid.appendChild(c); cards[L] = c;
-  }
-  $('nctitle').textContent = 'A TO Z';
-  for (const f of G.found) place(f, false);
-  if (G.gaveUp) reveal();
-  stats();
+/* ---------- the board: one letter at a time ---------- */
+const cur = () => SEQ[G.i];
+const countOf = L => G.found.filter(x => x.letter === L).length;
+const pts = () => G.found.length;
+const fmt = s => { s = Math.floor(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const nameHTML = t => [...t.toUpperCase()].map(ch => `<i class="set${ch === ' ' ? ' sp' : ''}">${ch === ' ' ? '&nbsp;' : ch}</i>`).join('');
+function stats(){
+  $('ncpts').textContent = pts();
+  $('nctime').textContent = fmt(G.t);
+  $('ncbest').textContent = best ? best.pts + ' / ' + TOTAL : '-';
+  const L = cur(); $('nccount').innerHTML = G.over || !L ? '' : `<b>${countOf(L)}</b><span>of ${NEED[L]}</span>`;
 }
-function place(f, anim){
-  const c = cards[f.letter], idx = G.found.filter(x => x.letter === f.letter).indexOf(f), slot = c.querySelectorAll('.nc-slot')[idx];
-  if (!slot) return;
-  slot.classList.add('on'); slot.classList.remove('miss');
-  slot.querySelector('.nc-flag').innerHTML = `<img src="${flagURL(f.code)}" alt="">`;
+function strip(){
+  $('ncstrip').innerHTML = LETTERS.map(L => {
+    const k = !NEED[L] ? 'none' : L === cur() && !G.over ? 'now' : G.skipped.includes(L) ? 'skip' : SEQ.indexOf(L) < G.i || G.over ? (countOf(L) >= NEED[L] ? 'done' : 'skip') : '';
+    return `<span class="${k}" title="${NEED[L] ? countOf(L) + ' of ' + NEED[L] : 'no countries'}">${L}</span>`; }).join('');
+}
+function showLetter(anim){
+  const L = cur(), n = NEED[L], total = BY[L].size;
+  $('ncask').innerHTML = `<span>Name <b>${n}</b> countr${n === 1 ? 'y' : 'ies'}</span><span>that start with</span><em>${total} to choose from</em>`;
+  const big = $('ncbig'), bl = $('ncbigl');
+  if (anim){
+    big.classList.remove('flip'); void big.offsetWidth; big.classList.add('flip'); sfx.flap(8);
+    let k = 5; const step = () => { if (--k <= 0){ bl.textContent = L; return; } bl.textContent = FL[(Math.random() * 26) | 0]; setTimeout(step, 55); }; step();
+  } else bl.textContent = L;
+  const sl = $('ncslots'); sl.innerHTML = '';
+  for (let i = 0; i < n; i++) sl.insertAdjacentHTML('beforeend', '<div class="nc-slot"><span class="nc-flag"></span><span class="nc-name"></span></div>');
+  sl.style.setProperty('--n', n);
+  G.found.filter(f => f.letter === L).forEach((f, i) => fill(i, f, false));
+  strip(); stats();
+}
+function fill(i, f, anim){
+  const slot = $('ncslots').children[i]; if (!slot) return;
+  slot.classList.add('on'); slot.querySelector('.nc-flag').innerHTML = `<img src="${flagURL(f.code)}" alt="">`;
   const nm = slot.querySelector('.nc-name');
   if (anim){ flapText(nm, f.shown); slot.classList.remove('drop'); void slot.offsetWidth; slot.classList.add('drop'); }
-  else nm.innerHTML = [...f.shown.toUpperCase()].map(ch => `<i class="set${ch === ' ' ? ' sp' : ''}">${ch === ' ' ? '&nbsp;' : ch}</i>`).join('');
-  const pips = c.querySelectorAll('.nc-pips i'); if (pips[idx]) pips[idx].classList.add('on');
-  if (countOf(f.letter) >= NEED[f.letter]){ c.classList.add('done'); if (anim){ c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); } }
+  else nm.innerHTML = nameHTML(f.shown);
 }
-const countOf = L => G.found.filter(x => x.letter === L).length;
-const foundN = () => G.found.length;
-const fmt = s => { s = Math.floor(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-function stats(){
-  $('ncfound').textContent = foundN() + ' / ' + TOTAL;
-  $('nctime').textContent = fmt(G.t);
-  $('ncbest').textContent = best != null ? fmt(best) : '-:--';
+function popPoint(){
+  const p = document.createElement('div'); p.className = 'nc-plus'; p.textContent = '+1';
+  $('ncbig').appendChild(p); setTimeout(() => p.remove(), 900);
+}
+function next(){   // move on to the next letter (after finishing or skipping)
+  G.i++; save();
+  if (G.i >= SEQ.length){ finish(); return; }
+  showLetter(true); msg(''); input.focus({preventScroll: true});
 }
 let msgT = null;
 function msg(html, kind){
@@ -117,28 +129,30 @@ const input = $('ncin');
 // a name that is also the start of another name still free (Niger -> Nigeria, Dominica -> Dominican Republic) waits for Enter or a short pause
 function longerFree(n){ for (const [k, v] of NAMES) if (k !== n && k.startsWith(n) && !G.found.some(f => f.code === v.code)) return true; return false; }
 function tryAccept(final){
-  if (G.over) return;
+  if (G.over || busy) return;
   const n = norm(input.value); clearTimeout(pendT);
   if (!n) return;
-  const hitN = NAMES.get(n);
-  if (!hitN){ if (final) wrong(n); return; }
+  const L = cur(), hit = NAMES.get(n);
+  if (!hit){ if (final) wrong(n); return; }
   if (!final && longerFree(n)){ pendT = setTimeout(() => tryAccept(true), 900); return; }
-  const dup = G.found.find(f => f.code === hitN.code);
-  if (dup){ msg(`You already named <b>${C[hitN.code].name}</b>.`, 'warn'); input.value = ''; sfx.bad(); return; }
-  if (countOf(hitN.letter) >= NEED[hitN.letter]){ msg(`<b>${hitN.letter}</b> is already full: you only need ${NEED[hitN.letter]}. Try another letter!`, 'warn'); input.value = ''; sfx.bad(); return; }
-  const f = {code: hitN.code, letter: hitN.letter, shown: hitN.shown};
-  G.found.push(f); input.value = ''; place(f, true); sfx.flap(10 + Math.min(14, f.shown.length));
-  const full = countOf(f.letter) >= NEED[f.letter];
-  if (full) sfx.done();
-  msg(full ? `<b>${f.shown}</b> ✓ &nbsp;Letter <b>${f.letter}</b> is done!` : `<b>${f.shown}</b> ✓ &nbsp;${NEED[f.letter] - countOf(f.letter)} more for <b>${f.letter}</b>`, 'ok');
+  if (hit.letter !== L){ msg(`<b>${hit.shown}</b> starts with ${hit.letter}. We're on <b>${L}</b> now!`, 'warn'); input.value = ''; sfx.bad(); return; }
+  if (G.found.some(f => f.code === hit.code)){ msg(`You already named <b>${C[hit.code].name}</b>.`, 'warn'); input.value = ''; sfx.bad(); return; }
+  const f = {code: hit.code, letter: L, shown: hit.shown};
+  G.found.push(f); input.value = '';
+  fill(countOf(L) - 1, f, true); popPoint(); sfx.flap(10 + Math.min(14, f.shown.length));
+  const left = NEED[L] - countOf(L);
   save(); stats();
-  if (foundN() >= TOTAL) finish(false);
+  if (left <= 0){
+    sfx.done(); busy = true; $('ncboard').classList.add('cleared');
+    msg(`<b>${f.shown}</b> ✓ &nbsp;Letter <b>${L}</b> done!`, 'ok');
+    setTimeout(() => { busy = false; $('ncboard').classList.remove('cleared'); next(); }, 1100);
+  } else msg(`<b>${f.shown}</b> ✓ &nbsp;+1 point. ${left} more!`, 'ok');
 }
 function lev(a, b){ const m = a.length, n = b.length; if (Math.abs(m - n) > 3) return 9; let p = Array.from({length: n + 1}, (_, j) => j);
   for (let i = 1; i <= m; i++){ const q = [i]; for (let j = 1; j <= n; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[n]; }
 function wrong(n){
   let bestK = null, bd = 9;
-  for (const [k, v] of NAMES){ if (G.found.some(f => f.code === v.code)) continue; const d = lev(n, k); if (d < bd){ bd = d; bestK = k; } }
+  for (const [k, v] of NAMES){ if (v.letter !== cur() || G.found.some(f => f.code === v.code)) continue; const d = lev(n, k); if (d < bd){ bd = d; bestK = k; } }
   sfx.bad();
   if (bestK && bd <= Math.max(2, Math.floor(n.length / 4))){
     const v = NAMES.get(bestK);
@@ -148,62 +162,59 @@ function wrong(n){
 }
 input.addEventListener('input', () => { if (!started && input.value.trim()){ started = true; last = performance.now(); } tryAccept(false); });
 $('ncform').addEventListener('submit', e => { e.preventDefault(); tryAccept(true); });
-input.addEventListener('keydown', e => { if (e.key === 'Escape'){ input.value = ''; } });
+input.addEventListener('keydown', e => { if (e.key === 'Escape'){ input.value = ''; } if (e.key === 'Tab'){ e.preventDefault(); skip(); } });
 
-/* ---------- give up, new game, finish ---------- */
-function reveal(){   // show unused countries you could have named, in red
-  for (const L of LETTERS){
-    const left = NEED[L] - countOf(L); if (left <= 0) continue;
-    const pool = [...(BY[L] || [])].filter(code => !G.found.some(f => f.code === code)).map(code => {
-      const nm = norm(C[code].name)[0].toUpperCase() === L ? C[code].name : [...NAMES.values()].find(v => v.code === code && v.letter === L).shown; return [code, nm, nm === C[code].name ? 0 : 1]; }).sort((a, b) => a[2] - b[2]);
-    const slots = [...cards[L].querySelectorAll('.nc-slot:not(.on)')];
-    slots.forEach((s, i) => { const p = pool[i]; if (!p) return; s.classList.add('miss'); s.querySelector('.nc-flag').innerHTML = `<img src="${flagURL(p[0])}" alt="">`;
-      s.querySelector('.nc-name').innerHTML = [...p[1].toUpperCase()].map(ch => `<i class="set${ch === ' ' ? ' sp' : ''}">${ch === ' ' ? '&nbsp;' : ch}</i>`).join(''); });
-  }
+/* ---------- skip, new game, finish ---------- */
+function skip(){
+  if (G.over || busy) return;
+  if (!started){ started = true; last = performance.now(); }
+  const L = cur(); input.value = ''; clearTimeout(pendT);
+  if (countOf(L) < NEED[L]) G.skipped.push(L);
+  sfx.bad(); next();
 }
-$('ncgive').onclick = e => {
-  e.currentTarget.blur(); if (G.over) return;
-  if (Date.now() - giveArm > 2500){ giveArm = Date.now(); e.currentTarget.textContent = 'Sure? Click again'; setTimeout(() => { $('ncgive').textContent = 'Give up'; }, 2500); return; }
-  $('ncgive').textContent = 'Give up'; G.gaveUp = true; reveal(); finish(true);
-};
+$('ncskip').onclick = e => { skip(); input.focus({preventScroll: true}); };
 $('ncnew').onclick = e => {
   e.currentTarget.blur();
-  if (!G.over && foundN() > 0 && Date.now() - newArm > 2500){ newArm = Date.now(); e.currentTarget.textContent = 'Sure? Click again'; setTimeout(() => { $('ncnew').textContent = 'New game'; }, 2500); return; }
+  if (!G.over && pts() > 0 && Date.now() - newArm > 2500){ newArm = Date.now(); e.currentTarget.textContent = 'Sure? Click again'; setTimeout(() => { $('ncnew').textContent = 'New game'; }, 2500); return; }
   $('ncnew').textContent = 'New game'; newGame();
 };
 function newGame(){
-  G = {found: [], t: 0, over: false, gaveUp: false}; started = false; save(); $('ncover').hidden = true;
-  input.disabled = false; input.value = ''; build(); msg('Name a country for every letter. Start typing!'); input.focus();
+  G = fresh(); started = false; busy = false; save(); $('ncover').hidden = true;
+  input.disabled = false; input.value = ''; showLetter(true); msg('Start typing! The clock starts with your first answer.'); input.focus();
 }
-const RANKS_T = [[240, 'Globe-trotter supreme!'], [420, 'Frequent flyer'], [720, 'World traveller'], [1e9, 'Happy tourist']];
-const RANKS_P = [[.25, 'Lost luggage'], [.5, 'Missed the flight'], [.75, 'Stuck in the layover'], [1, 'So close to boarding!']];
-function finish(gaveUp){
-  G.over = true; G.gaveUp = gaveUp; input.disabled = true; save();
+const RANKS = [[.25, 'Lost luggage'], [.45, 'Missed the flight'], [.65, 'Happy tourist'], [.8, 'World traveller'], [.95, 'Frequent flyer'], [1.01, 'Globe-trotter supreme!']];
+function couldHave(L){   // countries you could have named for a letter, main names first
+  return [...BY[L]].filter(code => !G.found.some(f => f.code === code)).map(code => {
+    const nm = norm(C[code].name)[0].toUpperCase() === L ? C[code].name : [...NAMES.values()].find(v => v.code === code && v.letter === L).shown;
+    return [nm, nm === C[code].name ? 0 : 1]; }).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+}
+function finish(){
+  G.over = true; input.disabled = true; save();
+  const n = pts(), p = n / TOTAL;
   let isBest = false;
-  if (!gaveUp && (best == null || G.t < best)){ best = Math.floor(G.t); store('ncBest', best); isBest = true; }
-  stats();
-  const n = foundN(), p = n / TOTAL;
-  const rank = gaveUp ? RANKS_P.find(r => p < r[0] || r[0] === 1)[1] : RANKS_T.find(r => G.t < r[0])[1];
-  if (gaveUp) sfx.bong(); else sfx.win();
-  const missed = LETTERS.filter(L => countOf(L) < NEED[L]);
+  if (!best || n > best.pts || (n === best.pts && G.t < best.t)){ best = {pts: n, t: Math.floor(G.t)}; store('ncBest2', best); isBest = true; }
+  stats(); strip();
+  $('ncask').innerHTML = '<span>That\'s the</span><span>whole alphabet!</span>'; $('ncbigl').textContent = 'Z'; $('ncslots').innerHTML = '';
+  const rank = RANKS.find(r => p < r[0])[1];
+  if (n === TOTAL) sfx.win(); else sfx.bong();
+  const short = SEQ.filter(L => countOf(L) < NEED[L]);
   $('nccard').innerHTML = `
-    <div class="nc-ch">${gaveUp ? 'FLIGHT CANCELLED' : 'ALL ABOARD!'}</div>
+    <div class="nc-ch">${n === TOTAL ? 'PERFECT FLIGHT!' : 'YOU HAVE LANDED'}</div>
     <div class="nc-rank">${rank}</div>
     <div class="nc-res">
-      <div><span>Countries</span><b>${n} / ${TOTAL}</b></div>
+      <div><span>Points</span><b>${n} / ${TOTAL}</b></div>
       <div><span>Time</span><b>${fmt(G.t)}</b></div>
-      <div><span>Best time</span><b>${best != null ? fmt(best) : '-:--'}</b></div>
+      <div><span>Best</span><b>${best.pts} / ${TOTAL}</b></div>
     </div>
-    ${isBest ? '<div class="nc-newbest">New best time!</div>' : ''}
-    ${gaveUp && missed.length ? `<p class="nc-miss">Letters left: <b>${missed.join(' ')}</b>. The board shows countries you could have named in red.</p>` : ''}
+    ${isBest ? '<div class="nc-newbest">New best score!</div>' : ''}
+    ${short.length ? `<div class="nc-could"><div class="nc-could-h">You could have named</div>${short.map(L => `<div><b>${L}</b><span>${couldHave(L).slice(0, NEED[L] - countOf(L) + 2).join(', ')}</span></div>`).join('')}</div>` : ''}
     <div class="dc-brag" id="ncbrag" hidden></div>
-    <div class="nc-cbtns"><button type="button" class="nc-btn big" id="ncagain">Play again</button><button type="button" class="nc-btn" id="nclook">Look at the board</button></div>`;
+    <div class="nc-cbtns"><button type="button" class="nc-btn big" id="ncagain">Play again</button></div>`;
   $('ncover').hidden = false;
-  if (window.PA) PA.brag($('ncbrag'), gaveUp ? `I named ${n} of ${TOTAL} countries from A to Z on Name A Country. Can you fill the board?` : `I named countries for every letter A to Z in ${fmt(G.t)} on Name A Country. Beat that!`, 'namecountry.html');
+  if (window.PA) PA.brag($('ncbrag'), n === TOTAL ? `I named all ${TOTAL} countries from A to Z in ${fmt(G.t)} on Name A Country. Beat that!` : `I scored ${n} of ${TOTAL} naming countries from A to Z on Name A Country. Can you beat it?`, 'namecountry.html');
   $('ncagain').onclick = newGame;
-  $('nclook').onclick = () => { $('ncover').hidden = true; };
 }
-function save(){ store('ncGame', G); }
+function save(){ store('ncGame2', G); }
 
 /* ---------- clock (runs only while the page is visible and the game is on) ---------- */
 function tick(now){
@@ -212,10 +223,8 @@ function tick(now){
   requestAnimationFrame(tick);
 }
 addEventListener('beforeunload', save);
-build();
-if (G.over){ input.disabled = true; msg(G.gaveUp ? 'Game over. Press New game to play again.' : 'Board complete! Press New game to play again.'); }
-else if (foundN()) msg(`Welcome back! ${foundN()} of ${TOTAL} found so far.`);
+if (G.over) finish(); else { showLetter(false); msg(G.found.length || G.i ? `Welcome back! You're on letter ${cur()} with ${pts()} point${pts() === 1 ? '' : 's'}.` : 'Start typing! The clock starts with your first answer.'); }
 requestAnimationFrame(tick);
 setTimeout(() => { if (!G.over) input.focus({preventScroll: true}); }, 50);
-window.NC = {NEED, TOTAL, NAMES, BY, G: () => G, accept: s => { input.value = s; tryAccept(true); }, finish};
+window.NC = {NEED, TOTAL, NAMES, BY, SEQ, G: () => G, accept: s => { input.value = s; tryAccept(true); }, skip, finish};
 })();
