@@ -351,7 +351,9 @@ function readInput(){
     if (p.buttons[5] && p.buttons[5].pressed || p.buttons[4] && p.buttons[4].pressed || p.buttons[2] && p.buttons[2].pressed) drift = true;
     if (p.buttons[12] && p.buttons[12].pressed) gas = 1;
   }
-  return {steer, gas, brake, drift};
+  let item = !!(keys.KeyX || keys.KeyE || keys.ControlLeft || keys.ControlRight);
+  for (const p of pads) if (p && p.buttons[3] && p.buttons[3].pressed) item = true;
+  return {steer, gas, brake, drift, item};
 }
 
 /* ================= racers: placeholder karts in each character's colours (the real characters come in stage 5) ================= */
@@ -417,7 +419,7 @@ function restart(){
   K = karts[karts.length - 1];
   cam = {a: K.a, x: K.x, y: K.y, fz: 1};
   race = {t: 0, gasAt: null, order: [], done: false, resT: 0, count: 0};
-  raceT = -GO; parts = []; shake = 0; ban = null;
+  raceT = -GO; parts = []; shake = 0; ban = null; shots = []; flash = 0; buildBoxes();
 }
 
 /* the rivals' brains: follow the racing line (each in its own lane, moving over to pass), take each corner at the planned speed,
@@ -457,7 +459,26 @@ function aiInput(k, dt){
   return inp;
 }
 
+/* rocket ride: on rails along the racing line at high speed (it can't crash), then hands back control smoothly */
+function rocketRide(k, dt){
+  const n = RL.kap.length, v = T.top * 1.6;
+  if (k.rIdx == null){ k.rIdx = k.idx; k.rOff = clamp((k.x - RL.pts[k.idx][0]) * RL.nx[k.idx] + (k.y - RL.pts[k.idx][1]) * RL.ny[k.idx], -60, 60); }
+  k.rocketT = Math.max(0, k.rocketT - dt); k.rOff *= Math.exp(-2 * dt);
+  { const j = Math.floor(k.rIdx), p0 = RL.pts[j], p1 = RL.pts[(j + 1) % n]; k.rIdx = (k.rIdx + v * dt / (Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || RL.ds)) % n; }
+  const i = Math.floor(k.rIdx), f = k.rIdx - i, a = RL.pts[i], b = RL.pts[(i + 1) % n];
+  const lim = TRACK.w / 2 - 18; k.rOff = clamp(k.rOff, -lim - RL.off[i], lim - RL.off[i]);   // stay on the road
+  const x = a[0] + (b[0] - a[0]) * f + RL.nx[i] * k.rOff, y = a[1] + (b[1] - a[1]) * f + RL.ny[i] * k.rOff;
+  const c = RL.pts[(i + 4) % n], ang = Math.atan2(c[1] - y, c[0] - x);
+  k.vx = (x - k.x) / dt; k.vy = (y - k.y) / dt; k.x = x; k.y = y; k.a = ang; k.dYaw = 0; k.slip *= .9; k.wheel *= .9; k.drift = 0; k.boost = Math.max(k.boost, .05);
+  const nr = nearest(k.x, k.y, k.idx), prev = k.idx; k.idx = nr.i;
+  let dI = k.idx - prev; if (dI > n / 2) dI -= n; if (dI < -n / 2) dI += n;
+  k.prog += dI; const done = Math.floor(k.prog / n); if (done > k.lapsDone){ k.lapsDone = done; if (done >= 1) lapDone(k); }
+  if (!k.rocketT){ k.rIdx = null; k.boost = 1; k.boostMax = 1; }
+  if (k.me || Math.hypot(k.x - cam.x, k.y - cam.y) < 1300) for (let q = 0; q < 3; q++) parts.push(worldPart(k, (Math.random() - .5) * 8, -12, Math.random() < .5 ? '#ffd34a' : '#ff6a1a', .25, 3));
+}
 function drive(k, inp, dt){
+  if (k.spinT > 0){ k.spinT = Math.max(0, k.spinT - dt); inp = {steer: 0, gas: 0, brake: 0, drift: false}; k.spinA = (k.spinA || 0) + dt * (6 + 10 * k.spinT); k.vx *= Math.exp(-2.6 * dt); k.vy *= Math.exp(-2.6 * dt); if (!k.spinT) k.spinA = 0; }
+  if (k.rocketT > 0){ rocketRide(k, dt); return; }
   const fx = Math.cos(k.a), fy = Math.sin(k.a), rx = -fy, ry = fx;
   let fwd = k.vx * fx + k.vy * fy, lat = k.vx * rx + k.vy * ry;
   k.steerV = lerp(k.steerV, inp.steer, Math.min(1, dt * 14));
@@ -580,6 +601,7 @@ function bumps(){
     const push = (best + .3) / 2;
     a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push;
     const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+    if (a.rocketT > 0 || b.rocketT > 0){ if (a.rocketT > 0) hit(b, 'rocket', a); if (b.rocketT > 0) hit(a, 'rocket', b); }
     if (rel >= 0) continue;
     // bounce: equal weights, restitution .55, and at least a firm shove so every hit is felt
     const imp = Math.max(-rel * (1 + .55) / 2, 38);
@@ -612,6 +634,115 @@ function slipstream(dt){
     if (k.draft >= (k.me ? DRAFT_T : DRAFT_T * 1.6)){ k.draft = 0; k.boost = Math.max(k.boost, k.me ? .8 : .4); /* rivals draft too, but weaker (or the pack runs away) */ k.boostMax = k.boost; if (k.me){ sfx.boost(1); shake = Math.max(shake, 1.5); banner('SLIPSTREAM!', '#9fe8ff'); } }
   }
 }
+/* ================= items (stage 4): item boxes on the track, a roulette, and 8 items of our own ================= */
+const ITEM = {   // name shown on screen
+  nitro: 'NITRO', nitro3: 'TRIPLE NITRO', oil: 'OIL SLICK', bouncer: 'BOUNCER', hornet: 'HORNET', shield: 'BUBBLE SHIELD', rocket: 'ROCKET RIDE', bolt: 'LIGHTNING'
+};
+const ITEM_KEYS = Object.keys(ITEM);
+// chance of each item by place: [1st, 2nd-3rd, 4th-6th, 7th-8th] (the further back, the better the items, like Mario Kart)
+const ITEM_W = {oil: [34, 20, 8, 2], bouncer: [30, 24, 14, 4], shield: [24, 12, 6, 0], nitro: [12, 22, 20, 12], hornet: [0, 18, 24, 18],
+  nitro3: [0, 4, 16, 22], rocket: [0, 0, 6, 22], bolt: [0, 0, 6, 14]};
+let boxes = [], shots = [], flash = 0;
+function buildBoxes(){
+  boxes = []; if (mode !== 'race') return;
+  const L = TK.line, n = L.length;
+  for (const f of [.17, .46, .73]){
+    const i = Math.round(f * n), p = L[i], q = L[(i + 1) % n], a = Math.atan2(q[1] - p[1], q[0] - p[0]), nx = -Math.sin(a), ny = Math.cos(a);
+    for (const o of [-57, -19, 19, 57]) boxes.push({x: p[0] + nx * o, y: p[1] + ny * o, t: 0, ph: Math.random() * 7});
+  }
+}
+function rollItem(k){
+  const p = place(k), tier = p === 1 ? 0 : p <= 3 ? 1 : p <= 6 ? 2 : 3;
+  let tot = 0; for (const key of ITEM_KEYS) tot += ITEM_W[key][tier];
+  let r = Math.random() * tot; for (const key of ITEM_KEYS){ r -= ITEM_W[key][tier]; if (r < 0) return key; }
+  return 'nitro';
+}
+function pickups(){
+  for (const b of boxes){ if (b.t > 0) continue;
+    for (const k of karts){ if ((k.x - b.x) ** 2 + (k.y - b.y) ** 2 > 17 * 17) continue;
+      b.t = 2.4; burst(b.x, b.y, 8, ['#ffffff', '#ffe066', '#7ee8ff', '#ff8ad8']);
+      if (!k.item && !k.roll){ k.roll = k.me ? 1.2 : .6 + Math.random() * .4; k.rollItem = rollItem(k); if (k.me) sfx.pick(); }
+      break; } }
+}
+function burst(x, y, n, cols, h){ for (let q = 0; q < n; q++) parts.push({x, y, h: h || 6, vx: (Math.random() - .5) * 160, vy: (Math.random() - .5) * 160, vh: 40 + Math.random() * 70, t: 0, life: .45, col: cols[q % cols.length], size: 1.8}); }
+/* use the item you hold; back = throw it behind you (hold ↓ while using) */
+function useItem(k, back){
+  const it = k.item; if (!it || k.roll) return; if (k.me) k.used = true;
+  const fx = Math.cos(k.a), fy = Math.sin(k.a), v = Math.hypot(k.vx, k.vy);
+  const done = () => { if (it === 'nitro3' && k.itemN > 1) k.itemN--; else { k.item = null; k.itemN = 0; } };
+  if (it === 'nitro' || it === 'nitro3'){ k.boost = Math.max(k.boost, 1.15); k.boostMax = k.boost; if (k.me){ sfx.boost(2); shake = Math.max(shake, 2); } }
+  else if (it === 'oil'){ const d = -20; shots.push({type: 'oil', x: k.x + fx * d, y: k.y + fy * d, life: 30, owner: k, safe: .5}); if (k.me) sfx.drop(); }
+  else if (it === 'bouncer'){ const s = back ? -1 : 1, sp = back ? 520 : Math.max(720, v + 260);
+    shots.push({type: 'bouncer', x: k.x + fx * 22 * s, y: k.y + fy * 22 * s, vx: fx * sp * s, vy: fy * sp * s, life: 6, owner: k, safe: .25, hits: 0}); if (k.me) sfx.fire(); }
+  else if (it === 'hornet'){ const p = place(k), tgt = karts.find(o => place(o) === p - 1) || null;
+    shots.push({type: 'hornet', x: k.x + fx * 22, y: k.y + fy * 22, a: k.a, sp: Math.max(640, v + 200), life: 8, owner: k, safe: .3, target: tgt, idx: k.idx}); if (k.me) sfx.fire(); }
+  else if (it === 'shield'){ k.shield = 10; if (k.me) sfx.shield(); }
+  else if (it === 'rocket'){ k.rocketT = 4; k.drift = 0; k.charge = 0; if (k.me){ sfx.boost(3); shake = Math.max(shake, 3); banner('ROCKET RIDE!', '#ff9a3a'); } }
+  else if (it === 'bolt'){ const lead = karts.filter(o => o !== k && !o.fin).sort((a, b) => place(a) - place(b))[0];
+    if (lead) shots.push({type: 'bolt', t: .9, target: lead, owner: k, life: 2}); sfx.charge(); }
+  done();
+}
+/* getting hit: spin out (a bubble shield pops instead; a rocket ride can't be hit) */
+function hit(k, kind, by){
+  if (k.rocketT > 0 || k.spinT > 0) return false;
+  if (k.shield > 0){ k.shield = 0; burst(k.x, k.y, 10, ['#bff4ff', '#ffffff'], 8); if (k.me || (by && by.me)) sfx.pop(); return true; }
+  k.spinT = kind === 'bolt' ? 1.6 : 1.15; k.drift = 0; k.charge = 0; k.boost = 0; k.hopV = 70; k.hop = Math.max(k.hop, .01);
+  burst(k.x, k.y, 12, kind === 'oil' ? ['#2a2a30', '#6a5aff', '#3aff9a'] : ['#ffffff', '#ffd34a', '#ff6a3a'], 6);
+  if (k.me){ sfx.spin(); shake = Math.max(shake, 4); banner(kind === 'oil' ? 'SLIPPED!' : kind === 'bolt' ? 'ZAPPED!' : 'OUCH!', '#ff6a5a'); }
+  else if (by && by.me){ sfx.hitIt(); banner('HIT! ' + k.look[0], '#7dff6a'); }
+  return true;
+}
+function wallNormal(x, y, from){ const nr = nearest(x, y, from), c = TK.line[nr.i]; let ux = c[0] - x, uy = c[1] - y; const l = Math.hypot(ux, uy) || 1; return [ux / l, uy / l, nr.i]; }
+function updateShots(dt){
+  const n = TK.line.length;
+  for (const b of boxes) if (b.t > 0) b.t -= dt;
+  flash = Math.max(0, flash - dt * 3);
+  for (const s of shots){
+    s.life -= dt; if (s.safe) s.safe = Math.max(0, s.safe - dt);
+    if (s.type === 'oil'){
+      for (const k of karts){ if (k === s.owner && s.safe > 0) continue;
+        if ((k.x - s.x) ** 2 + (k.y - s.y) ** 2 < 15 * 15 && hit(k, 'oil', s.owner)){ s.life = 0; break; } }
+    } else if (s.type === 'bouncer' || s.type === 'hornet'){
+      if (s.type === 'hornet'){   // flies along the racing line, then homes in on its target when close
+        const nr = nearest(s.x, s.y, s.idx); s.idx = nr.i;
+        let tx = RL.pts[(s.idx + 10) % n][0], ty = RL.pts[(s.idx + 10) % n][1];
+        const t = s.target; if (t && !t.fin && Math.hypot(t.x - s.x, t.y - s.y) < 300){ tx = t.x; ty = t.y; }
+        let e = Math.atan2(ty - s.y, tx - s.x) - s.a; while (e > Math.PI) e -= Math.PI * 2; while (e < -Math.PI) e += Math.PI * 2;
+        s.a += clamp(e, -5 * dt, 5 * dt); s.vx = Math.cos(s.a) * s.sp; s.vy = Math.sin(s.a) * s.sp;
+      }
+      const nx = s.x + s.vx * dt, ny = s.y + s.vy * dt;
+      if (surfAt(nx, ny) === SURF.WALL){
+        if (s.type === 'hornet'){ s.life = 0; burst(s.x, s.y, 8, ['#ffd34a', '#222'], 5); continue; }
+        const [ux, uy] = wallNormal(nx, ny, s.idx), vn = s.vx * ux + s.vy * uy;   // bounce off the barrier
+        if (vn < 0){ s.vx -= 2 * vn * ux; s.vy -= 2 * vn * uy; } s.hits++; if (s.hits > 7) s.life = 0;
+        if (Math.hypot(s.x - K.x, s.y - K.y) < 700) sfx.tink();
+      } else { s.x = nx; s.y = ny; }
+      if (s.type === 'bouncer') s.idx = nearest(s.x, s.y, s.idx).i;
+      for (const k of karts){ if (k === s.owner && s.safe > 0) continue;
+        if ((k.x - s.x) ** 2 + (k.y - s.y) ** 2 < 15 * 15){ hit(k, s.type, s.owner); s.life = 0; break; } }
+      for (const o of shots){ if (o === s || o.life <= 0 || o.type === 'bolt') continue;   // shots knock each other out
+        if ((o.x - s.x) ** 2 + (o.y - s.y) ** 2 < 12 * 12){ o.life = 0; s.life = 0; burst(s.x, s.y, 8, ['#fff', '#ffd34a'], 5); } }
+    } else if (s.type === 'bolt'){
+      s.t -= dt;
+      if (s.t <= 0 && !s.struck){ s.struck = true; s.life = .35; hit(s.target, 'bolt', s.owner); flash = 1; sfx.zap(); }
+    }
+  }
+  shots = shots.filter(s => s.life > 0);
+}
+/* rivals use their items with a little thought */
+function aiItems(k, dt){
+  if (!k.item || k.roll || k.fin) return;
+  k.ai.itemT = (k.ai.itemT || 0) + dt; const it = k.item, t = k.ai.itemT, fx = Math.cos(k.a), fy = Math.sin(k.a);
+  const near = (fn) => karts.some(o => { if (o === k) return false; const dx = o.x - k.x, dy = o.y - k.y, al = dx * fx + dy * fy, sd = Math.abs(dx * -fy + dy * fx); return fn(al, sd); });
+  let use = false, back = false;
+  if (it === 'rocket' || it === 'bolt') use = t > .4;
+  else if (it === 'shield') use = t > 1.2 || shots.some(s => s.owner !== k && s.type !== 'oil' && Math.hypot(s.x - k.x, s.y - k.y) < 200);
+  else if (it === 'nitro' || it === 'nitro3'){ let tn = 0; for (let i = 0; i < 40; i++) tn += Math.abs(RL.kap[(k.idx + i) % TK.line.length]); use = t > 1 && tn * RL.ds < .5 && !k.drift; }
+  else if (it === 'oil') use = (t > .5 && near((al, sd) => al < -15 && al > -160 && sd < 25)) || t > 9;
+  else if (it === 'bouncer'){ if (t > .5 && near((al, sd) => al > 20 && al < 380 && sd < 14 + al * .04)) use = true; else if (t > .5 && near((al, sd) => al < -15 && al > -120 && sd < 18)){ use = true; back = true; } else use = t > 12; }
+  else if (it === 'hornet') use = t > .8 + (k.ai.err % 1) * 1.5 && place(k) > 1;
+  if (use){ useItem(k, back); k.ai.itemT = 0; }
+}
 const place = k => 1 + karts.filter(o => o !== k && (o.fin ? !k.fin || o.fin.t < k.fin.t : !k.fin && o.prog > k.prog)).length;
 
 function step(dt){
@@ -637,9 +768,18 @@ function step(dt){
     k.cap = (k.me ? 1 : k.pace * T.aiPace) * (1 + clamp(behind / 1800, -1, 1) * T.aiBand);
     if (k.ai.react > 0){ k.ai.react -= dt; k.cap = 0; }
   }
-  for (const k of karts) drive(k, k.me && !k.fin ? inp : aiInput(k, dt), dt);
+  if (inp.item && !race.itemHeld) useItem(K, inp.brake); race.itemHeld = inp.item;
+  for (const k of karts){
+    if (k.roll){ k.roll = Math.max(0, k.roll - dt); if (!k.roll){ k.item = k.rollItem; k.itemN = k.item === 'nitro3' ? 3 : 1; if (k.me) sfx.got(); } }
+    if (k.shield > 0) k.shield = Math.max(0, k.shield - dt);
+    if (!k.me) aiItems(k, dt);
+    let ki = k.me && !k.fin && !(k.rocketT > 0) ? inp : aiInput(k, dt);
+    if (k.rocketT > 0) ki = {steer: ki.steer, gas: 1, brake: 0, drift: false};
+    drive(k, ki, dt);
+  }
   bumps();
   slipstream(dt);
+  pickups(); updateShots(dt);
   void n;
   for (const p of parts){ p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.h += p.vh * dt; if (p.smoke){ p.size += dt * 9; p.vx *= .96; p.vy *= .96; } else p.vh -= 120 * dt; if (p.h < 0){ p.h = 0; p.vh *= -.3; } }
   parts = parts.filter(p => p.t < p.life); if (parts.length > 600) parts.splice(0, parts.length - 600);
@@ -716,20 +856,125 @@ function render(){
   for (const p of parts){ const q = proj(p.x, p.y, p.h); if (q) items.push({z: q.z, d: () => { g.fillStyle = p.col; const s = Math.max(.5, p.size * q.s * .5); g.globalAlpha = (1 - p.t / p.life) * (p.smoke ? .55 : 1);
       g.fillRect(q.x - s / 2, q.y - s, s, s); g.globalAlpha = 1; }}); }
   for (const o of DECOR){ const q = proj(o.x, o.y, 0); if (q && q.x > -80 && q.x < W + 80) items.push({z: q.z, d: () => o.draw(q)}); }
+  drawWorldItems(items, proj);
   for (const k of karts){ const q = proj(k.x, k.y, k.hop + (k.bobH || 0)); if (q && q.x > -60 && q.x < W + 60) items.push({z: q.z - .01, d: () => drawKart(k, q)}); }
   items.sort((a, b) => b.z - a.z).forEach(it => it.d());
+  drawBolts(proj);
   /* speed lines while boosting */
   const spd = Math.hypot(K.vx, K.vy) / T.top, nl = K.boost > 0 ? 8 : spd > .88 ? 3 : 0;
   if (nl){ g.strokeStyle = K.boost > 0 ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.22)'; g.lineWidth = 1; for (let i = 0; i < nl; i++){ const a = Math.random() * Math.PI * 2, r0 = 120 + Math.random() * 40; g.beginPath(); g.moveTo(W / 2 + Math.cos(a) * r0, hor + 40 + Math.sin(a) * r0 * .55); g.lineTo(W / 2 + Math.cos(a) * (r0 + 40), hor + 40 + Math.sin(a) * (r0 + 40) * .55); g.stroke(); } }
   hud();
   cv.style.transform = shake > .2 ? `translate(${sx}px,${sy}px)` : '';
 }
+/* item pictures (all drawn in code): used for the HUD slot (size r) */
+function drawIcon(type, x, y, r){
+  g.save(); g.translate(x, y); g.lineJoin = 'round';
+  const ball = (cx, cy, rr, c0, c1, c2) => { const gr = g.createRadialGradient(cx - rr * .35, cy - rr * .4, rr * .1, cx, cy, rr); gr.addColorStop(0, c0); gr.addColorStop(.5, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.fill(); };
+  if (type === 'nitro' || type === 'nitro3'){
+    const can = (cx, cy, sc) => { const w = r * .55 * sc, h = r * 1.15 * sc, lg = g.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0);
+      lg.addColorStop(0, '#1e6fd8'); lg.addColorStop(.35, '#8fd0ff'); lg.addColorStop(1, '#123e88'); g.fillStyle = lg; g.fillRect(cx - w / 2, cy - h / 2, w, h);
+      g.fillStyle = '#c9d2de'; g.fillRect(cx - w * .3, cy - h / 2 - h * .14, w * .6, h * .14); g.fillStyle = '#ff4a2a'; g.fillRect(cx - w / 2, cy - h * .05, w, h * .2);
+      g.fillStyle = '#fff'; g.font = `${Math.max(3, h * .2)}px "Press Start 2P", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', cx, cy + h * .05 + h * .01); };
+    if (type === 'nitro3'){ can(-r * .45, r * .08, .72); can(r * .45, r * .08, .72); can(0, -r * .02, .82); } else can(0, 0, 1);
+  } else if (type === 'oil'){
+    g.fillStyle = '#26232e'; g.beginPath(); g.ellipse(0, r * .25, r * .95, r * .5, 0, 0, 7); g.fill();
+    const sh = g.createLinearGradient(-r, 0, r, 0); sh.addColorStop(0, 'rgba(120,80,255,.7)'); sh.addColorStop(.5, 'rgba(60,255,170,.6)'); sh.addColorStop(1, 'rgba(255,200,60,.6)');
+    g.fillStyle = sh; g.beginPath(); g.ellipse(-r * .1, r * .15, r * .5, r * .18, -.2, 0, 7); g.fill();
+    g.fillStyle = '#3a3542'; g.beginPath(); g.arc(r * .1, -r * .45, r * .3, 0, 7); g.fill(); g.beginPath(); g.moveTo(r * .1 - r * .3, -r * .45); g.lineTo(r * .1, -r * 1); g.lineTo(r * .1 + r * .3, -r * .45); g.fill();
+  } else if (type === 'bouncer'){
+    ball(0, 0, r * .85, '#f4ffd0', '#7ad83a', '#2c6e14'); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = r * .14; g.beginPath(); g.ellipse(0, 0, r * .85, r * .3, -.4, 0, 7); g.stroke();
+  } else if (type === 'hornet'){
+    g.fillStyle = 'rgba(220,240,255,.75)'; g.beginPath(); g.ellipse(-r * .35, -r * .62, r * .3, r * .45, -.5, 0, 7); g.ellipse(r * .35, -r * .62, r * .3, r * .45, .5, 0, 7); g.fill();
+    ball(0, 0, r * .7, '#fff3a0', '#ffc81e', '#b07800');
+    g.fillStyle = '#231c14'; for (const ox of [-.25, .2]) g.fillRect(ox * r - r * .1, -r * .62, r * .2, r * 1.24);
+    g.fillStyle = '#ff3a3a'; g.beginPath(); g.arc(r * .55, -r * .05, r * .14, 0, 7); g.fill();
+  } else if (type === 'shield'){
+    ball(0, 0, r * .9, 'rgba(255,255,255,.95)', 'rgba(140,220,255,.5)', 'rgba(60,160,255,.85)');
+    g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.ellipse(-r * .35, -r * .4, r * .22, r * .12, -.6, 0, 7); g.fill();
+  } else if (type === 'rocket'){
+    g.rotate(-.7);
+    g.fillStyle = '#ffb02a'; g.beginPath(); g.moveTo(-r * .3, r * .55); g.lineTo(0, r * 1.05); g.lineTo(r * .3, r * .55); g.fill();
+    const lg = g.createLinearGradient(-r * .35, 0, r * .35, 0); lg.addColorStop(0, '#9aa3b4'); lg.addColorStop(.4, '#f4f6fa'); lg.addColorStop(1, '#5e6676');
+    g.fillStyle = lg; g.beginPath(); g.moveTo(0, -r); g.quadraticCurveTo(r * .4, -r * .4, r * .32, r * .6); g.lineTo(-r * .32, r * .6); g.quadraticCurveTo(-r * .4, -r * .4, 0, -r); g.fill();
+    g.fillStyle = '#e8383a'; g.beginPath(); g.moveTo(0, -r); g.quadraticCurveTo(r * .25, -r * .7, r * .3, -r * .45); g.lineTo(-r * .3, -r * .45); g.quadraticCurveTo(-r * .25, -r * .7, 0, -r); g.fill();
+    g.fillRect(-r * .58, r * .25, r * .26, r * .38); g.fillRect(r * .32, r * .25, r * .26, r * .38);
+    g.fillStyle = '#5bc0ff'; g.beginPath(); g.arc(0, -r * .12, r * .14, 0, 7); g.fill();
+  } else if (type === 'bolt'){
+    g.fillStyle = '#ffe14a'; g.strokeStyle = '#ff9a1a'; g.lineWidth = r * .1;
+    g.beginPath(); g.moveTo(r * .2, -r); g.lineTo(-r * .55, r * .1); g.lineTo(-r * .05, r * .1); g.lineTo(-r * .3, r); g.lineTo(r * .55, -r * .2); g.lineTo(r * .05, -r * .2); g.closePath(); g.fill(); g.stroke();
+  }
+  g.restore();
+}
+/* things on the track: item boxes and thrown items (drawn in the sorted list with the karts) */
+function drawWorldItems(items, proj){
+  const tm = race.t;
+  for (const b of boxes){
+    const sc = b.t > 0 ? (b.t < .3 ? 1 - b.t / .3 : 0) : 1; if (sc <= 0) continue;
+    const q = proj(b.x, b.y, 9 + Math.sin(tm * 3 + b.ph) * 1.5); if (!q || q.x < -40 || q.x > W + 40) continue;
+    items.push({z: q.z, d: () => {
+      const s = q.s * sc, h = 8 * s, sh = proj(b.x, b.y, 0);
+      if (sh){ g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(sh.x, sh.y, 8 * q.s, 2.6 * q.s, 0, 0, 7); g.fill(); }
+      // a spinning glass cube (real 3D corners turned and tilted), rainbow-tinted faces lit from above, a white "!" glowing inside
+      const ang = tm * 1.8 + b.ph, ca = Math.cos(ang), sa = Math.sin(ang), tl = .42, ct = Math.cos(tl), st = Math.sin(tl), hue = (tm * 80 + b.ph * 50) % 360, S = 6.5 * s;
+      const P3 = (x, y, z) => { const rx = x * ca - z * sa, rz = x * sa + z * ca, ry = y * ct - rz * st, d = rz * ct + y * st; return [q.x + rx * S, q.y - 2 * s - ry * S, d]; };
+      const V = [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]].map(v => P3(...v));
+      const F = [[0, 1, 2, 3, 0], [5, 4, 7, 6, 1], [4, 0, 3, 7, 2], [1, 5, 6, 2, 3], [3, 2, 6, 7, 4], [4, 5, 1, 0, 5]];
+      const fs = F.map(f => ({f, d: (V[f[0]][2] + V[f[1]][2] + V[f[2]][2] + V[f[3]][2]) / 4})).sort((u, w) => w.d - u.d);
+      for (const {f} of fs){
+        const lit = f[4] === 4 ? 1.2 : f[4] === 5 ? .6 : .85 + .1 * (f[4] % 2);
+        g.fillStyle = `hsla(${(hue + f[4] * 60) % 360},85%,${Math.round(58 * lit)}%,.5)`;
+        g.beginPath(); g.moveTo(V[f[0]][0], V[f[0]][1]); for (let i = 1; i < 4; i++) g.lineTo(V[f[i]][0], V[f[i]][1]); g.closePath(); g.fill();
+        g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = Math.max(.35, .5 * s); g.stroke();
+      }
+      g.fillStyle = '#fff'; g.font = `${Math.max(3, 7 * s)}px "Press Start 2P", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.shadowColor = '#fff'; g.shadowBlur = 4 * s; g.fillText('!', q.x + .3 * s, q.y - 1.6 * s); g.shadowBlur = 0;
+    }});
+  }
+  for (const s0 of shots){
+    if (s0.type === 'bolt') continue;
+    const air = s0.type === 'oil' ? 0 : s0.type === 'hornet' ? 7 + Math.sin(tm * 30) : 5;
+    const q = proj(s0.x, s0.y, air); if (!q || q.x < -40 || q.x > W + 40) continue;
+    items.push({z: q.z + (s0.type === 'oil' ? 5 : 0), d: () => {
+      const s = q.s;
+      if (s0.type === 'oil'){   // a flat puddle on the road with a rainbow sheen
+        const a = proj(s0.x + Math.cos(cam.a) * 12, s0.y + Math.sin(cam.a) * 12, 0), b2 = proj(s0.x - Math.cos(cam.a) * 12, s0.y - Math.sin(cam.a) * 12, 0);
+        const ry = a && b2 ? Math.max(.6, (b2.y - a.y) / 2) : 3 * s;
+        g.fillStyle = 'rgba(28,24,34,.92)'; g.beginPath(); g.ellipse(q.x, q.y, 15 * s, ry, 0, 0, 7); g.fill();
+        const sh = g.createLinearGradient(q.x - 12 * s, 0, q.x + 12 * s, 0); sh.addColorStop(0, 'rgba(120,80,255,.45)'); sh.addColorStop(.5, 'rgba(60,255,170,.4)'); sh.addColorStop(1, 'rgba(255,200,60,.4)');
+        g.fillStyle = sh; g.beginPath(); g.ellipse(q.x - 3 * s, q.y - ry * .2, 8 * s, ry * .45, 0, 0, 7); g.fill();
+      } else {
+        const sh = proj(s0.x, s0.y, 0); if (sh){ g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(sh.x, sh.y, 5 * s, 1.6 * s, 0, 0, 7); g.fill(); }
+        drawIcon(s0.type, q.x, q.y - 4 * s, 5.5 * s);
+      }
+    }});
+  }
+}
+function drawBolts(proj){
+  for (const s0 of shots){ if (s0.type !== 'bolt' || !s0.struck) continue;
+    const t = s0.target, q = proj(t.x, t.y, 6); if (!q) continue;
+    g.strokeStyle = '#fff8b0'; g.lineWidth = 3; g.shadowColor = '#ffe14a'; g.shadowBlur = 10;
+    g.beginPath(); let x = q.x + (Math.random() - .5) * 30, y = -5; g.moveTo(x, y);
+    while (y < q.y - 8){ y += 10 + Math.random() * 14; x += (Math.random() - .5) * 18; g.lineTo(Math.min(W, Math.max(0, x + (q.x - x) * .25)), Math.min(y, q.y - 8)); }
+    g.stroke(); g.lineWidth = 1; g.strokeStyle = '#fff'; g.stroke(); g.shadowBlur = 0;
+  }
+  if (flash > 0){ g.fillStyle = `rgba(255,255,230,${flash * .45})`; g.fillRect(0, 0, W, H); }
+}
 function drawKart(k, q){
-  let rel = k.a + k.slip - cam.a; rel = ((rel / (Math.PI * 2)) % 1 + 1) % 1;
+  let rel = k.a + k.slip + (k.spinA || 0) - cam.a; rel = ((rel / (Math.PI * 2)) % 1 + 1) % 1;
   const im = k.spr(rel * Math.PI * 2, k.wheel);
   const s = q.s / KS, w = KW * s, h = KH * s;
   const bob = k.boost > 0 || (k.surf !== SURF.ROAD && Math.abs(k.vx) + Math.abs(k.vy) > 40) ? (Math.random() < .5 ? 1 : 0) : 0;
+  if (k.rocketT > 0){   // rocket ride: a big flame out the back and a hot glow
+    const fl = (14 + Math.random() * 8) * s, gx = q.x, gy = q.y - 8 * s;
+    const fg = g.createRadialGradient(gx, gy, 0, gx, gy, fl * 1.6); fg.addColorStop(0, 'rgba(255,255,220,.9)'); fg.addColorStop(.35, 'rgba(255,170,40,.6)'); fg.addColorStop(1, 'rgba(255,60,0,0)');
+    g.fillStyle = fg; g.beginPath(); g.arc(gx, gy, fl * 1.6, 0, 7); g.fill();
+  }
   g.drawImage(im, q.x - w / 2, q.y - (KH - 9) * s - bob * Math.min(1, s), w, h);
+  if (k.shield > 0 && (k.shield > 2 || Math.floor(k.shield * 8) % 2)){   // bubble shield
+    const r = 17 * s, cy2 = q.y - 9 * s, bg = g.createRadialGradient(q.x - r * .35, cy2 - r * .4, r * .1, q.x, cy2, r);
+    bg.addColorStop(0, 'rgba(255,255,255,.55)'); bg.addColorStop(.6, 'rgba(140,220,255,.16)'); bg.addColorStop(1, 'rgba(120,210,255,.45)');
+    g.fillStyle = bg; g.beginPath(); g.arc(q.x, cy2, r, 0, 7); g.fill();
+  }
   if (k.me && k.draft > .15){   // slipstream: white air lines streaming past the kart, more as it builds
     const n = 2 + Math.floor(k.draft / DRAFT_T * 6), sz = Math.min(1.4, s); g.strokeStyle = 'rgba(255,255,255,' + (.25 + .4 * k.draft / DRAFT_T) + ')'; g.lineWidth = 1;
     for (let i = 0; i < n; i++){ const sd = i % 2 ? 1 : -1, x = q.x + sd * (14 + Math.random() * 10) * sz, y = q.y - (4 + Math.random() * 18) * sz, l = (8 + Math.random() * 10) * sz;
@@ -829,6 +1074,15 @@ function hud(){
     txt(String(p), 12, H - 38, col, 26); txt(ORD(p).slice(-2), 38, H - 34, col, 10);
   }
   g.drawImage(mini.c, W - mini.S - 6, 6, mini.S, mini.S);
+  if (mode === 'race'){   // item slot (top middle) with the roulette
+    const bx = W / 2 - 18, by = 5;
+    g.fillStyle = OUT; g.fillRect(bx - 1, by - 1, 38, 38); g.fillStyle = 'rgba(18,16,30,.78)'; g.fillRect(bx, by, 36, 36);
+    g.fillStyle = '#ffd34a'; g.fillRect(bx, by, 36, 1.5); g.fillRect(bx, by + 34.5, 36, 1.5); g.fillRect(bx, by, 1.5, 36); g.fillRect(bx + 34.5, by, 1.5, 36);
+    if (K.roll){ const ic = ITEM_KEYS[Math.floor(race.t * 14) % ITEM_KEYS.length]; drawIcon(ic, W / 2, by + 18, 12);
+      if (Math.floor(race.t * 14) !== race.lastTick){ race.lastTick = Math.floor(race.t * 14); sfx.tick(); } }
+    else if (K.item){ drawIcon(K.item, W / 2, by + 18, 12); if (K.itemN > 1) txt('x' + K.itemN, bx + 33, by + 27, '#fff', 6, 'right');
+      txt(ITEM[K.item], W / 2, by + 40, '#fff', 5, 'center'); if (race.t % 1 < .6 && !K.used) txt('X TO USE', W / 2, by + 48, '#ffd34a', 5, 'center'); }
+  }
   for (const k of karts.slice().sort((a, b) => a.me - b.me)){ const mx = W - mini.S - 6 + 6 + k.x * mini.sc, my = 6 + 6 + k.y * mini.sc, r = k.me ? 2.6 : 2;
     g.fillStyle = OUT; g.fillRect(mx - r - .75, my - r - .75, r * 2 + 1.5, r * 2 + 1.5); g.fillStyle = k.look[1]; g.fillRect(mx - r, my - r, r * 2, r * 2); }
   /* speedometer + drift charge bar */
@@ -978,6 +1232,18 @@ const sfx = {
   thud: v => { blip(120, .12, 'square', .05 * v + .02, .5); whoosh(.12, .03 + .04 * v, 900, 300); },
   best: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => blip(f, .3, 'triangle', .05), i * 110)),
   count: go => blip(go ? 880 : 440, go ? .5 : .22, 'square', .045),
+  pick: () => blip(660, .12, 'triangle', .05, 1.6),
+  tick: () => blip(1400, .03, 'square', .012),
+  got: () => { blip(880, .1, 'triangle', .05); setTimeout(() => blip(1320, .14, 'triangle', .05), 80); },
+  drop: () => blip(160, .18, 'sine', .07, .5),
+  fire: () => whoosh(.25, .06, 1600, 500),
+  shield: () => blip(520, .35, 'sine', .05, 2),
+  pop: () => { blip(900, .08, 'square', .04, .4); whoosh(.15, .05, 3000, 1000); },
+  spin: () => { blip(700, .5, 'triangle', .06, .25); whoosh(.3, .05, 2000, 300); },
+  hitIt: () => blip(500, .15, 'square', .035, 1.8),
+  tink: () => blip(2200, .05, 'triangle', .02),
+  charge: () => blip(200, .7, 'sawtooth', .025, 6),
+  zap: () => { whoosh(.5, .12, 5000, 200); blip(60, .4, 'square', .08, .5); },
   finish: p => (p <= 3 ? [523, 659, 784, 1047, 1319] : [392, 349, 330, 262]).forEach((f, i) => setTimeout(() => blip(f, .35, 'triangle', .055), i * 130))
 };
 function setMode(m){ mode = m; store('moMode', m); $('momode').textContent = 'Mode: ' + (m === 'race' ? 'Race' : 'Time trial'); restart(); }
@@ -1042,5 +1308,5 @@ function frame(now){
 requestAnimationFrame(frame);
 
 /* for tests and card drawing */
-window.MOTO = {audio: () => ({state: AC && AC.state, step: mus && mus.step, gear: eng && eng.gear}), K: () => K, laps: () => ({n: Math.max(0, K.lapsDone), times: K.times.slice().reverse()}), karts: () => karts, race: () => race, raceT: () => raceT, RL, place, setMode, KART: (y, w) => KART(y, w), keys, T, TK, restart, step, render, set paused(v){ paused = v; }};
+window.MOTO = {audio: () => ({state: AC && AC.state, step: mus && mus.step, gear: eng && eng.gear}), K: () => K, shots: () => shots, boxes: () => boxes, useItem, give: (k, it) => { k.item = it; k.itemN = it === 'nitro3' ? 3 : 1; }, laps: () => ({n: Math.max(0, K.lapsDone), times: K.times.slice().reverse()}), karts: () => karts, race: () => race, raceT: () => raceT, RL, place, setMode, KART: (y, w) => KART(y, w), keys, T, TK, restart, step, render, set paused(v){ paused = v; }};
 })();
