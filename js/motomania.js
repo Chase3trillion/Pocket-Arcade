@@ -14,26 +14,26 @@ const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 /* ================= tuning (every number the driving feel depends on) ================= */
 const TUNE_DEF = [
   // key, label, default, min, max, step, group
-  ['top', 'Top speed', 520, 250, 850, 5, 'Speed'],
-  ['accel', 'Acceleration', 370, 100, 900, 5, 'Speed'],
-  ['brake', 'Brakes', 740, 150, 1500, 10, 'Speed'],
+  ['top', 'Top speed', 465, 250, 850, 5, 'Speed'],
+  ['accel', 'Acceleration', 335, 100, 900, 5, 'Speed'],
+  ['brake', 'Brakes', 670, 150, 1500, 10, 'Speed'],
   ['coast', 'Rolling friction', .35, 0, 2, .05, 'Speed'],
   ['offroad', 'Off-road top speed (x)', .42, .15, 1, .01, 'Speed'],
   ['turn', 'Steering', 1.85, .8, 4.5, .05, 'Handling'],
-  ['turnHi', 'Steering kept at top speed', .58, .3, 1.2, .02, 'Handling'],
+  ['turnHi', 'Steering kept at top speed', .5, .3, 1.2, .02, 'Handling'],
   ['grip', 'Grip', 9, 1, 25, .5, 'Handling'],
-  ['driftIn', 'Drift: tightest turn', 1.5, .8, 4, .05, 'Drift'],
-  ['driftOut', 'Drift: widest turn', .25, 0, 2, .05, 'Drift'],
-  ['driftCtl', 'Drift: how fast arrows change it', 5, 1, 12, .25, 'Drift'],
-  ['driftEase', 'Drift: how gradually it turns in', 2.6, .8, 10, .1, 'Drift'],
+  ['driftIn', 'Drift: tightest turn', 1.45, .8, 4, .05, 'Drift'],
+  ['driftOut', 'Drift: widest turn', .2, 0, 2, .05, 'Drift'],
+  ['driftCtl', 'Drift: how fast arrows change it', 3, 1, 12, .25, 'Drift'],
+  ['driftEase', 'Drift: how gradually it turns in', 3.5, .8, 10, .1, 'Drift'],
   ['driftSlip', 'Drift: body angle (look)', .42, 0, .9, .02, 'Drift'],
   ['driftGrip', 'Drift: grip (slide)', 4.5, .5, 12, .25, 'Drift'],
-  ['charge', 'Drift: charge speed', 1, .3, 3, .05, 'Drift'],
+  ['charge', 'Drift: charge speed', 1.3, .3, 3, .05, 'Drift'],
   ['boost0', 'Mini boost, short drift (s)', .3, 0, 1, .05, 'Drift'],
   ['boost1', 'Blue boost (s)', .45, .1, 2, .05, 'Drift'],
   ['boost2', 'Orange boost (s)', .9, .1, 3, .05, 'Drift'],
   ['boost3', 'Purple boost (s)', 1.4, .1, 4, .05, 'Drift'],
-  ['boostMul', 'Boost speed (x)', 1.32, 1, 2, .01, 'Drift'],
+  ['boostMul', 'Boost speed (x)', 1.38, 1, 2, .01, 'Drift'],
   ['camH', 'Camera height', 30, 6, 60, 1, 'Camera'],
   ['camBack', 'Camera distance', 88, 10, 140, 1, 'Camera'],
   ['fov', 'Zoom (focal length)', 230, 120, 400, 5, 'Camera'],
@@ -48,11 +48,12 @@ resetTune(); Object.assign(T, load('moTune', {}));
    pts: centre line (closed loop, in map units); w: road width. Everything else (curbs, run-off, barriers, lap checkpoints)
    is made from this, so the same data can drive computer racers and later a real 3D version. */
 const TRACK = {
-  name: 'Test Circuit', size: 3584, w: 175,
-  pts: [[533, 2809], [533, 2222], [533, 1689], [569, 1422], [693, 1227], [960, 1120], [1227, 1227], [1369, 1476], [1405, 1778], [1494, 1974],
-        [1707, 2080], [1974, 2045], [2205, 1920], [2391, 1707], [2480, 1422], [2507, 996], [2560, 693], [2703, 516], [2889, 462], [3076, 516],
-        [3218, 658], [3272, 853], [3289, 1422], [3272, 2045], [3218, 2489], [3023, 2774], [2756, 2880], [2311, 2934], [1956, 3023], [1600, 3183],
-        [1245, 3254], [925, 3263], [693, 3183], [569, 3023]],
+  name: 'Test Circuit', size: 3584, w: 165,
+  pts: [[270, 1549], [270, 1324], [270, 1099], [329, 854], [493, 662], [726, 566], [882, 516], [1016, 421], [1202, 303], [1420, 270],
+        [1668, 283], [1917, 296], [2166, 309], [2415, 322], [2663, 335], [2912, 348], [3125, 420], [3269, 593], [3301, 816], [3212, 1022],
+        [3086, 1178], [2984, 1381], [2974, 1608], [3058, 1819], [3138, 2003], [3145, 2203], [3078, 2391], [2903, 2694], [2740, 2878], [2518, 2982],
+        [2272, 2989], [2085, 2989], [1909, 3053], [1662, 3125], [1410, 3075], [1234, 3027], [1051, 3040], [804, 3102], [548, 3087], [346, 2929],
+        [270, 2685], [270, 2457], [270, 2230], [270, 2003], [270, 1776]],
   grass: ['#4fae3c', '#47a236'], runoff: '#d9c07a', road: '#6d6d78', road2: '#64646e', curb: ['#e02a2a', '#f4f4f4'], wall: ['#2a2a34', '#f4f4f4', '#e02a2a'],
   sky: ['#2f7dff', '#a9dcff'], hills: '#6a7ad8', hills2: '#4f9a52'
 };
@@ -275,10 +276,12 @@ function step(dt){
   /* steering */
   const sp = Math.abs(fwd), dir = fwd >= 0 ? 1 : -1;
   if (K.drift){
-    const into = K.steerV * K.drift;                     // -1 = steering out (wide), +1 = steering in (tight)
+    K.dT += dt;
+    // -1 = steering out (wide), +1 = steering in (tight). For the first .6 s the arc only builds toward the middle (gentle) curve,
+    // even though you're holding into the corner to start the drift; after that the arrows set it
+    const into = K.dT < .6 ? Math.min(0, K.steerV * K.drift) : K.steerV * K.drift;
     const rate = K.drift * lerp(T.driftOut, T.driftIn, (into + 1) / 2) * clamp(sp / 150, .5, 1);
-    K.dT += dt;   // the arc builds up gently as the drift starts, then answers the arrow keys quickly (still smoothly)
-    K.dYaw = lerp(K.dYaw, rate, Math.min(1, dt * (K.dT < .45 ? T.driftEase : T.driftCtl)));
+    K.dYaw = lerp(K.dYaw, rate, Math.min(1, dt * (K.dT < .6 ? T.driftEase : T.driftCtl)));   // builds up gently, then follows the arrows smoothly
     K.a += K.dYaw * dt;
     K.charge += dt * T.charge * (into > .3 ? 1.35 : .7) * (off ? .3 : 1);
   } else {
