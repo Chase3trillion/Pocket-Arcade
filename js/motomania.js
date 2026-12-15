@@ -54,11 +54,6 @@ resetTune(); { const sv = load('moTune', {}); if (load('moTuneV', 1) < 2){ for (
 /* ================= the test track, as data =================
    pts: centre line (closed loop, in map units); w: road width. Everything else (curbs, run-off, barriers, lap checkpoints)
    is made from this, so the same data can drive computer racers and later a real 3D version. */
-const SUNSHINE = {size: 3584, w: 165, pts: [[270, 1549], [270, 1324], [270, 1099], [329, 854], [493, 662], [726, 566], [882, 516], [1016, 421], [1202, 303], [1420, 270],
-        [1668, 283], [1917, 296], [2166, 309], [2415, 322], [2663, 335], [2912, 348], [3125, 420], [3269, 593], [3301, 816], [3212, 1022],
-        [3086, 1178], [2984, 1381], [2974, 1608], [3058, 1819], [3138, 2003], [3145, 2203], [3078, 2391], [2903, 2694], [2740, 2878], [2518, 2982],
-        [2272, 2989], [2085, 2989], [1909, 3053], [1662, 3125], [1410, 3075], [1234, 3027], [1051, 3040], [804, 3102], [548, 3087], [346, 2929],
-        [270, 2685], [270, 2457], [270, 2230], [270, 2003], [270, 1776]]};
 let TRACK, TK, RL, DECOR, sky, mini, HZ = null, trackIdx = 0;
 const SURF = {GRASS: 0, ROAD: 1, CURB: 2, RUNOFF: 3, WALL: 4, VOID: 5, CRACK: 6, WATER: 7, PAD: 8};
 const isOff = s => s === SURF.GRASS || s === SURF.RUNOFF || s === SURF.WATER;
@@ -183,12 +178,12 @@ function buildTrack(tr){
   for (let k = 1; k <= 2; k++){ const m = M >> k, t = document.createElement('canvas'); t.width = t.height = m; const tc = t.getContext('2d'); tc.imageSmoothingQuality = 'high'; tc.drawImage(cc, 0, 0, m, m); mip.push(new Uint32Array(tc.getImageData(0, 0, m, m).data.buffer)); mipM.push(m); }
   const g0 = hex32(tr.grass[0]), g1 = hex32(tr.grass[1]);
   /* ramps: on the long straight stretches (not near the start), at most 3 */
-  const n = line.length, kap = new Float32Array(n), ramps = [];
+  const n = line.length, kap = new Float32Array(n), ramps = [], CR = tr.cross || [], nearX = (p, d) => CR.some(c => Math.hypot(p[0] - c[0], p[1] - c[1]) < d);
   for (let i = 0; i < n; i++){ const a = line[(i + n - 6) % n], b = line[i], c2 = line[(i + 6) % n]; kap[i] = Math.abs(Math.atan2(c2[1] - b[1], c2[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0])) % (Math.PI * 2); if (kap[i] > Math.PI) kap[i] = Math.PI * 2 - kap[i]; }
   { const runs = []; let st = -1; for (let i = 0; i <= n; i++){ const flat = i < n && kap[i] < .01; if (flat && st < 0) st = i; if (!flat && st >= 0){ runs.push([st, i - 1]); st = -1; } }
     runs.filter(r => (r[1] - r[0]) * 9.4 > 520 && r[0] > n * .12 && r[1] < n * .95).sort((a, b) => (b[1] - b[0]) - (a[1] - a[0])).slice(0, tr.nRamps == null ? 3 : tr.nRamps)
-      .forEach(r => ramps.push(Math.round(r[0] + (r[1] - r[0]) * .55))); ramps.sort((a, b) => a - b); }
-  return {M, line, cum, len, surf, mip, mipM, grass: [g0, g1], w, gtile: GT, ramps, void: VOID};
+      .forEach(r => { const i = Math.round(r[0] + (r[1] - r[0]) * .55); if (!nearX(line[i], 900)) ramps.push(i); }); ramps.sort((a, b) => a - b); }
+  return {M, line, cum, len, surf, mip, mipM, grass: [g0, g1], w, gtile: GT, ramps, void: VOID, cross: CR, nearX};
 }
 function hex32(h){ const n = parseInt(h.slice(1), 16); return 0xff000000 | ((n & 255) << 16) | (n & 0xff00) | (n >> 16); }   // little-endian ABGR
 function mulberry(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -378,7 +373,7 @@ function speedPlan(){
 }
 
 /* ================= the karts' state and driving (the same physics for you and the rivals) ================= */
-let K, karts = [], cam, race, paused = false, raceT = 0, best = load('moBestLap', null), shake = 0, parts = [], mode = load('moMode', 'race');
+let K, karts = [], cam, race, paused = false, raceT = 0, best = null, shake = 0, parts = [], mode = load('moMode', 'race');
 function newKart(look, slot, me){
   const L = TK.line, n = L.length, back = 40 + slot * 42, side = slot % 2 ? 34 : -34;
   let i = n - 1, d = 0; while (d < back){ const a = L[i], b = L[(i + 1) % n]; d += Math.hypot(b[0] - a[0], b[1] - a[1]); i--; }
@@ -599,7 +594,7 @@ function fall(k, dt){
 }
 function lapDone(k){
   const t = raceT - k.lapT0; k.lapT0 = raceT; k.times.push(t);
-  if (k.me && (best == null || t < best)){ best = t; store(TRACK.id === 'sunshine' ? 'moBestLap' : 'moBestLap_' + TRACK.id, best); }
+  if (k.me && (best == null || t < best)){ best = t; store('moBest2_' + TRACK.id, best); }
   if (mode === 'race' && k.lapsDone >= LAPS && !k.fin){
     k.fin = {t: raceT, place: race.order.length + 1}; race.order.push(k);
     if (k.me){ banner('FINISH!', '#ffd34a'); sfx.finish(k.fin.place); }
@@ -684,7 +679,8 @@ function buildBoxes(){
   boxes = []; if (mode !== 'race') return;
   const L = TK.line, n = L.length;
   for (const f of [.17, .46, .73]){
-    const i = Math.round(f * n), p = L[i], q = L[(i + 1) % n], a = Math.atan2(q[1] - p[1], q[0] - p[0]), nx = -Math.sin(a), ny = Math.cos(a);
+    let i = Math.round(f * n); while (TK.nearX(L[i], 700)) i = (i + 5) % n;
+    const p = L[i], q = L[(i + 1) % n], a = Math.atan2(q[1] - p[1], q[0] - p[0]), nx = -Math.sin(a), ny = Math.cos(a);
     for (const o of [-57, -19, 19, 57]) boxes.push({x: p[0] + nx * o, y: p[1] + ny * o, t: 0, ph: Math.random() * 7});
   }
 }
@@ -1496,7 +1492,9 @@ const besideRoad = (L, i, off) => { i = ((i % L.length) + L.length) % L.length; 
 function wallLine(out, dist, step, h, look){
   const L = TK.line, n = L.length;
   for (let i = 0; i < n; i += step) for (const side of [-1, 1]){
-    const j = (i + step) % n, A = besideRoad(L, i, dist * side), B = besideRoad(L, j, dist * side), A2 = besideRoad(L, i, (dist + (look.thick || 10)) * side), B2 = besideRoad(L, j, (dist + (look.thick || 10)) * side);
+    const j = (i + step) % n, A = besideRoad(L, i, dist * side), B = besideRoad(L, j, dist * side);
+    if (TK.cross.length && (nearest(A[0], A[1]).d < dist - 20 || nearest(B[0], B[1]).d < dist - 20)) continue;   // another part of the road is here (a crossing)
+    const A2 = besideRoad(L, i, (dist + (look.thick || 10)) * side), B2 = besideRoad(L, j, (dist + (look.thick || 10)) * side);
     out.push({x: (A[0] + B[0]) / 2, y: (A[1] + B[1]) / 2, wall: 1, draw: (q, proj) => {
       const a0 = proj(A[0], A[1], 0), b0 = proj(B[0], B[1], 0), a1 = proj(A[0], A[1], h), b1 = proj(B[0], B[1], h);
       if (!a0 || !b0 || !a1 || !b1) return;
@@ -1562,82 +1560,90 @@ const THEMES = {};
 /* ---------- 2. Soko-Man's Warehouse: the road is a Sokoban floor (grass squares), red brick walls, dark outside with pines and rocks,
    big karate men pushing crates across the road ---------- */
 THEMES.soko = (() => {
-  const G = [143, 165, 34], GH = [164, 187, 48], GL = [122, 143, 25], TD = [111, 132, 22], TL = [182, 204, 63];
-  const floor = (cx, cy, i, j, dim) => {
-    let c = G; const h = hsh(cx * 16 + i, cy * 16 + j, 3); if (h < .1) c = GH; else if (h > .9) c = GL;
-    for (let t = 0; t < 2; t++){ const tx = 2 + Math.floor(hsh(cx, cy, 10 + t) * 12), ty = 3 + Math.floor(hsh(cx, cy, 20 + t) * 11);
-      if (i === tx && (j === ty || j === ty + 1)) c = TD; else if (i === tx + 1 && j === ty - 1) c = TL; }
-    if (hsh(cx, cy, 77) < .035 && !dim){ const d1 = Math.abs(i - j), d2 = Math.abs(i + j - 15), m = Math.min(d1, d2);   // a red X target square
-      if (i >= 2 && i <= 13 && j >= 2 && j <= 13){ if (m === 0) c = [255, 107, 126]; else if (m === 1) c = [238, 43, 69]; else if (m === 2) c = [110, 15, 28]; } }
-    if (i === 0 || j === 0) c = [c[0] * .9, c[1] * .9, c[2] * .9];   // faint seams between squares
-    return dim ? C32(c[0] * .72, c[1] * .74, c[2] * .6) : C32(c[0], c[1], c[2]);
+  const D = MOTO3D, G = [143, 165, 34];
+  // the floor: smooth painted green squares (32 units) with a soft bevel, now and then a red X target square
+  const floor = (x, y, lo, gr, dim) => {
+    const cx = x >> 5, cy = y >> 5, fx = (x & 31) + .5, fy = (y & 31) + .5, h = hsh(cx, cy, 3);
+    let c = [136 + h * 26, 178 + h * 18, 46 + h * 14];
+    if (hsh(cx, cy, 77) < .035 && !dim && fx > 4 && fx < 28 && fy > 4 && fy < 28){ const d = Math.min(Math.abs(fx - fy), Math.abs(fx + fy - 32)) / 1.414, t = clamp(3 - d, 0, 1);
+      c = [lerp(c[0], d < 1.1 ? 255 : 226, t), lerp(c[1], d < 1.1 ? 110 : 44, t), lerp(c[2], d < 1.1 ? 126 : 66, t)]; }
+    const tl = Math.min(fx, fy), br = Math.min(32 - fx, 32 - fy);
+    let f = .93 + .1 * lo + .03 * (gr - .5);
+    if (Math.min(tl, br) < 1.2) f *= .66; else if (tl < 4.5 && tl <= br) f *= 1 + .13 * (1 - (tl - 1.2) / 3.3); else if (br < 4.5) f *= 1 - .15 * (1 - (br - 1.2) / 3.3);
+    if (dim) f *= .7;
+    return C32(c[0] * f, c[1] * f, c[2] * f * (dim ? .85 : 1));
   };
-  const pine = (i, j) => {
-    if (i >= 7 && i <= 8 && j >= 12) return j >= 13 && j <= 14 ? '#6b3f1d' : '#0a2615';
-    for (const [y0, ws] of [[1, [2, 4, 6, 8]], [5, [4, 6, 8, 10]], [9, [6, 8, 10, 12]]]){ const r = j - y0; if (r < 0 || r > 3) continue; const w = ws[r], x0 = 8 - w / 2;
-      if (i === x0 - 1 || i === x0 + w) return '#0a2615'; if (i >= x0 && i < 8) return '#14602d'; if (i >= 8 && i < x0 + w) return '#25963f'; }
-    return null;
-  };
-  const outside = (cx, cy, i, j) => {
-    let c = hsh(cx * 16 + i, cy * 16 + j, 30) < .05 ? '#223341' : '#17232d';
-    if (hsh(cx, cy, 50) < .26){ const p = pine(i, j); if (p) c = p; }
-    else if (hsh(cx, cy, 57) < .6){ const ex = 8 + (hsh(cx, cy, 51) - .5) * 2, ey = 9 + (hsh(cx, cy, 52) - .5) * 2, rx = 6.4 + hsh(cx, cy, 53) * 1.2, ry = 5.4 + hsh(cx, cy, 54) * 1.4;
-      const inEl = (a, b) => ((a + .5 - ex) / rx) ** 2 + ((b + .5 - ey) / ry) ** 2 <= 1;
-      if (inEl(i, j)){ const edge = !inEl(i - 1, j) || !inEl(i + 1, j) || !inEl(i, j - 1) || !inEl(i, j + 1), lit = ((i + .5 - ex) / rx) * .6 + ((j + .5 - ey) / ry) * .8;
-        c = edge ? '#161e29' : lit < -.45 ? '#a9b4c3' : lit > .35 ? '#485263' : hsh(i + cx * 16, j + cy * 16, 5) < .14 ? '#8693a4' : '#6f7b8b'; } }
-    return C32h(c);
-  };
+  const outside = (lo, gr) => { const f = .8 + .4 * lo + .05 * (gr - .5); return C32(34 * f, 50 * f, 62 * f); };   // smooth slate ground
   const near = (col, rgb) => Math.abs((col & 255) - rgb[0]) < 16 && Math.abs((col >> 8 & 255) - rgb[1]) < 16 && Math.abs((col >> 16 & 255) - rgb[2]) < 16;
-  /* pictures: a brick wall face (16 x 18 pixels), a crate face, and the karate pusher (two steps), all pixel art */
-  const brick = mkCv(16, 18, k => { k.fillStyle = '#6a1020'; k.fillRect(0, 0, 16, 18);
-    for (let r = 0; r < 5; r++) for (let c = -1; c < 3; c++){ const bx = c * 8 + (r % 2 ? 4 : 0), by = r * 4 - 2, l = Math.max(bx, 0), rr = Math.min(bx + 7, 16); if (rr <= l) continue;
-      k.fillStyle = '#c8364b'; k.fillRect(l, by, rr - l, 3); k.fillStyle = '#f0909c'; k.fillRect(l, by, rr - l, 1); k.fillStyle = '#9b2238'; k.fillRect(l, by + 2, rr - l, 1);
-      if (hsh(c, r, 8) < .3){ k.fillStyle = '#de5468'; k.fillRect(l + 2, by + 1, 2, 1); } } }, 1);
-  const crate = pixPic([
-    'oooooooooooooooo', 'ohhhhhhhhhhhhhho', 'ohmmmmmmmmmmmmlo', 'ohmbbbbbbbbbbmlo', 'ohmbBbbbbbbBbmlo', 'ohmbbBbbbbBbbmlo', 'ohmgggBggBgggmlo', 'ohmbbbbBBbbbbmlo',
-    'ohmbbbbBBbbbbmlo', 'ohmgggBggBgggmlo', 'ohmbbBbbbbBbbmlo', 'ohmbBbbbbbbBbmlo', 'ohmbbbbbbbbbbmlo', 'ohmmmmmmmmmmmmlo', 'ollllllllllllllo', 'oooooooooooooooo'],
-    {o: '#3d220a', h: '#f0b865', m: '#d58f36', l: '#9a5f1c', b: '#f2c273', B: '#6a4012', g: '#a86c20'});
-  const guyRows = [[
-    '...........oooo.....', '..........okkkko....', '.........okkkkkko...', '..rr....rrrrrrrrro..', '...rrrrrrokkssssoo..', '....r....okssosso...', '.........okssssso...', '..........osssso....',
-    '........oowwwwwoo...', '.......owwwwwwwwssso', '......owwwwwwwwwwsso', '......owwwWwwwwwwoo.', '.....owwwWwwwwwoo...', '.....owwwwwwwwo.....', '.....obbbbbbbbo.....', '....owwwwwbwwwo.....',
-    '....owwwwWwwwwo.....', '...owwwwo.owwwo.....', '...owwwo...owwo.....', '..owwwo....owwo.....', '..owwo......owwo....', '.owwo.......owwo....', '.owwo.......owwo....', 'owwo.........owo....',
-    'oSSo.........oSSo...', 'oSSSo........oSSSo..', 'ooooo........ooooo..'], null];
-  guyRows[1] = guyRows[0].slice(0, 17).concat(['...owwwwooowwwo.....', '....owwwwowwwo......', '....owwwwwwwo.......', '.....owwwwwwo.......', '.....owwwowwo.......', '....owwwo.owwo......',
-    '....owwo...owwo.....', '...owwo....owwo.....', '...oSSo.....oSSo....', '...oSSSo....oSSSo...', '...ooooo....ooooo...']);
-  const GP = {o: '#1c1820', k: '#141218', s: '#f0c090', S: '#c88a50', w: '#f4f4f6', W: '#c8ccd8', b: '#111114', r: '#e0262e'};
-  const GUY = guyRows.map(r => pixPic(r, GP)), GUYL = GUY.map(flipPic);
-  const CR = 26, GW = 2.4;   // crate half size; pusher: units per pixel (about 65 units tall: a big fellow)
+  /* smooth pictures: a brick wall face and a wooden crate face */
+  const brick = mkCv(64, 72, k => { k.fillStyle = '#5a1422'; k.fillRect(0, 0, 64, 72);
+    for (let r = 0; r < 4; r++) for (let c = -1; c < 3; c++){ const bx = c * 32 + (r % 2 ? 16 : 0) + 1.5, by = r * 18 + 1.5, bw = 29, bh = 15;
+      const gg = k.createLinearGradient(0, by, 0, by + bh); const t = hsh(c, r, 8) * .12; gg.addColorStop(0, `rgb(${236 - t * 200},${104 - t * 100},${116 - t * 100})`); gg.addColorStop(.25, `rgb(${210 - t * 200},${62 - t * 60},${80 - t * 60})`); gg.addColorStop(1, '#8e2034');
+      k.fillStyle = gg; k.beginPath(); k.roundRect(bx, by, bw, bh, 3.5); k.fill(); k.fillStyle = 'rgba(255,220,226,.35)'; k.fillRect(bx + 3, by + 1.5, bw - 6, 1.5); } }, 1);
+  const crate = mkCv(64, 64, k => {
+    const wood = (x, y, w, h, l) => { const gg = k.createLinearGradient(x, y, x + w * .3, y + h); gg.addColorStop(0, l ? '#ffd58a' : '#f0b860'); gg.addColorStop(1, l ? '#e09a48' : '#c47c30'); k.fillStyle = gg; k.fillRect(x, y, w, h); };
+    k.fillStyle = '#5a3412'; k.fillRect(0, 0, 64, 64); wood(4, 4, 56, 56, 0);
+    k.strokeStyle = 'rgba(110,60,20,.45)'; k.lineWidth = 1; for (let i = 1; i < 4; i++){ k.beginPath(); k.moveTo(4, 4 + i * 14); k.lineTo(60, 4 + i * 14); k.stroke(); }
+    k.save(); k.beginPath(); k.rect(10, 10, 44, 44); k.clip(); k.lineCap = 'round';
+    for (const [a, b, c2, d] of [[10, 10, 54, 54], [54, 10, 10, 54]]){ k.strokeStyle = '#7a4818'; k.lineWidth = 9; k.beginPath(); k.moveTo(a, b); k.lineTo(c2, d); k.stroke(); k.strokeStyle = '#f4be6a'; k.lineWidth = 6; k.stroke(); }
+    k.restore();
+    k.lineWidth = 6; k.strokeStyle = '#e8a650'; k.strokeRect(7, 7, 50, 50); k.lineWidth = 1.5; k.strokeStyle = '#fff0c0'; k.strokeRect(5, 5, 54, 54); k.strokeStyle = '#7a4818'; k.strokeRect(10.5, 10.5, 43, 43);
+    k.fillStyle = '#6a6a74'; for (const [x, y] of [[7, 7], [57, 7], [7, 57], [57, 57]]){ k.beginPath(); k.arc(x, y, 2.2, 0, 7); k.fill(); } }, 1);
+  /* the pusher: a big karate man built in 3D (Soko-Man's head and gi), leaning into the crate, two walking steps, seen from the side */
+  const pusher = st => D.prop(M => {
+    const ch = D.CHARS.soko; ch.build(M); ch.live(M, st * 1.3);
+    const gi = '#f2f2f6', a = st ? 1 : -1;
+    for (const sd of [-1, 1]){ const fw = sd * a * (st ? 1 : .35);
+      D.tube(M, [[sd * 1.6, 5.5, -2], [sd * 1.9, 1.5, -2 + fw * 2.4], [sd * 1.9, -3.2, -2 + fw * 4.4 - 1.4]], [1.5, 1.3, 1.1], gi, {seg: 8, shine: .2});
+      D.ell(M, [sd * 1.9, -4.2, -2 + fw * 4.4 - .6], [1.1, .8, 1.8], '#e8bc90', {seg: 8, rings: 6});
+      D.tube(M, [[sd * 3.3, 10.6, -.8], [sd * 3.1, 9.4, 2.6], [sd * 2.6, 9.6, 6]], [1.15, 1, .95], gi, {seg: 8, shine: .2});
+      D.ell(M, [sd * 2.5, 9.7, 6.8], [1.05, 1.2, .9], '#f2c49c', {seg: 10, rings: 7, shine: .4}); }
+    for (let i = 0; i < M.d.length; i += 12) M.d[i + 1] += 5;   // feet on the ground
+  }, {w: 26, h: 31, s: 5, yaw: 1.25, pitch: .1, foot: 2});
+  const GUY = [pusher(0), pusher(1)], GUYL = GUY.map(flipPic);
+  const pine = D.prop(M => { D.tube(M, [[0, 0, 0], [0, 7, 0]], 1.5, '#6a3e20', {seg: 8});
+    for (let i = 0; i < 4; i++){ const y = 4 + i * 6.5, rr = 9.5 - i * 2.1;
+      D.lathe(M, [[0, y + 10], [rr * .25, y + 7.5], [rr, y + .5], [rr * .85, y], [0, y]], (u) => Math.floor(u * 10) % 2 ? '#2a8a44' : '#22783a', {seg: 10, shine: .1, tex: .08}); } }, {w: 22, h: 42, s: 4, yaw: .3});
+  const rockP = seed => D.prop(M => { const r = mulberry(seed), bump = []; for (let i = 0; i < 6; i++) bump.push([r() * 6, r() * 6, r() * .25]);
+    D.grid(M, 7, 12, (u, v) => { const ph = u * Math.PI * 2, th = v * Math.PI, n = 1 + bump.reduce((q, b) => q + Math.sin(ph * 2 + b[0]) * Math.sin(th * 3 + b[1]) * b[2], 0);
+      return [Math.sin(th) * Math.cos(ph) * 6 * n, Math.max(-1, Math.cos(th) * 4.5 * n + 3), Math.sin(th) * Math.sin(ph) * 5 * n]; }, (u, v, pp) => pp[1] > 5 ? '#a8b4c4' : '#7c889a', {shine: .1, tex: .1}); }, {w: 16, h: 10, s: 4, yaw: .4});
+  const CR = 26, GW = 2.5;   // crate half size; pusher: world units per model unit (about 70 units tall: a big fellow)
   return {
     w: 165, wallW: 165 + 110, run: 165 + 60, centre: false, nRamps: 3,
     grass: ['#17232d', '#17232d'], runoff: '#7a8f19', road: '#8fa522', road2: '#8fa522', curb: ['#8fa522', '#8fa522'], wall: ['#17232d', '#17232d', '#17232d'],
     sky: ['#3d78d8', '#b8dcff'], hills: '#5a6a9a', hills2: '#25603a', haze: '190,220,250', banner: ['#f2c273', '#d58f36', '#6a4012'], ramp: ['#f2c273', '#6a4012', '#9a5f1c'],
-    ground: () => tile512((x, y) => outside(x >> 5, y >> 5, (x & 31) >> 1, (y & 31) >> 1)),
-    px(sf, x, y, col){
-      const cx = x >> 5, cy = y >> 5, i = (x & 31) >> 1, j = (y & 31) >> 1;
-      if (sf === SURF.ROAD || sf === SURF.CURB) return near(col, G) || near(col, [100, 116, 24]) ? floor(cx, cy, i, j) : undefined;   // keep the start line and grid boxes
-      if (sf === SURF.RUNOFF) return floor(cx, cy, i, j, true);
-      return outside(cx, cy, i, j);
+    _guy: GUY, ground: () => tile512((x, y, lo, gr) => outside(lo, gr)),
+    px(sf, x, y, col, lo, gr){
+      if (sf === SURF.ROAD || sf === SURF.CURB) return near(col, G) || near(col, [100, 116, 24]) ? floor(x, y, lo, gr) : undefined;   // keep the start line and grid boxes
+      if (sf === SURF.RUNOFF) return floor(x, y, lo, gr, true);
+      return outside(lo, gr);
     },
-    makeSky(base){   // far: a long line of giant brick walls and crate stacks; near: pixel pine forest
+    makeSky(base){   // far: a soft line of giant brick walls and crate stacks in the haze; near: a smooth pine forest
       const s = base(this);
       const far = skyPic(140, (k, hh) => { const r = mulberry(4);
         for (let x = 0; x < SKYW; x += 22 + r() * 30){ const w = 30 + r() * 60, h = 30 + r() * 46, y = hh - h;
-          if (r() < .55){ k.fillStyle = '#5a2030'; k.fillRect(x, y, w, h); k.fillStyle = '#7a3040'; for (let yy = y; yy < hh; yy += 5) for (let xx = x + ((yy / 5) % 2 ? 4 : 0); xx < x + w - 2; xx += 9) k.fillRect(xx, yy, 7, 3.4); }
-          else { const cs = 12 + r() * 8; for (let cx = x; cx < x + w - cs / 2; cx += cs) for (let yy = hh - cs; yy > y; yy -= cs){ k.fillStyle = '#8a6a48'; k.fillRect(cx, yy, cs - 1, cs - 1); k.strokeStyle = '#5a4028'; k.lineWidth = 1; k.strokeRect(cx + 1.5, yy + 1.5, cs - 4, cs - 4); k.beginPath(); k.moveTo(cx + 2, yy + 2); k.lineTo(cx + cs - 3, yy + cs - 3); k.stroke(); } } }
-        const hz = k.createLinearGradient(0, 40, 0, hh); hz.addColorStop(0, 'rgba(184,220,255,.55)'); hz.addColorStop(1, 'rgba(184,220,255,.2)'); k.fillStyle = hz; k.globalCompositeOperation = 'source-atop'; k.fillRect(0, 0, SKYW, hh); });
-      const near = skyPic(140, (k, hh) => { const r = mulberry(8);
-        for (let x = -10; x < SKYW + 10; x += 9 + r() * 7){ const h = 16 + r() * 18, y = hh - h - 2;
-          k.fillStyle = '#0a2615'; k.beginPath(); k.moveTo(x, y); k.lineTo(x + 9, hh); k.lineTo(x - 9, hh); k.fill();
-          k.fillStyle = '#25963f'; k.beginPath(); k.moveTo(x, y + 2); k.lineTo(x + 7, hh - 1); k.lineTo(x, hh - 1); k.fill(); k.fillStyle = '#14602d'; k.beginPath(); k.moveTo(x, y + 2); k.lineTo(x - 7, hh - 1); k.lineTo(x, hh - 1); k.fill(); }
-        k.fillStyle = '#17232d'; k.fillRect(0, hh - 3, SKYW, 3); });
-      return {far, near, clouds: s.clouds};
+          if (r() < .55){ const gg = k.createLinearGradient(x, 0, x + w, 0); gg.addColorStop(0, '#9a4a5a'); gg.addColorStop(.4, '#7a3444'); gg.addColorStop(1, '#5a2232'); k.fillStyle = gg; k.beginPath(); k.roundRect(x, y, w, h + 4, 3); k.fill();
+            k.fillStyle = 'rgba(255,200,210,.12)'; for (let yy = y + 4; yy < hh; yy += 6) k.fillRect(x + 1, yy, w - 2, 1); }
+          else { const cs = 12 + r() * 8; for (let cx = x; cx < x + w - cs / 2; cx += cs) for (let yy = hh - cs; yy > y; yy -= cs){ const gg = k.createLinearGradient(cx, yy, cx + cs, yy + cs); gg.addColorStop(0, '#d8a870'); gg.addColorStop(1, '#8a6040'); k.fillStyle = gg; k.beginPath(); k.roundRect(cx, yy, cs - 1, cs - 1, 1.5); k.fill(); } } }
+        const hz = k.createLinearGradient(0, 40, 0, hh); hz.addColorStop(0, 'rgba(184,220,255,.55)'); hz.addColorStop(1, 'rgba(184,220,255,.25)'); k.fillStyle = hz; k.globalCompositeOperation = 'source-atop'; k.fillRect(0, 0, SKYW, hh); });
+      const nearS = skyPic(140, (k, hh) => { const r = mulberry(8);
+        for (let x = -10; x < SKYW + 10; x += 8 + r() * 7){ const h = 16 + r() * 20, y = hh - h - 2, w = 7 + r() * 3;
+          const gg = k.createLinearGradient(x - w, 0, x + w, 0); gg.addColorStop(0, '#1e6a34'); gg.addColorStop(.45, '#3aa050'); gg.addColorStop(1, '#14502a');
+          k.fillStyle = gg; k.beginPath(); k.moveTo(x, y); k.quadraticCurveTo(x + w * .5, y + h * .5, x + w, hh); k.lineTo(x - w, hh); k.quadraticCurveTo(x - w * .5, y + h * .5, x, y); k.fill(); }
+        const gb = k.createLinearGradient(0, hh - 8, 0, hh); gb.addColorStop(0, 'rgba(23,35,45,0)'); gb.addColorStop(1, '#17232d'); k.fillStyle = gb; k.fillRect(0, hh - 8, SKYW, 8); });
+      return {far, near: nearS, clouds: s.clouds};
     },
     decor(out){
-      wallLine(out, (165 + 110) / 2 + 2, 4, 34, {face: brick, top: '#9b2238', thick: 22});
+      wallLine(out, (165 + 110) / 2 + 2, 4, 34, {face: brick, top: '#9b2238', thick: 22, smooth: true});
       const L = TK.line, n = L.length, r = mulberry(5);
       for (let i = 20; i < n; i += 34) for (const side of [-1, 1]){ if (r() < .45) continue;   // stacks of crates outside the walls
         const d = 175 + r() * 120, [x, y] = besideRoad(L, i + (r() * 10 | 0), d * side), a = r() * 3, st = 1 + (r() * 3 | 0);
-        out.push({x, y, draw: (q, proj) => { for (let s2 = 0; s2 < st; s2++) box3(proj, x, y, a + s2 * .3, 16, 16, s2 * 32, s2 * 32 + 32, {top: crate, side: crate}); }}); }
+        out.push({x, y, draw: (q, proj) => { for (let s2 = 0; s2 < st; s2++) box3(proj, x, y, a + s2 * .3, 16, 16, s2 * 32, s2 * 32 + 32, {top: crate, side: crate, smooth: true}); }}); }
+      const RK = [rockP(3), rockP(9)];
+      for (let i = 7; i < n; i += 13) for (const side of [-1, 1]){ if (r() < .3) continue;   // pines and rocks out in the dark
+        const d = 220 + r() * 260, [x, y] = besideRoad(L, i, d * side); if (nearest(x, y).d < 200) continue; const sz = .9 + r() * .5;
+        if (r() < .7) out.push({x, y, draw: (q, proj) => billboard(pine, q, proj, x, y, 22 * sz * 1.4, 42 * sz * 1.4, -1)});
+        else { const t2 = RK[(r() * 2) | 0]; out.push({x, y, draw: (q, proj) => billboard(t2, q, proj, x, y, 16 * sz * 1.6, 10 * sz * 1.6, -.5)}); } }
     },
     hz(){   // two "pusher rows": 4 karate men side by side along the road, each shoving a crate across, alternating directions,
             // so a weaving path opens and closes; time it and slip between them
@@ -1645,6 +1651,7 @@ THEMES.soko = (() => {
       const straight = f => { let best = 0, bv = 1e9;   // the straightest stretch near this part of the lap (rows go on straights, away from the jumps)
         for (let i = Math.round((f - .12) * n); i < (f + .12) * n; i += 3){ let v = 0; for (let j = -10; j < gap * 4 + 10; j++) v += Math.abs(RL.kap[((i + j) % n + n) % n]);
           for (const r of TK.ramps){ let d = i - r; if (d > n / 2) d -= n; if (d < -n / 2) d += n; if (d > -gap * 4 - 30 && d < 30) v += 99; }
+          for (const bf of [.17, .46, .73]){ let d = i - Math.round(bf * n); if (d > n / 2) d -= n; if (d < -n / 2) d += n; if (d > -gap * 4 - 60 && d < 60) v += 99; }   // not on top of the item boxes
           if (v < bv){ bv = v; best = i; } } return (best + n) % n; };
       for (const i0 of [straight(.3), straight(.72)]) for (let r = 0; r < 4; r++){ const dir = r % 2 ? -1 : 1, ph = r * .9;   // each one a little later than the one before
         P.push({i: (i0 + r * gap) % n, c: -dir * lim, dir, ph: 'wait', t: -ph, step: 0, x: 0, y: 0, gx: 0, gy: 0}); }
@@ -1670,11 +1677,11 @@ THEMES.soko = (() => {
         draw(items, proj){
           for (const p of P){
             const q = proj(p.x, p.y, 0); if (!q || q.x < -120 || q.x > W + 120 || q.z > 2600) continue;
-            items.push({z: q.z, d: () => box3(proj, p.x, p.y, p.a, CR, CR, 0, CR * 2, {top: crate, side: crate})});
+            items.push({z: q.z, d: () => box3(proj, p.x, p.y, p.a, CR, CR, 0, CR * 2, {top: crate, side: crate, smooth: true})});
             const gq = proj(p.gx, p.gy, 0); if (!gq) continue;
             items.push({z: gq.z, d: () => { const toR = gq.x < q.x === (p.ph === 'push'); const fr = Math.floor(p.step * (p.ph === 'push' ? 3 : 5)) % 2;
               const im = (toR ? GUY : GUYL)[fr];
-              billboard(im, gq, proj, p.gx, p.gy, im.width * GW, im.height * GW, 0, true); }});
+              billboard(im, gq, proj, p.gx, p.gy, 26 * GW, 31 * GW, -2); }});
           }
         }
       };
@@ -1710,13 +1717,13 @@ THEMES.blox = (() => {
       if (sf === SURF.VOID) return undefined;
       const cx = x >> 5, cy = y >> 5, i = x & 31, j = y & 31;
       if (col !== undefined && sf === SURF.ROAD && (Math.abs((col & 255) - (col >> 16 & 255)) > 60 || (col & 255) < 60 || (col & 255) > 235)) return undefined;   // start line
-      const t = hsh(cx, cy, 5); let base = t < .33 ? [196, 200, 210] : t < .66 ? [182, 188, 200] : [205, 206, 212];
-      if (sf === SURF.CRACK) base = [150, 146, 140];
-      let l = .9 + .16 * lo + .1 * (gr - .5);
-      if (i < 2 || j < 2) l = i < 1 || j < 1 ? .32 : 1.18; else if (i > 29 || j > 29) l = i > 30 || j > 30 ? .32 : .72;   // dark gap, lit top-left bevel, shaded bottom-right
-      // marble veins
-      const v = Math.sin((x + y * .6) * .09 + lo * 9) ; if (v > .96) l *= .86;
-      if (sf === SURF.CRACK && crackPat[(cx * 7 + cy * 3) & 3][j * CELL + i]) l = .35;
+      const t = hsh(cx, cy, 5); let base = t < .33 ? [234, 228, 218] : t < .66 ? [216, 214, 230] : [240, 234, 222];   // soft cream and lilac marble
+      if (sf === SURF.CRACK) base = [176, 168, 160];
+      // rounded square: distance to its edge (corners rounded), a soft gap, a light bevel top-left and a shaded one bottom-right
+      const fx = i + .5, fy = j + .5, qx = Math.max(0, Math.abs(fx - 16) - 10), qy = Math.max(0, Math.abs(fy - 16) - 10), ed = 6 - Math.hypot(qx, qy);
+      let l = .93 + .1 * lo + .04 * (gr - .5);
+      if (ed < 1) l *= .5 + .25 * clamp(ed, 0, 1); else if (ed < 4.5){ const k = 1 - (ed - 1) / 3.5, tl = (fx < 16 ? 16 - fx : 0) + (fy < 16 ? 16 - fy : 0), br = (fx > 16 ? fx - 16 : 0) + (fy > 16 ? fy - 16 : 0); l *= 1 + k * (tl > br ? .12 : -.16); }
+      if (sf === SURF.CRACK && crackPat[(cx * 7 + cy * 3) & 3][j * CELL + i]) l = .42;
       return C32(base[0] * l, base[1] * l, base[2] * l);
     },
     makeSky(base){ const s = base(this); return {clouds: s.clouds}; },
@@ -1746,11 +1753,12 @@ THEMES.blox = (() => {
         else { g.globalAlpha = clamp((u - 5.6) / .6, 0, 1); draw(sx, 1); g.globalAlpha = 1; }
       }
     },
-    decor(out){   // a few floating cube stones off the road edge, and big glowing goal pits as signposts
-      const L = TK.line, n = L.length, r = mulberry(12);
-      for (let i = 10; i < n; i += 22) for (const side of [-1, 1]){ if (r() < .55) continue;   // they hang still in the air, well away from the road (never below it: that drew them over the road)
-        const d = 250 + r() * 260, [x, y] = besideRoad(L, i, d * side); if (nearest(x, y).d < 230) continue; const hgt = 20 + r() * 110, sz = 12 + r() * 16, a = r() * 3;
-        out.push({x, y, draw: (q, proj) => box3(proj, x, y, a, sz, sz, hgt, hgt + sz * 2, {top: '#d8dce6', side: '#9aa0ae'})}); }
+    decor(out){   // a few floating marble cubes off the road edge (3D models), hanging still in the air
+      const L = TK.line, n = L.length, r = mulberry(12), D = MOTO3D;
+      const CUBE = [0, 1, 2].map(k => D.prop(M => D.ell(M, [0, 8, 0], 8, (u, v, p) => p[1] > 15 ? ['#f6f0e6', .5] : k === 1 ? ['#d8d4ea', .5] : ['#e8dccc', .5], {p: 7, seg: 24, rings: 16, tex: .05}), {w: 26, h: 24, s: 4, yaw: .3 + k, pitch: .25, foot: 6}));
+      for (let i = 10; i < n; i += 22) for (const side of [-1, 1]){ if (r() < .55) continue;   // never below the road: that drew them over it
+        const d = 250 + r() * 260, [x, y] = besideRoad(L, i, d * side); if (nearest(x, y).d < 230) continue; const hgt = 20 + r() * 110, sz = 1.4 + r() * 1.6, cb = CUBE[(r() * 3) | 0];
+        out.push({x, y, draw: (q, proj) => billboard(cb, q, proj, null, null, 26 * sz, 24 * sz, hgt)}); }
     }
   };
 })();
@@ -1860,15 +1868,16 @@ return {PLANES, FIGHTER, FIGHTER_R, EB, PB, FIRE, SMOKE};
 /* ---------- 4. 1945 Beach Assault: a sand road along a beach, tide pools across it (slow), sandbags, palms, steel beach obstacles;
    fighter planes dogfight overhead, firing tracers; hit ones smoke and spiral down into the sea ---------- */
 THEMES.beach = (() => {
-  const palm = mkCv(40, 64, k => {
-    k.strokeStyle = '#7a5a32'; k.lineWidth = 3.4; k.lineCap = 'round'; k.beginPath(); k.moveTo(18, 64); k.quadraticCurveTo(22, 40, 20, 18); k.stroke();
-    k.strokeStyle = '#9a7a4a'; k.lineWidth = 1; for (let y = 22; y < 62; y += 4){ k.beginPath(); k.moveTo(18.5, y); k.lineTo(21.5, y - 1); k.stroke(); }
-    for (const [a, l] of [[-2.6, 17], [-2.0, 19], [-1.3, 15], [-.5, 17], [.15, 18], [-3.0, 14], [.6, 13]]){
-      const ex = 20 + Math.cos(a) * l, ey = 18 + Math.sin(a) * l * .55 + 7;
-      k.strokeStyle = '#2f7a2a'; k.lineWidth = 4; k.beginPath(); k.moveTo(20, 18); k.quadraticCurveTo(20 + Math.cos(a) * l * .5, 18 + Math.sin(a) * l * .5 - 4, ex, ey); k.stroke();
-      k.strokeStyle = '#5fae3c'; k.lineWidth = 1.4; k.stroke(); }
-    k.fillStyle = '#6a4a22'; for (const [x, y] of [[18, 20], [22, 21], [20, 22.5]]){ k.beginPath(); k.arc(x, y, 1.8, 0, 7); k.fill(); }
-  });
+  const D = MOTO3D;
+  const palmP = seed => D.prop(M => {   // a 3D palm: a curved ringed trunk, drooping fronds, coconuts
+    const r = mulberry(seed), lean = (r() - .5) * 8, top = [lean, 34, (r() - .5) * 3];
+    const tr = D.bez([0, 0, 0], [lean * .2, 16, 0], top, 10);
+    D.tube(M, tr, v => 1.9 - v * .8, (u, v) => Math.floor(v * 14) % 2 ? '#a07848' : '#8a6438', {seg: 9, shine: .1, tex: .1});
+    for (let i = 0; i < 8; i++){ const a = i / 8 * Math.PI * 2 + r() * .4, l = 13 + r() * 4, c = Math.cos(a), sn = Math.sin(a);
+      const pts = [top, [top[0] + c * l * .45, top[1] + 3, top[2] + sn * l * .45], [top[0] + c * l * .85, top[1] - 1.5, top[2] + sn * l * .85], [top[0] + c * l, top[1] - 6, top[2] + sn * l]];
+      D.tube(M, D.bez(pts[0], pts[1], pts[2], 6).concat([pts[3]]), v => 2.3 * Math.sin(Math.min(1, v * 1.15) * Math.PI) + .15, (u, v) => u < .5 ? '#3c9a34' : '#2a7a2a', {seg: 6, ar: .18, n0: [0, 1, 0], shine: .2, tex: .06}); }
+    for (const [dx, dz] of [[1, .4], [-.6, 1], [-.3, -1]]) D.ell(M, [top[0] + dx * 1.3, top[1] - 1.6, top[2] + dz * 1.3], 1.3, '#6a4a22', {seg: 8, rings: 6, shine: .3});
+  }, {w: 48, h: 46, s: 4, yaw: .4 + seed});
   const hedge = mkCv(26, 24, k => {   // steel beach obstacle: three crossed girders
     k.lineCap = 'square'; for (const [x0, y0, x1, y1] of [[3, 22, 23, 4], [3, 4, 23, 22], [13, 2, 13, 23]]){ k.strokeStyle = '#2a2a30'; k.lineWidth = 3.6; k.beginPath(); k.moveTo(x0, y0); k.lineTo(x1, y1); k.stroke(); k.strokeStyle = '#6a6a74'; k.lineWidth = 1.2; k.stroke(); }
     k.fillStyle = 'rgba(140,70,30,.6)'; k.fillRect(11, 10, 4, 3); });
@@ -1884,7 +1893,7 @@ THEMES.beach = (() => {
     w: 165, grass: ['#e2cf98', '#dcc890'], runoff: '#ecdcaa', road: '#c8ae78', road2: '#b89c66', curb: ['#7a5a32', '#efe6cc'], wall: ['#7a6a48', '#d8c494', '#9a865a'],
     centre: 'rgba(255,250,235,.45)', sky: ['#4a98e0', '#cfe8f6'], haze: '230,236,240', hazeA: .6, banner: ['#6a8a4a', '#4a6a2a', '#2a3a18'], ramp: ['#b08a50', '#5a4020', '#7a5a32'],
     ground: () => tile512((x, y, lo, gr) => { const rip = Math.sin(x * .09 + Math.sin(y * .05) * 2.2 + lo * 6) * .5 + .5; let l = .9 + .1 * lo + .06 * (gr - .5) - rip * .05;
-      if (gr > .992) return [80, 130, 50]; return [226 * l, 207 * l, 152 * l]; }),
+      return [232 * l, 212 * l, 160 * l]; }),
     surfPaint(s, path, line){   // tide pools across the road in a few places
       const n = line.length, r = mulberry(31); s.fillStyle = 'rgb(0,100,0)';
       for (const f of [.2, .37, .61, .8]){ const i = Math.round(f * n), p = line[i], nr = nrmAt(line, i), o = (r() - .5) * 120;
@@ -1892,8 +1901,9 @@ THEMES.beach = (() => {
     },
     px(sf, x, y, col, lo, gr){
       if (sf === SURF.WATER){ const f = .85 + .2 * lo + .08 * (gr - .5), sh = Math.sin(x * .2 + y * .13 + lo * 8) > .9 ? 1.15 : 1; return C32(70 * f * sh, 170 * f * sh, 190 * f * sh); }
-      if (sf === SURF.ROAD){ const tr = Math.abs(((y * .7 + x * .3) % 40) - 20) < 1.4 && gr > .3 ? .93 : 1; const f = (.92 + .12 * lo + .1 * (gr - .5)) * tr;   // packed sand with faint ripples
+      if (sf === SURF.ROAD){ const tr = Math.abs(((y * .7 + x * .3) % 40) - 20) < 1.4 ? .95 : 1; const f = (.93 + .1 * lo + .03 * (gr - .5)) * tr;   // packed sand with faint ripples
         return C32((col & 255) * f, (col >> 8 & 255) * f, (col >> 16 & 255) * f); }
+      if (sf === SURF.RUNOFF){ const rip = Math.sin(x * .09 + Math.sin(y * .05) * 2.2 + lo * 6) * .5 + .5, l = .93 + .09 * lo + .02 * (gr - .5) - rip * .04; return C32(240 * l, 222 * l, 174 * l); }   // smooth dry sand
       return undefined;
     },
     makeSky(base){   // the sea on the horizon with warships and smoke; distant dunes
@@ -1908,10 +1918,11 @@ THEMES.beach = (() => {
       return {far, clouds: s.clouds};
     },
     decor(out){
+      const PALMS = [palmP(1), palmP(2), palmP(3)];
       wallLine(out, (165 + 300) / 2 + 2, 4, 14, {face: sandbag, top: '#c8b484', thick: 12, smooth: true});
       const L = TK.line, n = L.length, r = mulberry(14);
       for (let i = 0; i < n; i += 11) for (const side of [-1, 1]){ const d = 260 + r() * 200, [x, y] = besideRoad(L, i, d * side); if (nearest(x, y).d < 250) continue;
-        const pick = r(); if (pick < .45){ const sz = 1.3 + r() * .5; out.push({x, y, draw: stand(palm, 40 * sz, 64 * sz)}); }
+        const pick = r(); if (pick < .45){ const sz = 1.6 + r() * .6, pm = PALMS[(r() * 3) | 0]; out.push({x, y, draw: (q, proj) => billboard(pm, q, proj, x, y, 48 * sz, 46 * sz, -1)}); }
         else if (pick < .6){ const a = roadAng(x, y);   // concrete bunker: thick walls, a dark gun slit facing the road, a flat roof slab
           out.push({x, y, draw: (q, proj) => { box3(proj, x, y, a, 34, 20, 0, 17, {top: '#c4bca8', side: '#a8a08c'}); box3(proj, x, y, a, 30.5, 20.6, 8, 11.5, {top: '#1a1816', side: '#1a1816', noShadow: true});
             box3(proj, x, y, a, 37, 23, 17, 22, {top: '#d0c8b2', side: '#958d78', noShadow: true}); }}); } }
@@ -1999,32 +2010,47 @@ const MAR_SPR = {   // our marauders (same designs as Space Marauders)
 };
 THEMES.marauders = (() => {
   const COLS = {a: '#ff4aa8', b: '#4ad8ff', c: '#7dff6a'};
-  const SPR = {}; for (const t of ['a', 'b', 'c']) SPR[t] = MAR_SPR[t].map(r => pixPic(r, {'#': COLS[t]}));
-  const BOOM = pixPic(MAR_SPR.boom, {'#': '#ffffff'}), SHIELD = pixPic(MAR_SPR.shield, {'#': '#39ff6a'});
+  const D = MOTO3D;
+  // the marauders as glossy 3D block models: every pixel of the old sprite is a rounded, softly glowing cube
+  const vox = (rows, col, yaw) => { const w = Math.max(...rows.map(r => r.length)), h = rows.length;
+    return D.prop(M => rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '#') D.ell(M, [i - w / 2 + .5, h - j + .5, 0], [.56, .56, .7], [col, .8, .3, .5], {p: 3.2, seg: 8, rings: 6, tex: 0}); }),
+      {w: w + 2, h: h + 2, s: 9, yaw: yaw || 0, pitch: .18, foot: 4}); };
+  const SPR = {}; for (const t of ['a', 'b', 'c']) SPR[t] = MAR_SPR[t].map(r => vox(r, COLS[t], .35));
+  const BOOM = pixPic(MAR_SPR.boom, {'#': '#ffffff'});
+  const SHIELD = mkCv(88, 56, k => {   // the shield bunker, smooth: an arch with a notch, bright green with a glossy top
+    k.beginPath(); k.moveTo(0, 56); k.lineTo(0, 18); k.quadraticCurveTo(4, 2, 22, 0); k.lineTo(66, 0); k.quadraticCurveTo(84, 2, 88, 18); k.lineTo(88, 56); k.lineTo(64, 56); k.lineTo(62, 40); k.quadraticCurveTo(44, 26, 26, 40); k.lineTo(24, 56); k.closePath();
+    const gg = k.createLinearGradient(0, 0, 0, 56); gg.addColorStop(0, '#b8ffc8'); gg.addColorStop(.25, '#46ff78'); gg.addColorStop(1, '#14a83a'); k.fillStyle = gg; k.fill();
+    k.lineWidth = 2; k.strokeStyle = 'rgba(220,255,230,.7)'; k.stroke(); }, 1);
   const bolt = pixPic(['.#.', '#..', '.#.', '..#', '.#.', '#..', '.#.'], {'#': '#ffffff'});
   return {
     w: 165, grass: ['#04060a', '#04060a'], runoff: '#0a0e14', road: '#141a24', road2: '#1a2230', curb: ['#39ff6a', '#04060a'], wall: ['#04060a', '#1a3a20', '#39ff6a'],
     centre: 'rgba(57,255,106,.55)', sky: ['#000000', '#05070e'], haze: '20,80,40', hazeA: .35, banner: ['#ff5a5a', '#d82020', '#6a0808'], ramp: ['#39ff6a', '#04060a', '#1a6a2a'],
     itemW: {laser: [34, 34, 34, 30]},
-    ground: () => tile512((x, y, lo, gr) => { const gx = (x & 63) === 0 || (y & 63) === 0; if (gx) return [14, 60, 26]; if (gr > .997) return [200, 255, 210]; return [4 + lo * 4, 6 + lo * 6, 10 + lo * 6]; }),
-    px(sf, x, y, col, lo, gr){ if (sf === SURF.ROAD && ((x & 7) === 0) && gr > .6) return C32((col & 255) * 1.25, (col >> 8 & 255) * 1.25, (col >> 16 & 255) * 1.3); return undefined; },
-    makeSky(){   // stars, a cratered pixel moon, and a far row of giant marauders marching; near: a jagged green pixel ridge
+    ground: () => tile512((x, y, lo) => { const dx = Math.min(x & 63, 64 - (x & 63)), dy = Math.min(y & 63, 64 - (y & 63)), gl = Math.exp(-Math.min(dx, dy) * .9) + .35 * Math.exp(-Math.min(dx, dy) * .25);   // soft glowing grid lines
+      return [4 + lo * 5 + gl * 20, 7 + lo * 7 + gl * 120, 12 + lo * 7 + gl * 50]; }),
+    px(sf, x, y, col, lo, gr){ if (sf === SURF.ROAD){ const f = .9 + .14 * lo + .02 * (gr - .5), gl = Math.exp(-Math.min(x & 63, 64 - (x & 63), y & 63, 64 - (y & 63)) * .7) * .5; return C32((col & 255) * f + gl * 10, (col >> 8 & 255) * f + gl * 40, (col >> 16 & 255) * f + gl * 24); } return undefined; },
+    makeSky(){   // stars, a smooth cratered moon; near: a smooth green ridge with a glowing edge
       const far = skyPic(140, (k, hh) => { const r = mulberry(3); for (let i = 0; i < 260; i++){ k.fillStyle = ['#ffffff', '#7dff6a', '#ff4aa8', '#4ad8ff'][i % 4]; k.globalAlpha = .3 + r() * .6; k.fillRect(r() * SKYW, r() * (hh - 30), 1, 1); } k.globalAlpha = 1;
-        k.fillStyle = '#d8dcc8'; for (let y = -16; y <= 16; y += 2) for (let x = -16; x <= 16; x += 2) if (x * x + y * y < 256){ k.fillStyle = (x + y) / 32 < -.2 ? '#f4f6e4' : (x * 3 + y * 5) % 7 === 0 ? '#a8ac98' : '#d8dcc8'; k.fillRect(700 + x, 40 + y, 2, 2); } });
-      const near = skyPic(140, (k, hh) => { k.fillStyle = '#0c3a18'; let h = 10; for (let x = 0; x < SKYW; x += 4){ h = clamp(h + (Math.sin(x * .05) + Math.sin(x * .013) * 2) * 1.6, 4, 26); k.fillRect(x, hh - h, 4, h); }
-        k.fillStyle = '#39ff6a'; h = 10; for (let x = 0; x < SKYW; x += 4){ h = clamp(h + (Math.sin(x * .05) + Math.sin(x * .013) * 2) * 1.6, 4, 26); k.fillRect(x, hh - h, 4, 1.2); } });
+        const mg = k.createRadialGradient(694, 34, 2, 700, 40, 17); mg.addColorStop(0, '#fbfdf0'); mg.addColorStop(.7, '#d8dcc8'); mg.addColorStop(1, '#9aa08c'); k.fillStyle = mg; k.beginPath(); k.arc(700, 40, 16, 0, 7); k.fill();   // a smooth moon
+        for (const [x, y, r2] of [[705, 44, 3.5], [694, 46, 2.2], [698, 33, 2.6]]){ const cg = k.createRadialGradient(x - .8, y - .8, .3, x, y, r2); cg.addColorStop(0, '#9aa08c'); cg.addColorStop(1, 'rgba(180,186,168,.2)'); k.fillStyle = cg; k.beginPath(); k.arc(x, y, r2, 0, 7); k.fill(); }
+        const hl = k.createRadialGradient(700, 40, 14, 700, 40, 34); hl.addColorStop(0, 'rgba(200,255,210,.18)'); hl.addColorStop(1, 'rgba(200,255,210,0)'); k.fillStyle = hl; k.fillRect(660, 0, 80, 80); });
+      const near = skyPic(140, (k, hh) => {   // a smooth dark green ridge with a glowing phosphor edge
+        const pts = []; let h = 10; for (let x = 0; x <= SKYW; x += 6){ h = clamp(h + (Math.sin(x * .05) + Math.sin(x * .013) * 2) * 2.2, 4, 26); pts.push([x, hh - h]); }
+        const line = () => { k.beginPath(); k.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length - 1; i++){ const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; k.quadraticCurveTo(pts[i][0], pts[i][1], mx, my); } };
+        line(); k.lineTo(SKYW, hh); k.lineTo(0, hh); k.closePath(); const gg = k.createLinearGradient(0, hh - 28, 0, hh); gg.addColorStop(0, '#145a26'); gg.addColorStop(1, '#03140a'); k.fillStyle = gg; k.fill();
+        line(); k.strokeStyle = 'rgba(57,255,106,.35)'; k.lineWidth = 4; k.stroke(); k.strokeStyle = '#8affa8'; k.lineWidth = 1.2; k.stroke(); });
       return {far, near};
     },
     skyMid(hor, ca, turn){   // giant marauders marching slowly along the far horizon, stepping in time
       const t = race.t, fr = Math.floor(t * 1.6) % 2, step = Math.floor(t * 1.6) % 24, off = (step < 12 ? step : 24 - step) * 3;
-      g.globalAlpha = .42; g.imageSmoothingEnabled = false;
-      for (let i = 0; i < 18; i++){ const ty = 'abc'[i % 3], im = SPR[ty][fr], sx = pano(i * 57 + off, turn, .7), y = hor - 52 + (i % 3) * 13;
-        if (sx > -40 && sx < W + 10) g.drawImage(im, sx, y, im.width * 1.6, im.height * 1.6); }
-      g.globalAlpha = 1; g.imageSmoothingEnabled = true;
+      g.globalAlpha = .5;
+      for (let i = 0; i < 18; i++){ const ty = 'abc'[i % 3], im = SPR[ty][fr], sx = pano(i * 57 + off, turn, .7), y = hor - 54 + (i % 3) * 13;
+        if (sx > -40 && sx < W + 10) g.drawImage(im, sx, y, im.width / 9 * 1.7, im.height / 9 * 1.7); }
+      g.globalAlpha = 1;
     },
     decor(out){
       const L = TK.line, n = L.length;
-      for (let i = 6; i < n; i += 26) for (const side of [-1, 1]){ const [x, y] = besideRoad(L, i, 128 * side); const a = roadAng(x, y); out.push({x, y, draw: (q, proj) => { groundShadow(proj, x, y, a, 17, 4, 19); slab(proj, x, y, a, SHIELD, 34, 19, 7, 0, true); }}); }
+      for (let i = 6; i < n; i += 26) for (const side of [-1, 1]){ const [x, y] = besideRoad(L, i, 128 * side); const a = roadAng(x, y); out.push({x, y, draw: (q, proj) => { groundShadow(proj, x, y, a, 17, 4, 19); slab(proj, x, y, a, SHIELD, 34, 19, 7, 0); }}); }
     },
     hz(){
       const L = TK.line, n = L.length, SQ = spots(7, .1, .92).map((i, k2) => ({i, t: 0, fire: 1 + k2 * .3, mem: [0, 1, 2].map(j => ({type: 'abc'[j], dead: 0, off: (j - 1) * 30, x: 0, y: 0}))})), bolts = [];
@@ -2051,10 +2077,10 @@ THEMES.marauders = (() => {
           for (const s of SQ) for (const m of s.mem){
             const q = proj(m.x, m.y, H); if (!q || q.z > 2600 || q.x < -60 || q.x > W + 60) continue;
             if (m.dead > 0){ if (race.t - m.boomT < .4) items.push({z: q.z, d: () => { g.imageSmoothingEnabled = false; const sc = q.s * 3; g.drawImage(BOOM, q.x - 12 * q.s, q.y - 10 * q.s, 8 * sc, 7 * sc); g.imageSmoothingEnabled = true; }}); continue; }
-            const im = SPR[m.type][fr], sc = q.s * 2.6, sh = proj(m.x, m.y, 0);
+            const im = SPR[m.type][fr], sc = q.s * 3.4 / 9, sh = proj(m.x, m.y, 0);
             items.push({z: q.z, d: () => {
               if (sh){ g.fillStyle = 'rgba(57,255,106,.18)'; g.beginPath(); g.ellipse(sh.x, sh.y, 14 * sh.s, 3.5 * sh.s, 0, 0, 7); g.fill(); }
-              g.shadowColor = COLS[m.type]; g.shadowBlur = 6; g.imageSmoothingEnabled = false; g.drawImage(im, q.x - im.width * sc / 2, q.y - im.height * sc / 2, im.width * sc, im.height * sc); g.imageSmoothingEnabled = true; g.shadowBlur = 0; }});
+              g.drawImage(im, q.x - im.width * sc / 2, q.y - im.height * sc / 2, im.width * sc, im.height * sc); }});
           }
           for (const b of bolts){
             const gq = proj(b.x, b.y, 0); if (!gq) continue;
@@ -2091,8 +2117,12 @@ THEMES.asteroidz = (() => {
     itemW: {plasma: [34, 34, 34, 30]},
     ground: () => tile512((x, y, lo, gr) => { if (gr > .996){ const t = (x * 7 + y) % 3; return t === 0 ? [120, 240, 255] : t === 1 ? [255, 120, 230] : [255, 255, 255]; } const nb = Math.max(0, lo - .6) * 60; return [2 + nb * .6, 3, 10 + nb]; }),
     px(sf, x, y, col, lo, gr){
-      if (sf === SURF.ROAD){ const seam = (x & 31) === 0 || (y & 31) === 0, rivet = ((x & 31) === 4 || (x & 31) === 28) && ((y & 31) === 4 || (y & 31) === 28);
-        if (seam) return C32(20, 22, 30); if (rivet) return C32(120, 128, 150); const f = .92 + .14 * lo + .06 * (gr - .5); return C32((col & 255) * f, (col >> 8 & 255) * f, (col >> 16 & 255) * f); }
+      if (sf === SURF.ROAD){   // smooth metal plates: a soft dark seam, a bevel, round rivets with a highlight, a faint brushed sheen
+        const fx = (x & 31) + .5, fy = (y & 31) + .5, tl = Math.min(fx, fy), br = Math.min(32 - fx, 32 - fy);
+        let f = .93 + .1 * lo + .02 * (gr - .5) + .05 * Math.sin((x + y) * .05 + lo * 4);
+        if (Math.min(tl, br) < 1.3) f *= .45; else if (tl < 4 && tl <= br) f *= 1.18 - (tl - 1.3) * .06; else if (br < 4) f *= .8 + (br - 1.3) * .07;
+        for (const [rx, ry] of [[5, 5], [27, 5], [5, 27], [27, 27]]){ const d = Math.hypot(fx - rx, fy - ry); if (d < 1.9){ f = 1.6 - d * .25 - ((fx - rx) + (fy - ry)) * .2; break; } }
+        return C32(60 * f, 68 * f, 92 * f); }
       return undefined;
     },
     makeSky(){
@@ -2214,10 +2244,14 @@ THEMES.memory = (() => {
   return {
     w: 165, nRamps: 1, grass: ['#0e1840', '#0e1840'], runoff: '#132056', road: '#1a2a6e', road2: '#1a2a6e', curb: ['#5af0ff', '#0e1840'], wall: ['#0a1230', '#5af0ff', '#0a1230'],
     centre: false, sky: ['#060a24', '#2a2a7a'], haze: '90,240,255', hazeA: .25, banner: ['#ffd84a', '#e0a820', '#7a5a08'], ramp: ['#ffd84a', '#1a2a6e', '#9a7a18'],
-    ground: () => tile512((x, y, lo) => { const i = x & 63, j = y & 63; if (i < 4 || j < 4) return [8, 14, 40]; const l = .9 + .15 * lo; return [16 * l, 26 * l, 70 * l]; }),
+    ground: () => tile512((x, y, lo) => { const fx = (x & 63) + .5, fy = (y & 63) + .5, e = Math.min(fx, fy, 64 - fx, 64 - fy); let l = .9 + .15 * lo;
+      if (e < 3) l *= .45 + e * .12; else if (e < 8) l *= Math.min(fx, fy) < Math.min(64 - fx, 64 - fy) ? 1.12 : .9; return [16 * l, 26 * l, 70 * l]; }),
     px(sf, x, y, col, lo){
-      if (sf === SURF.ROAD){ if ((col & 255) > 120 || (col & 255) < 10) return undefined; const i = x & 31, j = y & 31; if (i < 3 || j < 3) return C32(10, 16, 46);
-        const l = .92 + .14 * lo + (i < 6 || j < 6 ? .12 : 0); return C32(28 * l, 44 * l, 112 * l); }
+      if (sf === SURF.ROAD){ if ((col & 255) > 120 || (col & 255) < 10) return undefined;   // glossy rounded tiles like the Pattern Memory board
+        const fx = (x & 31) + .5, fy = (y & 31) + .5, qx = Math.max(0, Math.abs(fx - 16) - 10), qy = Math.max(0, Math.abs(fy - 16) - 10), e = 5 - Math.hypot(qx, qy);
+        let l = .93 + .12 * lo + .06 * Math.sin((x + y) * .03 + lo * 3);
+        if (e < 1.5) return C32(10 + e * 8, 16 + e * 10, 46 + e * 20); if (e < 4.5) l *= (fx + fy < 32) ? 1.16 : .88;
+        return C32(30 * l, 48 * l, 120 * l); }
       if (sf === SURF.CURB) return (col >> 8 & 255) > 150 ? C32(120, 250, 255) : C32(14, 24, 64);
       return undefined;
     },
@@ -2288,6 +2322,19 @@ THEMES.terd = (() => {
   const duck = mkCv(40, 36, k => { k.fillStyle = '#ffd21a'; k.beginPath(); k.ellipse(18, 26, 16, 10, 0, 0, 7); k.fill(); k.beginPath(); k.arc(26, 12, 9, 0, 7); k.fill();
     k.fillStyle = '#ff8a1a'; k.beginPath(); k.ellipse(36, 14, 5, 2.4, .1, 0, 7); k.fill(); k.fillStyle = '#111'; k.beginPath(); k.arc(29, 10, 1.6, 0, 7); k.fill();
     k.fillStyle = 'rgba(255,255,255,.5)'; k.beginPath(); k.ellipse(12, 22, 6, 3, -.4, 0, 7); k.fill(); k.fillStyle = '#e8a810'; k.beginPath(); k.ellipse(14, 26, 7, 4, .3, 0, Math.PI); k.fill(); });
+  const D = MOTO3D;
+  const duck3 = yaw => D.prop(M => {   // a glossy rubber duck in 3D
+    D.ell(M, [0, 6, 0], [7.5, 5.5, 10], '#ffd21a', {seg: 16, rings: 12, shine: .8});
+    D.ell(M, [0, 7.5, -8.5], [4, 4.5, 3], '#ffd21a', {seg: 10, rings: 8, shine: .8});   // tail
+    D.ell(M, [0, 14.5, 5], 5.2, '#ffd21a', {seg: 16, rings: 12, shine: .8});
+    D.ell(M, [0, 13.6, 10.3], [2.6, 1.1, 2.6], '#ff8a1a', {seg: 10, rings: 6, shine: .6});
+    for (const sd of [-1, 1]){ D.ell(M, [sd * 2.6, 16, 8.8], 1.3, '#16161c', {seg: 8, rings: 6, shine: 1}); D.ell(M, [sd * 2.9, 16.5, 9.8], .35, '#ffffff', {seg: 5, rings: 4});
+      D.ell(M, [sd * 6.2, 7.5, 0], [1.6, 3.4, 6], '#f0b810', {seg: 10, rings: 7, shine: .7}); }
+  }, {w: 26, h: 23, s: 4, yaw, pitch: .15});
+  const plunger3 = D.prop(M => {
+    D.lathe(M, [[0, 0], [7, 0], [7.4, 1.2], [6.6, 4.5], [4.2, 7.5], [1.6, 9], [0, 9.2]], '#d8281c', {seg: 18, shine: .7});
+    D.tube(M, [[0, 8.5, 0], [0, 40, 0]], 1.15, (u, v) => v > .97 ? '#4a2a12' : '#c88a48', {seg: 9, shine: .4});
+  }, {w: 18, h: 43, s: 4, yaw: .3, pitch: .15});
   const soap = mkCv(36, 18, k => { const gr = k.createLinearGradient(0, 0, 0, 18); gr.addColorStop(0, '#ffd0f0'); gr.addColorStop(1, '#d880b8'); k.fillStyle = gr; k.beginPath(); k.roundRect(1, 3, 34, 15, 6); k.fill();
     k.fillStyle = 'rgba(255,255,255,.7)'; for (const [x, y, r] of [[8, 4, 3], [14, 2, 2], [26, 3, 3.5]]){ k.beginPath(); k.arc(x, y, r, 0, 7); k.fill(); } });
   const tile = mkCv(16, 16, k => { k.fillStyle = '#d8e4ea'; k.fillRect(0, 0, 16, 16); k.fillStyle = '#f4f8fa'; k.fillRect(1, 1, 7, 7); k.fillRect(9, 1, 6, 7); k.fillRect(1, 9, 7, 6); k.fillRect(9, 9, 6, 6); k.fillStyle = 'rgba(255,255,255,.8)'; k.fillRect(1, 1, 7, 1); k.fillRect(9, 1, 6, 1); }, 2);
@@ -2300,9 +2347,12 @@ THEMES.terd = (() => {
     surfPaint(s, path, line){ const n = line.length, r = mulberry(44); s.fillStyle = 'rgb(0,100,0)';
       for (const f of [.24, .52, .77]){ const i = Math.round(f * n), p = line[i], nr = nrmAt(line, i), o = (r() - .5) * 110; s.beginPath(); s.ellipse(p[0] + nr[0] * o, p[1] + nr[1] * o, 40 + r() * 18, 24 + r() * 10, r() * 3, 0, 7); s.fill(); } },
     px(sf, x, y, col, lo, gr){
-      if (sf === SURF.ROAD){ if (Math.abs((col & 255) - 232) > 14) return undefined; const i = x & 31, j = y & 31; if (i === 0 || j === 0) return C32(150, 156, 160);
-        const dark = ((x >> 5) + (y >> 5)) & 1, f = .95 + .07 * lo; return dark ? C32(40 * f, 42 * f, 50 * f) : C32(244 * f, 244 * f, 240 * f); }
-      if (sf === SURF.RUNOFF){ const f = .8 + .3 * gr + .1 * lo; return C32(90 * f, 154 * f, 216 * f); }   // fluffy blue bath mat
+      if (sf === SURF.ROAD){ if (Math.abs((col & 255) - 232) > 14) return undefined;
+        const fx = (x & 31) + .5, fy = (y & 31) + .5, e = Math.min(fx, fy, 32 - fx, 32 - fy), dark = ((x >> 5) + (y >> 5)) & 1;
+        let f = .96 + .06 * lo + .04 * Math.sin((x - y) * .04 + lo * 3);   // glossy sheen
+        if (e < 1.2) return C32(170, 176, 182); if (e < 3) f *= Math.min(fx, fy) < Math.min(32 - fx, 32 - fy) ? 1.06 : .9;
+        return dark ? C32(46 * f, 50 * f, 62 * f) : C32(246 * f, 246 * f, 242 * f); }
+      if (sf === SURF.RUNOFF){ const f = .88 + .04 * gr + .12 * lo + .04 * Math.sin(x * .5) * Math.sin(y * .5); return C32(96 * f, 160 * f, 222 * f); }   // soft fluffy blue bath mat
       if (sf === SURF.WATER){ const f = .9 + .15 * lo; return C32(180 * f, 220 * f, 240 * f); }
       return undefined;
     },
@@ -2319,11 +2369,12 @@ THEMES.terd = (() => {
     },
     decor(out){
       wallLine(out, (165 + 300) / 2 + 2, 4, 30, {face: tile, top: '#f8fbfc', thick: 14});
-      const L = TK.line, n = L.length, r = mulberry(23), pics = [[roll, 44, 60], [plunger, 30, 70], [duck, 40, 36], [soap, 36, 18], [roll, 44, 60]];
+      const L = TK.line, n = L.length, r = mulberry(23), pics = [[roll, 44, 60], [plunger, 30, 70], [duck, 40, 36], [soap, 36, 18], [roll, 44, 60]], DK = [duck3(.6), duck3(-.8), duck3(2.2)];
       for (let i = 0; i < n; i += 13) for (const side of [-1, 1]){ if (r() < .35) continue; const d = 140 + r() * 70, [x, y] = besideRoad(L, i, d * side), [im, w, h] = pics[(r() * pics.length) | 0], sz = 1.4 + r() * .8;
         if (im === roll){ const rr = 20 * sz * .5 + 6; out.push({x, y, draw: (q, proj) => { blobShadow(proj, x, y, rr, rr * 2.4); cyl(proj, x, y, rr, 0, rr * 2.4, '#ecece6', '#fbfbf8', '#7a5432'); }}); }   // a giant loo roll standing up
         else if (im === soap){ const a = r() * 3; out.push({x, y, draw: (q, proj) => box3(proj, x, y, a, 15 * sz, 9 * sz, 0, 9 * sz, {top: '#ffc8ec', side: '#f090c8'})}); }
-        else out.push({x, y, draw: stand(im, w * sz, h * sz)}); }
+        else if (im === duck){ const dk = DK[(r() * 3) | 0]; out.push({x, y, draw: (q, proj) => billboard(dk, q, proj, x, y, 26 * sz * 1.6, 23 * sz * 1.6, -.5)}); }
+        else out.push({x, y, draw: (q, proj) => billboard(plunger3, q, proj, x, y, 18 * sz * 1.5, 43 * sz * 1.5, -.5)}); }
     },
     hz(){   // loo rolls rolling across the road
       const L = TK.line, n = L.length, rolls = [], ob = []; let next = 1.5;
@@ -2366,7 +2417,7 @@ THEMES.sog = (() => {
       for (let k = 0; k < 9; k++){ const i = Math.round((.08 + k * .1) * n), p = line[i], nr = nrmAt(line, i), o = (r() - .5) * 120; s.beginPath(); s.ellipse(p[0] + nr[0] * o, p[1] + nr[1] * o, 22 + r() * 14, 12 + r() * 8, r() * 3, 0, 7); s.fill(); } },
     px(sf, x, y, col, lo, gr){
       if (sf === SURF.WATER){ const f = .8 + .3 * lo, gl = Math.sin(x * .3 + lo * 9) > .85 ? 1.6 : 1; return C32(50 * f * gl, 54 * f * gl, 74 * f * gl); }
-      if (sf === SURF.ROAD){ const wet = lo > .62 ? 1.18 : 1, f = (.85 + .2 * lo + .1 * (gr - .5)) * wet; return C32((col & 255) * f, (col >> 8 & 255) * f, (col >> 16 & 255) * f * 1.04); }
+      if (sf === SURF.ROAD){ const wet = 1 + clamp((lo - .58) * 4, 0, 1) * .2, f = (.86 + .2 * lo + .03 * (gr - .5)) * wet; return C32((col & 255) * f, (col >> 8 & 255) * f, (col >> 16 & 255) * f * 1.04); }
       return undefined;
     },
     makeSky(){   // spires, towers and lit windows; a red neon cross sign and a clock tower
@@ -2531,13 +2582,13 @@ const TRACKS = [
   ['sunshine', 'SUNSHINE CIRCUIT'], ['soko', "SOKO-MAN'S WAREHOUSE"], ['blox', 'BLOXORIUM SKYWAY'], ['beach', '1945 BEACH ASSAULT'], ['marauders', 'MARAUDER INVASION'],
   ['asteroidz', 'ASTEROIDZ BELT'], ['neon', 'SKYSHIELD GRID'], ['memory', 'MEMORY LANE'], ['terd', 'CRAPPY CANYON'], ['sog', "DEVIL'S PLAYGROUND"]
 ].map(([id, name]) => {
-  const lay = id === 'sunshine' ? SUNSHINE : Object.assign({dense: true}, (window.MOTO_LAYOUTS || {})[id]);
+  const lay = Object.assign({dense: true}, (window.MOTO_LAYOUTS || {})[id]);
   return Object.assign({id, name}, BASE, lay, (typeof THEMES !== 'undefined' && THEMES[id]) || {});
 });
 function loadTrack(i){
   trackIdx = (i + TRACKS.length) % TRACKS.length; store('moTrack', trackIdx); TRACK = TRACKS[trackIdx];
   TK = null; TK = buildTrack(TRACK); RL = makeRL(); sky = makeSky(TRACK); DECOR = makeDecor(); mini = makeMini();
-  best = load(TRACK.id === 'sunshine' ? 'moBestLap' : 'moBestLap_' + TRACK.id, null);
+  best = load('moBest2_' + TRACK.id, null);   // new longer layouts (Dec 2026): fresh keys
   restart(); $('motrack').textContent = (trackIdx + 1) + '. ' + TRACK.name;
 }
 $('motrack').onclick = e => { loadTrack(trackIdx + 1); e.currentTarget.blur(); };
