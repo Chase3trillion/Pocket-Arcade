@@ -2,9 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ThinkLab Arcade: free games you can play in your browser</title>
 <meta name="description" content="Play free browser games like Snake, Sokoban, Sudoku, Bloxorium and a typing speed test. No download or sign-up needed.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Press+Start+2P&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,7 +20,13 @@
     <input id="find" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" spellcheck="false">
     <kbd>/</kbd>
   </form>
-  <h1>ThinkLab Arcade</h1>
+  <h1 class="brand" aria-label="ThinkLab Arcade">
+    <img class="brand-mark" src="logo.svg" alt="" width="108" height="108">
+    <span class="brand-words" aria-hidden="true">
+      <span class="brand-think">Think<b>Lab</b></span>
+      <span class="brand-arcade"><i>A</i><i>R</i><i>C</i><i>A</i><i>D</i><i>E</i></span>
+    </span>
+  </h1>
   <p class="lead">Quick games that run right in your browser. Pick one and play.</p>
 
   <nav class="cats" id="cats" aria-label="Game categories">

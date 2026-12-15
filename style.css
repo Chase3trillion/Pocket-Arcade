@@ -4398,3 +4398,20 @@ main.home{position:relative}
 .cq-card.menu .cq-btns{align-items:center}
 @media (max-width:560px){.cq-choices,.cq-modes{grid-template-columns:1fr}.cq-ch{min-height:44px;font-size:16px}}
 .cq-review{grid-template-columns:repeat(3,minmax(0,1fr))}.cq-review li{min-width:0}.cq-review .cn,.cq-review b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* homepage title: "ThinkLab" smart and clean, "ARCADE" retro neon pixels, flask logo beside it */
+h1.brand{display:flex;align-items:center;gap:18px;margin:0 0 14px;font-size:inherit;letter-spacing:0}
+.brand-mark{width:108px;height:108px;flex:none;border-radius:24px;box-shadow:0 0 0 3px var(--ink),6px 6px 0 var(--mint),0 0 34px rgba(94,234,212,.25);animation:brand-bob 4s ease-in-out infinite}
+@keyframes brand-bob{50%{transform:translateY(-4px) rotate(-2deg)}}
+.brand-words{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.brand-think{font-family:"Space Grotesk","Baloo 2",system-ui,sans-serif;font-weight:700;font-size:clamp(2.6rem,7vw,4.1rem);line-height:.9;letter-spacing:-.045em;color:#f2f7f5}
+.brand-think b{font-weight:700;background:linear-gradient(100deg,#5eead4 10%,#7cc4ff 90%);-webkit-background-clip:text;background-clip:text;color:transparent;position:relative}
+.brand-think b:after{content:"";position:absolute;left:.04em;right:.06em;bottom:-.12em;height:.07em;border-radius:99px;background:linear-gradient(90deg,#5eead4,#7cc4ff);opacity:.8}
+.brand-arcade{display:flex;gap:.32em;font-family:"Press Start 2P",monospace;font-size:clamp(1.05rem,2.9vw,1.6rem);line-height:1;color:#ffd23f;padding:.42em .55em .36em;border:3px solid #ff6b8b;border-radius:8px;background:rgba(11,24,38,.85);box-shadow:0 0 0 2px #0b1826,0 0 14px rgba(255,107,139,.55),inset 0 0 12px rgba(255,107,139,.35)}
+.brand-arcade i{font-style:normal;text-shadow:.12em .12em 0 #ff3d7f,.24em .24em 0 #6c2bd9,0 0 10px rgba(255,210,63,.7);animation:brand-glow 3.2s steps(1) infinite}
+.brand-arcade i:nth-child(2){animation-delay:.4s}.brand-arcade i:nth-child(3){animation-delay:.8s}.brand-arcade i:nth-child(4){animation-delay:1.2s}.brand-arcade i:nth-child(5){animation-delay:1.6s}.brand-arcade i:nth-child(6){animation-delay:2s}
+@keyframes brand-glow{0%{color:#ffd23f}6%{color:#fff6c2}12%{color:#ffd23f}}
+@media (prefers-reduced-motion:reduce){.brand-mark,.brand-arcade i{animation:none}}
+@media (max-width:520px){.brand-mark{width:76px;height:76px;border-radius:18px}h1.brand{gap:12px}}
+.brand-think b:after{display:none}
+.brand-words{align-items:stretch}
+.brand-arcade{justify-content:space-between;padding-left:.7em;padding-right:.55em}
