@@ -1,8 +1,8 @@
 /* MotoMania: a retro pseudo-3D kart racer (stage 1: driving on a test track).
    How it draws: the track is a big flat top-down picture made at load from the track DATA (centre line, width, bands);
    every frame each screen row below the horizon shows one slice of that picture, tilted into the distance ("mode 7").
-   Layout is in 480x270 units; it is drawn at 960x540 (R = 2), a little pixelated. Look (stage 2): cartoon style with thick dark
-   outlines and flat two-tone shading, like Among Us. */
+   Layout is in 480x270 units; it is drawn at 960x540 (R = 2). Look (stage 2): textured old-school (grainy ground, painted sky and
+   scenery, shaded kart, pixel font). Stage 3: computer racers that drive with the same physics as you. */
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -36,6 +36,9 @@ const TUNE_DEF = [
   ['boost2', 'Orange boost (s)', .9, .1, 3, .05, 'Drift'],
   ['boost3', 'Purple boost (s)', 1.4, .1, 4, .05, 'Drift'],
   ['boostMul', 'Boost speed (x)', 1.38, 1, 2, .01, 'Drift'],
+  ['aiPace', 'Rivals: speed (x)', .97, .8, 1.1, .01, 'Rivals'],
+  ['aiBand', 'Rivals: catch-up', .06, 0, .25, .01, 'Rivals'],
+  ['aiDrift', 'Rivals: how often they drift', .7, 0, 1, .05, 'Rivals'],
   ['camH', 'Camera height', 30, 6, 60, 1, 'Camera'],
   ['camBack', 'Camera distance', 88, 10, 140, 1, 'Camera'],
   ['fov', 'Zoom (focal length)', 230, 120, 400, 5, 'Camera'],
@@ -326,7 +329,8 @@ addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
   keys[e.code] = true;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
-  if (e.code === 'KeyR') restart();
+  if (e.code === 'KeyR' || (e.code === 'Enter' && K.fin)) restart();
+  if (e.code === 'KeyG') setMode(mode === 'race' ? 'tt' : 'race');
   if (e.code === 'KeyT') toggleTune();
   if (e.code === 'KeyM') setMute(!muted);
   if (e.code === 'KeyN') setMusic(!musicOn);
@@ -350,140 +354,278 @@ function readInput(){
   return {steer, gas, brake, drift};
 }
 
-/* ================= the kart's state and driving ================= */
-let K, cam, laps, paused = false, raceT = 0, best = load('moBestLap', null), shake = 0, parts = [];
-function restart(){
-  const L = TK.line, a = Math.atan2(L[1][1] - L[0][1], L[1][0] - L[0][0]);
-  K = {x: L[0][0] - Math.cos(a) * 80, y: L[0][1] - Math.sin(a) * 80, a, vx: 0, vy: 0, steerV: 0, hop: 0, hopV: 0,
-       drift: 0, dYaw: 0, slip: 0, wheel: 0, dT: 0, charge: 0, boost: 0, boostMax: 1, idx: 0, surf: SURF.ROAD, prevDrift: false, tilt: 0, lastBump: 0};
-  cam = {a, x: K.x, y: K.y};
-  laps = {n: 0, prog: 0, t0: null, times: [], cur: 0, armed: false};
-  raceT = 0; parts = []; shake = 0;
-}
-restart();
+/* ================= racers: placeholder karts in each character's colours (the real characters come in stage 5) ================= */
+const ROSTER = [   // name, body, trim, suit, helmet
+  ['FROG', '#3fbf3a', '#f2e64a', '#2a8a2a', '#7ee05a'], ['HAZMAT', '#f2c81e', '#3a3a3a', '#e8c23a', '#ffe36a'],
+  ['DRACULA', '#2a2030', '#c01830', '#151218', '#e8e0d6'], ['FRANKIE', '#4a6a3a', '#b0b0b0', '#2f2f2f', '#7a9a5a'],
+  ['PINOCCHIO', '#3a7ae0', '#ffd34a', '#d83a2a', '#e8b080'], ['MUMMY', '#c9b48a', '#6a4a2a', '#e6dcc2', '#ece2c8'],
+  ['MEDUSA', '#2aa09a', '#e0c050', '#1d6a5a', '#6ad06a'], ['ZEUS', '#f4f4f4', '#ffcc33', '#7aa0ff', '#ffffff'],
+  ['ROBIN', '#2e7a2e', '#8a5a2a', '#3a5a2a', '#5aa04a'], ['SANTA', '#d01818', '#ffffff', '#c01010', '#ffffff'],
+  ['TIN MAN', '#a8b0bc', '#6a7380', '#c0c8d4', '#d8dee6'], ['COUPANYE', '#8a1a1a', '#e8e8e8', '#6a7a5a', '#f4f4f4']
+];
+const ME = ['YOU', '#e02a2a', '#f2f2f2', '#2a5adf', '#ffd34a'];
+const LAPS = 3, NKART = 8, GO = 3.6;   // laps per race, racers, seconds of countdown before GO
+const SPRITES = {};
+const spriteFor = r => SPRITES[r[0]] || (SPRITES[r[0]] = buildKart(r[1], r[2], r[3], r[4]));
 
-function step(dt){
-  const inp = readInput(), fx = Math.cos(K.a), fy = Math.sin(K.a), rx = -fy, ry = fx;
-  let fwd = K.vx * fx + K.vy * fy, lat = K.vx * rx + K.vy * ry;
-  K.steerV = lerp(K.steerV, inp.steer, Math.min(1, dt * 14));
-  const s = surfAt(K.x, K.y); K.surf = s;
-  const off = s === SURF.GRASS || s === SURF.RUNOFF;
-  let cap = T.top * (off ? T.offroad : 1); if (K.boost > 0) cap = T.top * T.boostMul * (off ? .8 : 1);
-  /* hop + drift */
-  if (inp.drift && !K.prevDrift && K.hop === 0 && fwd > 40){ K.hopV = 95; K.hop = .01; sfx.hop(); }
-  if (K.hop > 0){ K.hopV -= 600 * dt; K.hop += K.hopV * dt; if (K.hop <= 0){ K.hop = 0; K.hopV = 0;
-      if (inp.drift && Math.abs(inp.steer) > .2 && fwd > 90 && !K.drift){ K.drift = Math.sign(inp.steer); K.charge = 0; K.dT = 0; } } }
-  if (K.drift && (!inp.drift || fwd < 60)){
-    const lvl = K.charge >= 3 ? 3 : K.charge >= 2 ? 2 : K.charge >= 1 ? 1 : 0;
-    if (inp.drift === false && (lvl || K.dT >= .4)){   // any drift of 0.4 s or more gives at least a small mini boost
-      const d = [T.boost0, T.boost1, T.boost2, T.boost3][lvl]; K.boost = Math.max(K.boost, d); K.boostMax = K.boost; sfx.boost(lvl); shake = Math.max(shake, 1 + lvl * 1.2); }
-    K.drift = 0; K.charge = 0;
+/* the racing line: the centre line pulled tight like a rubber band (inside the road), so it cuts corners the way a good driver does,
+   plus how sharp it bends at each point (curvature, + = bending right) */
+const RL = (() => {
+  const L = TK.line, n = L.length, lim = TRACK.w / 2 - 26, nx = new Float32Array(n), ny = new Float32Array(n), off = new Float32Array(n);
+  for (let i = 0; i < n; i++){ const a = L[(i + n - 1) % n], b = L[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; nx[i] = -(b[1] - a[1]) / l; ny[i] = (b[0] - a[0]) / l; }
+  const P = i => { i = (i % n + n) % n; return [L[i][0] + nx[i] * off[i], L[i][1] + ny[i] * off[i]]; };
+  for (let it = 0; it < 500; it++) for (let i = 0; i < n; i++){
+    const a = P(i - 9), b = P(i + 9), o = ((a[0] + b[0]) / 2 - L[i][0]) * nx[i] + ((a[1] + b[1]) / 2 - L[i][1]) * ny[i];
+    off[i] = clamp(off[i] + (o - off[i]) * .5, -lim, lim);
   }
-  K.prevDrift = inp.drift;
+  const pts = [], kap = new Float32Array(n);
+  for (let i = 0; i < n; i++) pts.push(P(i));
+  for (let i = 0; i < n; i++){
+    const a = pts[(i + n - 7) % n], b = pts[i], c = pts[(i + 7) % n];
+    const cr = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    kap[i] = 2 * cr / (Math.hypot(b[0] - a[0], b[1] - a[1]) * Math.hypot(c[0] - b[0], c[1] - b[1]) * Math.hypot(a[0] - c[0], a[1] - c[1]));
+  }
+  return {nx, ny, off, pts, kap, ds: TK.len / n, vN: new Float32Array(n), vD: new Float32Array(n)};
+})();
+/* speed plan along the racing line: the fastest each point can be taken (normal steering, or drifting), slowing down in time for it */
+function speedPlan(){
+  const n = RL.kap.length;
+  for (const [v, cap] of [[RL.vN, k => .9 * T.turn / (k + .9 * T.turn * (1 - T.turnHi) / T.top)], [RL.vD, k => Math.max(.92 * T.driftIn / k, .9 * T.turn / (k + .9 * T.turn * (1 - T.turnHi) / T.top))]]){
+    for (let i = 0; i < n; i++){ let k = 0; for (let j = -3; j <= 3; j++) k = Math.max(k, Math.abs(RL.kap[(i + j + n) % n])); v[i] = Math.min(T.top * 1.5, k > 1e-5 ? cap(k) : 1e9); }
+    for (let pass = 0; pass < 2; pass++) for (let i = n - 1; i >= 0; i--){ const nx2 = v[(i + 1) % n]; v[i] = Math.min(v[i], Math.sqrt(nx2 * nx2 + 2 * 380 * RL.ds)); }
+  }
+}
+
+/* ================= the karts' state and driving (the same physics for you and the rivals) ================= */
+let K, karts = [], cam, race, paused = false, raceT = 0, best = load('moBestLap', null), shake = 0, parts = [], mode = load('moMode', 'race');
+function newKart(look, slot, me){
+  const L = TK.line, n = L.length, back = 40 + slot * 42, side = slot % 2 ? 34 : -34;
+  let i = n - 1, d = 0; while (d < back){ const a = L[i], b = L[(i + 1) % n]; d += Math.hypot(b[0] - a[0], b[1] - a[1]); i--; }
+  i = (i + 1 + n) % n; const p = L[i], q = L[(i + 1) % n], a = Math.atan2(q[1] - p[1], q[0] - p[0]);
+  return {x: p[0] - Math.sin(a) * side, y: p[1] + Math.cos(a) * side, a, vx: 0, vy: 0, steerV: 0, hop: 0, hopV: 0,
+    drift: 0, dYaw: 0, slip: 0, wheel: 0, dT: 0, charge: 0, boost: 0, boostMax: 1, idx: i, prog: i - n, lapsDone: -1, lapT0: 0, times: [],
+    surf: SURF.ROAD, prevDrift: false, tilt: 0, lastBump: -9, look, spr: spriteFor(look), me, fin: null, cap: 1,
+    ai: {lane: (Math.random() - .5) * 30, pass: 0, want: 0, react: .05 + Math.random() * .3, rocket: Math.random() < .35, err: .5 + Math.random()}};
+}
+function restart(){
+  speedPlan();
+  const pool = ROSTER.slice().sort(() => Math.random() - .5), n = mode === 'race' ? NKART : 1;
+  karts = [];
+  for (let s = 0; s < n; s++) karts.push(s === n - 1 ? newKart(ME, s, true) : newKart(pool[s], s, false));
+  // rivals: the ones starting at the front are a little quicker
+  karts.forEach((k, s) => { if (!k.me) k.pace = 1 - s * .006 + (Math.random() - .5) * .01; });
+  K = karts[karts.length - 1];
+  cam = {a: K.a, x: K.x, y: K.y, fz: 1};
+  race = {t: 0, gasAt: null, order: [], done: false, resT: 0, count: 0};
+  raceT = -GO; parts = []; shake = 0; ban = null;
+}
+
+/* the rivals' brains: follow the racing line (each in its own lane, moving over to pass), take each corner at the planned speed,
+   and drift through the long sharp ones (steering the drift with the arrows, like you do) for the mini boost */
+function aiInput(k, dt){
+  const n = RL.kap.length, v = Math.hypot(k.vx, k.vy), A = k.ai, ds = RL.ds, idx = k.idx;
+  // passing: if someone is just ahead in our lane, move over to the side with more room
+  let pass = 0;
+  for (const o of karts){ if (o === k) continue; let dI = o.prog - k.prog; if (dI <= 0 || dI * ds > 90) continue;
+    const lo = (o.x - RL.pts[o.idx][0]) * RL.nx[o.idx] + (o.y - RL.pts[o.idx][1]) * RL.ny[o.idx], me = (k.x - RL.pts[idx][0]) * RL.nx[idx] + (k.y - RL.pts[idx][1]) * RL.ny[idx];
+    if (Math.abs(lo - me) < 24) pass = (RL.off[idx] + lo > 0 ? -1 : 1) * 34; }
+  A.pass = lerp(A.pass, pass, Math.min(1, dt * 2));
+  const look = Math.round((50 + v * .34) / ds), j = (idx + look) % n, lim = TRACK.w / 2 - 16;
+  const lane = clamp(RL.off[j] + A.lane * .6 + A.pass, -lim, lim) - RL.off[j];
+  const tx = RL.pts[j][0] + RL.nx[j] * lane, ty = RL.pts[j][1] + RL.ny[j] * lane, dist = Math.hypot(tx - k.x, ty - k.y) || 1;
+  let e = Math.atan2(ty - k.y, tx - k.x) - k.a; while (e > Math.PI) e -= Math.PI * 2; while (e < -Math.PI) e += Math.PI * 2;
+  const yaw = 2 * Math.max(v, 60) * Math.sin(e) / dist + Math.sin(raceT * 1.7 + A.err * 9) * .03 * A.err;   // the yaw rate that reaches the target point
+  const inp = {steer: 0, gas: 1, brake: 0, drift: false};
+  const ahead = (from, to) => { let s = 0; for (let i = from; i < to; i++) s += RL.kap[(idx + i) % n]; return s * ds; };   // how far the road turns (radians)
+  const plan = (k.drift ? RL.vD : RL.vN)[(idx + 3) % n] * (k.drift ? 1 : .985);
+  if (k.drift){
+    A.want = 0;
+    const m = yaw * k.drift, t = clamp((m - T.driftOut) / (T.driftIn - T.driftOut), 0, 1);
+    inp.steer = (t * 2 - 1) * k.drift; inp.drift = true;
+    if ((k.dT > .7 && ahead(4, 26) * k.drift < .1) || (k.dT > .7 && m < T.driftOut * .5) || k.dT > 4) inp.drift = false;   // the corner is over: let go for the boost
+  } else if (A.want){
+    inp.steer = A.want; inp.drift = true;                        // hop into the drift, steering into the corner
+    if (k.hop === 0 && k.hopT > .3) A.want = 0;
+  } else {
+    const lowF = clamp(v / 70, 0, 1), hiF = lerp(1, T.turnHi, clamp(v / T.top, 0, 1));
+    inp.steer = clamp(yaw / (T.turn * Math.max(.2, lowF) * hiF), -1, 1);
+    const tn = ahead(2, 45);
+    if (v > 300 && Math.abs(tn) > .75 && Math.sign(RL.kap[(idx + 8) % n]) === Math.sign(tn) && Math.random() < T.aiDrift * dt * 30){ A.want = Math.sign(tn); k.hopT = 0; }
+  }
+  if (v > plan + 14){ inp.gas = 0; if (v > plan + 40) inp.brake = 1; } else if (v > plan) inp.gas = 0;
+  if (k.hop > 0 || A.want) k.hopT = (k.hopT || 0) + dt;
+  return inp;
+}
+
+function drive(k, inp, dt){
+  const fx = Math.cos(k.a), fy = Math.sin(k.a), rx = -fy, ry = fx;
+  let fwd = k.vx * fx + k.vy * fy, lat = k.vx * rx + k.vy * ry;
+  k.steerV = lerp(k.steerV, inp.steer, Math.min(1, dt * 14));
+  const s = surfAt(k.x, k.y); k.surf = s;
+  const off = s === SURF.GRASS || s === SURF.RUNOFF, top = T.top * k.cap;
+  let cap = top * (off ? T.offroad : 1); if (k.boost > 0) cap = top * T.boostMul * (off ? .8 : 1);
+  /* hop + drift */
+  if (inp.drift && !k.prevDrift && k.hop === 0 && fwd > 40){ k.hopV = 95; k.hop = .01; if (k.me) sfx.hop(); }
+  if (k.hop > 0){ k.hopV -= 600 * dt; k.hop += k.hopV * dt; if (k.hop <= 0){ k.hop = 0; k.hopV = 0;
+      if (inp.drift && Math.abs(inp.steer) > .2 && fwd > 90 && !k.drift){ k.drift = Math.sign(inp.steer); k.charge = 0; k.dT = 0; } } }
+  if (k.drift && (!inp.drift || fwd < 60)){
+    const lvl = k.charge >= 3 ? 3 : k.charge >= 2 ? 2 : k.charge >= 1 ? 1 : 0;
+    if (inp.drift === false && (lvl || k.dT >= .4)){   // any drift of 0.4 s or more gives at least a small mini boost
+      const d = [T.boost0, T.boost1, T.boost2, T.boost3][lvl]; k.boost = Math.max(k.boost, d); k.boostMax = k.boost;
+      if (k.me){ sfx.boost(lvl); shake = Math.max(shake, 1 + lvl * 1.2); } }
+    k.drift = 0; k.charge = 0;
+  }
+  k.prevDrift = inp.drift;
   /* steering */
   const sp = Math.abs(fwd), dir = fwd >= 0 ? 1 : -1;
-  if (K.drift){
-    K.dT += dt;
+  if (k.drift){
+    k.dT += dt;
     // -1 = steering out (wide), +1 = steering in (tight). For the first .6 s the arc only builds toward the middle (gentle) curve,
     // even though you're holding into the corner to start the drift; after that the arrows set it
-    const into = K.dT < .6 ? Math.min(0, K.steerV * K.drift) : K.steerV * K.drift;
-    const rate = K.drift * lerp(T.driftOut, T.driftIn, (into + 1) / 2) * clamp(sp / 150, .5, 1);
-    K.dYaw = lerp(K.dYaw, rate, Math.min(1, dt * (K.dT < .6 ? T.driftEase : T.driftCtl)));   // builds up gently, then follows the arrows smoothly
-    K.a += K.dYaw * dt;
-    K.charge += dt * T.charge * (into > .3 ? 1.35 : .7) * (off ? .3 : 1);
+    const into = k.dT < .6 ? Math.min(0, k.steerV * k.drift) : k.steerV * k.drift;
+    const rate = k.drift * lerp(T.driftOut, T.driftIn, (into + 1) / 2) * clamp(sp / 150, .5, 1);
+    k.dYaw = lerp(k.dYaw, rate, Math.min(1, dt * (k.dT < .6 ? T.driftEase : T.driftCtl)));   // builds up gently, then follows the arrows smoothly
+    k.a += k.dYaw * dt;
+    k.charge += dt * T.charge * (into > .3 ? 1.35 : .7) * (off ? .3 : 1);
   } else {
     const lowF = clamp(sp / 70, 0, 1), hiF = lerp(1, T.turnHi, clamp(sp / T.top, 0, 1));
-    const yaw = K.steerV * T.turn * lowF * hiF * dir;
-    K.dYaw = lerp(K.dYaw, yaw, Math.min(1, dt * 12)); K.a += K.dYaw * dt;   // coming out of a drift blends back to normal steering
+    const yaw = k.steerV * T.turn * lowF * hiF * dir;
+    k.dYaw = lerp(k.dYaw, yaw, Math.min(1, dt * 12)); k.a += k.dYaw * dt;   // coming out of a drift blends back to normal steering
   }
-  /* body angle: in a drift the nose points into the corner and the back swings out (looks only; travel follows K.a) */
-  const slipT = K.drift ? K.drift * T.driftSlip * (.62 + .38 * clamp(K.steerV * K.drift, -1, 1)) : 0;   // tight = more sideways, wide = straighter
-  K.slip = lerp(K.slip, slipT, Math.min(1, dt * (K.drift ? 5 : 7)));
+  /* body angle: in a drift the nose points into the corner and the back swings out (looks only; travel follows k.a) */
+  const slipT = k.drift ? k.drift * T.driftSlip * (.62 + .38 * clamp(k.steerV * k.drift, -1, 1)) : 0;   // tight = more sideways, wide = straighter
+  k.slip = lerp(k.slip, slipT, Math.min(1, dt * (k.drift ? 5 : 7)));
   /* front wheels: turned by how hard the kart is really turning (in a drift: by the arrow keys) */
-  const wheelT = K.drift ? K.steerV * .42 : clamp(K.dYaw * dir / T.turn, -1, 1) * .55;
-  K.wheel = lerp(K.wheel, wheelT, Math.min(1, dt * 18));
+  const wheelT = k.drift ? k.steerV * .42 : clamp(k.dYaw * dir / T.turn, -1, 1) * .55;
+  k.wheel = lerp(k.wheel, wheelT, Math.min(1, dt * 18));
   /* throttle and brakes along the nose */
-  if (inp.gas && !inp.brake){ const room = cap - fwd; if (room > 0) fwd += Math.min(room, (K.boost > 0 ? T.accel * 2.2 : T.accel) * dt * (fwd < 60 ? 1.4 : 1)); }
+  if (inp.gas && !inp.brake){ const room = cap - fwd; if (room > 0) fwd += Math.min(room, (k.boost > 0 ? T.accel * 2.2 : T.accel) * dt * (fwd < 60 ? 1.4 : 1)); }
   else if (inp.brake){ if (fwd > 5) fwd -= T.brake * dt; else fwd = Math.max(-90, fwd - T.accel * .6 * dt); }
   else fwd -= fwd * T.coast * dt;
   if (fwd > cap) fwd = lerp(fwd, cap, Math.min(1, dt * (off ? 3 : 1.5)));
   /* grip: sideways speed dies away (slowly while drifting, so the kart slides) */
-  const grip = K.drift ? T.driftGrip : (off ? T.grip * .7 : T.grip);
+  const grip = k.drift ? T.driftGrip : (off ? T.grip * .7 : T.grip);
   lat -= lat * Math.min(1, grip * dt);
-  const nfx = Math.cos(K.a), nfy = Math.sin(K.a);
-  K.vx = nfx * fwd + -nfy * lat; K.vy = nfy * fwd + nfx * lat;
-  if (K.boost > 0) K.boost = Math.max(0, K.boost - dt);
+  const nfx = Math.cos(k.a), nfy = Math.sin(k.a);
+  k.vx = nfx * fwd + -nfy * lat; k.vy = nfy * fwd + nfx * lat;
+  if (k.boost > 0) k.boost = Math.max(0, k.boost - dt);
   /* move, and bounce off barriers */
-  const nx = K.x + K.vx * dt, ny = K.y + K.vy * dt;
+  const nx = k.x + k.vx * dt, ny = k.y + k.vy * dt;
   if (surfAt(nx, ny) === SURF.WALL){
-    const n = nearest(nx, ny, K.idx), c = TK.line[n.i];
+    const nr = nearest(nx, ny, k.idx), c = TK.line[nr.i];
     let ux = c[0] - nx, uy = c[1] - ny; const l = Math.hypot(ux, uy) || 1; ux /= l; uy /= l;
-    const vn = K.vx * ux + K.vy * uy;
-    if (vn < 0){ K.vx -= 1.4 * vn * ux; K.vy -= 1.4 * vn * uy; }
-    K.vx *= .72; K.vy *= .72;
-    let tries = 0; while (surfAt(K.x, K.y) === SURF.WALL && tries++ < 40){ K.x += ux * 2; K.y += uy * 2; }
-    if (raceT - K.lastBump > .25 && Math.abs(vn) > 30){ sfx.bump(Math.min(1, Math.abs(vn) / 200)); shake = Math.max(shake, 2 + Math.abs(vn) / 60); K.lastBump = raceT; }
-    if (K.drift){ K.drift = 0; K.charge = 0; }
-  } else { K.x = nx; K.y = ny; }
-  /* progress around the track (for laps) */
-  const nr = nearest(K.x, K.y, K.idx); const prev = K.idx; K.idx = nr.i;
-  const n = TK.line.length; let dI = K.idx - prev; if (dI > n / 2) dI -= n; if (dI < -n / 2) dI += n;
-  laps.prog += dI;
-  if (laps.t0 === null && fwd > 5 && inp.gas) laps.t0 = raceT;
-  if (laps.prog >= n){                                   // crossed the line going forward after a full lap
-    laps.prog -= n;
-    if (laps.t0 !== null && laps.armed){
-      const t = raceT - laps.t0; laps.times.unshift(t); laps.times = laps.times.slice(0, 5); laps.n++;
-      if (best == null || t < best){ best = t; store('moBestLap', best); banner('NEW BEST LAP!', '#ffd34a'); sfx.best(); } else banner('LAP ' + fmt(t), '#fff');
-    }
-    laps.t0 = raceT; laps.armed = true;
-  }
-  if (laps.prog < -n / 4) laps.prog = -n / 4;
-  if (!laps.armed && laps.prog > n * .5) laps.armed = true;
+    const vn = k.vx * ux + k.vy * uy;
+    if (vn < 0){ k.vx -= 1.4 * vn * ux; k.vy -= 1.4 * vn * uy; }
+    k.vx *= .72; k.vy *= .72;
+    let tries = 0; while (surfAt(k.x, k.y) === SURF.WALL && tries++ < 40){ k.x += ux * 2; k.y += uy * 2; }
+    if (k.me && raceT - k.lastBump > .25 && Math.abs(vn) > 30){ sfx.bump(Math.min(1, Math.abs(vn) / 200)); shake = Math.max(shake, 2 + Math.abs(vn) / 60); k.lastBump = raceT; }
+    if (k.drift){ k.drift = 0; k.charge = 0; }
+  } else { k.x = nx; k.y = ny; }
+  /* progress around the track (laps and race positions) */
+  const nr = nearest(k.x, k.y, k.idx), prev = k.idx; k.idx = nr.i;
+  const n = TK.line.length; let dI = k.idx - prev; if (dI > n / 2) dI -= n; if (dI < -n / 2) dI += n;
+  k.prog = Math.max(k.prog + dI, k.lapsDone * n - n / 4);
+  const done = Math.floor(k.prog / n);
+  if (done > k.lapsDone){ k.lapsDone = done; if (done >= 1) lapDone(k); }
   /* tilt of the sprite when turning */
-  K.tilt = lerp(K.tilt, K.drift ? K.drift * .8 : K.steerV * clamp(sp / T.top, 0, 1), Math.min(1, dt * 8));
-  /* particles: drift sparks, dust off-road, boost flames */
+  k.tilt = lerp(k.tilt, k.drift ? k.drift * .8 : k.steerV * clamp(sp / T.top, 0, 1), Math.min(1, dt * 8));
+  /* particles (only for karts near the camera): drift sparks, smoke, dust off-road, boost flames */
+  if (!k.me && Math.hypot(k.x - cam.x, k.y - cam.y) > 1300) return;
   const back = -10, wl = [[-8, back], [8, back]];
-  if (K.drift && K.hop === 0){
-    const lvl = K.charge >= 3 ? 3 : K.charge >= 2 ? 2 : K.charge >= 1 ? 1 : 0, col = ['#fff6c0', '#5ac8ff', '#ffa23a', '#d07aff'][lvl];
-    for (const w of wl) if (Math.random() < .9) parts.push(worldPart(w[0], w[1], col, 0.25 + lvl * .05, lvl ? 2 : 1.2));
-    if (!off && Math.random() < .35){ const sm = worldPart(wl[K.drift > 0 ? 0 : 1][0], back, '#e8e8ee', .5, 3, true); sm.vh = 12; sm.smoke = 1; parts.push(sm); }
-    if (!off) skid(wl);
+  if (k.drift && k.hop === 0){
+    const lvl = k.charge >= 3 ? 3 : k.charge >= 2 ? 2 : k.charge >= 1 ? 1 : 0, col = ['#fff6c0', '#5ac8ff', '#ffa23a', '#d07aff'][lvl];
+    for (const w of wl) if (Math.random() < (k.me ? .9 : .5)) parts.push(worldPart(k, w[0], w[1], col, 0.25 + lvl * .05, lvl ? 2 : 1.2));
+    if (!off && Math.random() < .35){ const sm = worldPart(k, wl[k.drift > 0 ? 0 : 1][0], back, '#e8e8ee', .5, 3, true); sm.vh = 12; sm.smoke = 1; parts.push(sm); }
+    if (!off) skid(k, wl);
   }
-  if (off && sp > 40) for (const w of wl) if (Math.random() < .5) parts.push(worldPart(w[0], w[1], TRACK.runoff, .45, 2.2, true));
-  if (K.boost > 0) for (let i = 0; i < 2; i++) parts.push(worldPart((Math.random() - .5) * 6, back - 2, Math.random() < .5 ? '#ffd34a' : '#ff6a1a', .18, 2.4));
+  if (off && sp > 40) for (const w of wl) if (Math.random() < .5) parts.push(worldPart(k, w[0], w[1], TRACK.runoff, .45, 2.2, true));
+  if (k.boost > 0) for (let i = 0; i < 2; i++) parts.push(worldPart(k, (Math.random() - .5) * 6, back - 2, Math.random() < .5 ? '#ffd34a' : '#ff6a1a', .18, 2.4));
+}
+function lapDone(k){
+  const t = raceT - k.lapT0; k.lapT0 = raceT; k.times.push(t);
+  if (k.me && (best == null || t < best)){ best = t; store('moBestLap', best); }
+  if (mode === 'race' && k.lapsDone >= LAPS && !k.fin){
+    k.fin = {t: raceT, place: race.order.length + 1}; race.order.push(k);
+    if (k.me){ banner('FINISH!', '#ffd34a'); sfx.finish(k.fin.place); }
+    return;
+  }
+  if (!k.me) return;
+  if (mode === 'race' && k.lapsDone === LAPS - 1){ banner('FINAL LAP!', '#ff6a5a'); sfx.best(); }
+  else if (mode !== 'race'){ if (t === best){ banner('NEW BEST LAP!', '#ffd34a'); sfx.best(); } else banner('LAP ' + fmt(t), '#fff'); }
+}
+/* karts bump into each other: pushed apart, and the faster one hands some speed to the slower */
+function bumps(){
+  for (let i = 0; i < karts.length; i++) for (let j = i + 1; j < karts.length; j++){
+    const a = karts[i], b = karts[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), R0 = 19;
+    if (d >= R0 || d < .01) continue;
+    const ux = dx / d, uy = dy / d, push = (R0 - d) / 2;
+    a.x -= ux * push; a.y -= uy * push; b.x += ux * push; b.y += uy * push;
+    const rel = (b.vx - a.vx) * ux + (b.vy - a.vy) * uy;
+    if (rel < 0){ const imp = -rel * .8; a.vx -= ux * imp * .5; a.vy -= uy * imp * .5; b.vx += ux * imp * .5; b.vy += uy * imp * .5;
+      if ((a.me || b.me) && raceT - K.lastBump > .25 && imp > 25){ sfx.bump(Math.min(1, imp / 160)); shake = Math.max(shake, 1.5 + imp / 80); K.lastBump = raceT; } }
+  }
+}
+const place = k => 1 + karts.filter(o => o !== k && (o.fin ? !k.fin || o.fin.t < k.fin.t : !k.fin && o.prog > k.prog)).length;
+
+function step(dt){
+  const inp = readInput();
+  race.t += dt;
+  if (raceT < 0){                                                   // countdown: nobody moves; revving is fine
+    if (inp.gas && race.gasAt === null) race.gasAt = raceT; if (!inp.gas) race.gasAt = null;
+    const c = Math.ceil(-raceT); if (c !== race.count && c <= 3){ race.count = c; sfx.count(false); }
+    engine(inp.gas ? .35 + .15 * Math.sin(race.t * 30) : 0, false, false, false, inp.gas);
+    raceT += dt;
+    if (raceT >= 0){
+      sfx.count(true); banner('GO!', '#7dff6a');
+      for (const k of karts){ k.lapT0 = 0; const rocket = k.me ? race.gasAt !== null && race.gasAt > -.9 : k.ai.rocket;   // gas pressed in the last moment before GO = rocket start
+        if (rocket){ k.boost = .9; k.boostMax = .9; if (k.me) sfx.boost(1); } }
+    }
+    return;
+  }
+  // rivals near you are a little quicker when behind you and a little slower when ahead, so the pack stays close
+  const n = TK.line.length;
+  for (const k of karts){
+    if (k.me && !k.fin){ k.cap = 1; continue; }
+    const behind = (K.prog - k.prog) * RL.ds;
+    k.cap = (k.me ? 1 : k.pace * T.aiPace) * (1 + clamp(behind / 1800, -1, 1) * T.aiBand);
+    if (k.ai.react > 0){ k.ai.react -= dt; k.cap = 0; }
+  }
+  for (const k of karts) drive(k, k.me && !k.fin ? inp : aiInput(k, dt), dt);
+  bumps();
+  void n;
   for (const p of parts){ p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.h += p.vh * dt; if (p.smoke){ p.size += dt * 9; p.vx *= .96; p.vy *= .96; } else p.vh -= 120 * dt; if (p.h < 0){ p.h = 0; p.vh *= -.3; } }
-  parts = parts.filter(p => p.t < p.life);
+  parts = parts.filter(p => p.t < p.life); if (parts.length > 600) parts.splice(0, parts.length - 600);
   /* camera: trails behind and turns a little later than the kart (more during a drift, which shows the kart side-on) */
-  const lag = T.camLag;
   let da = K.a - cam.a; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
-  cam.a += da * Math.min(1, dt * lag);
+  cam.a += da * Math.min(1, dt * T.camLag);
   /* the view widens as you go faster (and more in a boost), so speed is felt */
-  const zT = 1 - .15 * Math.min(1, (sp / T.top) ** 2) - (K.boost > 0 ? .08 : 0);
-  cam.fz = lerp(cam.fz || 1, zT, Math.min(1, dt * 2.5));
+  const sp = Math.hypot(K.vx, K.vy), zT = 1 - .15 * Math.min(1, (sp / T.top) ** 2) - (K.boost > 0 ? .08 : 0);
+  cam.fz = lerp(cam.fz || 1, zT, Math.min(1, dt * 2.5)); cam.x = K.x; cam.y = K.y;
   shake = Math.max(0, shake - dt * 10);
-  engine(sp / T.top, K.boost > 0, K.drift !== 0, off, inp.gas && !inp.brake);
+  engine(sp / T.top, K.boost > 0, K.drift !== 0, K.surf === SURF.GRASS || K.surf === SURF.RUNOFF, K.fin ? true : inp.gas && !inp.brake);
+  if (K.fin) race.resT += dt;
   raceT += dt;
 }
 /* skid marks: drifting tyres darken the road picture itself, so the marks stay on the track */
 const SKID = [0x3a, 0x3a, 0x42];
-function skid(wl){
-  const fx = Math.cos(K.a + K.slip), fy = Math.sin(K.a + K.slip), rx = -fy, ry = fx, M = TK.M, pix = TK.mip[0];
+function skid(k, wl){
+  const fx = Math.cos(k.a + k.slip), fy = Math.sin(k.a + k.slip), rx = -fy, ry = fx, M = TK.M, pix = TK.mip[0];
   for (const w of wl) for (let d = -1; d <= 1; d++){
-    const x = (K.x + rx * (w[0] + d * .7) + fx * w[1]) | 0, y = (K.y + ry * (w[0] + d * .7) + fy * w[1]) | 0;
+    const x = (k.x + rx * (w[0] + d * .7) + fx * w[1]) | 0, y = (k.y + ry * (w[0] + d * .7) + fy * w[1]) | 0;
     if (x < 0 || y < 0 || x >= M || y >= M) continue;
     const i = y * M + x, sf = TK.surf[i]; if (sf !== SURF.ROAD && sf !== SURF.CURB) continue;
-    const c = pix[i], k = .07, r = c & 255, gg = c >> 8 & 255, b = c >> 16 & 255;
-    pix[i] = 0xff000000 | (Math.round(b + (SKID[2] - b) * k) << 16) | (Math.round(gg + (SKID[1] - gg) * k) << 8) | Math.round(r + (SKID[0] - r) * k);
+    const c = pix[i], kk = .07, r = c & 255, gg = c >> 8 & 255, b = c >> 16 & 255;
+    pix[i] = 0xff000000 | (Math.round(b + (SKID[2] - b) * kk) << 16) | (Math.round(gg + (SKID[1] - gg) * kk) << 8) | Math.round(r + (SKID[0] - r) * kk);
   }
 }
-function worldPart(ox, oz, col, life, size, dust){
-  const fx = Math.cos(K.a + K.slip), fy = Math.sin(K.a + K.slip), rx = -fy, ry = fx;
-  return {x: K.x + rx * ox + fx * oz, y: K.y + ry * ox + fy * oz, h: dust ? 1 : 2, vx: -fx * 40 + (Math.random() - .5) * 60, vy: -fy * 40 + (Math.random() - .5) * 60,
+function worldPart(k, ox, oz, col, life, size, dust){
+  const fx = Math.cos(k.a + k.slip), fy = Math.sin(k.a + k.slip), rx = -fy, ry = fx;
+  return {x: k.x + rx * ox + fx * oz, y: k.y + ry * ox + fy * oz, h: dust ? 1 : 2, vx: -fx * 40 + (Math.random() - .5) * 60, vy: -fy * 40 + (Math.random() - .5) * 60,
           vh: 30 + Math.random() * 50, t: 0, life, col, size};
 }
 const fmt = t => { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2); };
 let ban = null; const banner = (txt, col) => { ban = {txt, col, t: 0}; };
+restart();
 
 /* ================= drawing ================= */
 const RW = W * R, RH = H * R, img = g.createImageData(RW, RH), buf = new Uint32Array(img.data.buffer);
@@ -526,7 +668,7 @@ function render(){
   for (const p of parts){ const q = proj(p.x, p.y, p.h); if (q) items.push({z: q.z, d: () => { g.fillStyle = p.col; const s = Math.max(.5, p.size * q.s * .5); g.globalAlpha = (1 - p.t / p.life) * (p.smoke ? .55 : 1);
       g.fillRect(q.x - s / 2, q.y - s, s, s); g.globalAlpha = 1; }}); }
   for (const o of DECOR){ const q = proj(o.x, o.y, 0); if (q && q.x > -80 && q.x < W + 80) items.push({z: q.z, d: () => o.draw(q)}); }
-  { const q = proj(K.x, K.y, K.hop); if (q) items.push({z: q.z - .01, d: () => drawKart(q)}); }
+  for (const k of karts){ const q = proj(k.x, k.y, k.hop); if (q && q.x > -60 && q.x < W + 60) items.push({z: q.z - .01, d: () => drawKart(k, q)}); }
   items.sort((a, b) => b.z - a.z).forEach(it => it.d());
   /* speed lines while boosting */
   const spd = Math.hypot(K.vx, K.vy) / T.top, nl = K.boost > 0 ? 8 : spd > .88 ? 3 : 0;
@@ -534,14 +676,14 @@ function render(){
   hud();
   cv.style.transform = shake > .2 ? `translate(${sx}px,${sy}px)` : '';
 }
-function drawKart(q){
-  let rel = K.a + K.slip - cam.a; rel = ((rel / (Math.PI * 2)) % 1 + 1) % 1;
-  const im = KART(rel * Math.PI * 2, K.wheel);
+function drawKart(k, q){
+  let rel = k.a + k.slip - cam.a; rel = ((rel / (Math.PI * 2)) % 1 + 1) % 1;
+  const im = k.spr(rel * Math.PI * 2, k.wheel);
   const s = q.s / KS, w = KW * s, h = KH * s;
-  const bob = K.boost > 0 || (K.surf !== SURF.ROAD && Math.abs(K.vx) + Math.abs(K.vy) > 40) ? (Math.random() < .5 ? 1 : 0) : 0;
-  g.drawImage(im, q.x - w / 2, q.y - (KH - 9) * s - bob, w, h);
-  if (K.drift){
-    const lvl = K.charge >= 3 ? 3 : K.charge >= 2 ? 2 : K.charge >= 1 ? 1 : 0;
+  const bob = k.boost > 0 || (k.surf !== SURF.ROAD && Math.abs(k.vx) + Math.abs(k.vy) > 40) ? (Math.random() < .5 ? 1 : 0) : 0;
+  g.drawImage(im, q.x - w / 2, q.y - (KH - 9) * s - bob * Math.min(1, s), w, h);
+  if (k.drift){
+    const lvl = k.charge >= 3 ? 3 : k.charge >= 2 ? 2 : k.charge >= 1 ? 1 : 0;
     if (lvl){ g.fillStyle = ['', '#5ac8ff', '#ffa23a', '#d07aff'][lvl]; const t = performance.now() / 60; for (const sd of [-1, 1]){ g.globalAlpha = .7 + .3 * Math.sin(t + sd); g.beginPath(); g.arc(q.x + sd * 9 * q.s, q.y - 2, 2.5 + (t % 1) * 1.5, 0, 7); g.fill(); } g.globalAlpha = 1; }
   }
 }
@@ -617,15 +759,25 @@ function txt(s, x, y, col, size, align){   // old-school pixel letters with a da
   g.fillStyle = OUT; for (const [dx, dy] of [[o, 0], [-o, 0], [0, o], [0, -o], [o * 1.6, o * 1.6]]) g.fillText(s, x + dx, y + dy);
   g.fillStyle = col || '#fff'; g.fillText(s, x, y);
 }
+const ORD = p => p + (p === 1 ? 'ST' : p === 2 ? 'ND' : p === 3 ? 'RD' : 'TH');
+const PCOL = ['#ffd34a', '#e8eef8', '#e0a060', '#ffffff'];
 function hud(){
-  const cur = laps.t0 === null ? 0 : raceT - laps.t0;
-  txt('LAP', 10, 10, '#ffd34a', 8); txt(String(laps.n + 1), 38, 7, '#fff', 12);
-  txt(fmt(cur), 10, 25, '#fff', 10);
+  const racing = mode === 'race', lapN = clamp(K.lapsDone + 1, 1, racing ? LAPS : 999);
+  txt('LAP', 10, 10, '#ffd34a', 8); txt(lapN + (racing ? '/' + LAPS : ''), 38, 7, '#fff', 12);
+  txt(fmt(racing ? Math.max(0, K.fin ? K.fin.t : raceT) : Math.max(0, raceT - K.lapT0)), 10, 25, '#fff', 10);
   txt('BEST ' + (best == null ? '-:--.--' : fmt(best)), 10, 40, '#8fd8ff', 6);
-  laps.times.slice(0, 3).forEach((t, i) => txt(fmt(t), 10, 51 + i * 9, '#c8c8d0', 6));
+  if (!racing) K.times.slice(-3).reverse().forEach((t, i) => txt(fmt(t), 10, 51 + i * 9, '#c8c8d0', 6));
+  else {   // standings down the left side, and your place big at the bottom left
+    const order = karts.slice().sort((a, b) => place(a) - place(b));
+    order.forEach((k, i) => { const y = 54 + i * 10;
+      g.fillStyle = OUT; g.fillRect(9, y - 1, 9, 9); g.fillStyle = k.look[1]; g.fillRect(10, y, 7, 7); g.fillStyle = k.look[4]; g.fillRect(12, y + 1, 3, 3);
+      txt((i + 1) + ' ' + k.look[0], 22, y, k.me ? '#ffd34a' : '#e8e8f0', 6); });
+    const p = place(K), col = PCOL[Math.min(3, p - 1)];
+    txt(String(p), 12, H - 38, col, 26); txt(ORD(p).slice(-2), 38, H - 34, col, 10);
+  }
   g.drawImage(mini.c, W - mini.S - 6, 6, mini.S, mini.S);
-  const mx = W - mini.S - 6 + 6 + K.x * mini.sc, my = 6 + 6 + K.y * mini.sc;
-  g.fillStyle = OUT; g.fillRect(mx - 2.5, my - 2.5, 5, 5); g.fillStyle = '#e8383a'; g.fillRect(mx - 1.75, my - 1.75, 3.5, 3.5);
+  for (const k of karts.slice().sort((a, b) => a.me - b.me)){ const mx = W - mini.S - 6 + 6 + k.x * mini.sc, my = 6 + 6 + k.y * mini.sc, r = k.me ? 2.6 : 2;
+    g.fillStyle = OUT; g.fillRect(mx - r - .75, my - r - .75, r * 2 + 1.5, r * 2 + 1.5); g.fillStyle = k.look[1]; g.fillRect(mx - r, my - r, r * 2, r * 2); }
   /* speedometer + drift charge bar */
   const sp = Math.hypot(K.vx, K.vy), kmh = Math.round(sp * .42);
   txt(String(kmh), W - 44, H - 34, K.boost > 0 ? '#ffd34a' : '#fff', 14, 'right'); txt('KM/H', W - 10, H - 30, '#fff', 6, 'right');
@@ -635,9 +787,31 @@ function hud(){
   if (ch > 0){ g.fillStyle = ['#fff6c0', '#5ac8ff', '#ffa23a', '#d07aff'][lvl]; g.fillRect(bx, by, Math.max(2, bw * ch), 5); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(bx, by, Math.max(2, bw * ch), 1.5); }
   for (let i = 1; i < 3; i++){ g.fillStyle = OUT; g.fillRect(bx + bw * i / 3, by, 1, 5); }
   if (K.boost > 0){ g.fillStyle = '#ff6a1a'; g.fillRect(bx, by - 4, bw * K.boost / Math.max(.01, K.boostMax), 2); }
+  if (ban && K.fin && race.resT > 2.2) ban = null;
   if (ban){ ban.t += 1 / 60; const a = ban.t < 1.6 ? 1 : Math.max(0, 1 - (ban.t - 1.6) * 3); if (a <= 0) ban = null; else { g.globalAlpha = a; txt(ban.txt, W / 2, 64, ban.col, 12, 'center'); g.globalAlpha = 1; } }
-  if (laps.t0 === null && raceT < 6) txt('HOLD ↑ TO GO', W / 2, 92, '#fff', 10, 'center');
+  if (raceT < 0){   // countdown lights and numbers
+    const c = Math.ceil(-raceT), lit = c <= 3 ? 4 - c : 0;
+    for (let i = 0; i < 3; i++){ const x = W / 2 - 30 + i * 24; g.fillStyle = OUT; g.fillRect(x - 1, 39, 14, 14); g.fillStyle = i < lit ? '#ff3a30' : '#40303a'; g.fillRect(x, 40, 12, 12); if (i < lit){ g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x + 2, 42, 4, 3); } }
+    if (c <= 3) txt(String(c), W / 2, 66, '#fff', 24, 'center');
+    txt('PRESS ↑ JUST BEFORE GO FOR A ROCKET START', W / 2, 104, '#fff', 6, 'center');
+  }
+  if (K.fin && race.resT > 2.2) results();
   if (paused) txt('PAUSED', W / 2, H / 2 - 10, '#ffd34a', 16, 'center');
+}
+/* results board once you cross the line: everyone's place and time (racers still out there get a time worked out from how far they have to go) */
+function results(){
+  const est = k => k.fin ? k.fin.t : raceT + Math.max(0, LAPS * TK.line.length - k.prog) * RL.ds / Math.max(200, T.top * .93);
+  const order = karts.slice().sort((a, b) => est(a) - est(b)), a = Math.min(1, (race.resT - 2.2) * 3), bh = 30 + order.length * 18 + 24;
+  g.globalAlpha = a; g.fillStyle = 'rgba(12,10,22,.84)'; g.fillRect(W / 2 - 120, 40, 240, bh);
+  g.fillStyle = '#ffd34a'; g.fillRect(W / 2 - 120, 40, 240, 2); g.fillRect(W / 2 - 120, 40 + bh - 2, 240, 2);
+  txt('RESULTS', W / 2, 48, '#ffd34a', 12, 'center');
+  order.forEach((k, i) => { const y = 72 + i * 18, col = k.me ? '#ffd34a' : '#fff';
+    if (k.me){ g.fillStyle = 'rgba(255,211,74,.16)'; g.fillRect(W / 2 - 116, y - 4, 232, 16); }
+    txt(ORD(i + 1), W / 2 - 108, y, PCOL[Math.min(3, i)], 8);
+    g.fillStyle = k.look[1]; g.fillRect(W / 2 - 66, y, 8, 8); g.fillStyle = k.look[4]; g.fillRect(W / 2 - 64, y + 2, 4, 4);
+    txt(k.look[0], W / 2 - 52, y, col, 8); txt(fmt(est(k)), W / 2 + 108, y, col, 8, 'right'); });
+  if (Math.floor(race.t * 2) % 2) txt('PRESS ENTER TO RACE AGAIN', W / 2, 40 + bh - 16, '#fff', 6, 'center');
+  g.globalAlpha = 1;
 }
 
 /* ================= sound (all made with Web Audio) ================= */
@@ -748,8 +922,13 @@ const sfx = {
   hop: () => blip(220, .1, 'sine', .05, 1.5),
   boost: l => { whoosh(.3 + l * .17, .07 + l * .025, 400, 2400); blip(260 + l * 60, .25, 'triangle', .03, 1.5); },
   bump: v => blip(70, .2, 'sine', .1 * v + .04, .6),
-  best: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => blip(f, .3, 'triangle', .05), i * 110))
+  best: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => blip(f, .3, 'triangle', .05), i * 110)),
+  count: go => blip(go ? 880 : 440, go ? .5 : .22, 'square', .045),
+  finish: p => (p <= 3 ? [523, 659, 784, 1047, 1319] : [392, 349, 330, 262]).forEach((f, i) => setTimeout(() => blip(f, .35, 'triangle', .055), i * 130))
 };
+function setMode(m){ mode = m; store('moMode', m); $('momode').textContent = 'Mode: ' + (m === 'race' ? 'Race' : 'Time trial'); restart(); }
+$('momode').onclick = e => { setMode(mode === 'race' ? 'tt' : 'race'); e.currentTarget.blur(); };
+$('momode').textContent = 'Mode: ' + (mode === 'race' ? 'Race' : 'Time trial');
 function setMute(m){ muted = m; store('moMute', m); $('mosound').textContent = 'Sound: ' + (m ? 'off' : 'on'); if (!m) audioOn(); }
 $('mosound').onclick = e => { setMute(!muted); e.currentTarget.blur(); };
 function setMusic(m){ musicOn = m; store('moMusic', m); $('momusic').textContent = 'Music: ' + (m ? 'on' : 'off'); if (mus) mus.gain.gain.setTargetAtTime(m ? .5 : 0, AC.currentTime, .05); }
@@ -809,5 +988,5 @@ function frame(now){
 requestAnimationFrame(frame);
 
 /* for tests and card drawing */
-window.MOTO = {audio: () => ({state: AC && AC.state, step: mus && mus.step, gear: eng && eng.gear}), K: () => K, laps: () => laps, KART: (y, w) => KART(y, w), keys, T, TK, restart, step, render, set paused(v){ paused = v; }};
+window.MOTO = {audio: () => ({state: AC && AC.state, step: mus && mus.step, gear: eng && eng.gear}), K: () => K, laps: () => ({n: Math.max(0, K.lapsDone), times: K.times.slice().reverse()}), karts: () => karts, race: () => race, raceT: () => raceT, RL, place, setMode, KART: (y, w) => KART(y, w), keys, T, TK, restart, step, render, set paused(v){ paused = v; }};
 })();
