@@ -4367,3 +4367,34 @@ main.home{position:relative}
 .fw-plist i:first-child{background:var(--sky);color:#0b2546}
 .fw-mode:hover .fw-pic{border-color:var(--yellow)}
 .fw-card.menu .fw-btns{display:flex;justify-content:center;align-items:center;gap:12px}
+/* Capitals of the World Test: Guess the Capital (6 choices) and Expert modes, two-step menu */
+.cq-wrap.mc .cq-list,.cq-wrap.mc .cq-form{display:none}
+.cq-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(520px,100%)}
+.cq-choices:empty{display:none}
+.cq-ch{display:flex;align-items:center;gap:10px;min-height:50px;padding:8px 14px;font:inherit;font-size:18px;font-weight:800;line-height:1.15;text-align:left;color:#1d2a4a;background:#fff;border:2.5px solid #1d2a4a;border-radius:12px;box-shadow:0 4px 0 rgba(29,42,74,.3);cursor:pointer;transition:transform .08s,background .15s}
+.cq-ch i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-style:normal;font-size:13px;color:#fff;background:#1d2a4a}
+.cq-ch:hover:not(:disabled){transform:translateY(-2px);background:#fff3d6}
+.cq-ch:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(29,42,74,.3)}
+.cq-ch:disabled{cursor:default;opacity:.5}
+.cq-ch.right{opacity:1;background:#7bd88f;animation:cq-pop .3s ease-out}.cq-ch.right i{background:#1f6b35}
+.cq-ch.wrong{opacity:1;background:#e5675a;color:#fff;animation:cq-bad .4s}.cq-ch.wrong i{background:#7a1f16}
+.cq-next{grid-column:1/-1;justify-self:center;margin-top:4px}
+.cq-modes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0 6px}
+.cq-mode{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 10px 12px;font:inherit;color:#1d2a4a;border:2.5px solid rgba(29,42,74,.25);border-radius:12px;background:#f6edd6;cursor:pointer;transition:transform .08s}
+.cq-mode b{font-family:"Fraunces",Georgia,serif;font-size:23px}.cq-mode span{font-size:14px;color:#5a6688}
+.cq-mode:hover{transform:translateY(-2px);border-color:#1d2a4a;box-shadow:3px 3px 0 #c0392b}
+.cq-pic{width:100%;margin-top:10px;padding:10px;border-radius:10px;background:#fffaf0;border:2px solid rgba(29,42,74,.2);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.cq-pq{display:flex;align-items:center;gap:8px;font-size:14px;color:#1d2a4a}
+.cq-pq span{color:#1d2a4a}.cq-pq b{font-family:"Fraunces",Georgia,serif;font-size:16px;color:#1d2a4a}
+.cq-pq img{width:42px;height:30px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 2px #1d2a4a}
+.cq-pbtns{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%}
+.cq-pbtns i{font-style:normal;font-size:11px;font-weight:800;line-height:1;padding:5px 4px;border-radius:6px;color:#1d2a4a;background:#fff;border:2px solid #1d2a4a}
+.cq-pbtns i.ok{background:#7bd88f}.cq-pbtns i.bad{background:#e5675a;color:#fff}
+.cq-ptype{width:100%;text-align:left;font-size:14px;font-weight:800;color:#1d2a4a;background:#fff;border:2px solid #c0392b;border-radius:8px;padding:4px 8px}
+.cq-ptype u{display:inline-block;width:2px;height:14px;margin-left:1px;vertical-align:-2px;background:#1d2a4a;text-decoration:none;animation:fw-blink 1s steps(1) infinite}
+.cq-plist{width:100%;display:flex;flex-direction:column;gap:2px;text-align:left}
+.cq-plist i{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:5px;color:#1d2a4a;background:#f6edd6}
+.cq-plist i:first-child{background:#1d2a4a;color:#fff}
+.cq-card.menu .cq-btns{align-items:center}
+@media (max-width:560px){.cq-choices,.cq-modes{grid-template-columns:1fr}.cq-ch{min-height:44px;font-size:16px}}
+.cq-review{grid-template-columns:repeat(3,minmax(0,1fr))}.cq-review li{min-width:0}.cq-review .cn,.cq-review b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

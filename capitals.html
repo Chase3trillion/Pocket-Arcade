@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Capitals of the World Test: name 15 capital cities | ThinkLab Arcade</title>
-<meta name="description" content="Free capital cities quiz: name the capital of 15 countries by typing it. Not sure of the spelling? Pick it from the A to Z list of every capital. Play the whole world or one continent.">
+<meta name="description" content="Guess the capital from 6 choices, or type it in Expert mode. Free capital cities quiz: name the capital of 15 countries by typing it. Not sure of the spelling? Pick it from the A to Z list of every capital. Play the whole world or one continent.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -23,14 +23,16 @@
         <details class="gi-box">
           <summary>How to play</summary>
           <ul>
-            <li>You get <b>15 countries</b>, one at a time. Type the country's <b>capital city</b> and press <b>Enter</b> (or Guess).</li>
-            <li>Not sure how to spell it? Find it in the <b>A to Z list</b> of every capital on the right and click it: it's filled in for you. Then press Enter.</li>
+            <li>You get <b>15 countries</b>, one at a time. Pick how to play on the start screen:</li>
+            <li><b>Guess the Capital:</b> click the right capital out of <b>6 choices</b> (or press keys 1-6). Watch out: famous cities that aren't the capital (like Sydney) are often among them.</li>
+            <li><b>Expert:</b> no choices. Type the <b>capital city</b> and press <b>Enter</b> (or Guess).</li>
+            <li>In Expert, not sure how to spell it? Find it in the <b>A to Z list</b> of every capital on the right and click it: it's filled in for you. Then press Enter.</li>
             <li>The list shrinks to matching names as you type. Click a letter to jump to it.</li>
             <li>Some countries have more than one capital (South Africa has three, Bolivia two): any of them counts.</li>
             <li>Guessing another country's capital, or a famous city that isn't the capital (like Sydney), counts as a miss and shows the right answer. Something that isn't a city on the list doesn't count: fix it and try again.</li>
             <li><b>Points:</b> a right answer scores <b>10</b>. Stuck? Press <b>💡 Hint</b> for a clue about the city; a right answer after a hint scores <b>5</b>. Perfect round = 150.</li>
             <li>Don't know it? Press <b>Skip</b> (or Esc) to see the answer.</li>
-            <li>Play the whole world or one continent. Your best score for each is saved on this computer.</li>
+            <li>Play the whole world or one continent. Your best score for each game and region is saved on this computer.</li>
           </ul>
         </details>
         <details class="gi-box">
@@ -62,6 +64,7 @@
               <p class="cq-hint" id="cqhint" hidden></p>
             </div>
             <p class="cq-msg" id="cqmsg">&nbsp;</p>
+            <div class="cq-choices" id="cqchoices"></div>
             <form class="cq-form" id="cqform" autocomplete="off">
               <input id="cqin" type="text" placeholder="Type the capital..." spellcheck="false" autocomplete="off" aria-label="Capital city">
               <button type="submit" class="cq-go" id="cqguess">Guess</button>

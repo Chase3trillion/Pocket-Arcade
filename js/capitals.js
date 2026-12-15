@@ -1,4 +1,4 @@
-/* Capitals of the World Test: name the capitals of 15 countries; an A-Z list of every capital helps with spelling.
+/* Capitals of the World Test: 15 countries. Guess the Capital = pick from 6 cities (famous non-capitals mixed in); Expert = type it, an A-Z list of every capital helps with spelling.
    Countries + flags come from js/flags-data.js, capitals from js/capitals-data.js. */
 (() => {
 'use strict';
@@ -99,9 +99,22 @@ $('cqitems').addEventListener('click', e => {
 $('cqin').addEventListener('input', () => { drawList(); if (G && !G.wait) msg('&nbsp;', ''); });
 
 /* ---------- game ---------- */
-let G = null, region = store.get('cqRegion', 'W'), tick = 0;
+let G = null, region = store.get('cqRegion', 'W'), tick = 0, mode = store.get('cqMode', 'mc');   // 'mc' = Guess the Capital (6 choices), 'ex' = Expert (type it)
 if (!REGIONS[region]) region = 'W';
-const best = store.get('cqBest', {});
+if (mode !== 'mc' && mode !== 'ex') mode = 'mc';
+const bestEx = store.get('cqBest', {}), bestMC = store.get('cqBestMC', {});   // cqBest keeps the typed (Expert) records it always had
+const bestOf = m => m === 'ex' ? bestEx : bestMC;
+const MODES = {mc: 'Guess the Capital', ex: 'Expert'};
+const DECOYS = {}, OLDNAME = new Set(['Bombay', 'Calcutta', 'Marrakech', 'Saigon']);   // famous non-capitals per country, without second names for the same city
+for (const [, v] of DECOY){ if (OLDNAME.has(v.city)) continue; const L = DECOYS[v.code] = DECOYS[v.code] || [], n = norm(v.city);
+  if (!L.some(x => norm(x).startsWith(n) || n.startsWith(norm(x)))) L.push(v.city); }
+function choicesFor(c){   // the right capital + 5 wrong: up to 2 famous non-capital cities of that country, the rest capitals of nearby countries
+  const right = {city: c.cities[Math.floor(Math.random() * c.cities.length)], code: c.code, ok: true};
+  const wrong = shuffle((DECOYS[c.code] || []).slice()).slice(0, 2).map(city => ({city, code: c.code, decoy: true}));
+  const near = shuffle(C.filter(x => x.code !== c.code && x.reg === c.reg)), far = shuffle(C.filter(x => x.code !== c.code && x.reg !== c.reg));
+  for (const x of near.concat(far)){ if (wrong.length >= 5) break; const city = x.cities[0]; if (!wrong.some(w => w.city === city)) wrong.push({city, code: x.code}); }
+  return shuffle(wrong.concat([right]));
+}
 function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function msg(html, cls){ const m = $('cqmsg'); m.innerHTML = html; m.className = 'cq-msg' + (cls ? ' ' + cls : ''); }
 const fmt = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -110,7 +123,8 @@ const esc = s => s.replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&
 function start(){
   hidePanel();
   const pool = C.filter(c => region === 'W' || c.reg === region);
-  G = {list: shuffle(pool.slice()).slice(0, ROUND), i: 0, score: 0, right: 0, hints: 0, res: [], t0: Date.now(), wait: false, hint: false};
+  G = {list: shuffle(pool.slice()).slice(0, ROUND), i: 0, score: 0, right: 0, hints: 0, res: [], t0: Date.now(), wait: false, hint: false, mode};
+  $('cqwrap').classList.toggle('mc', mode === 'mc'); fit();
   $('cqdots').innerHTML = G.list.map(() => '<i></i>').join('');
   clearInterval(tick); tick = setInterval(() => { if (G && !G.done) $('cqtime').textContent = fmt(Date.now() - G.t0); }, 250);
   $('cqstage').classList.add('playing');
@@ -129,8 +143,19 @@ function show(){
   G.hint = false; $("cqhint").hidden = true; $("cqhintbtn").hidden = false; $("cqhintbtn").disabled = false;
   msg('&nbsp;', '');
   G.wait = false;
-  $('cqin').focus();
+  if (G.mode === 'mc'){
+    G.opts = choicesFor(c);
+    $('cqchoices').innerHTML = G.opts.map((o, k) => `<button class="cq-ch" data-k="${k}"><i>${k + 1}</i>${o.city}</button>`).join('') + '<button class="cq-go cq-next" id="cqnext" hidden>Next ▶</button>';
+    $('cqnext').onclick = () => next();
+  } else { $('cqchoices').innerHTML = ''; $('cqin').focus(); }
 }
+function choose(k){
+  if (!G || G.done || G.wait || G.mode !== 'mc' || !G.opts[k]) return;
+  const o = G.opts[k];
+  $('cqchoices').querySelectorAll('.cq-ch').forEach((b, j) => { b.disabled = true; if (G.opts[j].ok) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); });
+  answer({city: o.city, code: o.code}, !!o.decoy);
+}
+$('cqchoices').addEventListener('click', e => { const b = e.target.closest('.cq-ch'); if (b) choose(+b.dataset.k); });
 function guess(){
   if (!G || G.done) return;
   if (G.wait){ next(); return; }
@@ -165,7 +190,8 @@ function answer(hit, decoy){
     else if (hit) why = `${hit.city} is the capital of ${COUNTRY[hit.code].name}. The capital of ${c.name} is ${right}.`;
     msg(hit ? 'Not quite: ' + why : why, 'bad');
     $('cqguess').textContent = 'Next ▶'; $('cqskip').hidden = true;
-    $('cqguess').focus();
+    if (G.mode === 'mc'){ $('cqchoices').querySelectorAll('.cq-ch').forEach((b, j) => { b.disabled = true; if (G.opts[j].ok) b.classList.add('right'); }); const nb = $('cqnext'); nb.hidden = false; nb.focus(); }
+    else $('cqguess').focus();
   }
 }
 function next(){
@@ -182,7 +208,7 @@ function showHint(){
   G.hint = true; G.hints++; SND.click();
   const h = $("cqhint"); h.textContent = CAP_HINTS[G.list[G.i].code] || "No clue for this one, sorry!"; h.hidden = false;
   h.classList.remove("in"); void h.offsetWidth; h.classList.add("in");
-  $("cqhintbtn").hidden = true; $("cqin").focus();
+  $("cqhintbtn").hidden = true; if (G.mode !== 'mc') $("cqin").focus();
 }
 $("cqhintbtn").addEventListener("click", showHint);
 function pop(text){
@@ -195,6 +221,7 @@ $('cqmsg').addEventListener('click', e => {
   msg(`Press <b>Enter</b> to guess <b>${esc(b.dataset.city)}</b>.`, '');
 });
 document.addEventListener('keydown', e => {
+  if (G && !G.done && G.mode === 'mc' && !G.wait && /^[1-6]$/.test(e.key)){ e.preventDefault(); choose(+e.key - 1); return; }
   if ((e.key === "h" || e.key === "H") && G && !G.wait && !G.done && document.activeElement !== $("cqin")){ e.preventDefault(); showHint(); return; }
   if (e.key === 'Escape' && G && !G.done){ e.preventDefault(); if (G.wait) next(); else answer(null); }
   else if (e.key === 'Enter' && G && G.wait && !G.done && document.activeElement !== $('cqin') && document.activeElement !== $('cqguess')){ e.preventDefault(); next(); }
@@ -207,41 +234,61 @@ function finish(){
   G.done = true; clearInterval(tick);
   const time = Date.now() - G.t0, n = G.list.length, sc = G.score, max = n * PTS;
   const rank = RANKS.filter(r => sc * 150 / max >= r[0]).pop()[1];
-  const b = best[region];
+  const best = bestOf(G.mode), b = best[region];
   const nb = !b || sc > b.score || (sc === b.score && time < b.time);
-  if (nb){ best[region] = {score: sc, time, max}; store.set("cqBest", best); }
+  if (nb){ best[region] = {score: sc, time, max}; store.set(G.mode === 'ex' ? 'cqBest' : 'cqBestMC', best); }
   SND.end();
   const review = G.res.map(r => `<li class="${r.ok ? 'ok' : 'bad'}"><img src="${urlOf(r.c.code)}" alt=""><span class="cn">${r.c.name}</span><b>${r.c.cities.join(' / ')}</b><em>${r.ok ? (r.hint ? "✓ +5 with hint" : "✓ +10") : r.said ? '✗ ' + r.said : '✗ skipped'}</em></li>`).join('');
   showPanel(`<div class="cq-card res">
-    <p class="cq-kick">${REGIONS[region]}</p>
+    <p class="cq-kick">${MODES[G.mode]} · ${REGIONS[region]}</p>
     <p class="cq-big">${sc}<small>/${max} points</small></p>
     <p class="cq-rank">${rank}</p>
     <p class="cq-sub">${G.right} of ${n} right · ${G.hints} hint${G.hints === 1 ? "" : "s"} used · ${fmt(time)}${nb ? " · <b>★ New best!</b>" : b ? ` · Best ${b.score}/${b.max || max}` : ""}</p>
     <ul class="cq-review">${review}</ul>
-    <div class="cq-btns"><button class="cq-go" id="cqagain">Play again ▶</button><button class="cq-go alt" id="cqchange">Change region</button></div></div>`);
+    <div class="cq-btns"><button class="cq-go" id="cqagain">Play again ▶</button><button class="cq-go alt" id="cqchange">Change game</button></div></div>`);
   $('cqagain').onclick = () => { SND.click(); start(); };
   $('cqchange').onclick = () => { SND.click(); menu(); };
 }
 
 /* ---------- menu ---------- */
-function menu(){
-  G = null; clearInterval(tick); $('cqstage').classList.remove('playing');
+function menu(){   // step 1: pick the game (Guess the Capital / Expert), step 2: pick the region
+  G = null; clearInterval(tick); $('cqstage').classList.remove('playing'); $('cqchoices').innerHTML = '';
   const d = C[Math.floor(Math.random() * C.length)];
   $('cqflag').src = urlOf(d.code); $('cqcountry').textContent = d.name;
   $('cqin').value = ''; drawList();
+  $('cqwrap').classList.add('mc'); fit();   // no capitals list until Expert is picked
+  const f = code => `<img src="${urlOf(code)}" alt="">`;
+  showPanel(`<div class="cq-card menu">
+    <p class="cq-title">Capitals of the World Test</p>
+    <p class="cq-sub">${ROUND} countries, 10 points each (5 with a 💡 hint). Pick a game:</p>
+    <div class="cq-modes">
+      <button class="cq-mode" data-m="mc"><b>Guess the Capital</b><span>Pick the right city out of 6</span>
+        <div class="cq-pic"><div class="cq-pq">${f('fr')}<span>Capital of <b>France</b>?</span></div>
+          <div class="cq-pbtns"><i>Madrid</i><i class="bad">Lyon</i><i>Brussels</i><i class="ok">Paris</i><i>Marseille</i><i>Bern</i></div></div></button>
+      <button class="cq-mode" data-m="ex"><b>Expert</b><span>Type the capital yourself</span>
+        <div class="cq-pic"><div class="cq-pq">${f('jp')}<span>Capital of <b>Japan</b>?</span></div>
+          <div class="cq-ptype">Tok<u></u></div>
+          <div class="cq-plist"><i>Tokyo</i><i>Tbilisi</i></div></div></button>
+    </div></div>`);
+  $('cqpanel').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; store.set('cqMode', mode); SND.click(); regions(); });
+}
+function regions(){
+  $('cqwrap').classList.toggle('mc', mode === 'mc'); fit();
   const opts = RORDER.map(k => {
-    const n = k === 'W' ? C.length : C.filter(c => c.reg === k).length, b = best[k];
+    const n = k === 'W' ? C.length : C.filter(c => c.reg === k).length, b = bestOf(mode)[k];
     return `<button class="cq-opt ${k === region ? 'on' : ''}" data-r="${k}"><b>${REGIONS[k]}</b><span>${n} countries</span><em>${b ? `Best ${b.score}/${b.max || Math.min(ROUND, n) * PTS}` : "&nbsp;"}</em></button>`;
   }).join('');
   showPanel(`<div class="cq-card menu">
-    <p class="cq-title">Capitals of the World Test</p>
-    <p class="cq-sub">Name the capital of ${ROUND} countries: 10 points each, or 5 if you use the 💡 hint. Pick from the A to Z list if you're not sure how to spell it.</p>
+    <p class="cq-kick">${MODES[mode]}</p>
+    <p class="cq-title">Which countries?</p>
+    <p class="cq-sub">The whole world, or one continent.</p>
     <div class="cq-opts">${opts}</div>
-    <button class="cq-go big" id="cqstart">Start ▶</button></div>`);
+    <div class="cq-btns"><button class="cq-go alt" id="cqback">◀ Back</button><button class="cq-go big" id="cqstart">Start ▶</button></div></div>`);
   $('cqpanel').querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
     region = b.dataset.r; store.set('cqRegion', region); SND.click();
     $('cqpanel').querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', x === b));
   });
+  $('cqback').onclick = () => { SND.click(); menu(); };
   $('cqstart').onclick = () => { SND.click(); start(); };
 }
 function showPanel(html){ const p = $('cqpanel'); p.innerHTML = html; p.classList.add('on'); }
@@ -249,6 +296,7 @@ function hidePanel(){ $('cqpanel').classList.remove('on'); }
 
 /* ---------- layout ---------- */
 function fit(){
+  $('cqlayout').classList.remove('stack');
   const vw = document.documentElement.clientWidth, side = 250 + 28 + 16, w = $('cqwrap').offsetWidth;
   const stack = vw - 2 * side < Math.min(w, 880);
   $('cqlayout').classList.toggle('stack', stack);
@@ -256,5 +304,5 @@ function fit(){
 }
 window.addEventListener('resize', fit);
 drawList(); menu(); fit();
-window.CQ = {C, CITY, DECOY, LIST, start, answer, norm, suggest, get G(){ return G; }};
+window.CQ = {C, CITY, DECOY, LIST, start, answer, choose, choicesFor, norm, suggest, get G(){ return G; }};
 })();
