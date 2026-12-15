@@ -462,36 +462,6 @@ const CHARS = {
       CH.ring(k, P, [0, by + .9, c[2] - .1], 3.75, 1.2 * S, '#c8302a');
       CH.ring(k, P, [0, by + .9, c[2] - .1], 3.8, .35 * S, '#2a9a4a');
     }},
-  /* McNerdly: our own nerd: skinny, sweater vest over a white shirt and red tie, neat side-swept hair, huge round glasses
-     (the arms of the glasses show from behind), eyes a bit crossed, mouth hanging open with buck teeth */
-  nerd: {boxes: [
-      [-2.7, 2.7, 5.5, 12.4, -2.8, 1.2, '#c8a05a'], [-2.75, 2.75, 11.4, 12.45, -2.85, 1.25, '#f4f4f4'], [-.45, .45, 8.2, 11.4, 1.2, 1.4, '#d03030'],
-      [-.9, .9, 12.4, 14, -1.6, -.2, '#f0c8a6']],
-    arms: {col: '#f4f4f4', hand: '#f0c8a6', w: 1.4},
-    draw(k, P, S, shade){
-      const c = [0, 15.6, -.8], r = 3.7, hp = P(...c), skin = '#f0c8a6';
-      for (const sd of [-1, 1]) CH.dot(k, CH.on(P, c, r, sd, .05, -.1), 1.1 * S, shade(skin, .9));   // big ears
-      CH.ball(k, hp, r * S, skin, shade);
-      // hair: a dark cap on top and the back of the head, and a fringe swept to one side
-      k.save(); k.beginPath(); k.arc(hp[0], hp[1], r * S, 0, 7); k.clip();
-      CH.ball(k, P(c[0] + .3, c[1] + 1.8, c[2] - 1.3), r * .95 * S, '#2c1f16', shade); k.restore();
-      for (let i = 0; i < 6; i++){ const f = CH.face(P, c, r, -.75 + i * .22, .62 - i * .03, .75); CH.dot(k, f, .95 * S, '#2c1f16'); }
-      const mouth = CH.face(P, c, r, .12, -.52, 1); if (mouth){ k.fillStyle = '#5a1e1e'; k.beginPath(); k.ellipse(mouth[0], mouth[1], .8 * S, 1.05 * S, 0, 0, 7); k.fill();
-        k.fillStyle = '#fffbe8'; k.fillRect(mouth[0] - .6 * S, mouth[1] - 1.05 * S, .55 * S, .8 * S); k.fillRect(mouth[0] + .05 * S, mouth[1] - 1.05 * S, .55 * S, .8 * S); }   // buck teeth
-      // huge round glasses: two lenses standing in front of the face, joined by a bridge, arms back to the ears
-      const zL = c[2] + r * .92, lens = [[-2.05, c[1] + .4, zL], [2.05, c[1] + .4, zL]], front = P(0, c[1], zL)[2] < hp[2];
-      k.strokeStyle = '#141414'; k.lineWidth = .5 * S;
-      for (const sd of [0, 1]){ const a = CH.on(P, c, r, sd ? 1 : -1, .12, .05), b = P(lens[sd][0] + (sd ? 1.9 : -1.9), lens[sd][1], zL - .3);
-        k.beginPath(); k.moveTo(a[0], a[1]); k.lineTo(b[0], b[1]); k.stroke(); }
-      if (front){
-        for (const [i, L] of lens.entries()){ const rim = CH.disc(P, L, 1.95, 'z', 18);
-          k.fillStyle = 'rgba(225,240,255,.78)'; CH.poly(k, rim); k.fill();
-          CH.dot(k, P(L[0] + (i ? -.55 : .5), L[1] - .1, L[2] + .05), .6 * S, '#1a1a1a');   // cross-eyed
-          k.fillStyle = 'rgba(255,255,255,.85)'; const gl = P(L[0] - .7, L[1] + .8, L[2] + .1); k.fillRect(gl[0], gl[1], .7 * S, .35 * S);
-          k.lineWidth = .75 * S; CH.poly(k, rim); k.stroke(); }
-        const b1 = P(-.1, c[1] + .6, zL), b2 = P(.1, c[1] + .6, zL); k.lineWidth = .5 * S; k.beginPath(); k.moveTo(b1[0] - .5 * S, b1[1]); k.lineTo(b2[0] + .5 * S, b2[1]); k.stroke();
-      }
-    }},
   /* C-Terd: the log from Crappy Terd (no face) sitting in a toilet-bowl seat, a toilet-paper streamer flapping behind, flies buzzing round */
   terd: {boxes: [
       [-4.2, 4.2, 4.6, 7.4, -6.6, .8, '#f4f4f0'], [-3.8, 3.8, 7.4, 12.2, -8.6, -6.6, '#f4f4f0'], [-4.1, 4.1, 12.2, 12.9, -8.8, -6.4, '#e4e4e0'],
@@ -549,6 +519,214 @@ const CHARS = {
         if (br){ k.strokeStyle = '#1b1620'; k.lineWidth = .5 * S; k.beginPath(); k.moveTo(br[0] - .9 * S * sd, br[1] - .35 * S); k.lineTo(br[0] + .9 * S * sd, br[1] + .35 * S); k.stroke(); } }
       const m = CH.face(P, c, r, 0, -.45, 1); if (m){ k.strokeStyle = '#7a3a2a'; k.lineWidth = .4 * S; k.beginPath(); k.moveTo(m[0] - .8 * S, m[1] + .2 * S); k.lineTo(m[0] + .8 * S, m[1]); k.stroke(); }
     }},
+  /* Ace: a WW2 fighter pilot from 1945: brown leather jacket with a sheepskin collar, leather flying helmet with ear flaps,
+     goggles pushed up on the forehead (their strap goes round the back), white silk scarf flying out behind, pencil moustache */
+  ace: {boxes: [
+      [-3.4, 3.4, 5.5, 12, -3, 1.5, '#6a3e1e'], [-3.6, 3.6, 11.2, 12.6, -3.2, 1.7, '#efe2c4'], [-1.2, 1.2, 9, 12.4, 1.5, 1.9, '#f8f8f4'],
+      [-.25, .25, 6, 11, 1.5, 1.62, '#3a2210'], [-1, 1, 12.4, 13.3, -1.6, -.4, '#f0c8a0']],
+    arms: {col: '#6a3e1e', hand: '#3a2414'},
+    draw(k, P, S, shade){
+      const c = [0, 14.7, -1], r = 3.9, hp = P(...c), skin = '#f0c8a0', t0 = performance.now() / 1000;
+      for (const sd of [-1, 1]){ const a = P(sd * .5, 12.6, -3.2), w = Math.sin(t0 * 13 + sd * 2) * .8;   // scarf tails flying out behind
+        const m = P(sd * 1.4, 12.4 + w * .4, -6), b = P(sd * 2.6, 12 + w, -9.5); k.strokeStyle = '#f8f8f4'; k.lineWidth = 1.2 * S; k.lineCap = 'round';
+        k.beginPath(); k.moveTo(a[0], a[1]); k.quadraticCurveTo(m[0], m[1], b[0], b[1]); k.stroke(); }
+      CH.ball(k, hp, r * S, skin, shade);
+      k.save(); k.beginPath(); k.arc(hp[0], hp[1], r * S, 0, 7); k.clip();   // leather helmet over the top and back
+      CH.ball(k, P(c[0], c[1] + 1.7, c[2] - 1.7), r * S, '#5a3418', shade); k.restore();
+      for (const sd of [-1, 1]){ const f = CH.on(P, c, r * 1.02, sd, -.25, -.1); k.fillStyle = '#4a2a12'; k.beginPath(); k.ellipse(f[0], f[1], 1.3 * S, 2.1 * S, 0, 0, 7); k.fill();   // ear flaps
+        const e = CH.face(P, c, r, sd * .38, .02, 1); CH.dot(k, e, .5 * S, '#1a120c');
+        const br = CH.face(P, c, r, sd * .4, .22, 1); if (br){ k.fillStyle = '#4a2a12'; k.fillRect(br[0] - .8 * S, br[1] - .2 * S, 1.6 * S, .4 * S); } }
+      const ms = CH.face(P, c, r, 0, -.32, 1); if (ms){ k.fillStyle = '#3a2210'; k.fillRect(ms[0] - 1.2 * S, ms[1] - .2 * S, 2.4 * S, .4 * S); }   // pencil moustache
+      const sm = CH.face(P, c, r, 0, -.5, 1); if (sm){ k.strokeStyle = '#8a3a2a'; k.lineWidth = .35 * S; k.beginPath(); k.arc(sm[0], sm[1] - .6 * S, 1 * S, .4, Math.PI - .4); k.stroke(); }
+      CH.ring(k, P, [c[0], c[1] + 2.1, c[2]], r * 1.05, .7 * S, '#2a1a0c');   // goggle strap round the back
+      for (const sd of [-1, 1]){ const g0 = CH.face(P, c, r * 1.08, sd * .36, .52, 1); if (!g0) continue;
+        k.fillStyle = '#b89040'; k.beginPath(); k.arc(g0[0], g0[1], 1.25 * S, 0, 7); k.fill();
+        const gg = k.createRadialGradient(g0[0] - .3 * S, g0[1] - .3 * S, 0, g0[0], g0[1], .95 * S); gg.addColorStop(0, '#ffe8a0'); gg.addColorStop(1, '#a86a18');
+        k.fillStyle = gg; k.beginPath(); k.arc(g0[0], g0[1], .95 * S, 0, 7); k.fill(); }
+    }},
+  /* the King: like the kings on our Solitaire cards: gold crown with points, jewels and a red velvet cap, long wavy golden hair and curly beard,
+     red robe with a gold-and-blue band down the front, white ermine collar with black spots */
+  king: {boxes: [
+      [-3.6, 3.6, 5.5, 12, -3.2, 1.6, '#b8202a'], [-1.1, 1.1, 5.5, 11.6, 1.6, 1.8, '#f2c230'], [-.45, .45, 5.5, 11.6, 1.8, 1.92, '#2a4aa0'],
+      [-3.8, 3.8, 11.2, 12.5, -3.4, 1.8, '#f6f4ec'], [-1, 1, 12.5, 13.3, -1.6, -.4, '#f0c8a0']],
+    arms: {col: '#b8202a', hand: '#f0c8a0'},
+    draw(k, P, S, shade){
+      const c = [0, 14.7, -1], r = 3.7, hp = P(...c), skin = '#f0c8a0', hair = '#e2a634', hair2 = '#b87a1a';
+      for (let i = 0; i < 9; i++){ const t = (i / 8 - .5) * 2.6, p = P(Math.sin(t) * 3.4, 12.2 - Math.abs(Math.sin(t * 3)) * .6, c[2] - Math.cos(t) * 2.8);   // hair falling down the back
+        if (p[2] > hp[2]) CH.dot(k, p, 1.5 * S, i % 2 ? hair : hair2); }
+      for (const [x, z] of [[-3, -2], [3, -2], [0, -3.6], [-2.2, -3.2], [2.2, -3.2]]){ const p = P(x, 11.4, c[2] + z); CH.dot(k, p, 1.1 * S, '#1a1a1a'); }   // ermine spots
+      CH.ball(k, hp, r * S, skin, shade);
+      k.save(); k.beginPath(); k.arc(hp[0], hp[1], r * S, 0, 7); k.clip(); CH.ball(k, P(c[0], c[1] + 1.4, c[2] - 2.3), r * S, hair, shade); k.restore();
+      for (let i = 0; i < 9; i++){ const t = (i / 8 - .5) * 2.6, p = P(Math.sin(t) * 3.4, 12.2 - Math.abs(Math.sin(t * 3)) * .6, c[2] - Math.cos(t) * 2.8);
+        if (p[2] <= hp[2]) CH.dot(k, p, 1.5 * S, i % 2 ? hair : hair2); }
+      for (const sd of [-1, 1]){ const e = CH.face(P, c, r, sd * .36, .08, 1); if (e){ k.fillStyle = '#fff'; k.beginPath(); k.ellipse(e[0], e[1], .7 * S, .4 * S, 0, 0, 7); k.fill(); CH.dot(k, [e[0] - .2 * S, e[1]], .33 * S, '#1a2a6a'); }
+        const br = CH.face(P, c, r, sd * .38, .26, 1); if (br){ k.strokeStyle = hair2; k.lineWidth = .4 * S; k.beginPath(); k.moveTo(br[0] - .8 * S, br[1] + .1 * S); k.quadraticCurveTo(br[0], br[1] - .4 * S, br[0] + .8 * S, br[1] + .1 * S); k.stroke(); } }
+      // curly beard and moustache (the beard hangs below the chin, so it shows from the sides too)
+      for (let i = 0; i < 14; i++){ const a = i / 13 * Math.PI, x = Math.cos(a) * 2.7, y = c[1] - 1.9 - Math.sin(a) * 2, z = c[2] + Math.sqrt(Math.max(0, r * r - x * x)) * .8 + .3, p = P(x, y, z);
+        if (p[2] < hp[2] + 1.5) CH.dot(k, p, .85 * S, i % 2 ? hair : hair2); }
+      for (const sd of [-1, 1]){ const m = CH.face(P, c, r, sd * .3, -.28, 1); if (m){ k.fillStyle = hair2; k.beginPath(); k.ellipse(m[0], m[1], 1.1 * S, .45 * S, sd * .3, 0, 7); k.fill(); } }
+      // crown: red velvet cap, gold band with jewels, gold points with little balls on top
+      const cy0 = c[1] + 2.3, base = CH.disc(P, [0, cy0, c[2]], r * .92, 'y', 18), top = CH.disc(P, [0, cy0 + 2, c[2]], r * .98, 'y', 18);
+      CH.ball(k, P(c[0], cy0 + 1.6, c[2]), 2.6 * S, '#a01828', shade);
+      const back = [], front = [];
+      for (let i = 0; i < 7; i++){ const a = i / 7 * Math.PI * 2, b1 = P(Math.cos(a) * r * .95, cy0 + 1.8, c[2] + Math.sin(a) * r * .95), tp = P(Math.cos(a) * r * 1.05, cy0 + 4.4, c[2] + Math.sin(a) * r * 1.05);
+        (b1[2] > hp[2] ? back : front).push([b1, tp, a]); }
+      const point = ([b1, tp, a]) => { const l = P(Math.cos(a - .32) * r * .95, cy0 + 1.8, c[2] + Math.sin(a - .32) * r * .95), rr = P(Math.cos(a + .32) * r * .95, cy0 + 1.8, c[2] + Math.sin(a + .32) * r * .95);
+        k.fillStyle = '#e8b828'; k.beginPath(); k.moveTo(l[0], l[1]); k.lineTo(tp[0], tp[1]); k.lineTo(rr[0], rr[1]); k.closePath(); k.fill(); CH.dot(k, tp, .55 * S, '#fff0a0'); void b1; };
+      back.forEach(point);
+      const cg = k.createLinearGradient(hp[0] - 4 * S, 0, hp[0] + 4 * S, 0); cg.addColorStop(0, '#fff0a0'); cg.addColorStop(.4, '#e8b828'); cg.addColorStop(1, '#8a5a08');
+      k.fillStyle = cg; CH.poly(k, CH.hull(base.concat(top))); k.fill();
+      for (let i = 0; i < 8; i++){ const a = i / 8 * Math.PI * 2, p = P(Math.cos(a) * r, cy0 + 1, c[2] + Math.sin(a) * r); if (p[2] < hp[2]) CH.dot(k, p, .5 * S, i % 2 ? '#d01828' : '#2a5ad0'); }
+      front.forEach(point);
+    }},
+  /* Coupanye (from Chess vs Bots): a wild sage: huge spiky white mane, dark headband with a metal plate engraved with a rook,
+     bushy white brows, shouting grin, crimson vest over a grey-green robe */
+  coupanye: {boxes: [
+      [-3.5, 3.5, 5.5, 12, -3.1, 1.5, '#c0283a'], [-1.2, 1.2, 5.5, 12, 1.5, 1.68, '#7d8a72'], [-1, 1, 12, 13.2, -1.6, -.4, '#f2c9a0']],
+    arms: {col: '#7d8a72', hand: '#f2c9a0', w: 1.9},
+    draw(k, P, S, shade){
+      const c = [0, 14.6, -1], r = 3.8, hp = P(...c), skin = '#f2c9a0', N = 15, sp = [];
+      for (let i = 0; i < N; i++){ const t = -.35 * Math.PI + i / (N - 1) * 1.7 * Math.PI, L = 3 + (i % 3) * 1.1 + (i % 2) * .6;   // the mane: spikes all round the back of the head
+        const dx = Math.cos(t), dy = Math.sin(t), b = [c[0] + dx * r * .7, c[1] + dy * r * .7 + .6, c[2] - r * .55], tp = [b[0] + dx * L, b[1] + dy * L * .85 + .6, b[2] - 3 - (i % 2) * 1.5];
+        const w = [-dy * 1.6, dx * 1.6]; sp.push({p: [P(b[0] + w[0], b[1] + w[1], b[2]), P(...tp), P(b[0] - w[0], b[1] - w[1], b[2])], z: P(...b)[2]}); }
+      const spike = s => { k.fillStyle = '#f4f4f8'; CH.poly(k, s.p); k.fill(); k.strokeStyle = '#c8ccd8'; k.lineWidth = .35 * S; k.beginPath(); k.moveTo(s.p[0][0] * .5 + s.p[2][0] * .5, s.p[0][1] * .5 + s.p[2][1] * .5); k.lineTo(s.p[1][0], s.p[1][1]); k.stroke(); };
+      sp.filter(s => s.z > hp[2]).forEach(spike);
+      CH.ball(k, hp, r * S, skin, shade);
+      k.save(); k.beginPath(); k.arc(hp[0], hp[1], r * S, 0, 7); k.clip(); CH.ball(k, P(c[0], c[1] + 1.8, c[2] - 1.6), r * S, '#f4f4f8', shade); k.restore();
+      for (const [x, z] of [[-2.2, .6], [0, 1.2], [2.2, .6], [-1.1, -.4], [1.1, -.4]]){ const b1 = P(x - 1, c[1] + 2.4, c[2] + z), b2 = P(x + 1, c[1] + 2.4, c[2] + z), tp = P(x * 1.4, c[1] + 5.4, c[2] + z - .6);
+        k.fillStyle = '#f4f4f8'; k.beginPath(); k.moveTo(b1[0], b1[1]); k.lineTo(tp[0], tp[1]); k.lineTo(b2[0], b2[1]); k.closePath(); k.fill(); }
+      CH.ring(k, P, [c[0], c[1] + 1.5, c[2]], r * 1.02, 1.2 * S, '#3a4250');
+      const pl = CH.face(P, c, r * 1.04, 0, .4, 1); if (pl){ k.fillStyle = '#c9d0da'; k.fillRect(pl[0] - 1.3 * S, pl[1] - .75 * S, 2.6 * S, 1.5 * S); k.fillStyle = '#5a6474';   // the plate with a little rook on it
+        k.fillRect(pl[0] - .5 * S, pl[1] - .2 * S, 1 * S, .75 * S); for (const dx of [-.5, -.1, .3]) k.fillRect(pl[0] + dx * S, pl[1] - .45 * S, .22 * S, .3 * S); }
+      for (const sd of [-1, 1]){ const e = CH.face(P, c, r, sd * .36, .02, 1); if (e){ k.fillStyle = '#fff'; k.beginPath(); k.ellipse(e[0], e[1], .7 * S, .38 * S, 0, 0, 7); k.fill(); CH.dot(k, e, .3 * S, '#2a1a10'); }
+        const br = CH.face(P, c, r, sd * .38, .2, 1); if (br){ k.strokeStyle = '#e8e8f0'; k.lineWidth = .7 * S; k.lineCap = 'round'; k.beginPath(); k.moveTo(br[0] + sd * 1 * S, br[1] - .45 * S); k.lineTo(br[0] - sd * .7 * S, br[1] + .3 * S); k.stroke(); } }
+      const m = CH.face(P, c, r, 0, -.45, 1); if (m){ k.fillStyle = '#6a1a20'; k.beginPath(); k.moveTo(m[0] - 1.3 * S, m[1] - .5 * S); k.quadraticCurveTo(m[0], m[1] - .2 * S, m[0] + 1.3 * S, m[1] - .5 * S); k.quadraticCurveTo(m[0], m[1] + 1.6 * S, m[0] - 1.3 * S, m[1] - .5 * S); k.fill();
+        k.fillStyle = '#fff'; k.fillRect(m[0] - 1.05 * S, m[1] - .45 * S, 2.1 * S, .35 * S); }   // shouting
+      sp.filter(s => s.z <= hp[2]).forEach(spike);
+    }},
+  /* Frog Man: our own wild frog in a sharp black suit, white shirt and red tie: wide green head, big bulging eyes on top
+     (one pupil bigger than the other), a huge grin */
+  frog: {boxes: [
+      [-3.4, 3.4, 5.5, 12, -3, 1.5, '#1c1c24'], [-1.2, 1.2, 8.4, 12, 1.5, 1.65, '#f4f4f4'], [-.4, .4, 7.2, 11.8, 1.65, 1.82, '#d81e2a'],
+      [-1.3, 1.3, 12, 12.6, -1.6, .2, '#f4f4f4'], [-1, 1, 12.6, 13, -1.4, -.2, '#4cc23a']],
+    arms: {col: '#1c1c24', hand: '#5ac83a'},
+    draw(k, P, S, shade){
+      const c = [0, 14.3, -.8], r = 4, hp = P(...c), skin = '#4cc23a';
+      const eyes = [-1, 1].map(sd => ({c: [sd * 2.3, c[1] + 2.9, c[2] + .9], sd})), z0 = hp[2];
+      const eye = e => { const p = P(...e.c); CH.ball(k, p, 1.9 * S, skin, shade);
+        const w = CH.face(P, e.c, 1.9, 0, .1, 1); if (w){ CH.ball(k, w, 1.3 * S, '#ffffff', shade); CH.dot(k, [w[0] + e.sd * .25 * S, w[1] + .1 * S], (e.sd < 0 ? .75 : .45) * S, '#111'); } };
+      eyes.filter(e => P(...e.c)[2] > z0).forEach(eye);
+      k.save(); k.translate(hp[0], hp[1]); k.scale(1.18, .88); CH.ball(k, [0, 0], r * S, skin, shade); k.restore();   // wide, flat frog head
+      const ch = CH.face(P, c, r, 0, -.5, .8); if (ch){ k.fillStyle = 'rgba(220,240,120,.55)'; k.beginPath(); k.ellipse(ch[0], ch[1] + .4 * S, 3 * S, 1.4 * S, 0, 0, 7); k.fill(); }
+      const ml = CH.face(P, c, r, -.85, -.15, .6), mr = CH.face(P, c, r, .85, -.15, .6), mm = CH.face(P, c, r, 0, -.42, 1);   // the big grin
+      if (mm && ml && mr){ k.strokeStyle = '#7a1418'; k.lineWidth = .55 * S; k.lineCap = 'round'; k.beginPath(); k.moveTo(ml[0], ml[1]); k.quadraticCurveTo(mm[0], mm[1] + 1.4 * S, mr[0], mr[1]); k.stroke(); }
+      for (const sd of [-1, 1]){ const n = CH.face(P, c, r, sd * .14, .05, 1); CH.dot(k, n, .22 * S, '#1e6a1a'); }
+      eyes.filter(e => P(...e.c)[2] <= z0).forEach(eye);
+    }},
+  /* Snake: the snake from our Snake game: neon-green square segments coiled up in the seat, square yellow head, flicking red tongue */
+  snake: {boxes: (() => { const out = [], path = [[-2.2, 5.4, -3.4], [0, 5.4, -3.4], [2.2, 5.4, -3.4], [2.2, 5.4, -1.2], [2.2, 7.6, -1.2], [0, 7.6, -1.2], [-2.2, 7.6, -1.2], [-2.2, 9.8, -1.2], [0, 9.8, -1.2]];
+      path.forEach(([x, y, z], i) => out.push([x - 1.05, x + 1.05, y, y + 2.1, z - 1.05, z + 1.05, i % 2 ? '#2ccf4a' : '#39ff6a']));
+      out.push([-2.2, 2.2, 11.9, 16.3, -3.3, 1.1, '#ffd21a']); return out; })(),
+    noSeat: true, arms: null,
+    draw(k, P, S, shade){
+      const t0 = performance.now() / 1000, fz = 1.12;
+      for (const sd of [-1, 1]){ const e = P(sd * 1.1, 14.8, fz), ctr = P(0, 14, -1.1); if (e[2] < ctr[2]){ k.fillStyle = '#111'; k.fillRect(e[0] - .6 * S, e[1] - .6 * S, 1.2 * S, 1.2 * S); k.fillStyle = '#fff'; k.fillRect(e[0] - .4 * S, e[1] - .45 * S, .4 * S, .4 * S); } }
+      if (Math.sin(t0 * 5) > .2){ const a = P(0, 12.8, fz + .1), b = P(0, 12.7, fz + 2); if (a[2] < P(0, 12.8, -1)[2]){ k.strokeStyle = '#ff2a3a'; k.lineWidth = .35 * S; k.beginPath(); k.moveTo(a[0], a[1]); k.lineTo(b[0], b[1]);
+          k.moveTo(b[0], b[1]); k.lineTo(b[0] - .5 * S, b[1] + .4 * S); k.moveTo(b[0], b[1]); k.lineTo(b[0] + .5 * S, b[1] + .4 * S); k.stroke(); } }
+    }},
+  /* Hangman: the chalk stick man from our Hangman game, drawn in chalk, with a noose round his neck hanging from a little chalk gallows on the back of the kart */
+  hang: {boxes: [], arms: {col: '#f0f0e6', hand: '#f0f0e6', w: .55, hr: .45},
+    draw(k, P, S, shade, yaw){
+      const ch = (pts, w, col) => { for (let j = 0; j < 2; j++){ k.strokeStyle = col || '#f2f2e8'; k.globalAlpha = j ? .45 : .9; k.lineWidth = (j ? w * 1.7 : w) * S; k.lineCap = 'round'; k.lineJoin = 'round';
+          k.beginPath(); pts.forEach((p, i) => { const jx = j ? Math.sin(i * 7.1 + p[0]) * .25 * S : 0; i ? k.lineTo(p[0] + jx, p[1] + jx) : k.moveTo(p[0] + jx, p[1]); }); k.stroke(); } k.globalAlpha = 1; };
+      const c = [0, 14.6, -1.4], r = 3, hp = P(...c), post = [-5.2, -7.5], beamY = 23.5, knot = [1.6, 12.6, -1.2];
+      const gal = () => { ch([P(post[0], 5.5, post[1]), P(post[0], beamY, post[1]), P(knot[0] * .4, beamY, -1.6)], .55);   // gallows: post, beam, brace
+        ch([P(post[0], beamY - 4, post[1]), P(post[0] + 3, beamY, post[1] + 2.4)], .4);
+        ch([P(knot[0] * .4, beamY, -1.6), P(knot[0] * .5, 18.2, -1.5), P(knot[0], knot[1] + 1.6, knot[2])], .4, '#e8dcb0'); };
+      const behind = P(post[0], 14, post[1])[2] > hp[2];
+      if (behind) gal();
+      ch([P(0, 6, -2.4), P(0, 11.6, -1.8)], .55);   // body
+      for (const sd of [-1, 1]) ch([P(sd * .1, 11.2, -1.8), P(sd * 3.3, 10.8, -.6)], .5);
+      k.fillStyle = '#2f5a3a'; k.beginPath(); k.arc(hp[0], hp[1], r * S, 0, 7); k.fill();   // head: a chalk circle on blackboard green
+      const ring = []; for (let i = 0; i <= 20; i++){ const a = i / 20 * Math.PI * 2; ring.push([hp[0] + Math.cos(a) * r * S, hp[1] + Math.sin(a) * r * S]); } ch(ring, .5);
+      for (const sd of [-1, 1]){ const e = CH.face(P, c, r, sd * .36, .1, 1); CH.dot(k, e, .38 * S, '#f2f2e8'); }
+      const m = CH.face(P, c, r, 0, -.42, 1); if (m) ch([[m[0] - .9 * S, m[1] + .5 * S], [m[0], m[1] - .1 * S], [m[0] + .9 * S, m[1] + .5 * S]], .3);   // worried frown
+      const sw = CH.face(P, c, r, .7, .3, .7); if (sw){ k.fillStyle = 'rgba(180,220,255,.8)'; k.beginPath(); k.ellipse(sw[0], sw[1], .3 * S, .5 * S, 0, 0, 7); k.fill(); }
+      CH.ring(k, P, [0, 12.2, -1.6], 1.5, .7 * S, '#e8dcb0');   // the noose round his neck, and its coiled knot
+      for (let i = 0; i < 4; i++) ch([P(knot[0] - .6, knot[1] + i * .5, knot[2]), P(knot[0] + .6, knot[1] + i * .5, knot[2])], .35, '#e8dcb0');
+      if (!behind) gal();
+      void yaw; void shade;
+    }},
+  /* Hazmat: a yellow hazmat suit with a round hood, a big face window with a black respirator inside (two filters sticking out),
+     black tape at the joins, an air tank on the back and a radiation sticker on the back of the hood */
+  hazmat: {boxes: [
+      [-3.7, 3.7, 5.5, 12.2, -3.2, 1.6, '#f4cc20'], [-3.75, 3.75, 8, 8.7, -3.25, 1.65, '#202024'], [-1.3, 1.3, 6.5, 11.6, -4.8, -3.2, '#b8bcc4'],
+      [-1.4, 1.4, 11.6, 12.2, -4.9, -3.1, '#5a5e66'], [-1.4, 1.4, 12.2, 13.2, -1.8, -.2, '#202024']],
+    arms: {col: '#f4cc20', hand: '#1a1a1e', w: 2},
+    draw(k, P, S, shade){
+      const c = [0, 15, -1], r = 4.3, hp = P(...c);
+      CH.ball(k, hp, r * S, '#f4cc20', shade);
+      const q = [[-.52, .45], [.52, .45], [.52, -.42], [-.52, -.42]].map(([x, y]) => CH.face(P, c, r, x, y, .85));
+      if (q.every(Boolean)){ k.fillStyle = '#20242a'; CH.poly(k, q); k.fill(); k.strokeStyle = '#202024'; k.lineWidth = .6 * S; CH.poly(k, q); k.stroke();
+        const sn = CH.face(P, c, r, 0, -.18, 1); CH.dot(k, sn, 1.2 * S, '#3a3a40');
+        for (const sd of [-1, 1]){ const f = CH.face(P, c, r * 1.1, sd * .38, -.28, 1); if (f){ CH.ball(k, f, 1 * S, '#6a6e76', shade); CH.dot(k, f, .45 * S, '#2a2c30'); } }
+        for (const sd of [-1, 1]){ const e = CH.face(P, c, r, sd * .26, .2, 1); CH.dot(k, e, .35 * S, '#e8f0ff'); }
+        const gl = CH.face(P, c, r, -.35, .38, .9); if (gl){ k.fillStyle = 'rgba(255,255,255,.45)'; k.fillRect(gl[0], gl[1], 1.6 * S, .4 * S); } }
+      const bk = CH.face(P, c, r, 0, .1, -1); if (bk){ k.fillStyle = '#ffe24a'; k.beginPath(); k.arc(bk[0], bk[1], 1.8 * S, 0, 7); k.fill(); k.fillStyle = '#111';   // radiation sticker on the back
+        for (let i = 0; i < 3; i++){ const a = -Math.PI / 2 + i * Math.PI * 2 / 3; k.beginPath(); k.moveTo(bk[0], bk[1]); k.arc(bk[0], bk[1], 1.5 * S, a - .5, a + .5); k.closePath(); k.fill(); }
+        k.fillStyle = '#ffe24a'; k.beginPath(); k.arc(bk[0], bk[1], .45 * S, 0, 7); k.fill(); k.fillStyle = '#111'; k.beginPath(); k.arc(bk[0], bk[1], .28 * S, 0, 7); k.fill(); }
+      CH.ring(k, P, [c[0], c[1] - 3.2, c[2]], 2.4, .8 * S, '#202024');
+    }},
+  /* Gas Mask: a guy in an army jacket wearing an old black rubber gas mask: big round glass eyes with brass rims, a filter snout,
+     a ribbed hose down to a canister on his chest, straps crossing the back of his head over a buzz cut */
+  gasmask: {boxes: [
+      [-3.4, 3.4, 5.5, 12, -3, 1.5, '#55613f'], [-3.45, 3.45, 7.4, 8, -3.05, 1.55, '#3a2e20'], [-1.3, 1.3, 7, 9.6, 1.5, 2.7, '#6a705a'],
+      [-1, 1, 12, 13.2, -1.6, -.4, '#3a3c3e']],
+    arms: {col: '#55613f', hand: '#2a2a2a'},
+    draw(k, P, S, shade){
+      const c = [0, 14.6, -1], r = 3.8, hp = P(...c);
+      CH.ball(k, hp, r * S, '#36383a', shade);
+      k.save(); k.beginPath(); k.arc(hp[0], hp[1], r * S, 0, 7); k.clip(); CH.ball(k, P(c[0], c[1] + 1.4, c[2] - 2), r * S, '#5a4630', shade); k.restore();   // buzz cut at the back
+      for (const [a, b] of [[[-1, .1, -.1], [0, .7, -.7]], [[1, .1, -.1], [0, .7, -.7]], [[-1, -.3, -.1], [0, -.1, -1]], [[1, -.3, -.1], [0, -.1, -1]]]){   // head straps
+        const p1 = CH.face(P, c, r * 1.02, ...a), p2 = CH.face(P, c, r * 1.02, ...b); if (p1 && p2){ k.strokeStyle = '#141414'; k.lineWidth = .6 * S; k.beginPath(); k.moveTo(p1[0], p1[1]); k.lineTo(p2[0], p2[1]); k.stroke(); } }
+      const sn = CH.face(P, c, r * 1.15, 0, -.35, 1), cn = P(0, 9, 2.7);
+      if (sn){ k.strokeStyle = '#1e1e20'; k.lineWidth = 1.3 * S; k.lineCap = 'round'; const m = P(1.4, 10.6, 3.4); k.beginPath(); k.moveTo(sn[0], sn[1]); k.quadraticCurveTo(m[0], m[1], cn[0], cn[1]); k.stroke();   // the hose
+        k.strokeStyle = '#3a3a3e'; k.lineWidth = .3 * S; for (let i = 1; i < 6; i++){ const t = i / 6, x = (1 - t) * (1 - t) * sn[0] + 2 * t * (1 - t) * m[0] + t * t * cn[0], y = (1 - t) * (1 - t) * sn[1] + 2 * t * (1 - t) * m[1] + t * t * cn[1]; k.beginPath(); k.moveTo(x - .6 * S, y); k.lineTo(x + .6 * S, y); k.stroke(); }
+        CH.ball(k, sn, 1.25 * S, '#2a2a2c', shade); k.fillStyle = '#6a6e74'; k.beginPath(); k.arc(sn[0], sn[1], .7 * S, 0, 7); k.fill(); }
+      for (const sd of [-1, 1]){ const e = CH.face(P, c, r * 1.02, sd * .38, .16, 1); if (!e) continue;
+        k.fillStyle = '#b89040'; k.beginPath(); k.arc(e[0], e[1], 1.3 * S, 0, 7); k.fill();
+        const gg = k.createRadialGradient(e[0] - .35 * S, e[1] - .35 * S, 0, e[0], e[1], 1 * S); gg.addColorStop(0, '#d8f0e0'); gg.addColorStop(1, '#3a5a4a');
+        k.fillStyle = gg; k.beginPath(); k.arc(e[0], e[1], 1 * S, 0, 7); k.fill(); }
+    }},
+  /* Scrib Jiblet: a scruffy hobo: battered top hat with a patch, tufts of hair, stubble and a grey beard, red nose, patched brown coat,
+     ragged red scarf, and a bindle (a stick with a red spotted bundle) tied behind the seat */
+  scrib: {boxes: [
+      [-3.4, 3.4, 5.5, 12, -3, 1.5, '#6a5038'], [-3.5, -1.8, 8.6, 10.4, -1.2, .8, '#8a6a2a'], [1.2, 2.8, 6.4, 8, -3.06, -2.9, '#5a6a4a'], [2, 3.45, 6, 7.4, .4, 1.55, '#8a3a2a'],
+      [-1.7, 1.7, 11.6, 12.7, -2.2, .2, '#a83a2a'], [-1, 1, 12.7, 13.2, -1.6, -.4, '#d8a880']],
+    arms: {col: '#6a5038', hand: '#d8a880'},
+    draw(k, P, S, shade){
+      const c = [0, 14.5, -1], r = 3.8, hp = P(...c), skin = '#d8a880', t0 = performance.now() / 1000;
+      const st = P(2.6, 9, -4), tp = P(5.2, 17.6, -10.5 + Math.sin(t0 * 3) * .3), bag = P(5.6, 17.2, -11.4);   // the bindle
+      const bindle = () => { k.strokeStyle = '#7a5a2a'; k.lineWidth = .7 * S; k.lineCap = 'round'; k.beginPath(); k.moveTo(st[0], st[1]); k.lineTo(tp[0], tp[1]); k.stroke();
+        CH.ball(k, bag, 2.5 * S, '#c8282a', shade); k.fillStyle = '#fff'; for (const [dx, dy] of [[-.9, -.6], [.7, -.9], [.2, .5], [-1, .9], [1.1, .4]]){ k.beginPath(); k.arc(bag[0] + dx * S, bag[1] + dy * S, .32 * S, 0, 7); k.fill(); } };
+      const bBehind = bag[2] > hp[2]; if (bBehind) bindle();
+      CH.ball(k, hp, r * S, skin, shade);
+      for (let i = 0; i < 12; i++){ const a = i / 11 * Math.PI, f = CH.face(P, c, r, Math.cos(a) * .8, -.3 - Math.sin(a) * .5, .7); if (f) CH.dot(k, f, .8 * S, i % 2 ? '#8a8478' : '#6a6458'); }   // scruffy grey beard
+      for (let i = 0; i < 10; i++){ const f = CH.face(P, c, r, ((i * 37) % 10) / 10 * 1.6 - .8, -.05 - (i % 3) * .1, .8); if (f) CH.dot(k, f, .18 * S, '#4a4038'); }   // stubble
+      for (const sd of [-1, 1]){ const e = CH.face(P, c, r, sd * .36, .12, 1); if (e){ k.fillStyle = '#f4ead8'; k.beginPath(); k.ellipse(e[0], e[1], .6 * S, .35 * S, 0, 0, 7); k.fill(); CH.dot(k, [e[0], e[1] + .05 * S], .26 * S, '#2a2018');
+          k.strokeStyle = '#7a5a40'; k.lineWidth = .35 * S; k.beginPath(); k.moveTo(e[0] - .7 * S, e[1] - .2 * S); k.lineTo(e[0] + .7 * S, e[1] - .2 * S); k.stroke(); }   // droopy lids
+        const tuft = CH.on(P, c, r, sd * 1, .15, -.2); for (let j = 0; j < 3; j++) CH.dot(k, [tuft[0] + sd * j * .5 * S, tuft[1] + (j - 1) * .7 * S], .65 * S, '#7a7468'); }
+      const nose = CH.face(P, c, r, 0, -.05, 1); if (nose) CH.ball(k, nose, .95 * S, '#d8504a', shade);
+      // battered top hat, tilted, with a dent and a patch
+      const hb = [0, c[1] + 2.8, c[2] - .2], brim = CH.disc(P, hb, 5.4, 'y', 24).map((p, i) => [p[0], p[1] + Math.sin(i / 24 * Math.PI * 2) * .5 * S]);
+      k.fillStyle = '#1e1a18'; CH.poly(k, brim.map(p => [p[0], p[1] + .5 * S])); k.fill(); k.fillStyle = '#2e2a28'; CH.poly(k, brim); k.fill();
+      const b0 = CH.disc(P, [hb[0], hb[1] + .2, hb[2]], 3.2, 'y', 16), b1 = CH.disc(P, [hb[0] + .5, hb[1] + 5.8, hb[2] - .6], 3, 'y', 16);
+      const cg = k.createLinearGradient(hp[0] - 3.5 * S, 0, hp[0] + 3.5 * S, 0); cg.addColorStop(0, '#4a4440'); cg.addColorStop(1, '#1a1614');
+      k.fillStyle = cg; CH.poly(k, CH.hull(b0.concat(b1))); k.fill(); k.fillStyle = '#3a3430'; CH.poly(k, b1); k.fill();
+      CH.ring(k, P, [hb[0], hb[1] + 1, hb[2]], 3.15, .8 * S, '#5a4a3a');
+      const pt = P(hb[0] - 1.2, hb[1] + 3.6, hb[2] + 2.7); if (pt[2] < hp[2]){ k.fillStyle = '#7a6a4a'; k.fillRect(pt[0] - .9 * S, pt[1] - .8 * S, 1.8 * S, 1.6 * S); k.strokeStyle = '#d8c8a0'; k.lineWidth = .2 * S; k.setLineDash([.4 * S, .3 * S]); k.strokeRect(pt[0] - .9 * S, pt[1] - .8 * S, 1.8 * S, 1.6 * S); k.setLineDash([]); }
+      if (!bBehind) bindle();
+    }},
   /* the Stickman of God: a dark stick man with a bone-white outline and a small gold cross (a regular man, no wings or halo); he glows gold when boosting */
   stick: {boxes: [], arms: {col: '#141418', edge: '#ece6d6', w: .9, hand: '#141418', hr: .75},
     draw(k, P, S, shade, yaw, opts){
@@ -605,21 +783,15 @@ function readInput(){
 }
 
 /* ================= racers: placeholder karts in each character's colours (the real characters come in stage 5) ================= */
-const ROSTER = [   // name, body, trim, suit, helmet
-  ['FROG', '#3fbf3a', '#f2e64a', '#2a8a2a', '#7ee05a'], ['HAZMAT', '#f2c81e', '#3a3a3a', '#e8c23a', '#ffe36a'],
-  ['DRACULA', '#2a2030', '#c01830', '#151218', '#e8e0d6'], ['FRANKIE', '#4a6a3a', '#b0b0b0', '#2f2f2f', '#7a9a5a'],
-  ['PINOCCHIO', '#3a7ae0', '#ffd34a', '#d83a2a', '#e8b080'], ['MUMMY', '#c9b48a', '#6a4a2a', '#e6dcc2', '#ece2c8'],
-  ['MEDUSA', '#2aa09a', '#e0c050', '#1d6a5a', '#6ad06a'], ['ZEUS', '#f4f4f4', '#ffcc33', '#7aa0ff', '#ffffff'],
-  ['ROBIN', '#2e7a2e', '#8a5a2a', '#3a5a2a', '#5aa04a'], ['SANTA', '#d01818', '#ffffff', '#c01010', '#ffffff'],
-  ['TIN MAN', '#a8b0bc', '#6a7380', '#c0c8d4', '#d8dee6'], ['COUPANYE', '#8a1a1a', '#e8e8e8', '#6a7a5a', '#f4f4f4']
-];
-const DRIVERS = [   // the finished characters: name, kart body, trim, (unused), (unused), character
-  ['HECTOR', '#e8682a', '#2ec4b6', '#c8302a', '#ffd23f', 'hector'], ['MCNERDLY', '#3c78d8', '#ffd23f', '#c8a05a', '#2c1f16', 'nerd'],
-  ['C-TERD', '#f4f4f0', '#8a5a2a', '#7a4a22', '#7a4a22', 'terd'], ['SOKO-MAN', '#d8262e', '#f5f5f7', '#f5f5f7', '#2b2433', 'soko'],
+const DRIVERS = [   // the characters: name, kart body, kart trim, (unused), (unused), character
+  ['HECTOR', '#e8682a', '#2ec4b6', '#c8302a', '#ffd23f', 'hector'], ['ACE', '#b9c3ca', '#1d5fa8', '', '', 'ace'], ['KING', '#c8202a', '#f2c230', '', '', 'king'],
+  ['COUPANYE', '#8a1a2a', '#c9d0da', '', '', 'coupanye'], ['FROG MAN', '#2a2a34', '#4cc23a', '', '', 'frog'], ['SNAKE', '#121216', '#39ff6a', '', '', 'snake'],
+  ['HANGMAN', '#2f5a3a', '#a8763a', '', '', 'hang'], ['HAZMAT', '#f2c81e', '#26262c', '', '', 'hazmat'], ['GAS MASK', '#4a5a3a', '#c8c0a0', '', '', 'gasmask'],
+  ['SCRIB JIBLET', '#8a5a3a', '#5a6a7a', '', '', 'scrib'], ['C-TERD', '#f4f4f0', '#8a5a2a', '#7a4a22', '#7a4a22', 'terd'], ['SOKO-MAN', '#d8262e', '#f5f5f7', '#f5f5f7', '#2b2433', 'soko'],
   ['STICKMAN', '#22222c', '#e8c25a', '#141418', '#ece6d6', 'stick']];
 const STANDIN = ['YOU', '#e02a2a', '#f2f2f2', '#2a5adf', '#ffd34a'];
 let myDriver = load('moDriver', 'HECTOR');
-const myLook = () => DRIVERS.find(d => d[0] === myDriver) || STANDIN;
+const myLook = () => DRIVERS.find(d => d[0] === myDriver) || DRIVERS[0];   // (a saved driver that was removed, like McNerdly, falls back to Hector)
 const LAPS = 3, NKART = 8, GO = 3.6;   // laps per race, racers, seconds of countdown before GO
 const SPRITES = {};
 const spriteFor = r => SPRITES[r[0]] || (SPRITES[r[0]] = buildKart(r[1], r[2], r[3], r[4], r[5] ? CHARS[r[5]] : null));
@@ -667,7 +839,7 @@ function restart(){
   speedPlan();
   const me = myLook(), n = mode === 'race' ? NKART : 1;
   // the finished characters always race (shuffled), then stand-in karts fill the grid
-  const pool = DRIVERS.filter(d => d !== me).sort(() => Math.random() - .5).concat(ROSTER.slice().sort(() => Math.random() - .5)).slice(0, n - 1).sort(() => Math.random() - .5);
+  const pool = DRIVERS.filter(d => d !== me).sort(() => Math.random() - .5).slice(0, n - 1);   // 7 of the other 12 characters, a different mix each race
   karts = [];
   for (let s = 0; s < n; s++) karts.push(s === n - 1 ? newKart(me, s, true) : newKart(pool[s], s, false));
   // rivals: the ones starting at the front are a little quicker
