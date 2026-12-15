@@ -4331,3 +4331,21 @@ main.home{position:relative}
 .nc-could span{color:#c9ccd5}
 @media (max-width:700px){.nc-stage{grid-template-columns:1fr auto;gap:16px}.nc-count{display:none}.nc-ask span{font-size:28px}.nc-big{width:130px;height:160px}.nc-big b{font-size:150px}#ncslots{grid-template-columns:1fr}}
 .nc-close{color:#ffc933}
+/* Flags of the World Test: Guess the Flag (6 choices) and Expert modes */
+.fw-wrap.mc .fw-list,.fw-wrap.mc .fw-form{display:none}
+.fw-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(520px,100%)}
+.fw-choices:empty{display:none}
+.fw-ch{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;font:inherit;font-size:18px;font-weight:800;line-height:1.15;text-align:left;color:#0b2546;background:#f4faff;border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 rgba(0,0,0,.35);cursor:pointer;transition:transform .08s,background .15s}
+.fw-ch i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-style:normal;font-size:13px;color:#fff;background:#2b5f99}
+.fw-ch:hover:not(:disabled){transform:translateY(-2px);background:#fff8d6}
+.fw-ch:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.fw-ch:disabled{cursor:default;opacity:.55}
+.fw-ch.right{opacity:1;background:#4ade80;animation:fw-pop .3s ease-out}.fw-ch.right i{background:#14532d}
+.fw-ch.wrong{opacity:1;background:#ff6b8b;color:#fff;animation:fw-bad .4s}.fw-ch.wrong i{background:#7f1d33}
+.fw-next{grid-column:1/-1;justify-self:center;margin-top:4px}
+.fw-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+.fw-mode{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;font:inherit;color:var(--ink);border:3px solid var(--line);border-radius:14px;background:rgba(0,0,0,.18);cursor:pointer;transition:transform .08s}
+.fw-mode b{font-size:22px}.fw-mode span{font-size:14px;color:var(--mute)}
+.fw-mode:hover{transform:translateY(-2px);border-color:var(--yellow)}
+.fw-mode.on{border-color:var(--yellow);background:rgba(255,210,63,.14);box-shadow:0 0 0 2px var(--yellow)}
+@media (max-width:560px){.fw-choices{grid-template-columns:1fr}.fw-ch{min-height:44px;font-size:16px}}

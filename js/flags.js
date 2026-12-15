@@ -1,4 +1,4 @@
-/* Flags of the World Test: name 15 flags; an A-Z list of all countries helps with spelling. Flags come from js/flags-data.js. */
+/* Flags of the World Test: 15 flags. Guess the Flag = pick from 6 choices (look-alike flags mixed in); Expert = type the country, an A-Z list of all countries helps with spelling. Flags come from js/flags-data.js. */
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -93,9 +93,32 @@ $('fwitems').addEventListener('click', e => {
 $('fwin').addEventListener('input', () => { drawList(); if (G && !G.wait) msg('Which country\'s flag is this?', ''); });
 
 /* ---------- game ---------- */
-let G = null, region = store.get('fwRegion', 'W'), tick = 0;
+let G = null, region = store.get('fwRegion', 'W'), tick = 0, mode = store.get('fwMode', 'mc');   // mode: 'mc' = Guess the Flag (6 choices), 'ex' = Expert (type it)
 if (!REGIONS[region]) region = 'W';
-const best = store.get('fwBest', {});
+if (mode !== 'mc' && mode !== 'ex') mode = 'mc';
+const bestEx = store.get('fwBest', {}), bestMC = store.get('fwBestMC', {});   // fwBest keeps the typed (Expert) records it always had
+const bestOf = m => m === 'ex' ? bestEx : bestMC;
+const MODES = {mc: 'Guess the Flag', ex: 'Expert'};
+/* flag colours, so wrong choices can be look-alikes: each flag's fill colours as rough RGB */
+const COLS = {};
+function hexRGB(h){ h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(x => x + x).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function colsOf(code){
+  if (COLS[code]) return COLS[code];
+  const m = (FLAG_SVG[code] || '').match(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g) || [];
+  return COLS[code] = [...new Set(m.map(x => x.toLowerCase()))].slice(0, 6).map(hexRGB);
+}
+function alike(a, b){   // how alike two flags' colours are: average distance from each colour to the nearest colour of the other
+  const A = colsOf(a), B = colsOf(b); if (!A.length || !B.length) return 999;
+  const near = (X, Y) => X.reduce((t, x) => t + Math.min(...Y.map(y => Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]))), 0) / X.length;
+  return (near(A, B) + near(B, A)) / 2;
+}
+function choicesFor(c, pool){   // the right country + 5 wrong ones: 3 look-alikes, 2 random
+  const others = pool.filter(x => x.code !== c.code);
+  const sim = others.map(x => [x, alike(c.code, x.code) + Math.random() * 25]).sort((p, q) => p[1] - q[1]).map(p => p[0]);
+  const pick = shuffle(sim.slice(0, 8)).slice(0, 3);
+  shuffle(others.filter(x => !pick.includes(x))).slice(0, 5 - pick.length).forEach(x => pick.push(x));
+  return shuffle(pick.concat([c]));
+}
 function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function msg(html, cls){ const m = $('fwmsg'); m.innerHTML = html; m.className = 'fw-msg' + (cls ? ' ' + cls : ''); }
 const fmt = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -103,7 +126,8 @@ const fmt = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) +
 function start(){
   hidePanel();
   const pool = C.filter(c => region === 'W' || c.reg === region);
-  G = {list: shuffle(pool.slice()).slice(0, ROUND), i: 0, score: 0, res: [], t0: Date.now(), wait: false};
+  G = {list: shuffle(pool.slice()).slice(0, ROUND), i: 0, score: 0, res: [], t0: Date.now(), wait: false, mode, pool: pool.length >= 6 ? pool : C};
+  $('fwwrap').classList.toggle('mc', mode === 'mc'); fit();
   $('fwdots').innerHTML = G.list.map(() => '<i></i>').join('');
   clearInterval(tick); tick = setInterval(() => { if (G && !G.done) $('fwtime').textContent = fmt(Date.now() - G.t0); }, 250);
   $('fwstage').classList.add('playing');
@@ -120,8 +144,19 @@ function show(){
   $('fwguess').textContent = 'Guess'; $('fwskip').hidden = false;
   msg('Which country\'s flag is this?', '');
   G.wait = false;
-  $('fwin').focus();
+  if (G.mode === 'mc'){
+    G.opts = choicesFor(c, G.pool);
+    $('fwchoices').innerHTML = G.opts.map((o, k) => `<button class="fw-ch" data-k="${k}"><i>${k + 1}</i>${o.name}</button>`).join('') + '<button class="fw-go fw-next" id="fwnext" hidden>Next ▶</button>';
+    $('fwnext').onclick = () => next();
+  } else { $('fwchoices').innerHTML = ''; $('fwin').focus(); }
 }
+function choose(k){
+  if (!G || G.done || G.wait || G.mode !== 'mc' || !G.opts[k]) return;
+  const hit = G.opts[k], c = G.list[G.i];
+  $('fwchoices').querySelectorAll('.fw-ch').forEach((b, j) => { b.disabled = true; if (G.opts[j].code === c.code) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); });
+  answer(hit);
+}
+$('fwchoices').addEventListener('click', e => { const b = e.target.closest('.fw-ch'); if (b) choose(+b.dataset.k); });
 function guess(){
   if (!G || G.done) return;
   if (G.wait){ next(); return; }
@@ -150,7 +185,8 @@ function answer(hit){
     msg(hit ? `Not quite: that's <b>${c.name}</b>, not ${hit.name}.` : `That one is <b>${c.name}</b>.`, 'bad');
     $('fwdots').children[G.i].className = 'bad';
     G.wait = true; $('fwin').disabled = true; $('fwguess').textContent = 'Next ▶'; $('fwskip').hidden = true;
-    $('fwguess').focus();
+    if (G.mode === 'mc'){ $('fwchoices').querySelectorAll('.fw-ch').forEach((b, j) => { b.disabled = true; if (G.opts[j].code === c.code) b.classList.add('right'); }); const nb = $('fwnext'); nb.hidden = false; nb.focus(); }
+    else $('fwguess').focus();
   }
 }
 function next(){
@@ -169,8 +205,9 @@ $('fwmsg').addEventListener('click', e => {
   msg(`Press <b>Enter</b> to guess <b>${$('fwin').value}</b>.`, '');
 });
 document.addEventListener('keydown', e => {
+  if (G && !G.done && G.mode === 'mc' && !G.wait && /^[1-6]$/.test(e.key)){ e.preventDefault(); choose(+e.key - 1); return; }
   if (e.key === 'Escape' && G && !G.done){ e.preventDefault(); if (G.wait) next(); else answer(null); }
-  else if (e.key === 'Enter' && G && G.wait && document.activeElement !== $('fwin')){ e.preventDefault(); next(); }
+  else if (e.key === 'Enter' && G && !G.done && G.wait && document.activeElement !== $('fwin')){ e.preventDefault(); next(); }
   else if (e.key === 'Enter' && $('fwagain') && G && G.done){ e.preventDefault(); $('fwagain').click(); }
 });
 
@@ -181,38 +218,49 @@ function finish(){
   const time = Date.now() - G.t0, n = G.list.length, sc = G.score;
   const pct = Math.round(sc / n * 100);
   const rank = RANKS.filter(r => sc * 15 / n >= r[0]).pop()[1];
-  const b = best[region];
+  const best = bestOf(G.mode), b = best[region];
   const nb = !b || sc > b.score || (sc === b.score && time < b.time);
-  if (nb){ best[region] = {score: sc, time}; store.set('fwBest', best); }
+  if (nb){ best[region] = {score: sc, time}; store.set(G.mode === 'ex' ? 'fwBest' : 'fwBestMC', best); }
   SND.end();
   const review = G.res.map(r => `<li class="${r.ok ? 'ok' : 'bad'}"><img src="${urlOf(r.c.code)}" alt=""><b>${r.c.name}</b><span>${r.ok ? '✓' : r.said ? '✗ you said ' + r.said : '✗ skipped'}</span></li>`).join('');
   showPanel(`<div class="fw-card res">
-    <p class="fw-kick">${REGIONS[region]}</p>
+    <p class="fw-kick">${MODES[G.mode]} · ${REGIONS[region]}</p>
     <p class="fw-big">${sc}<small>/${n}</small></p>
     <p class="fw-rank">${rank}</p>
     <p class="fw-sub">${pct}% right · ${fmt(time)}${nb ? ' · <b>★ New best!</b>' : b ? ` · Best ${b.score}/${n} in ${fmt(b.time)}` : ''}</p>
     <ul class="fw-review">${review}</ul>
-    <div class="fw-btns"><button class="fw-go" id="fwagain">Play again ▶</button><button class="fw-go alt" id="fwchange">Change region</button></div></div>`);
+    <div class="fw-btns"><button class="fw-go" id="fwagain">Play again ▶</button><button class="fw-go alt" id="fwchange">Change mode or region</button></div></div>`);
   $('fwagain').onclick = () => { SND.click(); start(); };
   $('fwchange').onclick = () => { SND.click(); menu(); };
 }
 
 /* ---------- menu ---------- */
 function menu(){
-  G = null; clearInterval(tick); $('fwstage').classList.remove('playing');
+  G = null; clearInterval(tick); $('fwstage').classList.remove('playing'); $('fwchoices').innerHTML = '';
+  $('fwwrap').classList.toggle('mc', mode === 'mc');
   $('fwflag').src = urlOf(pickDemo()); $('fwin').value = ''; drawList();
-  const opts = RORDER.map(k => {
-    const n = k === 'W' ? C.length : C.filter(c => c.reg === k).length, b = best[k];
+  const opts = () => RORDER.map(k => {
+    const n = k === 'W' ? C.length : C.filter(c => c.reg === k).length, b = bestOf(mode)[k];
     return `<button class="fw-opt ${k === region ? 'on' : ''}" data-r="${k}"><b>${REGIONS[k]}</b><span>${n} countries</span><em>${b ? `Best ${b.score}/${Math.min(ROUND, n)}` : '&nbsp;'}</em></button>`;
   }).join('');
+  const modes = `<div class="fw-modes">
+      <button class="fw-mode ${mode === 'mc' ? 'on' : ''}" data-m="mc"><b>Guess the Flag</b><span>Pick from 6 choices</span></button>
+      <button class="fw-mode ${mode === 'ex' ? 'on' : ''}" data-m="ex"><b>Expert</b><span>Type the country yourself</span></button></div>`;
   showPanel(`<div class="fw-card menu">
     <p class="fw-title">Flags of the World Test</p>
-    <p class="fw-sub">Name ${ROUND} flags. Pick from the A to Z list if you're not sure how to spell it.</p>
-    <div class="fw-opts">${opts}</div>
+    <p class="fw-sub">${ROUND} flags. How do you want to play?</p>
+    ${modes}
+    <div class="fw-opts" id="fwopts">${opts()}</div>
     <button class="fw-go big" id="fwstart">Start ▶</button></div>`);
-  $('fwpanel').querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
+  const bindR = () => $('fwpanel').querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
     region = b.dataset.r; store.set('fwRegion', region); SND.click();
     $('fwpanel').querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', x === b));
+  });
+  bindR();
+  $('fwpanel').querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+    mode = b.dataset.m; store.set('fwMode', mode); SND.click();
+    $('fwpanel').querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b));
+    $('fwwrap').classList.toggle('mc', mode === 'mc'); $('fwopts').innerHTML = opts(); bindR(); fit();
   });
   $('fwstart').onclick = () => { SND.click(); start(); };
 }
@@ -222,6 +270,7 @@ function hidePanel(){ $('fwpanel').classList.remove('on'); }
 
 /* ---------- layout ---------- */
 function fit(){
+  $('fwlayout').classList.remove('stack');
   const vw = document.documentElement.clientWidth, side = 250 + 28 + 16, w = $('fwwrap').offsetWidth;
   const stack = vw - 2 * side < Math.min(w, 860);
   $('fwlayout').classList.toggle('stack', stack);
@@ -229,5 +278,5 @@ function fit(){
 }
 window.addEventListener('resize', fit);
 drawList(); menu(); fit();
-window.FW = {C, start, guess, answer, get G(){ return G; }, norm, BYKEY, suggest};
+window.FW = {C, start, guess, answer, choose, choicesFor, alike, setMode: m => { mode = m; }, get G(){ return G; }, norm, BYKEY, suggest};
 })();
