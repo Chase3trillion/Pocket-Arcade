@@ -75,6 +75,33 @@ function smooth(pts, per){
   return out;
 }
 
+/* tiling 512x512 textures made at load: lo = soft patches (several sizes of smooth noise), grain = per-pixel speckle,
+   grass = ready-made grass colours (dark and light patches, short blades, a few flowers of dry grass) */
+const TEX = (() => {
+  const N = 512, rnd = mulberry(29), lo = new Float32Array(N * N), grain = new Float32Array(N * N), grass = new Uint32Array(N * N);
+  const oct = (cells, amp) => {   // smooth value noise that wraps around at the tile edge
+    const gv = new Float32Array(cells * cells); for (let i = 0; i < gv.length; i++) gv[i] = rnd();
+    const cs = N / cells;
+    for (let y = 0; y < N; y++){ const fy = y / cs, y0 = fy | 0, ty = fy - y0, sy = ty * ty * (3 - 2 * ty), r0 = (y0 % cells) * cells, r1 = ((y0 + 1) % cells) * cells;
+      for (let x = 0; x < N; x++){ const fx = x / cs, x0 = fx | 0, tx = fx - x0, sx = tx * tx * (3 - 2 * tx), c0 = x0 % cells, c1 = (x0 + 1) % cells;
+        const a = gv[r0 + c0] + (gv[r0 + c1] - gv[r0 + c0]) * sx, b = gv[r1 + c0] + (gv[r1 + c1] - gv[r1 + c0]) * sx;
+        lo[y * N + x] += (a + (b - a) * sy) * amp; } }
+  };
+  oct(4, .4); oct(8, .28); oct(16, .18); oct(64, .14);
+  for (let i = 0; i < N * N; i++) grain[i] = rnd();
+  const dark = [52, 124, 40], light = [104, 178, 62], dry = [150, 170, 70];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){
+    const i = y * N + x; let t = Math.min(1, Math.max(0, (lo[i] - .3) * 1.7)) * .75 + grain[i] * .25;
+    // blades: little vertical dark/light streaks
+    const bl = grain[((y + 1) & (N - 1)) * N + x];
+    if (bl > .93) t -= .28; else if (bl < .05) t += .25;
+    let r = dark[0] + (light[0] - dark[0]) * t, g = dark[1] + (light[1] - dark[1]) * t, b = dark[2] + (light[2] - dark[2]) * t;
+    if (lo[i] > .74 && grain[i] > .7){ r = r * .5 + dry[0] * .5; g = g * .5 + dry[1] * .5; b = b * .5 + dry[2] * .5; }
+    grass[i] = 0xff000000 | (Math.max(0, Math.min(255, b)) << 16) | (Math.max(0, Math.min(255, g)) << 8) | Math.max(0, Math.min(255, r));
+  }
+  return {lo, grain, grass};
+})();
+
 /* build the map picture (colours) and the surface map (what each spot is) from the track data */
 function buildTrack(tr){
   const M = tr.size, line = smooth(tr.pts, 24), w = tr.w;
@@ -84,15 +111,12 @@ function buildTrack(tr){
   const path = (t, lw) => { t.beginPath(); t.moveTo(line[0][0], line[0][1]); for (const p of line) t.lineTo(p[0], p[1]); t.closePath(); t.lineWidth = lw; t.lineJoin = t.lineCap = 'round'; t.stroke(); };
   /* colours */
   const cc = mk(), c = cc.getContext('2d');
-  for (let y = 0; y < M; y += 32) for (let x = 0; x < M; x += 32){ c.fillStyle = tr.grass[((x + y) >> 5) & 1]; c.fillRect(x, y, 32, 32); }
+  c.fillStyle = tr.grass[0]; c.fillRect(0, 0, M, M);
   const WALLW = w + 300, RUN = w + 200;
   c.strokeStyle = tr.wall[0]; path(c, WALLW + 16);
   c.setLineDash([10, 10]); c.strokeStyle = tr.wall[1]; path(c, WALLW + 8); c.lineDashOffset = 10; c.strokeStyle = tr.wall[2]; path(c, WALLW + 8); c.setLineDash([]);
   c.strokeStyle = tr.grass[0]; path(c, WALLW - 4);
-  for (let i = 0; i < 2; i++){ c.save(); c.globalAlpha = .5; c.setLineDash([32, 32]); c.lineDashOffset = 32 * i; c.strokeStyle = tr.grass[1 - i]; path(c, WALLW - 4); c.restore(); }
-  c.strokeStyle = '#16141f'; path(c, RUN + 6);                     // cartoon outlines: dark edges round the sand and the curbs
   c.strokeStyle = tr.runoff; path(c, RUN);
-  c.strokeStyle = '#16141f'; path(c, w + 24);
   c.strokeStyle = tr.curb[1]; path(c, w + 18); c.setLineDash([12, 12]); c.strokeStyle = tr.curb[0]; path(c, w + 18); c.setLineDash([]);
   c.strokeStyle = tr.road; path(c, w);
   c.save(); c.globalAlpha = .35; c.setLineDash([2, 6]); c.strokeStyle = tr.road2; for (let k = -2; k <= 2; k++) path(c, w - 30 - k * 14); c.restore();
@@ -122,12 +146,28 @@ function buildTrack(tr){
     const b = sd[j + 2]; surf[i] = b > 100 ? SURF.ROAD : b > 60 ? SURF.CURB : b > 20 ? SURF.RUNOFF : SURF.GRASS;
   }
   /* the grass between the barrier stripe and the outside also counts as wall (the barrier is 8 units thick) */
-  const id = c.getImageData(0, 0, M, M).data, pix = new Uint32Array(id.buffer.slice(0));
+  /* real-looking texture: grass from a tiling noise texture (patches, blades), and grain + patches worked into the asphalt,
+     sand, curbs and barrier (multiplying the colours keeps the painted lines and kerbs) */
+  const imd = c.getImageData(0, 0, M, M), px32 = new Uint32Array(imd.data.buffer), GT = TEX.grass, NL = TEX.lo, NG = TEX.grain;
+  const gA = hex32(tr.grass[0]), gB = hex32(tr.grass[1]);
+  for (let y = 0, i = 0; y < M; y++){
+    const ty = (y & 511) << 9;
+    for (let x = 0; x < M; x++, i++){
+      const sf = surf[i], col = px32[i], t = ty | (x & 511);
+      if (sf === SURF.GRASS || (sf === SURF.WALL && (col === gA || col === gB))){ px32[i] = GT[t]; continue; }
+      const lo = NL[t], gr = NG[t];
+      const f = sf === SURF.ROAD ? .9 + .12 * lo + .13 * (gr - .5) : sf === SURF.RUNOFF ? .86 + .18 * lo + .3 * (gr - .5) : .93 + .07 * lo + .1 * (gr - .5);
+      const r = Math.min(255, (col & 255) * f), g2 = Math.min(255, (col >> 8 & 255) * f), b = Math.min(255, (col >> 16 & 255) * f);
+      px32[i] = 0xff000000 | (b << 16) | (g2 << 8) | r;
+    }
+  }
+  c.putImageData(imd, 0, 0);
+  const id = imd.data, pix = new Uint32Array(id.buffer.slice(0));
   /* smaller copies for far-away rows (less shimmer) */
   const mip = [pix], mipM = [M];
   for (let k = 1; k <= 2; k++){ const m = M >> k, t = document.createElement('canvas'); t.width = t.height = m; const tc = t.getContext('2d'); tc.imageSmoothingQuality = 'high'; tc.drawImage(cc, 0, 0, m, m); mip.push(new Uint32Array(tc.getImageData(0, 0, m, m).data.buffer)); mipM.push(m); }
   const g0 = hex32(tr.grass[0]), g1 = hex32(tr.grass[1]);
-  return {M, line, cum, len, surf, mip, mipM, grass: [g0, g1], top: cc, w};
+  return {M, line, cum, len, surf, mip, mipM, grass: [g0, g1], top: cc, w, gtile: TEX.grass};
 }
 function hex32(h){ const n = parseInt(h.slice(1), 16); return 0xff000000 | ((n & 255) << 16) | (n & 0xff00) | (n >> 16); }   // little-endian ABGR
 function mulberry(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -144,34 +184,69 @@ function nearest(x, y, from){
 
 /* ================= the sky: gradient + two layers of hills that slide sideways as you turn ================= */
 const SKYW = 1024;
-const OUT = '#16141f';   // the outline colour used everywhere (cartoon look)
+const OUT = '#16141f';   // dark ink for text shadows and thin edges
+/* sky layers, painted pixel by pixel so they have real texture: shaded rocky mountains with snow, a forest line, soft clouds */
 const sky = (() => {
-  const mk = (h) => { const c = document.createElement('canvas'); c.width = SKYW * R; c.height = h * R; const k = c.getContext('2d'); k.scale(R, R); k.lineJoin = k.lineCap = 'round'; return [c, k]; };
-  const rnd = mulberry(3);
-  const ridge = (k, pts, fill, shade) => {   // a hill line: flat colour, a darker lower band, thick dark outline along the top
-    k.beginPath(); k.moveTo(-4, 140); pts.forEach(p => k.lineTo(p[0], p[1])); k.lineTo(SKYW + 4, 140); k.closePath();
-    k.fillStyle = fill; k.fill();
-    k.save(); k.clip(); k.fillStyle = shade; k.beginPath(); k.moveTo(-4, 140); pts.forEach(p => k.lineTo(p[0], p[1] + 14)); k.lineTo(SKYW + 4, 140); k.fill(); k.restore();
-    k.beginPath(); pts.forEach((p, i) => i ? k.lineTo(p[0], p[1]) : k.moveTo(p[0], p[1])); k.strokeStyle = OUT; k.lineWidth = 2; k.stroke();
+  const SW = SKYW * R, LO = TEX.lo, GR = TEX.grain;
+  const nz = (x, y) => LO[((y & 511) << 9) | (x & 511)], gz = (x, y) => GR[((y & 511) << 9) | (x & 511)];
+  const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
+  const layer = (hgt, paint) => {
+    const c = document.createElement('canvas'); c.width = SW; c.height = hgt * R; const k = c.getContext('2d'), im = k.createImageData(SW, hgt * R), d = new Uint32Array(im.data.buffer);
+    paint(d, hgt * R); k.putImageData(im, 0, 0); return c;
   };
-  const [c, k] = mk(140), far = [];
-  for (let x = -8; x <= SKYW + 8; x += 8){ const t = x / SKYW * Math.PI * 2; far.push([x, 104 - 26 * Math.abs(Math.sin(t * 3)) - 10 * Math.sin(t * 7 + 1) - 4 * Math.sin(t * 13)]); }
-  ridge(k, far, TRACK.hills, '#5866c2');
-  const [c2, k2] = mk(140), near = [];
-  for (let x = -4; x <= SKYW + 4; x += 4){ const t = x / SKYW * Math.PI * 2; near.push([x, 127 - 7 * Math.sin(t * 9) - 4 * Math.sin(t * 17 + 2)]); }
-  ridge(k2, near, TRACK.hills2, '#3f8443');
-  const nearY = x => { const t = x / SKYW * Math.PI * 2; return 127 - 7 * Math.sin(t * 9) - 4 * Math.sin(t * 17 + 2); };
-  for (let i = 0; i < 46; i++){ const x = rnd() * SKYW, h = 5 + rnd() * 6, y = nearY(x) - h * .25;   // round bushes sitting on the near hills
-    k2.beginPath(); k2.arc(x, y, h * .62, 0, 7); k2.fillStyle = '#2f7a34'; k2.fill(); k2.strokeStyle = OUT; k2.lineWidth = 1.5; k2.stroke();
-    k2.beginPath(); k2.arc(x - h * .2, y - h * .2, h * .25, 0, 7); k2.fillStyle = '#4ea455'; k2.fill(); }
-  const [cl, k3] = mk(80);
-  for (let i = 0; i < 9; i++){ const x = rnd() * SKYW, y = 16 + rnd() * 36, s = 6 + rnd() * 7, blobs = [];
-    for (let j = 0; j < 4; j++) blobs.push([x + j * s * .95, y - (j % 2) * s * .55 - (j === 1 ? s * .3 : 0), s * (j === 1 || j === 2 ? 1.1 : .85)]);
-    k3.fillStyle = OUT; blobs.forEach(([bx, by, r]) => { k3.beginPath(); k3.arc(bx, by, r + 1.6, 0, 7); k3.fill(); });
-    k3.fillStyle = '#ffffff'; blobs.forEach(([bx, by, r]) => { k3.beginPath(); k3.arc(bx, by, r, 0, 7); k3.fill(); });
-    k3.fillStyle = '#d7e6f7'; blobs.forEach(([bx, by, r]) => { k3.beginPath(); k3.arc(bx, by + r * .45, r * .7, 0, Math.PI); k3.fill(); });
-  }
-  return {far: c, near: c2, clouds: cl};
+  const put = (d, i, r, g2, b, a) => { d[i] = ((a == null ? 255 : a) << 24 | clamp(b, 0, 255) << 16 | clamp(g2, 0, 255) << 8 | clamp(r, 0, 255)) >>> 0; };
+  /* far mountains: height from a few waves (wrapping round the 360° view) plus noise; light comes from the left */
+  const mH = x => { const t = x / SW * Math.PI * 2; return 98 - 30 * Math.abs(Math.sin(t * 3)) - 13 * Math.sin(t * 7 + 1) - 6 * Math.sin(t * 13) - 7 * (nz(x * .5, 40) - .5); };
+  const far = layer(140, (d, HH) => {
+    const base = rgb(TRACK.hills), top = new Float32Array(SW);
+    for (let x = 0; x < SW; x++) top[x] = mH(x) * R;
+    for (let x = 0; x < SW; x++){
+      const sl = (top[(x + 14) % SW] - top[(x - 14 + SW) % SW]) / 28;   // >0 = going down to the right (a lit face)
+      for (let y = Math.max(0, top[x] | 0); y < HH; y++){
+        const dep = (y - top[x]) / R, n = nz(x * 2 + y, y * 2), gr = gz(x, y);
+        let lt = .78 + clamp(sl * 1.6, -.25, .25) * clamp(1 - dep / 45, .25, 1) + .22 * (n - .5) + .1 * (gr - .5);
+        // gullies: streaks running down the slopes
+        lt += .2 * (nz(x * 5 + y * 3, y * 6 - x) - .5);   // rocky texture, slanting down the slopes
+        const haze = clamp((y / R - 60) / 50, 0, 1) * .55;          // lower down = more blue haze
+        let r = base[0] * lt, g2 = base[1] * lt, b = base[2] * lt;
+        const peak = 98 - top[x] / R;                                    // how high this column's peak is
+        if (peak > 44 && dep < (peak - 44) * .55 + 4 * n){ const sw = sl > 0 ? 1 : .8 + .1 * gr; r = 236 * sw; g2 = 242 * sw; b = 255 * sw; }
+        r = lerp(r, 170, haze); g2 = lerp(g2, 200, haze); b = lerp(b, 240, haze);
+        put(d, y * SW + x, r, g2, b);
+      }
+    }
+  });
+  /* forest line: lots of little tree tops, darker inside, lighter on their tops, with leafy speckle */
+  const tops = new Float32Array(SW), tc = new Float32Array(SW);
+  { const rnd = mulberry(5); tops.fill(1e9);
+    const ground = x => (127 - 6 * Math.sin(x / SW * Math.PI * 18) - 3 * Math.sin(x / SW * Math.PI * 34 + 2)) * R;
+    for (let i = 0; i < 520; i++){ const cx = rnd() * SW, rr = (3 + rnd() * 4.5) * R, cy = ground(cx) - rr * (.6 + rnd() * .7);
+      for (let x = Math.floor(cx - rr); x <= cx + rr; x++){ const xx = (x + SW) % SW, h = cy - Math.sqrt(Math.max(0, rr * rr - (x - cx) ** 2)) * (rnd() < .5 ? 1.15 : 1.1);
+        if (h < tops[xx]){ tops[xx] = h; tc[xx] = cy; } } }
+    for (let x = 0; x < SW; x++) if (tops[x] > 1e8){ tops[x] = ground(x); tc[x] = tops[x]; } }
+  const near = layer(140, (d, HH) => {
+    const base = rgb(TRACK.hills2);
+    for (let x = 0; x < SW; x++) for (let y = Math.max(0, tops[x] | 0); y < HH; y++){
+      const n = gz(x * 3, y * 3), dep = (y - tops[x]) / R, lo = nz(x, y);
+      let lt = .62 + .5 * clamp(1 - dep / 7, 0, 1) * (tc[x] > y ? 1 : .6) + .25 * (n - .5) + .15 * (lo - .5);
+      if (n > .88) lt += .18; else if (n < .1) lt -= .2;
+      put(d, y * SW + x, base[0] * lt * .82, base[1] * lt * .9, base[2] * lt * .78);
+    }
+  });
+  /* clouds: soft puffs, white on top, blue-grey underneath, with a little grain */
+  const cl = layer(80, (d, HH) => {
+    const rnd = mulberry(9), puffs = [];
+    for (let i = 0; i < 10; i++){ const x = rnd() * SW, y = (14 + rnd() * 34) * R, s = (5 + rnd() * 7) * R;
+      for (let j = 0; j < 6; j++) puffs.push([x + (j - 2.5) * s * .8 + rnd() * s * .4, y - Math.sin(j / 5 * Math.PI) * s * .55 + rnd() * s * .2, s * (.6 + .5 * Math.sin(j / 5 * Math.PI) + rnd() * .2), y + s * .5]); }
+    for (const [px, py, pr, bot] of puffs) for (let y = Math.max(0, py - pr | 0); y < Math.min(HH, py + pr); y++) for (let x = px - pr | 0; x < px + pr; x++){
+      const dd = Math.hypot(x - px, y - py) / pr; if (dd > 1) continue;
+      const i = y * SW + ((x % SW) + SW) % SW, a = clamp((1 - dd) * 3, 0, 1) * (y > bot ? clamp(1 - (y - bot) / (pr * .3), 0, 1) : 1);
+      const sh = clamp((y - (py - pr * .5)) / (pr * 1.4), 0, 1), gr = gz(x, y) * 8;
+      const r = 255 - 60 * sh - gr, g2 = 255 - 45 * sh - gr, b = 255 - 18 * sh - gr / 2, old = d[i] >>> 24;
+      if (a * 255 > old) put(d, i, r, g2, b, a * 255 | 0);
+    }
+  });
+  return {far, near, clouds: cl};
 })();
 
 /* ================= the kart: a few boxes drawn with a tiny 3D projection, pre-rendered at 32 angles =================
@@ -211,32 +286,34 @@ function buildKart(body, trim, suit, helmet){   // returns a function that draws
         const cr = (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[0][0]);
         if (cr >= 0) continue;                         // facing away
         const nx = fc[4], ny = fc[5], nz = fc[6], wx = nx * cy + nz * sy;   // light from upper left
-        const light = ny > 0 ? 1.06 : nz !== 0 && Math.abs(wx) < .5 ? .8 : -wx > 0 ? .9 : .66;   // flat cartoon shading: top, lit side, shadow side
+        const light = .72 + .3 * ny + .14 * (-wx) + (nz < 0 ? .04 : 0);   // light from above and the left
         faces.push({q, d: (q[0][2] + q[1][2] + q[2][2] + q[3][2]) / 4, col: shade(col, light)});
       }
     }
     faces.sort((a, b) => b.d - a.d);
-    k.strokeStyle = 'rgba(22,20,31,.6)'; k.lineWidth = .6;
-    for (const fc of faces){ k.fillStyle = fc.col; k.beginPath(); k.moveTo(fc.q[0][0], fc.q[0][1]); for (let i = 1; i < 4; i++) k.lineTo(fc.q[i][0], fc.q[i][1]); k.closePath(); k.fill(); k.stroke(); }
-    // helmet: a ball with a glassy visor (light blue, darker below, white shine), drawn last (always on top of the body)
+    k.lineWidth = .35;
+    for (const fc of faces){ k.fillStyle = k.strokeStyle = fc.col; k.beginPath(); k.moveTo(fc.q[0][0], fc.q[0][1]); for (let i = 1; i < 4; i++) k.lineTo(fc.q[i][0], fc.q[i][1]); k.closePath(); k.fill(); k.stroke(); }
+    // helmet: a shaded ball (light from the upper left) with a dark tinted visor
     const hp = P(0, 14, -1), hr = 4.4 * S;
-    k.fillStyle = helmet; k.beginPath(); k.arc(hp[0], hp[1], hr, 0, 7); k.fill();
-    k.save(); k.clip(); k.fillStyle = shade(helmet, .78); k.beginPath(); k.arc(hp[0] + hr * .35, hp[1] + hr * .35, hr, 0, 7); k.fill(); k.restore();
-    k.fillStyle = 'rgba(255,255,255,.7)'; k.beginPath(); k.ellipse(hp[0] - hr * .4, hp[1] - hr * .45, hr * .28, hr * .17, -.5, 0, 7); k.fill();
+    const hg = k.createRadialGradient(hp[0] - hr * .4, hp[1] - hr * .45, hr * .1, hp[0], hp[1], hr * 1.05);
+    hg.addColorStop(0, shade(helmet, 1.25)); hg.addColorStop(.45, helmet); hg.addColorStop(1, shade(helmet, .5));
+    k.fillStyle = hg; k.beginPath(); k.arc(hp[0], hp[1], hr, 0, 7); k.fill();
+    k.fillStyle = shade(trim, .95); k.fillRect(hp[0] - hr * .12, hp[1] - hr, hr * .24, hr * 1.2);   // stripe over the top
     const vis = P(0, 14, 2.5);
     if (vis[2] < hp[2]){
-      const vw = (3.3 * Math.abs(cy) + .9) * S, vh = 2.1 * S, vx = vis[0], vy = vis[1] - .5;
-      k.fillStyle = '#9fd8ea'; k.beginPath(); k.ellipse(vx, vy, vw, vh, 0, 0, 7); k.fill();
-      k.save(); k.clip(); k.fillStyle = '#5b9bb6'; k.beginPath(); k.ellipse(vx + vw * .15, vy + vh * .55, vw, vh, 0, 0, 7); k.fill();
-      k.fillStyle = '#eefaff'; k.beginPath(); k.ellipse(vx - vw * .35, vy - vh * .35, vw * .32, vh * .28, 0, 0, 7); k.fill(); k.restore();
-      k.strokeStyle = '#16141f'; k.lineWidth = .9; k.beginPath(); k.ellipse(vx, vy, vw, vh, 0, 0, 7); k.stroke();
+      const vw = (3.3 * Math.abs(cy) + .9) * S, vh = 1.9 * S, vx = vis[0], vy = vis[1] - .5;
+      const vg = k.createLinearGradient(0, vy - vh, 0, vy + vh); vg.addColorStop(0, '#4d5f78'); vg.addColorStop(.5, '#1c2433'); vg.addColorStop(1, '#0d1119');
+      k.fillStyle = vg; k.beginPath(); k.ellipse(vx, vy, vw, vh, 0, 0, 7); k.fill();
+      k.fillStyle = 'rgba(200,225,255,.45)'; k.fillRect(vx - vw * .55, vy - vh * .55, vw * .5, Math.max(.5, vh * .25));
     }
-    // outline: the kart's silhouette in dark ink, drawn around it, plus a soft round shadow under it
+    // a soft shadow under it, then a hairline darker rim so it reads against the road (no thick outline)
     ks.globalCompositeOperation = 'source-over'; ks.clearRect(0, 0, KW * R, KH * R); ks.drawImage(c, 0, 0);
-    ks.globalCompositeOperation = 'source-in'; ks.fillStyle = '#16141f'; ks.fillRect(0, 0, KW * R, KH * R);
+    ks.globalCompositeOperation = 'source-in'; ks.fillStyle = 'rgba(10,10,16,.55)'; ks.fillRect(0, 0, KW * R, KH * R);
     ko.clearRect(0, 0, KW * R, KH * R);
-    ko.fillStyle = 'rgba(0,0,0,.3)'; ko.beginPath(); ko.ellipse(KW / 2 * R, (KH - 8) * R, 12 * S * R, 4 * S * R, 0, 0, 7); ko.fill();
-    const d = 2.2; for (let a = 0; a < 8; a++) ko.drawImage(sil, Math.cos(a * Math.PI / 4) * d, Math.sin(a * Math.PI / 4) * d);
+    const sg = ko.createRadialGradient(KW / 2 * R, (KH - 8) * R, 0, KW / 2 * R, (KH - 8) * R, 12 * S * R);
+    sg.addColorStop(0, 'rgba(0,0,0,.42)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
+    ko.save(); ko.translate(KW / 2 * R, (KH - 8) * R); ko.scale(1, .34); ko.translate(-KW / 2 * R, -(KH - 8) * R); ko.fillStyle = sg; ko.beginPath(); ko.arc(KW / 2 * R, (KH - 8) * R, 12 * S * R, 0, 7); ko.fill(); ko.restore();
+    for (let a = 0; a < 4; a++) ko.drawImage(sil, [1, -1, 0, 0][a], [0, 0, 1, -1][a]);
     ko.drawImage(c, 0, 0);
     return out;
   };
@@ -416,7 +493,7 @@ function render(){
   const sx = (Math.random() - .5) * shake, sy = (Math.random() - .5) * shake;
   const cx = K.x - fx * T.camBack, cy = K.y - fy * T.camBack, ch = camH + K.hop * .3;
   /* floor */
-  const M0 = TK.M, gr = TK.grass;
+  const gt = TK.gtile;
   const hR = hor * R, FR = F * R;
   for (let y = hR + 1; y < RH; y++){
     const z = ch * FR / (y - hR), row = y * RW, zr = z / FR;
@@ -426,7 +503,7 @@ function render(){
     const dx = rx * z / FR * sc, dy = ry * z / FR * sc;
     for (let x = 0; x < RW; x++, wx += dx, wy += dy){
       const xi = wx | 0, yi = wy | 0;
-      buf[row + x] = (xi >= 0 && yi >= 0 && xi < M && yi < M) ? pix[yi * M + xi] : gr[(((wx / sc) >> 5) + ((wy / sc) >> 5)) & 1];
+      buf[row + x] = (xi >= 0 && yi >= 0 && xi < M && yi < M) ? pix[yi * M + xi] : gt[(((wy / sc) & 511) << 9) | ((wx / sc) & 511)];
     }
   }
   /* sky above the horizon */
@@ -447,7 +524,7 @@ function render(){
   const proj = (wx, wy, h) => { const dx = wx - cx, dy = wy - cy, z = dx * fx + dy * fy, l = dx * rx + dy * ry; if (z < 6) return null; return {x: W / 2 + l / z * F, y: hor + (ch - (h || 0)) * F / z, s: F / z, z}; };
   const items = [];
   for (const p of parts){ const q = proj(p.x, p.y, p.h); if (q) items.push({z: q.z, d: () => { g.fillStyle = p.col; const s = Math.max(.5, p.size * q.s * .5); g.globalAlpha = (1 - p.t / p.life) * (p.smoke ? .55 : 1);
-      if (p.smoke){ g.beginPath(); g.arc(q.x, q.y - s / 2, s * .6, 0, 7); g.fill(); } else g.fillRect(q.x - s / 2, q.y - s, s, s); g.globalAlpha = 1; }}); }
+      g.fillRect(q.x - s / 2, q.y - s, s, s); g.globalAlpha = 1; }}); }
   for (const o of DECOR){ const q = proj(o.x, o.y, 0); if (q && q.x > -80 && q.x < W + 80) items.push({z: q.z, d: () => o.draw(q)}); }
   { const q = proj(K.x, K.y, K.hop); if (q) items.push({z: q.z - .01, d: () => drawKart(q)}); }
   items.sort((a, b) => b.z - a.z).forEach(it => it.d());
@@ -471,29 +548,41 @@ function drawKart(q){
 /* scenery: trees and tyre stacks outside the barriers, and the start gantry */
 const DECOR = (() => {
   const out = [], rnd = mulberry(11), L = TK.line, n = L.length, w = TRACK.w;
-  const SR = 4;   // scenery pictures are drawn 4x finer than they show up close, so they stay smooth
-  const pic = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w * SR; c.height = h * SR; const k = c.getContext('2d'); k.scale(SR, SR); k.lineJoin = k.lineCap = 'round'; k.strokeStyle = OUT; draw(k); return c; };
-  const tree = pic(26, 36, k => {   // cartoon tree: outlined trunk and a round two-tone crown
-    k.lineWidth = 1.6; k.fillStyle = '#7a4a26'; k.beginPath(); k.rect(10.5, 21, 5, 13); k.fill(); k.stroke();
-    k.fillStyle = '#5c381c'; k.fillRect(13.5, 22, 1.6, 11);
-    const blobs = [[13, 14, 10], [7.5, 17, 6], [18.5, 17, 6], [13, 7.5, 6.5]];
-    k.fillStyle = OUT; blobs.forEach(([x, y, r]) => { k.beginPath(); k.arc(x, y, r + 1.4, 0, 7); k.fill(); });
-    k.fillStyle = '#2f9a48'; blobs.forEach(([x, y, r]) => { k.beginPath(); k.arc(x, y, r, 0, 7); k.fill(); });
-    k.save(); k.beginPath(); blobs.forEach(([x, y, r]) => { k.moveTo(x + r, y); k.arc(x, y, r, 0, 7); }); k.clip();
-    k.fillStyle = '#237a39'; k.beginPath(); k.arc(17, 20, 11, 0, 7); k.fill(); k.restore();
-    k.fillStyle = '#6fd07e'; k.beginPath(); k.ellipse(9.5, 9.5, 3, 2, -.6, 0, 7); k.fill();
+  const SR = 3;   // scenery pictures: 3 pixels per unit, painted pixel by pixel with shading and texture
+  const pic = (w, h, paint) => { const c = document.createElement('canvas'); c.width = w * SR; c.height = h * SR; const k = c.getContext('2d'), im = k.createImageData(c.width, c.height);
+    paint(new Uint32Array(im.data.buffer), c.width, c.height); k.putImageData(im, 0, 0); return c; };
+  const px = (r, g2, b) => (255 << 24 | clamp(b, 0, 255) << 16 | clamp(g2, 0, 255) << 8 | clamp(r, 0, 255)) >>> 0;
+  const trnd = mulberry(21), GR = TEX.grain;
+  const makeTree = () => pic(26, 38, (d, PW, PH) => {   // a leafy round tree: trunk with bark, crown made of many shaded leaf clumps
+    for (let y = 22 * SR; y < 37 * SR; y++) for (let x = 11 * SR; x < 15 * SR; x++){
+      const t = (x - 11 * SR) / (4 * SR), l = .6 + .5 * Math.sin(t * Math.PI) * (1 - t * .6), bark = GR[(x * 7 + (y >> 2) * 131) & 262143] > .8 ? .7 : 1;
+      d[y * PW + x] = px(110 * l * bark, 72 * l * bark, 40 * l * bark); }
+    const cl = []; for (let i = 0; i < 34; i++){ const a = trnd() * 7, r = Math.sqrt(trnd()) * 8.5; cl.push([13 + Math.cos(a) * r * 1.05, 14 + Math.sin(a) * r * .95, 3 + trnd() * 2.5]); }
+    cl.sort((a, b) => a[1] - b[1] || b[0] - a[0]);   // back-to-front so lower right clumps overlap
+    for (const [cx, cy, cr] of cl) for (let y = (cy - cr) * SR | 0; y < (cy + cr) * SR; y++) for (let x = (cx - cr) * SR | 0; x < (cx + cr) * SR; x++){
+      const dx = x / SR - cx, dy = y / SR - cy, dd = Math.hypot(dx, dy) / cr; if (dd > 1 || x < 0 || y < 0 || x >= PW || y >= PH) continue;
+      const gr = GR[(y * 512 + x * 3) & 262143];
+      let l = .55 + .45 * (-(dx * .55 + dy * .85) / cr * .5 + .5) * (1 - dd * .35) - (14 - cy) * -.012 + .22 * (gr - .5);
+      if (gr > .9) l += .2;
+      d[y * PW + x] = px(48 * l, 128 * l, 46 * l);
+    }
   });
-  const tyres = pic(18, 18, k => {   // stack of three tyres with red/white bands
-    for (let i = 2; i >= 0; i--){ const y = 3 + i * 4.6; k.lineWidth = 1.4;
-      k.fillStyle = '#26242e'; k.beginPath(); k.roundRect(2, y, 14, 4.6, 2); k.fill(); k.stroke();
-      k.fillStyle = i % 2 ? '#e8383a' : '#f4f4f4'; k.fillRect(4, y + 1.4, 10, 1.6); }
+  const TREES = [makeTree(), makeTree(), makeTree()];
+  const tyres = pic(18, 18, (d, PW, PH) => {   // stack of three tyres (round rubber, with a red or white band)
+    for (let i = 0; i < 3; i++){ const y0 = (3 + i * 4.6) * SR, y1 = y0 + 4.6 * SR;
+      for (let y = y0 | 0; y < y1; y++) for (let x = 2 * SR; x < 16 * SR; x++){
+        const t = (x - 2 * SR) / (14 * SR), v = (y - y0) / (y1 - y0), l = (.45 + .75 * Math.sin(t * Math.PI) * (1 - t * .4)) * (.75 + .3 * Math.sin(v * Math.PI));
+        const band = v > .32 && v < .62 && t > .12 && t < .88, gr = GR[(y * 512 + x) & 262143] * .2;
+        const c = band ? (i % 2 ? [220, 40, 42] : [236, 236, 236]) : [44, 42, 50];
+        d[y * PW + x] = px(c[0] * (l + gr), c[1] * (l + gr), c[2] * (l + gr)); } }
   });
   for (let i = 0; i < n; i += 9){
     const p = L[i], q = L[(i + 1) % n], a = Math.atan2(q[1] - p[1], q[0] - p[0]), nx = -Math.sin(a), ny = Math.cos(a);
     for (const side of [-1, 1]){
       const d = w / 2 + 175 + rnd() * 160, x = p[0] + nx * d * side, y = p[1] + ny * d * side;
       const nr = nearest(x, y); if (nr.d < w / 2 + 165) continue;
-      out.push({x, y, draw: q2 => { const sz = q2.s * 1.3; g.drawImage(tree, q2.x - 13 * sz, q2.y - 35 * sz, 26 * sz, 36 * sz); }});
+      const tree = TREES[(rnd() * 3) | 0], tsz = 1.15 + rnd() * .35;
+      out.push({x, y, draw: q2 => { const sz = q2.s * tsz; g.drawImage(tree, q2.x - 13 * sz, q2.y - 37 * sz, 26 * sz, 38 * sz); }});
     }
     if (i % 27 === 0) for (const side of [-1, 1]){ const d = w / 2 + 158, x = p[0] + nx * d * side, y = p[1] + ny * d * side;
       out.push({x, y, draw: q2 => { const sz = q2.s * .9; g.drawImage(tyres, q2.x - 9 * sz, q2.y - 17 * sz, 18 * sz, 18 * sz); }}); }
@@ -502,53 +591,53 @@ const DECOR = (() => {
   const p0 = L[0], p1 = L[1], a0 = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]), nx0 = -Math.sin(a0), ny0 = Math.cos(a0), half = w / 2 + 14;
   out.push({x: p0[0], y: p0[1], draw: q2 => {
     const s = q2.s, x0 = q2.x - half * s, x1 = q2.x + half * s, top = q2.y - 46 * s, bh = 12 * s;
-    g.lineWidth = Math.max(.8, 1.4 * s); g.strokeStyle = OUT; g.lineJoin = 'round';
-    for (const px of [x0, x1]){ g.fillStyle = '#d8dce6'; g.fillRect(px - 2 * s, top, 4 * s, 46 * s); g.strokeRect(px - 2 * s, top, 4 * s, 46 * s); }
-    g.fillStyle = '#e8383a'; g.fillRect(x0 - 3 * s, top - 2 * s, x1 - x0 + 6 * s, bh + 4 * s); g.strokeRect(x0 - 3 * s, top - 2 * s, x1 - x0 + 6 * s, bh + 4 * s);
-    if (s > .2){ g.font = `${Math.max(5, 11 * s)}px "Lilita One", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 2.2 * s; g.strokeText('MOTOMANIA', q2.x, top + bh / 2 + .5 * s); g.fillStyle = '#fff'; g.fillText('MOTOMANIA', q2.x, top + bh / 2 + .5 * s); }
+    for (const px0 of [x0, x1]){ const pg = g.createLinearGradient(px0 - 2 * s, 0, px0 + 2 * s, 0); pg.addColorStop(0, '#eef0f5'); pg.addColorStop(.5, '#a9aebb'); pg.addColorStop(1, '#5d6270');
+      g.fillStyle = pg; g.fillRect(px0 - 2 * s, top, 4 * s, 46 * s); }
+    const bg = g.createLinearGradient(0, top - 2 * s, 0, top + bh + 2 * s); bg.addColorStop(0, '#f05050'); bg.addColorStop(.55, '#c92024'); bg.addColorStop(1, '#7d1013');
+    g.fillStyle = bg; g.fillRect(x0 - 3 * s, top - 2 * s, x1 - x0 + 6 * s, bh + 4 * s);
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x0 - 3 * s, top + bh + 1 * s, x1 - x0 + 6 * s, 1 * s);
+    if (s > .25){ const fs = Math.max(4, 8 * s); g.font = `${fs}px "Press Start 2P", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = '#5a0a0c'; g.fillText('MOTOMANIA', q2.x + .6 * s, top + bh / 2 + 1.1 * s); g.fillStyle = '#fff'; g.fillText('MOTOMANIA', q2.x, top + bh / 2 + .5 * s); }
   }});
   return out;
 })();
 
 /* ================= heads-up display ================= */
-const mini = (() => {   // track map: white road with a dark outline, on a rounded panel
+const mini = (() => {   // track map: see-through, light road with a thin dark edge (like a handheld racer's corner map)
   const S = 70, c = document.createElement('canvas'); c.width = c.height = S * R; const k = c.getContext('2d'), sc = (S - 12) / TK.M;
   k.scale(R, R); k.lineJoin = k.lineCap = 'round';
-  k.fillStyle = 'rgba(30,27,44,.86)'; k.beginPath(); k.roundRect(1, 1, S - 2, S - 2, 9); k.fill(); k.strokeStyle = OUT; k.lineWidth = 2; k.stroke();
   k.beginPath(); TK.line.forEach((p, i) => i ? k.lineTo(6 + p[0] * sc, 6 + p[1] * sc) : k.moveTo(6 + p[0] * sc, 6 + p[1] * sc)); k.closePath();
-  k.strokeStyle = OUT; k.lineWidth = 5.5; k.stroke(); k.strokeStyle = '#fff'; k.lineWidth = 3; k.stroke();
+  k.strokeStyle = 'rgba(16,16,24,.75)'; k.lineWidth = 5; k.stroke(); k.strokeStyle = '#d8dce8'; k.lineWidth = 2.6; k.stroke();
   return {c, sc, S};
 })();
-const FONT = '"Lilita One", "Arial Black", sans-serif';
-function txt(s, x, y, col, size, align){   // chunky rounded letters with a thick dark outline
-  g.font = `${size || 12}px ${FONT}`; g.textAlign = align || 'left'; g.textBaseline = 'top'; g.lineJoin = 'round';
-  g.lineWidth = Math.max(2.5, size * .26); g.strokeStyle = OUT; g.strokeText(s, x, y);
+const FONT = '"Press Start 2P", monospace';
+function txt(s, x, y, col, size, align){   // old-school pixel letters with a dark drop shadow and edge
+  g.font = `${size || 8}px ${FONT}`; g.textAlign = align || 'left'; g.textBaseline = 'top';
+  const o = Math.max(.5, size / 16);
+  g.fillStyle = OUT; for (const [dx, dy] of [[o, 0], [-o, 0], [0, o], [0, -o], [o * 1.6, o * 1.6]]) g.fillText(s, x + dx, y + dy);
   g.fillStyle = col || '#fff'; g.fillText(s, x, y);
 }
-function panel(x, y, w, h){ g.fillStyle = 'rgba(30,27,44,.86)'; g.beginPath(); g.roundRect(x, y, w, h, 8); g.fill(); g.strokeStyle = OUT; g.lineWidth = 2; g.stroke(); }
 function hud(){
-  const cur = laps.t0 === null ? 0 : raceT - laps.t0, n = Math.min(3, laps.times.length);
-  panel(6, 6, 96, 50 + n * 11);
-  txt('LAP ' + (laps.n + 1), 13, 10, '#ffd34a', 16);
-  txt(fmt(cur), 13, 28, '#fff', 14);
-  txt('BEST ' + (best == null ? '-:--.--' : fmt(best)), 13, 45, '#9fe0ff', 10);
-  laps.times.slice(0, 3).forEach((t, i) => txt(fmt(t), 13, 58 + i * 11, 'rgba(255,255,255,.8)', 9));
+  const cur = laps.t0 === null ? 0 : raceT - laps.t0;
+  txt('LAP', 10, 10, '#ffd34a', 8); txt(String(laps.n + 1), 38, 7, '#fff', 12);
+  txt(fmt(cur), 10, 25, '#fff', 10);
+  txt('BEST ' + (best == null ? '-:--.--' : fmt(best)), 10, 40, '#8fd8ff', 6);
+  laps.times.slice(0, 3).forEach((t, i) => txt(fmt(t), 10, 51 + i * 9, '#c8c8d0', 6));
   g.drawImage(mini.c, W - mini.S - 6, 6, mini.S, mini.S);
   const mx = W - mini.S - 6 + 6 + K.x * mini.sc, my = 6 + 6 + K.y * mini.sc;
-  g.fillStyle = '#e8383a'; g.beginPath(); g.arc(mx, my, 3, 0, 7); g.fill(); g.strokeStyle = OUT; g.lineWidth = 1.5; g.stroke();
+  g.fillStyle = OUT; g.fillRect(mx - 2.5, my - 2.5, 5, 5); g.fillStyle = '#e8383a'; g.fillRect(mx - 1.75, my - 1.75, 3.5, 3.5);
   /* speedometer + drift charge bar */
   const sp = Math.hypot(K.vx, K.vy), kmh = Math.round(sp * .42);
-  panel(W - 92, H - 50, 86, 44);
-  txt(String(kmh), W - 40, H - 46, K.boost > 0 ? '#ffd34a' : '#fff', 24, 'right'); txt('KM/H', W - 12, H - 37, '#fff', 10, 'right');
-  const bw = 72, bx = W - 85, by = H - 17;
-  g.fillStyle = '#2a2638'; g.beginPath(); g.roundRect(bx, by, bw, 6, 3); g.fill();
+  txt(String(kmh), W - 44, H - 34, K.boost > 0 ? '#ffd34a' : '#fff', 14, 'right'); txt('KM/H', W - 10, H - 30, '#fff', 6, 'right');
+  const bw = 72, bx = W - 82, by = H - 15;
+  g.fillStyle = OUT; g.fillRect(bx - 1, by - 1, bw + 2, 7); g.fillStyle = '#3a3848'; g.fillRect(bx, by, bw, 5);
   const ch = K.drift ? Math.min(3, K.charge) / 3 : 0, lvl = K.charge >= 3 ? 3 : K.charge >= 2 ? 2 : K.charge >= 1 ? 1 : 0;
-  if (ch > 0){ g.fillStyle = ['#fff6c0', '#5ac8ff', '#ffa23a', '#d07aff'][lvl]; g.beginPath(); g.roundRect(bx, by, Math.max(6, bw * ch), 6, 3); g.fill(); }
-  g.strokeStyle = OUT; g.lineWidth = 1.5; g.beginPath(); g.roundRect(bx, by, bw, 6, 3); g.stroke();
-  if (K.boost > 0){ g.fillStyle = '#ff6a1a'; g.fillRect(bx + 2, by - 4, (bw - 4) * K.boost / Math.max(.01, K.boostMax), 2); }
-  if (ban){ ban.t += 1 / 60; const a = ban.t < 1.6 ? 1 : Math.max(0, 1 - (ban.t - 1.6) * 3); if (a <= 0) ban = null; else { g.globalAlpha = a; txt(ban.txt, W / 2, 64, ban.col, 22, 'center'); g.globalAlpha = 1; } }
-  if (laps.t0 === null && raceT < 6) txt('HOLD ↑ TO GO', W / 2, 92, '#fff', 16, 'center');
-  if (paused) txt('PAUSED', W / 2, H / 2 - 14, '#ffd34a', 28, 'center');
+  if (ch > 0){ g.fillStyle = ['#fff6c0', '#5ac8ff', '#ffa23a', '#d07aff'][lvl]; g.fillRect(bx, by, Math.max(2, bw * ch), 5); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(bx, by, Math.max(2, bw * ch), 1.5); }
+  for (let i = 1; i < 3; i++){ g.fillStyle = OUT; g.fillRect(bx + bw * i / 3, by, 1, 5); }
+  if (K.boost > 0){ g.fillStyle = '#ff6a1a'; g.fillRect(bx, by - 4, bw * K.boost / Math.max(.01, K.boostMax), 2); }
+  if (ban){ ban.t += 1 / 60; const a = ban.t < 1.6 ? 1 : Math.max(0, 1 - (ban.t - 1.6) * 3); if (a <= 0) ban = null; else { g.globalAlpha = a; txt(ban.txt, W / 2, 64, ban.col, 12, 'center'); g.globalAlpha = 1; } }
+  if (laps.t0 === null && raceT < 6) txt('HOLD ↑ TO GO', W / 2, 92, '#fff', 10, 'center');
+  if (paused) txt('PAUSED', W / 2, H / 2 - 10, '#ffd34a', 16, 'center');
 }
 
 /* ================= sound (all made with Web Audio) ================= */
