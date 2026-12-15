@@ -14,9 +14,9 @@ const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 /* ================= tuning (every number the driving feel depends on) ================= */
 const TUNE_DEF = [
   // key, label, default, min, max, step, group
-  ['top', 'Top speed', 410, 200, 700, 5, 'Speed'],
-  ['accel', 'Acceleration', 290, 80, 700, 5, 'Speed'],
-  ['brake', 'Brakes', 580, 100, 1200, 10, 'Speed'],
+  ['top', 'Top speed', 520, 250, 850, 5, 'Speed'],
+  ['accel', 'Acceleration', 370, 100, 900, 5, 'Speed'],
+  ['brake', 'Brakes', 740, 150, 1500, 10, 'Speed'],
   ['coast', 'Rolling friction', .35, 0, 2, .05, 'Speed'],
   ['offroad', 'Off-road top speed (x)', .42, .15, 1, .01, 'Speed'],
   ['turn', 'Steering', 1.85, .8, 4.5, .05, 'Handling'],
@@ -29,6 +29,7 @@ const TUNE_DEF = [
   ['driftSlip', 'Drift: body angle (look)', .42, 0, .9, .02, 'Drift'],
   ['driftGrip', 'Drift: grip (slide)', 4.5, .5, 12, .25, 'Drift'],
   ['charge', 'Drift: charge speed', 1, .3, 3, .05, 'Drift'],
+  ['boost0', 'Mini boost, short drift (s)', .3, 0, 1, .05, 'Drift'],
   ['boost1', 'Blue boost (s)', .45, .1, 2, .05, 'Drift'],
   ['boost2', 'Orange boost (s)', .9, .1, 3, .05, 'Drift'],
   ['boost3', 'Purple boost (s)', 1.4, .1, 4, .05, 'Drift'],
@@ -47,11 +48,11 @@ resetTune(); Object.assign(T, load('moTune', {}));
    pts: centre line (closed loop, in map units); w: road width. Everything else (curbs, run-off, barriers, lap checkpoints)
    is made from this, so the same data can drive computer racers and later a real 3D version. */
 const TRACK = {
-  name: 'Test Circuit', size: 2816, w: 150,
-  pts: [[420, 2212], [420, 1750], [420, 1330], [448, 1120], [546, 966], [756, 882], [966, 966], [1078, 1162], [1106, 1400], [1176, 1554],
-        [1344, 1638], [1554, 1610], [1736, 1512], [1883, 1344], [1953, 1120], [1974, 784], [2016, 546], [2128, 406], [2275, 364], [2422, 406],
-        [2534, 518], [2576, 672], [2590, 1120], [2576, 1610], [2534, 1960], [2380, 2184], [2170, 2268], [1820, 2310], [1540, 2380], [1260, 2506],
-        [980, 2562], [728, 2569], [546, 2506], [448, 2380]],
+  name: 'Test Circuit', size: 3584, w: 175,
+  pts: [[533, 2809], [533, 2222], [533, 1689], [569, 1422], [693, 1227], [960, 1120], [1227, 1227], [1369, 1476], [1405, 1778], [1494, 1974],
+        [1707, 2080], [1974, 2045], [2205, 1920], [2391, 1707], [2480, 1422], [2507, 996], [2560, 693], [2703, 516], [2889, 462], [3076, 516],
+        [3218, 658], [3272, 853], [3289, 1422], [3272, 2045], [3218, 2489], [3023, 2774], [2756, 2880], [2311, 2934], [1956, 3023], [1600, 3183],
+        [1245, 3254], [925, 3263], [693, 3183], [569, 3023]],
   grass: ['#4fae3c', '#47a236'], runoff: '#d9c07a', road: '#6d6d78', road2: '#64646e', curb: ['#e02a2a', '#f4f4f4'], wall: ['#2a2a34', '#f4f4f4', '#e02a2a'],
   sky: ['#2f7dff', '#a9dcff'], hills: '#6a7ad8', hills2: '#4f9a52'
 };
@@ -266,7 +267,8 @@ function step(dt){
       if (inp.drift && Math.abs(inp.steer) > .2 && fwd > 90 && !K.drift){ K.drift = Math.sign(inp.steer); K.charge = 0; K.dT = 0; } } }
   if (K.drift && (!inp.drift || fwd < 60)){
     const lvl = K.charge >= 3 ? 3 : K.charge >= 2 ? 2 : K.charge >= 1 ? 1 : 0;
-    if (lvl && inp.drift === false){ const d = [0, T.boost1, T.boost2, T.boost3][lvl]; K.boost = Math.max(K.boost, d); K.boostMax = K.boost; sfx.boost(lvl); shake = Math.max(shake, 1.5 + lvl); }
+    if (inp.drift === false && (lvl || K.dT >= .4)){   // any drift of 0.4 s or more gives at least a small mini boost
+      const d = [T.boost0, T.boost1, T.boost2, T.boost3][lvl]; K.boost = Math.max(K.boost, d); K.boostMax = K.boost; sfx.boost(lvl); shake = Math.max(shake, 1 + lvl * 1.2); }
     K.drift = 0; K.charge = 0;
   }
   K.prevDrift = inp.drift;
@@ -596,7 +598,7 @@ function whoosh(len, vol, f0, f1){   // filtered noise sweep (boosts)
 }
 const sfx = {
   hop: () => blip(220, .1, 'sine', .05, 1.5),
-  boost: l => { whoosh(.45 + l * .12, .09 + l * .02, 400, 2400); blip(260 + l * 60, .25, 'triangle', .03, 1.5); },
+  boost: l => { whoosh(.3 + l * .17, .07 + l * .025, 400, 2400); blip(260 + l * 60, .25, 'triangle', .03, 1.5); },
   bump: v => blip(70, .2, 'sine', .1 * v + .04, .6),
   best: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => blip(f, .3, 'triangle', .05), i * 110))
 };
