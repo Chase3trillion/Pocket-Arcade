@@ -229,39 +229,49 @@ function finish(){
     <p class="fw-rank">${rank}</p>
     <p class="fw-sub">${pct}% right · ${fmt(time)}${nb ? ' · <b>★ New best!</b>' : b ? ` · Best ${b.score}/${n} in ${fmt(b.time)}` : ''}</p>
     <ul class="fw-review">${review}</ul>
-    <div class="fw-btns"><button class="fw-go" id="fwagain">Play again ▶</button><button class="fw-go alt" id="fwchange">Change mode or region</button></div></div>`);
+    <div class="fw-btns"><button class="fw-go" id="fwagain">Play again ▶</button><button class="fw-go alt" id="fwchange">Change game</button></div></div>`);
   $('fwagain').onclick = () => { SND.click(); start(); };
   $('fwchange').onclick = () => { SND.click(); menu(); };
 }
 
 /* ---------- menu ---------- */
-function menu(){
+function menu(){   // step 1: pick the game (Guess the Flag / Expert), step 2: pick the region
   G = null; clearInterval(tick); $('fwstage').classList.remove('playing'); $('fwchoices').innerHTML = '';
-  $('fwwrap').classList.toggle('mc', mode === 'mc');
   $('fwflag').src = urlOf(pickDemo()); $('fwin').value = ''; drawList();
-  const opts = () => RORDER.map(k => {
+  $('fwwrap').classList.add('mc'); fit();   // no country list until Expert is picked
+  const f = code => `<img src="${urlOf(code)}" alt="">`;
+  showPanel(`<div class="fw-card menu">
+    <p class="fw-title">Flags of the World Test</p>
+    <p class="fw-sub">${ROUND} flags. Pick a game:</p>
+    <div class="fw-modes">
+      <button class="fw-mode" data-m="mc"><b>Guess the Flag</b><span>Pick the right country out of 6</span>
+        <div class="fw-pic mc"><div class="fw-pflag">${f('jp')}</div>
+          <div class="fw-pbtns"><i>Bangladesh</i><i class="bad">Palau</i><i>Laos</i><i class="ok">Japan</i><i>Maldives</i><i>Greenland</i></div></div></button>
+      <button class="fw-mode" data-m="ex"><b>Expert</b><span>Type the country yourself</span>
+        <div class="fw-pic ex"><div class="fw-pflag">${f('br')}</div>
+          <div class="fw-ptype">Braz<u></u></div>
+          <div class="fw-plist"><i>Brazil</i><i>Brunei</i><i>Bulgaria</i></div></div></button>
+    </div></div>`);
+  $('fwpanel').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; store.set('fwMode', mode); SND.click(); regions(); });
+}
+function regions(){
+  $('fwwrap').classList.toggle('mc', mode === 'mc'); fit();
+  const opts = RORDER.map(k => {
     const n = k === 'W' ? C.length : C.filter(c => c.reg === k).length, b = bestOf(mode)[k];
     return `<button class="fw-opt ${k === region ? 'on' : ''}" data-r="${k}"><b>${REGIONS[k]}</b><span>${n} countries</span><em>${b ? `Best ${b.score}/${Math.min(ROUND, n)}` : '&nbsp;'}</em></button>`;
   }).join('');
-  const modes = `<div class="fw-modes">
-      <button class="fw-mode ${mode === 'mc' ? 'on' : ''}" data-m="mc"><b>Guess the Flag</b><span>Pick from 6 choices</span></button>
-      <button class="fw-mode ${mode === 'ex' ? 'on' : ''}" data-m="ex"><b>Expert</b><span>Type the country yourself</span></button></div>`;
   showPanel(`<div class="fw-card menu">
-    <p class="fw-title">Flags of the World Test</p>
-    <p class="fw-sub">${ROUND} flags. How do you want to play?</p>
-    ${modes}
-    <div class="fw-opts" id="fwopts">${opts()}</div>
-    <button class="fw-go big" id="fwstart">Start ▶</button></div>`);
-  const bindR = () => $('fwpanel').querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
+    <p class="fw-kick">${MODES[mode]}</p>
+    <p class="fw-title">Which flags?</p>
+    <p class="fw-sub">The whole world, or one continent.</p>
+    <div class="fw-opts">${opts}</div>
+    <div class="fw-btns"><button class="fw-go alt" id="fwback">◀ Back</button><button class="fw-go big" id="fwstart">Start ▶</button></div></div>`);
+  $('fwpanel').querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
     region = b.dataset.r; store.set('fwRegion', region); SND.click();
     $('fwpanel').querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', x === b));
   });
-  bindR();
-  $('fwpanel').querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
-    mode = b.dataset.m; store.set('fwMode', mode); SND.click();
-    $('fwpanel').querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b));
-    $('fwwrap').classList.toggle('mc', mode === 'mc'); $('fwopts').innerHTML = opts(); bindR(); fit();
-  });
+  $('fwpanel').querySelectorAll('[data-r]').forEach(b => b.ondblclick = () => { SND.click(); start(); });
+  $('fwback').onclick = () => { SND.click(); menu(); };
   $('fwstart').onclick = () => { SND.click(); start(); };
 }
 function pickDemo(){ return ['br', 'jp', 'ca', 'kr', 'za', 'np', 'gb', 'mx'][Math.floor(Math.random() * 8)]; }
