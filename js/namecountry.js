@@ -117,6 +117,7 @@ function next(){   // move on to the next letter (after finishing or skipping)
   G.i++; save();
   if (G.i >= SEQ.length){ finish(); return; }
   showLetter(true); msg(''); input.focus({preventScroll: true});
+  if (input.value.trim()) tryAccept(false);   // typed during the flip
 }
 let msgT = null;
 function msg(html, kind){
@@ -136,6 +137,10 @@ function tryAccept(final){
   if (!hit){ if (final) wrong(n); return; }
   if (!final && longerFree(n)){ pendT = setTimeout(() => tryAccept(true), 900); return; }
   if (hit.letter !== L){ msg(`<b>${hit.shown}</b> starts with ${hit.letter}. We're on <b>${L}</b> now!`, 'warn'); input.value = ''; sfx.bad(); return; }
+  take(hit, '');
+}
+function take(hit, note){   // put a country on the board (hit = {code, letter, shown}); note = text after the tick
+  const L = cur();
   if (G.found.some(f => f.code === hit.code)){ msg(`You already named <b>${C[hit.code].name}</b>.`, 'warn'); input.value = ''; sfx.bad(); return; }
   const f = {code: hit.code, letter: L, shown: hit.shown};
   G.found.push(f); input.value = '';
@@ -144,21 +149,45 @@ function tryAccept(final){
   save(); stats();
   if (left <= 0){
     sfx.done(); busy = true; $('ncboard').classList.add('cleared');
-    msg(`<b>${f.shown}</b> ✓ &nbsp;Letter <b>${L}</b> done!`, 'ok');
+    msg(`<b>${f.shown}</b> ✓ ${note}&nbsp;Letter <b>${L}</b> done!`, 'ok');
     setTimeout(() => { busy = false; $('ncboard').classList.remove('cleared'); next(); }, 1100);
-  } else msg(`<b>${f.shown}</b> ✓ &nbsp;+1 point. ${left} more!`, 'ok');
+  } else msg(`<b>${f.shown}</b> ✓ ${note}&nbsp;+1 point. ${left} more!`, 'ok');
 }
-function lev(a, b){ const m = a.length, n = b.length; if (Math.abs(m - n) > 3) return 9; let p = Array.from({length: n + 1}, (_, j) => j);
-  for (let i = 1; i <= m; i++){ const q = [i]; for (let j = 1; j <= n; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[n]; }
+/* close spellings count: edit distance (a swapped pair of letters counts as one mistake) */
+function lev(a, b){
+  const m = a.length, n = b.length; if (Math.abs(m - n) > 5) return 99;
+  const d = []; for (let i = 0; i <= m; i++){ d[i] = [i]; } for (let j = 0; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++){
+    const c = a[i - 1] === b[j - 1] ? 0 : 1;
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[m][n];
+}
+const slack = len => len <= 4 ? 1 : len <= 7 ? 2 : len <= 11 ? 3 : 4;   // mistakes allowed, by the length of the real name
 function wrong(n){
-  let bestK = null, bd = 9;
-  for (const [k, v] of NAMES){ if (v.letter !== cur() || G.found.some(f => f.code === v.code)) continue; const d = lev(n, k); if (d < bd){ bd = d; bestK = k; } }
+  const L = cur(), by = new Map();   // code -> closest of its names for this letter
+  for (const [k, v] of NAMES){ if (v.letter !== L) continue; const d = lev(n, k); const o = by.get(v.code); if (!o || d < o.d) by.set(v.code, {d, k, v}); }
+  const all = [...by.values()].sort((x, y) => x.d - y.d), used = x => G.found.some(f => f.code === x.v.code);
+  const ok = x => x && x.d <= slack(x.k.length);
+  const c = all.filter(x => !used(x)), b = c[0] || {d: 99};
+  if (!ok(b) && ok(all[0]) && used(all[0])){ msg(`You already named <b>${all.filter(x => x.d === all[0].d && used(x)).map(x => C[x.v.code].name).join('</b> and <b>')}</b>.`, 'warn'); input.value = ''; sfx.bad(); return; }
+  if (ok(b) && !(c[1] && c[1].d === b.d)){   // one clear winner: count it
+    const name = C[b.v.code].name, shown = norm(name)[0].toUpperCase() === L ? name : b.v.shown;
+    take({code: b.v.code, letter: L, shown}, '<span class="nc-close">close enough!</span> ');
+    return;
+  }
   sfx.bad();
-  if (bestK && bd <= Math.max(2, Math.floor(n.length / 4))){
-    const v = NAMES.get(bestK);
-    msg(`Not on our list. Did you mean <button type="button" class="nc-dym" id="ncdym">${v.shown}</button>?`, 'bad');
-    $('ncdym').onclick = () => { input.value = v.shown; tryAccept(true); input.focus(); };
-  } else msg(`"${input.value.trim()}" isn't a country on our list.`, 'bad');
+  const opts = c.filter(x => x.d <= b.d + 1 && x.d <= slack(x.k.length) + 1).slice(0, 3);
+  if (opts.length){
+    msg(`Not quite. Did you mean ${opts.map((x, i) => `<button type="button" class="nc-dym" data-i="${i}">${x.v.shown}</button>`).join(' or ')}?`, 'bad');
+    $('ncmsg').querySelectorAll('.nc-dym').forEach(btn => btn.onclick = () => { const x = opts[+btn.dataset.i]; take({code: x.v.code, letter: L, shown: x.v.shown}, ''); input.focus(); });
+    return;
+  }
+  // maybe a close spelling of a country for another letter
+  let o = null; for (const [k, v] of NAMES){ if (v.letter === L) continue; const d = lev(n, k); if (d <= slack(k.length) && (!o || d < o.d)) o = {d, v}; }
+  if (o) msg(`That looks like <b>${C[o.v.code].name}</b>, which starts with ${o.v.letter}. We're on <b>${L}</b> now!`, 'warn');
+  else msg(`"${input.value.trim().replace(/[<>&]/g, '')}" isn't a country starting with <b>${L}</b>.`, 'bad');
 }
 input.addEventListener('input', () => { if (!started && input.value.trim()){ started = true; last = performance.now(); } tryAccept(false); });
 $('ncform').addEventListener('submit', e => { e.preventDefault(); tryAccept(true); });

@@ -4330,3 +4330,4 @@ main.home{position:relative}
 .nc-could b{font:400 20px "Bebas Neue",Impact,sans-serif;color:#ff8a7a;width:14px}
 .nc-could span{color:#c9ccd5}
 @media (max-width:700px){.nc-stage{grid-template-columns:1fr auto;gap:16px}.nc-count{display:none}.nc-ask span{font-size:28px}.nc-big{width:130px;height:160px}.nc-big b{font-size:150px}#ncslots{grid-template-columns:1fr}}
+.nc-close{color:#ffc933}
