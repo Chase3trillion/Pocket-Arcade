@@ -24,10 +24,12 @@ const TUNE_DEF = [
   ['turn', 'Steering', 1.85, .8, 4.5, .05, 'Handling'],
   ['turnHi', 'Steering kept at top speed', .5, .3, 1.2, .02, 'Handling'],
   ['grip', 'Grip', 9, 1, 25, .5, 'Handling'],
-  ['driftIn', 'Drift: tightest turn', 1.1, .8, 4, .05, 'Drift'],
-  ['driftOut', 'Drift: widest turn', .2, 0, 2, .05, 'Drift'],
-  ['driftCtl', 'Drift: how fast arrows change it', 3, 1, 12, .25, 'Drift'],
-  ['driftEase', 'Drift: how gradually it turns in', 3.5, .8, 10, .1, 'Drift'],
+  ['driftIn', 'Drift: tightest turn (holding in)', 1.5, .8, 4, .05, 'Drift'],
+  ['driftMid', 'Drift: turn with no arrow', .8, .2, 2, .05, 'Drift'],
+  ['driftOut', 'Drift: widest turn (holding out)', .22, 0, 2, .05, 'Drift'],
+  ['driftCtl', 'Drift: how fast arrows change it', 7, 1, 14, .25, 'Drift'],
+  ['driftEase', 'Drift: how fast it settles in at the start', 5, .8, 12, .1, 'Drift'],
+  ['wiggle', 'Drift: charge per counter-steer tap', .22, 0, 1, .02, 'Drift'],
   ['driftSlip', 'Drift: body angle (look)', .42, 0, .9, .02, 'Drift'],
   ['driftGrip', 'Drift: grip (slide)', 4.5, .5, 12, .25, 'Drift'],
   ['charge', 'Drift: charge speed', 1.3, .3, 3, .05, 'Drift'],
@@ -47,7 +49,7 @@ const TUNE_DEF = [
 ];
 const T = {};
 function resetTune(){ for (const d of TUNE_DEF) T[d[0]] = d[2]; }
-resetTune(); Object.assign(T, load('moTune', {}));
+resetTune(); { const sv = load('moTune', {}); if (load('moTuneV', 1) < 2){ for (const k2 of ['driftIn', 'driftOut', 'driftCtl', 'driftEase', 'driftSlip']) delete sv[k2]; store('moTune', sv); store('moTuneV', 2); } Object.assign(T, sv); }   // v2: new drift control (Dec 2026)
 
 /* ================= the test track, as data =================
    pts: centre line (closed loop, in map units); w: road width. Everything else (curbs, run-off, barriers, lap checkpoints)
@@ -565,9 +567,10 @@ const CHARS = {
 };
 
 /* ================= input ================= */
-const keys = {};
+const keys = {}; let tapDrift = false;
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
+  if (!e.repeat && (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight')) tapDrift = true;   // a quick tap is never missed, even if let go before the next frame
   keys[e.code] = true;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
   if (e.code === 'KeyR' || (e.code === 'Enter' && K.fin)) restart();
@@ -597,7 +600,8 @@ function readInput(){
   }
   let item = !!(keys.KeyX || keys.KeyE || keys.ControlLeft || keys.ControlRight);
   for (const p of pads) if (p && p.buttons[3] && p.buttons[3].pressed) item = true;
-  return {steer, gas, brake, drift, item};
+  const tap = tapDrift; tapDrift = false;
+  return {steer, gas, brake, drift: drift || tap, tap, item};
 }
 
 /* ================= racers: placeholder karts in each character's colours (the real characters come in stage 5) ================= */
@@ -702,8 +706,8 @@ function aiInput(k, dt){
   const plan = (k.drift ? RL.vD : RL.vN)[(idx + 3) % n] * (k.drift ? 1 : .985);
   if (k.drift){
     A.want = 0;
-    const m = yaw * k.drift, t = clamp((m - T.driftOut) / (T.driftIn - T.driftOut), 0, 1);
-    inp.steer = (t * 2 - 1) * k.drift; inp.drift = true;
+    const m = yaw * k.drift, t = m >= T.driftMid ? clamp((m - T.driftMid) / (T.driftIn - T.driftMid), 0, 1) : -clamp((T.driftMid - m) / (T.driftMid - T.driftOut), 0, 1);
+    inp.steer = t * k.drift; inp.drift = true;
     if ((k.dT > .7 && ahead(4, 26) * k.drift < .1) || (k.dT > .7 && m < T.driftOut * .5) || k.dT > 4) inp.drift = false;   // the corner is over: let go for the boost
   } else if (A.want){
     inp.steer = A.want; inp.drift = true;                        // hop into the drift, steering into the corner
@@ -752,8 +756,9 @@ function drive(k, inp, dt){
   if (!air && s === SURF.PAD && k.boost < .35){ k.boost = .45; k.boostMax = .45; if (k.me){ sfx.boost(1); } }
   if (!air && k.hop === 0 && s === SURF.VOID){ k.fallT = .001; k.drift = 0; k.charge = 0; if (k.me){ banner('WHOOPS!', '#ff6a5a'); sfx.spin(); } }
   /* jumps: a ramp lifts the kart, then it flies; press the drift button in the air for a flip (a speed boost when you land) */
+  if (inp.tap || (inp.drift && !k.trickPrev)) k.pressT = raceT;   // when the drift button was last pressed (a press just before take-off still counts)
   if (air && !k.onRamp){
-    if (inp.drift && !k.trickPrev && !k.trick){ k.trick = 1; k.flipT = 0; k.flipDir = Math.random() < .5 ? 1 : -1; if (k.me) sfx.trick(); }
+    if (!k.trick && raceT - (k.pressT == null ? -9 : k.pressT) < .3){ k.trick = 1; k.flipT = 0; k.flipDir = Math.random() < .5 ? 1 : -1; if (k.me) sfx.trick(); }
     k.airV -= 560 * dt; k.air += k.airV * dt;
     if (k.air <= 0){ k.air = 0; k.bob = 2;
       if (k.trick){ k.boost = Math.max(k.boost, .6); k.boostMax = k.boost; if (k.me){ banner(k.flipT > .38 ? 'TRICK!' : 'NICE!', '#7dff6a'); sfx.boost(2); shake = Math.max(shake, 2); } }
@@ -764,7 +769,7 @@ function drive(k, inp, dt){
   /* hop + drift */
   if (inp.drift && !k.prevDrift && k.hop === 0 && !air && fwd > 40){ k.hopV = 95; k.hop = .01; if (k.me) sfx.hop(); }
   if (k.hop > 0){ k.hopV -= 600 * dt; k.hop += k.hopV * dt; if (k.hop <= 0){ k.hop = 0; k.hopV = 0;
-      if (!air && inp.drift && Math.abs(inp.steer) > .2 && fwd > 90 && !k.drift){ k.drift = Math.sign(inp.steer); k.charge = 0; k.dT = 0; } } }
+      if (!air && inp.drift && Math.abs(inp.steer) > .2 && fwd > 90 && !k.drift){ k.drift = Math.sign(inp.steer); k.charge = 0; k.dT = 0; k.wigS = 1; } } }
   if (k.drift && (!inp.drift || fwd < 60)){
     const lvl = k.charge >= 3 ? 3 : k.charge >= 2 ? 2 : k.charge >= 1 ? 1 : 0;
     if (inp.drift === false && (lvl || k.dT >= .4)){   // any drift of 0.4 s or more gives at least a small mini boost
@@ -779,11 +784,17 @@ function drive(k, inp, dt){
     k.dT += dt;
     // -1 = steering out (wide), +1 = steering in (tight). For the first .6 s the arc only builds toward the middle (gentle) curve,
     // even though you're holding into the corner to start the drift; after that the arrows set it
-    const into = k.dT < .6 ? Math.min(0, k.steerV * k.drift) : k.steerV * k.drift;
-    const rate = k.drift * lerp(T.driftOut, T.driftIn, (into + 1) / 2) * clamp(sp / 150, .5, 1);
-    k.dYaw = lerp(k.dYaw, rate, Math.min(1, dt * (k.dT < .6 ? T.driftEase : T.driftCtl)));   // builds up gently, then follows the arrows smoothly
+    // Like Super Circuit: once the hop has picked a side, the arrows bend the arc all through the drift:
+    // holding into the corner = a tight hairpin, no arrow = the middle curve, holding out = an almost straight, wide slide.
+    // For the first .25 s the arc can't go tighter than a little past the middle (you're still holding the arrow you hopped with).
+    const raw = clamp(inp.steer * k.drift, -1, 1), into = k.dT < .25 ? Math.min(.35, raw) : raw;
+    const rate = k.drift * (into >= 0 ? lerp(T.driftMid, T.driftIn, into) : lerp(T.driftMid, T.driftOut, -into)) * clamp(sp / 150, .5, 1);
+    k.dYaw = lerp(k.dYaw, rate, Math.min(1, dt * (k.dT < .25 ? T.driftEase : T.driftCtl)));
     k.a += k.dYaw * dt;
     k.charge += dt * T.charge * (into > .3 ? 1.35 : .7) * (off ? .3 : 1);
+    const side = raw > .3 ? 1 : raw < -.3 ? -1 : 0;   // counter-steer taps (in, out, in...) charge the sparks faster, like the old handheld racers
+    if (side && k.wigS && side !== k.wigS && !off) k.charge += T.wiggle;
+    if (side) k.wigS = side;
   } else {
     const lowF = clamp(sp / 70, 0, 1), hiF = lerp(1, T.turnHi, clamp(sp / T.top, 0, 1));
     const yaw = k.steerV * T.turn * lowF * hiF * dir;
@@ -794,8 +805,8 @@ function drive(k, inp, dt){
   if (k.bob){ k.bobV = (k.bobV || 0); if (k.bob > 0 && !k.bobUp){ k.bobV = 60 * Math.sqrt(k.bob / 4); k.bobUp = 1; k.bobH = 0; } }
   if (k.bobUp){ k.bobV -= 600 * dt; k.bobH += k.bobV * dt; if (k.bobH <= 0){ k.bobH = 0; k.bobUp = 0; k.bob = 0; } }
   /* body angle: in a drift the nose points into the corner and the back swings out (looks only; travel follows k.a) */
-  const slipT = k.drift ? k.drift * T.driftSlip * (.62 + .38 * clamp(k.steerV * k.drift, -1, 1)) : 0;   // tight = more sideways, wide = straighter
-  k.slip = lerp(k.slip, slipT, Math.min(1, dt * (k.drift ? 5 : 7)));
+  const slipT = k.drift ? k.drift * T.driftSlip * (.75 + .5 * clamp(k.steerV * k.drift, -1, 1)) : 0;   // tight = more sideways, wide = straighter
+  k.slip = lerp(k.slip, slipT, Math.min(1, dt * (k.drift ? 8 : 7)));
   /* front wheels: turned by how hard the kart is really turning (in a drift: by the arrow keys) */
   const wheelT = k.drift ? k.steerV * .42 : clamp(k.dYaw * dir / T.turn, -1, 1) * .55;
   k.wheel = lerp(k.wheel, wheelT, Math.min(1, dt * 18));
@@ -1319,7 +1330,7 @@ function drawKart(k, q){
   if (k.blink > 0 && Math.floor(k.blink * 12) % 2) return;
   if (k.fallT > 0){ const f = Math.max(.1, 1 - k.fallT); g.globalAlpha = f; }
   if (k.trick && k.flipT < .42){   // a flip off a jump: the kart rolls right round once
-    const ang = k.flipT / .42 * Math.PI * 2 * k.flipDir, cy2 = q.y - (KH - 9) * s + h / 2;
+    const fq = k.flipT / .42, ang = (1 - (1 - fq) * (1 - fq)) * Math.PI * 2 * k.flipDir, cy2 = q.y - (KH - 9) * s + h / 2;
     g.save(); g.translate(q.x, cy2); g.rotate(ang); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore();
   } else g.drawImage(im, q.x - w / 2, q.y - (KH - 9) * s - bob * Math.min(1, s), w, h);
   g.globalAlpha = 1;
