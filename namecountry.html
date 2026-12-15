@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name A Country: countries from A to Z | ThinkLab Arcade</title>
+<meta name="description" content="Free geography game: name countries that start with every letter from A to Z. Letters with lots of countries need more answers. How fast can you fill the board?">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="nc-logo">Name A Country</h1>
+    <div class="stats"><button class="btn" id="ncsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="nclayout">
+      <aside class="gi-side" id="ncside" style="--ac:#ffc933">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Name countries that start with <b>every letter from A to Z</b>. Type a country in the box: as soon as it's spelled right, it drops onto the board under its first letter.</li>
+            <li>Each letter needs a different number of countries: the more countries start with that letter, the more you have to name. J has only 3 countries, so you need 2; S has 27, so you need 6. The little dots under each letter show how many.</li>
+            <li>A letter is done (green) once it has enough countries. Extra ones for a full letter don't count.</li>
+            <li>No countries start with <b>W</b> or <b>X</b>, so those are free.</li>
+            <li>The clock starts when you start typing. Fill the whole board to finish; your best time is saved on this computer.</li>
+            <li>Stuck? <b>Give up</b> (click twice) shows countries you could have named.</li>
+            <li>Other well-known names work too: USA, UK, Czech Republic, Ivory Coast, Burma, Cabo Verde... Each country counts only once.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Do the easy letters first: <b>O</b> (Oman), <b>Q</b> (Qatar), <b>Y</b> (Yemen), <b>Z</b> (Zambia, Zimbabwe).</li>
+            <li>Go around the world one continent at a time and think of every country you know there.</li>
+            <li><b>S</b> needs 6: think of the "Saint", "San" and "South" countries, plus Spain, Sweden, Switzerland...</li>
+            <li>Lots of countries end in <b>-stan</b> (Kazakhstan, Kyrgyzstan, Tajikistan, Turkmenistan, Uzbekistan, Pakistan...).</li>
+            <li>Small island countries help with tricky letters: Fiji (F), Tonga and Tuvalu (T), Nauru (N), Palau (P), Vanuatu (V).</li>
+            <li>"North", "South", "East", "New" and "United" count by their first word: North Korea is N, East Timor is E, United Kingdom is U.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="nc-board" id="ncboard">
+          <div class="nc-head">
+            <div class="nc-title"><span class="nc-plane">✈</span><span id="nctitle"></span></div>
+            <div class="nc-stat"><span>Found</span><b id="ncfound">0 / 0</b></div>
+            <div class="nc-stat"><span>Time</span><b id="nctime">0:00</b></div>
+            <div class="nc-stat"><span>Best</span><b id="ncbest">-:--</b></div>
+          </div>
+          <form class="nc-form" id="ncform" autocomplete="off">
+            <input id="ncin" type="text" placeholder="Type a country..." spellcheck="false" autocomplete="off" aria-label="Country name">
+            <button type="button" class="nc-btn" id="ncgive">Give up</button>
+            <button type="button" class="nc-btn" id="ncnew">New game</button>
+          </form>
+          <div class="nc-msg" id="ncmsg">Name a country for every letter. Start typing!</div>
+          <div class="nc-grid" id="ncgrid"></div>
+        </div>
+        <p class="nc-credit">Flag pictures: <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a> by Panayiotis Lipiridis (MIT licence).</p>
+      </div>
+    </div>
+  </section>
+  <div class="nc-over" id="ncover" hidden>
+    <div class="nc-card" id="nccard"></div>
+  </div>
+</main>
+<script src="js/flags-data.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/namecountry.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>

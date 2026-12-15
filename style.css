@@ -4212,3 +4212,81 @@ main.home{position:relative}
 .mo-tune input{width:100%;accent-color:#ffd34a}
 .mo-tune b{font-weight:700;text-align:right;font-size:.8rem}
 @media (max-width:1100px){.mo-wrap{flex-direction:column;align-items:center}.mo-side,.mo-tune{width:min(960px,100%);order:2}}
+
+/* ===== Name A Country (nc-): an airport departures board with split-flap letters ===== */
+.nc-logo{font-family:"Bebas Neue",Impact,sans-serif;letter-spacing:.06em;font-weight:400;color:#ffc933}
+.nc-board{position:relative;background:linear-gradient(#202227,#16171b);border-radius:14px;padding:16px 18px 20px;box-shadow:0 0 0 3px #2c2e35,0 0 0 7px #0e0f12,10px 12px 0 7px rgba(255,201,51,.25),0 24px 50px rgba(0,0,0,.5);color:#eef0f4}
+.nc-board:before{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 2px,transparent 2px 4px)}
+.nc-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:2px solid #2e3038;padding-bottom:12px;margin-bottom:12px}
+.nc-title{flex:1;display:flex;align-items:center;gap:10px;font-family:"Bebas Neue",Impact,sans-serif;font-size:34px;letter-spacing:.08em;color:#ffc933;min-width:200px}
+.nc-plane{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:8px;background:#ffc933;color:#16171b;font-size:24px;transform:rotate(-30deg)}
+.nc-stat{background:#0d0e11;border:1px solid #2e3038;border-radius:8px;padding:5px 12px;text-align:center;min-width:84px}
+.nc-stat span{display:block;font:11px "Share Tech Mono",monospace;letter-spacing:.14em;color:#8b90a0;text-transform:uppercase}
+.nc-stat b{font:24px "Share Tech Mono",monospace;color:#ffc933}
+.nc-form{display:flex;gap:10px;flex-wrap:wrap}
+.nc-form input{flex:1;min-width:220px;font:26px "Share Tech Mono",monospace;letter-spacing:.06em;color:#ffd86a;background:#0b0c0f;border:2px solid #3a3d47;border-radius:10px;padding:10px 16px;outline:none;caret-color:#ffc933;text-transform:uppercase}
+.nc-form input::placeholder{color:#555a66;text-transform:none}
+.nc-form input:focus{border-color:#ffc933;box-shadow:0 0 0 4px rgba(255,201,51,.18)}
+.nc-btn{font:600 15px system-ui,sans-serif;color:#eef0f4;background:linear-gradient(#3a3d47,#2a2c34);border:1px solid #4a4e5a;border-radius:10px;padding:10px 16px;cursor:pointer}
+.nc-btn:hover{background:linear-gradient(#474b57,#33363f)}
+.nc-btn.big{background:linear-gradient(#ffd451,#f0b215);color:#1a1405;border-color:#c99510;font-size:17px;padding:12px 24px}
+.nc-msg{min-height:26px;margin:10px 2px 14px;font:16px "Share Tech Mono",monospace;color:#b8bdc9}
+.nc-msg b{color:#fff}
+.nc-msg.ok{color:#7dffa0}.nc-msg.warn{color:#ffc933}.nc-msg.bad{color:#ff7a6a}
+.nc-msg.shake{animation:ncShake .35s}
+@keyframes ncShake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.nc-dym{font:inherit;color:#16171b;background:#ffc933;border:0;border-radius:6px;padding:1px 8px;cursor:pointer}
+.nc-grid{columns:4 250px;column-gap:12px}
+.nc-letter{break-inside:avoid;margin:0 0 12px;background:#101115;border:1px solid #2a2c34;border-radius:10px;padding:8px;transition:border-color .3s,box-shadow .3s}
+.nc-letter.done{border-color:#2f9e55;box-shadow:inset 0 0 0 1px rgba(77,255,140,.25)}
+.nc-letter.pop{animation:ncPop .45s}
+@keyframes ncPop{40%{transform:scale(1.035)}}
+.nc-letter.none{opacity:.55}
+.nc-lh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.nc-tile{position:relative;width:44px;height:52px;border-radius:6px;background:linear-gradient(#2b2d34 0 49%,#0b0c0f 49% 51%,#24262d 51%);display:grid;place-items:center;box-shadow:inset 0 2px 0 rgba(255,255,255,.07),0 2px 0 #000}
+.nc-tile b{font:400 40px "Bebas Neue",Impact,sans-serif;color:#ffc933;line-height:1;margin-top:3px}
+.nc-letter.done .nc-tile b{color:#5dff92}
+.nc-need{flex:1;line-height:1.15}
+.nc-need span{display:block;font:15px "Share Tech Mono",monospace;letter-spacing:.08em;color:#dfe2ea}
+.nc-need em{font:12px "Share Tech Mono",monospace;color:#7d8292;font-style:normal}
+.nc-letter.done .nc-need span:after{content:"  ✓";color:#5dff92}
+.nc-pips{display:flex;gap:4px;flex-wrap:wrap;max-width:52px;justify-content:flex-end}
+.nc-pips i{width:9px;height:9px;border-radius:50%;background:#2c2f38;box-shadow:inset 0 1px 1px #000}
+.nc-pips i.on{background:#5dff92;box-shadow:0 0 6px #5dff92}
+.nc-slot{display:flex;align-items:center;gap:7px;height:30px;margin-top:4px;padding:0 6px;border-radius:5px;background:linear-gradient(#1b1d22 0 49%,#0c0d10 49% 51%,#17181d 51%)}
+.nc-flag{width:26px;height:18px;flex:none;border-radius:2px;background:#24262d;overflow:hidden}
+.nc-flag img{width:100%;height:100%;object-fit:cover;display:block}
+.nc-name{display:flex;overflow:hidden;white-space:nowrap;font:17px "Share Tech Mono",monospace;color:#5a5f6d}
+.nc-name i{font-style:normal;display:inline-block;min-width:.6em;text-align:center;color:#8b90a0}
+.nc-name i.set{color:#f4f6fa}
+.nc-name i.sp{min-width:.45em}
+.nc-name i.fl{animation:ncFlap .04s linear}
+@keyframes ncFlap{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+.nc-slot:not(.on):not(.miss) .nc-name:before{content:"· · · · · ·";color:#3a3e48;letter-spacing:.1em}
+.nc-slot.drop{animation:ncDrop .35s ease-out}
+@keyframes ncDrop{from{transform:rotateX(85deg);filter:brightness(2)}to{transform:none}}
+.nc-slot.miss .nc-name i.set{color:#ff7a6a}
+.nc-slot.miss .nc-flag{opacity:.6}
+.nc-credit{font-size:13px;opacity:.7;margin:10px 0 0;text-align:center}
+.nc-over{position:fixed;inset:0;background:rgba(8,9,12,.72);display:grid;place-items:center;z-index:50;padding:20px}
+.nc-over[hidden]{display:none}
+.nc-card{width:min(460px,100%);background:linear-gradient(#22242a,#17181c);border:2px solid #ffc933;border-radius:16px;padding:22px 24px;text-align:center;color:#eef0f4;box-shadow:0 30px 70px rgba(0,0,0,.6);animation:ncIn .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes ncIn{from{transform:scale(.85);opacity:0}}
+.nc-ch{font:400 44px "Bebas Neue",Impact,sans-serif;letter-spacing:.08em;color:#ffc933}
+.nc-rank{font:18px "Share Tech Mono",monospace;color:#7dffa0;margin:2px 0 14px}
+.nc-res{display:flex;gap:8px;justify-content:center}
+.nc-res div{flex:1;background:#0d0e11;border:1px solid #2e3038;border-radius:8px;padding:8px 4px}
+.nc-res span{display:block;font:11px "Share Tech Mono",monospace;letter-spacing:.12em;color:#8b90a0;text-transform:uppercase}
+.nc-res b{font:22px "Share Tech Mono",monospace}
+.nc-newbest{margin-top:10px;color:#ffc933;font-weight:700}
+.nc-miss{font-size:14px;color:#c9ccd5;margin:12px 0 0}
+.nc-card .dc-brag{margin-top:12px}
+.nc-cbtns{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+@media (max-width:700px){.nc-title{font-size:26px}.nc-form input{font-size:20px}}
+.game.pic.nca{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(18,19,23,.98) 0%,rgba(18,19,23,.9) 42%,rgba(18,19,23,.4) 56%,rgba(18,19,23,0) 66%),url("namecountry-card.png") center top/cover no-repeat}
+.nc-slot{min-width:0;overflow:hidden}.nc-name{min-width:0;flex:1}
+.nc-grid{min-width:0}.nc-letter{min-width:0;overflow:hidden}
+.nc-card{width:min(540px,100%)}.nc-card .dc-brag{max-width:100%;width:auto}
+.nc-board{width:min(1060px,calc(100vw - 32px));box-sizing:border-box}
+@media (max-width:1640px){#nclayout{grid-template-columns:1fr}#nclayout>.gi-main{grid-column:1;grid-row:1;justify-self:center;max-width:calc(100vw - 24px)}#nclayout>.gi-side{grid-column:1;grid-row:2;justify-self:center;display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:14px;width:min(800px,calc(100vw - 32px))}}
+.nc-grid{columns:4 215px}.nc-pips{max-width:78px}

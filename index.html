@@ -221,6 +221,9 @@
     <a class="game pic dtc" style="--c:#ff8a7a" href="detective.html" data-cat="geo">
       <div class="txt"><h2>Country Detective</h2><ul><li>25 hidden places on a case board</li><li>Each one you find reveals a clue</li><li>World, Europe, Asia, Africa, Americas, US States</li></ul><b>Play</b></div>
     </a>
+    <a class="game pic nca" style="--c:#ffc933" href="namecountry.html" data-cat="geo fun">
+      <div class="txt"><h2>Name A Country</h2><ul><li>Name countries for every letter, A to Z</li><li>More countries for busy letters like S and B</li><li>Fill the whole board as fast as you can</li></ul><b>Play</b></div>
+    </a>
     <a class="game pic ctv" style="--c:#ffd23f" href="classictrivia.html" data-cat="fun">
       <div class="txt"><h2>Classic Trivia</h2><ul><li>Spin the wheel for a category</li><li>Art, science, sports, movies, geography, history</li><li>Easy to hard, or pick one category</li></ul><b>Play</b></div>
     </a>
@@ -240,7 +243,7 @@
     /* All games (owner's order, Dec 2026): favourites, then word, geography, brain tests, then the rest in page order */
     all: ['reaction', 'snake', 'typing', 'sokoban', 'bloxorium', 'pacific', 'terd', 'coreball', 'bricks', 'gridlock', 'sudoku', 'suguru', 'marauders', 'scavenger', 'asteroidz',
       'boggle', 'wordless', 'hangman', 'anagram', 'crossword', 'spelling',
-      'flags', 'capitals', 'findcountry', 'geotrivia', 'detective',
+      'flags', 'capitals', 'findcountry', 'geotrivia', 'detective', 'namecountry',
       'chimp', 'pattern', 'sequence', 'verbal', 'numbers', 'stroop', 'mathtest', 'memory'],
     mind: ['reaction', 'chimp', 'pattern', 'sequence', 'verbal', 'numbers', 'stroop', 'mathtest', 'memory'],
     strategy: ['chess-bots', 'go', 'flipside', 'minesweeper', 'battle-brigade', 'sudoku', '2048', 'suguru', 'tictactoe', 'dropfour', 'vault', 'minotaur'],
@@ -276,7 +279,7 @@
   none.className = 'find-none'; none.hidden = true; if (shelf) shelf.parentNode.insertBefore(none, shelf.nextSibling);
   var CATWORDS = {mind: 'mind iq brain memory test', strategy: 'strategy board logic', puzzle: 'puzzle', word: 'word words letters spelling', geo: 'geography countries country world map flags capitals', arcade: 'arcade action', fun: 'fun funny'};
   /* extra words people might search for that a card's own text doesn't mention */
-  var EXTRA = {impossible: 'worlds hardest game hard hardest impossible dodge dots square', stickmanofgod: 'fight fighting fighter stick stickman karate kung fu beat em up flash slow motion demon demons devil god', skyshield: 'missile command missiles defence defense shooter', solitaire: 'cards card klondike patience', memory: 'cards pairs matching', asteroidz: 'space asteroids rocks shooter', scavenger: 'space ship dodger', marauders: 'space invaders aliens shooter', pacific: 'plane planes war shooter', zigzag: 'space', bricks: 'breakout ball paddle', rally: 'pong tennis ball paddle', minesweeper: 'minesweeper mines', dropfour: 'connect four 4 in a row', flipside: 'flipside', gridlock: 'rush hour unblock blocks cars', terd: 'poo poop flappy bird toilet', typing: 'keyboard type wpm', '2048': 'numbers tiles merge', 'chess-bots': 'computer', 'battle-brigade': 'battleship ships navy', vault: 'mastermind code safe', wordless: 'wordle', sliding: 'photos tiles', reaction: 'reflex speed', speedtests: 'reaction click clicks space bar speed', quickdraw: 'cowboy western duel shoot', pipes: 'pipe dream plumber water', stackfall: 'tetris blocks', tictactoe: 'noughts crosses x o', hangman: 'guess letters', aim: 'mouse click targets', movies: 'movie movies film films cinema trivia quiz pixar marvel disney star wars harry potter bond'};
+  var EXTRA = {impossible: 'worlds hardest game hard hardest impossible dodge dots square', stickmanofgod: 'fight fighting fighter stick stickman karate kung fu beat em up flash slow motion demon demons devil god', skyshield: 'missile command missiles defence defense shooter', solitaire: 'cards card klondike patience', memory: 'cards pairs matching', asteroidz: 'space asteroids rocks shooter', scavenger: 'space ship dodger', marauders: 'space invaders aliens shooter', pacific: 'plane planes war shooter', zigzag: 'space', bricks: 'breakout ball paddle', rally: 'pong tennis ball paddle', minesweeper: 'minesweeper mines', dropfour: 'connect four 4 in a row', flipside: 'flipside', gridlock: 'rush hour unblock blocks cars', terd: 'poo poop flappy bird toilet', typing: 'keyboard type wpm', '2048': 'numbers tiles merge', 'chess-bots': 'computer', 'battle-brigade': 'battleship ships navy', vault: 'mastermind code safe', wordless: 'wordle', sliding: 'photos tiles', reaction: 'reflex speed', speedtests: 'reaction click clicks space bar speed', quickdraw: 'cowboy western duel shoot', pipes: 'pipe dream plumber water', stackfall: 'tetris blocks', tictactoe: 'noughts crosses x o', hangman: 'guess letters', aim: 'mouse click targets', namecountry: 'alphabet letters letter a to z abc countries name list', movies: 'movie movies film films cinema trivia quiz pixar marvel disney star wars harry potter bond'};
   var squash = function(s){ return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' '); };
   cards.forEach(function(c){
     var h = c.querySelector('h2');
