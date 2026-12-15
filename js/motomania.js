@@ -297,19 +297,17 @@ const KART = buildKart('#e02a2a', '#f2f2f2', null);
 const keys = {}; let tapDrift = false;
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
+  audioOn();
+  if (e.code === 'KeyM') setMute(!muted);
+  if (e.code === 'KeyN') setMusic(!musicOn);
+  if (menuKey(e)) return;
   if (!e.repeat && (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight')) tapDrift = true;   // a quick tap is never missed, even if let go before the next frame
   keys[e.code] = true;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
-  if (e.code === 'KeyR' || (e.code === 'Enter' && K.fin)) restart();
-  if (e.code === 'KeyG') setMode(mode === 'race' ? 'tt' : 'race');
+  if (e.code === 'KeyR') restart();
   if (e.code === 'KeyT') toggleTune();
-  if (e.code === 'KeyC') nextDriver();
-  if (e.code === 'BracketRight') loadTrack(trackIdx + 1);
-  if (e.code === 'BracketLeft') loadTrack(trackIdx - 1);
-  if (e.code === 'KeyM') setMute(!muted);
-  if (e.code === 'KeyN') setMusic(!musicOn);
   if (e.code === 'KeyP') paused = !paused;
-  audioOn();
+  if (e.code === 'Escape' && !K.fin) openPause();
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
@@ -374,6 +372,7 @@ function speedPlan(){
 
 /* ================= the karts' state and driving (the same physics for you and the rivals) ================= */
 let K, karts = [], cam, race, paused = false, raceT = 0, best = null, shake = 0, parts = [], mode = load('moMode', 'race');
+let ATT = true, menu = 'title', attT = 0;   // ATT: the menus are up and the computer racers drive a demo race behind them
 function newKart(look, slot, me){
   const L = TK.line, n = L.length, back = 40 + slot * 42, side = slot % 2 ? 34 : -34;
   let i = n - 1, d = 0; while (d < back){ const a = L[i], b = L[(i + 1) % n]; d += Math.hypot(b[0] - a[0], b[1] - a[1]); i--; }
@@ -384,6 +383,7 @@ function newKart(look, slot, me){
     ai: {lane: (Math.random() - .5) * 30, pass: 0, want: 0, react: .05 + Math.random() * .3, rocket: Math.random() < .35, err: .5 + Math.random()}};
 }
 function restart(){
+  if (ATT) return attract();
   speedPlan();
   const me = myLook(), n = mode === 'race' ? NKART : 1;
   // the finished characters always race (shuffled), then stand-in karts fill the grid
@@ -396,6 +396,16 @@ function restart(){
   cam = {a: K.a, x: K.x, y: K.y, fz: 1};
   race = {t: 0, gasAt: null, order: [], done: false, resT: 0, count: 0};
   raceT = -GO; parts = []; shake = 0; ban = null; shots = []; flash = 0; buildBoxes();
+  HZ = TRACK.hz ? TRACK.hz() : null;
+}
+/* the demo race behind the menus: 8 computer racers, no countdown; the camera rides with one of them and switches every few seconds */
+function attract(){
+  speedPlan(); const saveMode = mode; mode = 'race';
+  karts = DRIVERS.slice().sort(() => Math.random() - .5).slice(0, NKART).map((d, s2) => newKart(d, s2, false));
+  karts.forEach((k, s2) => { k.pace = 1 - s2 * .006 + (Math.random() - .5) * .01; k.ai.react = 0; });
+  K = karts[karts.length - 1]; cam = {a: K.a, x: K.x, y: K.y, fz: 1}; attT = 0;
+  race = {t: 0, gasAt: null, order: [], done: false, resT: 0, count: 3};
+  raceT = 0; parts = []; shake = 0; ban = null; shots = []; flash = 0; buildBoxes(); mode = saveMode;
   HZ = TRACK.hz ? TRACK.hz() : null;
 }
 
@@ -810,7 +820,7 @@ function step(dt){
     k.cap = (k.me ? 1 : k.pace * T.aiPace) * (1 + clamp(behind / 1800, -1, 1) * T.aiBand);
     if (k.ai.react > 0){ k.ai.react -= dt; k.cap = 0; }
   }
-  if (inp.item && !race.itemHeld) useItem(K, inp.brake); race.itemHeld = inp.item;
+  if (!ATT && inp.item && !race.itemHeld) useItem(K, inp.brake); race.itemHeld = inp.item;
   for (const k of karts){
     if (k.roll){ k.roll = Math.max(0, k.roll - dt); if (!k.roll){ k.item = k.rollItem; k.itemN = k.item === 'nitro3' || k.item === 'laser' || k.item === 'plasma' ? 3 : 1; if (k.me) sfx.got(); } }
     if (k.shield > 0) k.shield = Math.max(0, k.shield - dt);
@@ -832,8 +842,9 @@ function step(dt){
   /* the view widens as you go faster (and more in a boost), so speed is felt */
   const sp = Math.hypot(K.vx, K.vy), zT = 1 - .15 * Math.min(1, (sp / T.top) ** 2) - (K.boost > 0 ? .08 : 0);
   cam.fz = lerp(cam.fz || 1, zT, Math.min(1, dt * 2.5)); cam.x = K.x; cam.y = K.y;
+  if (ATT){ attT += dt; if (attT % 8 < dt){ K = karts[(karts.indexOf(K) + 3) % karts.length]; cam.a = K.a; cam.x = K.x; cam.y = K.y; } if (attT > 150) attract(); }
   shake = Math.max(0, shake - dt * 10);
-  engine(sp / T.top, K.boost > 0, K.drift !== 0, K.surf === SURF.GRASS || K.surf === SURF.RUNOFF, K.fin ? true : inp.gas && !inp.brake);
+  if (ATT) engine(0, false, false, false, false); else engine(sp / T.top, K.boost > 0, K.drift !== 0, K.surf === SURF.GRASS || K.surf === SURF.RUNOFF, K.fin ? true : inp.gas && !inp.brake);
   if (K.fin) race.resT += dt;
   raceT += dt;
 }
@@ -913,7 +924,7 @@ function render(){
   const spd = Math.hypot(K.vx, K.vy) / T.top, nl = K.boost > 0 ? 8 : spd > .88 ? 3 : 0;
   if (nl){ g.strokeStyle = K.boost > 0 ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.22)'; g.lineWidth = 1; for (let i = 0; i < nl; i++){ const a = Math.random() * Math.PI * 2, r0 = 120 + Math.random() * 40; g.beginPath(); g.moveTo(W / 2 + Math.cos(a) * r0, hor + 40 + Math.sin(a) * r0 * .55); g.lineTo(W / 2 + Math.cos(a) * (r0 + 40), hor + 40 + Math.sin(a) * (r0 + 40) * .55); g.stroke(); } }
   if (TRACK.overlay) TRACK.overlay(hor);
-  hud();
+  if (!ATT) hud();
   cv.style.transform = shake > .2 ? `translate(${sx}px,${sy}px)` : '';
 }
 /* item pictures (all drawn in code): used for the HUD slot (size r) */
@@ -1204,7 +1215,6 @@ function results(){
     txt(ORD(i + 1), W / 2 - 108, y, PCOL[Math.min(3, i)], 8);
     g.fillStyle = k.look[1]; g.fillRect(W / 2 - 66, y, 8, 8); g.fillStyle = k.look[4]; g.fillRect(W / 2 - 64, y + 2, 4, 4);
     txt(k.look[0], W / 2 - 52, y, col, 8); txt(fmt(est(k)), W / 2 + 108, y, col, 8, 'right'); });
-  if (Math.floor(race.t * 2) % 2) txt('PRESS ENTER TO RACE AGAIN', W / 2, 40 + bh - 16, '#fff', 6, 'center');
   g.globalAlpha = 1;
 }
 
@@ -1334,13 +1344,6 @@ const sfx = {
   zap: () => { whoosh(.5, .12, 5000, 200); blip(60, .4, 'square', .08, .5); },
   finish: p => (p <= 3 ? [523, 659, 784, 1047, 1319] : [392, 349, 330, 262]).forEach((f, i) => setTimeout(() => blip(f, .35, 'triangle', .055), i * 130))
 };
-function nextDriver(){ const i = DRIVERS.findIndex(d => d[0] === myDriver); myDriver = DRIVERS[(i + 1) % DRIVERS.length][0]; store('moDriver', myDriver);
-  $('modriver').textContent = 'Driver: ' + myDriver; restart(); }
-$('modriver').onclick = e => { nextDriver(); e.currentTarget.blur(); };
-$('modriver').textContent = 'Driver: ' + myLook()[0];
-function setMode(m){ mode = m; store('moMode', m); $('momode').textContent = 'Mode: ' + (m === 'race' ? 'Race' : 'Time trial'); restart(); }
-$('momode').onclick = e => { setMode(mode === 'race' ? 'tt' : 'race'); e.currentTarget.blur(); };
-$('momode').textContent = 'Mode: ' + (mode === 'race' ? 'Race' : 'Time trial');
 function setMute(m){ muted = m; store('moMute', m); $('mosound').textContent = 'Sound: ' + (m ? 'off' : 'on'); if (!m) audioOn(); }
 $('mosound').onclick = e => { setMute(!muted); e.currentTarget.blur(); };
 function setMusic(m){ musicOn = m; store('moMusic', m); $('momusic').textContent = 'Music: ' + (m ? 'on' : 'off'); if (mus) mus.gain.gain.setTargetAtTime(m ? .5 : 0, AC.currentTime, .05); }
@@ -1394,7 +1397,7 @@ function frame(now){
   if (document.hidden) dt = 0;
   if (!paused){ acc += dt; while (acc >= 1 / 120){ step(1 / 120); acc -= 1 / 120; } }
   else engine(0, false, false, false, false);
-  render();
+  render(); menuTick(dt);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -2589,11 +2592,135 @@ function loadTrack(i){
   trackIdx = (i + TRACKS.length) % TRACKS.length; store('moTrack', trackIdx); TRACK = TRACKS[trackIdx];
   TK = null; TK = buildTrack(TRACK); RL = makeRL(); sky = makeSky(TRACK); DECOR = makeDecor(); mini = makeMini();
   best = load('moBest2_' + TRACK.id, null);   // new longer layouts (Dec 2026): fresh keys
-  restart(); $('motrack').textContent = (trackIdx + 1) + '. ' + TRACK.name;
+  restart();
 }
-$('motrack').onclick = e => { loadTrack(trackIdx + 1); e.currentTarget.blur(); };
 loadTrack(load('moTrack', 0));
 
 /* for tests and card drawing */
-window.MOTO = {HITS, DRIVERS, spr: spriteFor, audio: () => ({state: AC && AC.state, step: mus && mus.step, gear: eng && eng.gear}), K: () => K, shots: () => shots, boxes: () => boxes, useItem, give: (k, it) => { k.item = it; k.itemN = it === 'nitro3' ? 3 : 1; }, laps: () => ({n: Math.max(0, K.lapsDone), times: K.times.slice().reverse()}), karts: () => karts, race: () => race, raceT: () => raceT, get RL(){ return RL; }, get TK(){ return TK; }, get TRACK(){ return TRACK; }, get HZ(){ return HZ; }, loadTrack, TRACKS, place, setMode, KART: (y, w) => KART(y, w, 0, 0), keys, T, restart, step, render, set paused(v){ paused = v; }};
+/* ================= menus: title, mode, driver and track select, loading, pause, and the buttons under the results =================
+   They are HTML laid over the game screen (sizes in cqw, so they scale with it); behind the title, mode, driver and track screens
+   the computer racers drive a demo race. Keyboard (arrows, Enter, Esc), mouse and game controller all work. */
+const TAG = {HECTOR: 'Big moustache, bigger heart.', ACE: 'Flies the planes in 1945. Drives like it too.', KING: 'Long live the king of the road.', COUPANYE: 'The wild sage. Shouts at corners.',
+  'FROG MAN': 'Sharp suit. Sharper drifts. Ribbit.', SNAKE: 'Eats apples, grows longer, never stops.', HANGMAN: 'Racing to save his neck.', HAZMAT: 'Fully sealed. Fully floored.',
+  'GAS MASK': 'Breathes heavy. Drives heavy.', 'SCRIB JIBLET': 'Owns nothing. Fears nothing.', 'C-TERD': 'Fresh out of the bowl.', 'SOKO-MAN': 'Pushes crates. Pushes limits.',
+  STICKMAN: 'The chosen one. Fast as sin.'};
+const MENU = $('momenu'), RES = $('mores');
+let quick = null, cur = 0, turnCv = null, padPrev = {}, padRep = 0;
+function setMode(m){ mode = m; store('moMode', m); restart(); }
+const portraits = {};
+function portrait(d){   // a still picture of a driver in their kart, seen from the front and a little to the side
+  if (portraits[d[0]]) return portraits[d[0]];
+  const c = document.createElement('canvas'), im = spriteFor(d)(Math.PI + .6, .3, 0, 0, {}); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return (portraits[d[0]] = c);
+}
+const mapSvg = t => { const P = t.pts, sz = t.size; return `<svg viewBox="0 0 ${sz} ${sz}"><path d="M${P.map(p => p[0] + ',' + p[1]).join('L')}Z"/></svg>`; };
+function show(name){
+  menu = name; MENU.hidden = !name; RES.hidden = true; turnCv = null;
+  if (!name){ MENU.innerHTML = ''; return; }
+  let h = '';
+  if (name === 'title') h = `<div class="mo-m mo-title"><div class="mo-logo">MOTO<b>MANIA</b></div><div class="mo-sub">13 DRIVERS · 10 TRACKS · ALL GAS</div>
+    <button class="mo-opt mo-go" data-go="start">PRESS ENTER</button><div class="mo-foot">ARROWS MOVE · ENTER PICKS · ESC GOES BACK</div></div>`;
+  else if (name === 'mode') h = `<div class="mo-m"><div class="mo-head">SELECT MODE</div><div class="mo-modes">
+    <button class="mo-opt mo-mode" data-go="mode" data-v="race"><i class="mo-ico">🏁</i><b>RACE</b><span>3 laps against 7 rivals. Items, bumps, jumps and boosts.</span></button>
+    <button class="mo-opt mo-mode" data-go="mode" data-v="tt"><i class="mo-ico">⏱️</i><b>TIME TRIAL</b><span>Just you and the clock. Chase your best lap.</span></button></div>${foot()}</div>`;
+  else if (name === 'driver') h = `<div class="mo-m"><div class="mo-head">SELECT DRIVER</div><div class="mo-drv"><div class="mo-grid">${DRIVERS.map(d => `<button class="mo-opt mo-pt" data-go="driver" data-v="${d[0]}" style="--c:${d[1]};--t:${d[2]}"><canvas></canvas><span>${d[0]}</span></button>`).join('')}</div>
+    <div class="mo-turn"><div class="mo-disc"></div><canvas width="${KW * R}" height="${KH * R}"></canvas><b class="mo-dn"></b><span class="mo-dt"></span></div></div>${foot()}</div>`;
+  else if (name === 'track') h = `<div class="mo-m"><div class="mo-head">SELECT TRACK</div><div class="mo-trk">${TRACKS.map((t, i) => { const bl = load('moBest2_' + t.id, null);
+    return `<button class="mo-opt mo-tc" data-go="track" data-v="${i}"><img src="img/moto/${t.id}.jpg" alt=""><i>${i + 1}</i>${mapSvg(t)}<b>${t.name}</b><span>${bl == null ? 'NO BEST LAP YET' : 'BEST LAP ' + fmt(bl)}</span></button>`; }).join('')}</div>${foot()}</div>`;
+  else if (name === 'pause') h = `<div class="mo-m mo-small"><div class="mo-head">PAUSED</div><div class="mo-list">${[['resume', 'RESUME'], ['restart', 'RESTART RACE'], ['qdriver', 'CHANGE DRIVER'], ['qtrack', 'CHANGE TRACK'], ['title', 'QUIT TO TITLE']].map(([g2, t]) => `<button class="mo-opt" data-go="${g2}">${t}</button>`).join('')}</div></div>`;
+  else if (name === 'loading') h = `<div class="mo-m mo-small"><div class="mo-head">LOADING</div><div class="mo-load">${TRACKS[pendingTrack].name}</div></div>`;
+  MENU.innerHTML = h; MENU.className = 'mo-menu mo-' + name + 'bg';
+  const opts = [...MENU.querySelectorAll('.mo-opt')];
+  opts.forEach((o, i) => { o.onmouseenter = () => focusOpt(i); o.onclick = () => act(o); o.tabIndex = -1; });
+  if (name === 'driver'){ opts.forEach(o => { const d = DRIVERS.find(q => q[0] === o.dataset.v), c = o.querySelector('canvas'), p = portrait(d); c.width = p.width; c.height = p.height; c.getContext('2d').drawImage(p, 0, 0); });
+    turnCv = MENU.querySelector('.mo-turn canvas'); }
+  let start = 0;
+  if (name === 'mode') start = mode === 'tt' ? 1 : 0;
+  if (name === 'driver') start = Math.max(0, DRIVERS.findIndex(d => d[0] === myDriver));
+  if (name === 'track') start = trackIdx;
+  focusOpt(start);
+}
+const foot = () => `<div class="mo-foot">ARROWS MOVE · ENTER PICKS · ESC GOES BACK</div>`;
+function focusOpt(i){
+  const opts = [...MENU.querySelectorAll('.mo-opt')]; if (!opts.length) return; cur = clamp(i, 0, opts.length - 1);
+  opts.forEach((o, j) => o.classList.toggle('on', j === cur));
+  if (menu === 'driver'){ const d = DRIVERS.find(q => q[0] === opts[cur].dataset.v); MENU.querySelector('.mo-dn').textContent = d[0]; MENU.querySelector('.mo-dt').textContent = TAG[d[0]] || '';
+    MENU.querySelector('.mo-turn').style.setProperty('--c', d[1]); }
+  if (menu) blip(660, .04, 'square', .03, 1);
+}
+function moveOpt(dx, dy){   // arrow keys: the nearest option in that direction (works for rows, grids and columns)
+  const opts = [...MENU.querySelectorAll('.mo-opt')]; if (!opts.length) return; const a = opts[cur].getBoundingClientRect(), ax = a.x + a.width / 2, ay = a.y + a.height / 2;
+  let best = -1, bd = 1e9;
+  opts.forEach((o, j) => { if (j === cur) return; const b = o.getBoundingClientRect(), vx = b.x + b.width / 2 - ax, vy = b.y + b.height / 2 - ay, along = vx * dx + vy * dy, side = Math.abs(vx * dy - vy * dx);
+    if (along <= 4) return; const d = along + side * 2.2; if (d < bd){ bd = d; best = j; } });
+  if (best >= 0) focusOpt(best);
+}
+let pendingTrack = 0;
+function begin(i){   // start a race (or time trial) on track i with the chosen driver: show LOADING while a new track is built
+  pendingTrack = (i + TRACKS.length) % TRACKS.length; show('loading');
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    ATT = false; paused = false; quick = null;
+    if (pendingTrack !== trackIdx) loadTrack(pendingTrack); else restart();
+    show(null); sfx.count(true);
+  }));
+}
+function toTitle(){ ATT = true; paused = false; quick = null; restart(); show('title'); }
+function openPause(){ if (ATT || menu) return; paused = true; show('pause'); }
+function act(o){
+  const go = o.dataset.go, v = o.dataset.v; blip(990, .07, 'square', .04, 1.4);
+  if (go === 'start') show('mode');
+  else if (go === 'mode'){ mode = v; store('moMode', v); show('driver'); }
+  else if (go === 'driver'){ myDriver = v; store('moDriver', v); if (quick) begin(trackIdx); else show('track'); }
+  else if (go === 'track') begin(+v);
+  else if (go === 'resume'){ paused = false; show(null); }
+  else if (go === 'restart'){ paused = false; show(null); restart(); }
+  else if (go === 'qdriver' || go === 'qtrack'){ quick = quick || 'pause'; show(go === 'qdriver' ? 'driver' : 'track'); }
+  else if (go === 'title') toTitle();
+  else if (go === 'again'){ RES.hidden = true; restart(); }
+  else if (go === 'next') begin(trackIdx + 1);
+  else if (go === 'rdriver' || go === 'rtrack'){ quick = 'results'; paused = true; show(go === 'rdriver' ? 'driver' : 'track'); }
+}
+function back(){
+  if (menu === 'mode') show('title');
+  else if (menu === 'driver') quick ? backQuick() : show('mode');
+  else if (menu === 'track') quick ? backQuick() : show('driver');
+  else if (menu === 'pause'){ paused = false; show(null); }
+}
+function backQuick(){ if (quick === 'pause') show('pause'); else { quick = null; paused = false; show(null); } }
+function menuKey(e){   // true when a menu (or the results buttons) used the key
+  const resOn = !RES.hidden;
+  if (!menu && !resOn) return false;
+  if (menu === 'loading') return true;
+  const box = resOn && !menu ? RES : MENU, opts = [...box.querySelectorAll('.mo-opt')];
+  const k = e.code, dir = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1]}[k];
+  if (dir){ e.preventDefault(); if (box === RES){ resCur = clamp(resCur + dir[0], 0, opts.length - 1); opts.forEach((o, j) => o.classList.toggle('on', j === resCur)); } else moveOpt(dir[0], dir[1]); return true; }
+  if (k === 'Enter' || k === 'Space'){ e.preventDefault(); if (box === RES) act(opts[resCur]); else if (opts[cur]) act(opts[cur]); return true; }
+  if (k === 'Escape' || k === 'Backspace'){ e.preventDefault(); if (box === RES){ act({dataset: {go: 'title'}}); } else back(); return true; }
+  return box === MENU;   // other keys do nothing while a menu is up
+}
+let resCur = 0;
+RES.innerHTML = [['again', 'RACE AGAIN'], ['next', 'NEXT TRACK'], ['rdriver', 'CHANGE DRIVER'], ['rtrack', 'CHANGE TRACK'], ['title', 'MAIN MENU']].map(([g2, t]) => `<button class="mo-opt" data-go="${g2}">${t}</button>`).join('');
+[...RES.querySelectorAll('.mo-opt')].forEach((o, i) => { o.tabIndex = -1; o.onclick = () => act(o); o.onmouseenter = () => { resCur = i; [...RES.children].forEach((q, j) => q.classList.toggle('on', j === i)); }; });
+function menuTick(){
+  // the buttons under the results board
+  const resWant = !ATT && !menu && K && K.fin && race.resT > 2.6;
+  if (resWant && RES.hidden){ RES.hidden = false; resCur = 0; [...RES.children].forEach((q, j) => q.classList.toggle('on', j === 0)); }
+  if (!resWant && !RES.hidden) RES.hidden = true;
+  // the turning kart on the driver screen
+  if (turnCv){ const opts = MENU.querySelectorAll('.mo-opt'), d = DRIVERS.find(q => q[0] === opts[cur].dataset.v), t = performance.now() / 1000, k = turnCv.getContext('2d');
+    k.clearRect(0, 0, turnCv.width, turnCv.height); k.drawImage(spriteFor(d)(t * 1.1, Math.sin(t * 2) * .5, t * 9, t * 9, {}), 0, 0); }
+  // game controller: d-pad / stick to move, A to pick, B to go back, Start to pause
+  const pads = navigator.getGamepads ? navigator.getGamepads() : []; let p = null; for (const q of pads) if (q){ p = q; break; } if (!p) return;
+  const bt = i => !!(p.buttons[i] && p.buttons[i].pressed), ax = p.axes[0] || 0, ay = p.axes[1] || 0;
+  const now = {u: bt(12) || ay < -.6, d: bt(13) || ay > .6, l: bt(14) || ax < -.6, r: bt(15) || ax > .6, a: bt(0), b: bt(1), st: bt(9)};
+  const press = n => now[n] && !padPrev[n];
+  const fake = code => menuKey({code, preventDefault(){}});
+  if (menu || !RES.hidden){
+    padRep -= 1 / 60; const held = now.u || now.d || now.l || now.r;
+    if (['u', 'd', 'l', 'r'].some(press) || (held && padRep <= 0)){ padRep = press('u') || press('d') || press('l') || press('r') ? .35 : .12; fake(now.u ? 'ArrowUp' : now.d ? 'ArrowDown' : now.l ? 'ArrowLeft' : 'ArrowRight'); }
+    if (press('a')) fake('Enter'); if (press('b')) fake('Escape');
+  } else if (press('st')) openPause();
+  padPrev = now;
+}
+show('title');
+window.MOTO = {HITS, DRIVERS, spr: spriteFor, audio: () => ({state: AC && AC.state, step: mus && mus.step, gear: eng && eng.gear}), K: () => K, shots: () => shots, boxes: () => boxes, useItem, give: (k, it) => { k.item = it; k.itemN = it === 'nitro3' ? 3 : 1; }, laps: () => ({n: Math.max(0, K.lapsDone), times: K.times.slice().reverse()}), karts: () => karts, race: () => race, raceT: () => raceT, get RL(){ return RL; }, get TK(){ return TK; }, get TRACK(){ return TRACK; }, get HZ(){ return HZ; }, loadTrack, TRACKS, place, setMode, KART: (y, w) => KART(y, w, 0, 0), keys, T, restart, step, render, set paused(v){ paused = v; }, begin, show, get menu(){ return menu; }, set ATT(v){ ATT = v; }};
 })();
