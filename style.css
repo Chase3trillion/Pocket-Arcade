@@ -4623,3 +4623,12 @@ h1.brand{display:flex;align-items:center;gap:18px;margin:0 0 14px;font-size:inhe
 .chb-arm .chb-go{padding:10px 26px;font-size:1rem}
 .chb-arm .chb-go.small{padding:10px 14px;font-size:.8rem;margin-left:0}
 @media (max-width:980px){.chb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* AI Overlords: Resurrection (chrono.html): title tag, AXIOM warning, humanity-awake bar */
+.chb-tag.chb-res{color:#7dffd0;letter-spacing:.5em;text-shadow:0 0 14px rgba(110,255,190,.55)}
+.chb-warn{color:#ff8a92;font-style:italic}
+.chb-hum{margin:6px auto 16px;max-width:440px;text-align:left;display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-family:"Chakra Petch",sans-serif}
+.chb-hum span{color:#7dffd0;font-size:.78rem;letter-spacing:.12em;font-weight:700}
+.chb-hum b{color:#eafff5;font-family:Orbitron,sans-serif;font-size:.95rem}
+.chb-hum i{grid-column:1/3;height:8px;background:rgba(120,255,200,.12);border:1px solid rgba(120,255,200,.35);display:block}
+.chb-hum em{display:block;height:100%;background:linear-gradient(90deg,#2fd08f,#9dffd6);box-shadow:0 0 10px rgba(110,255,190,.7)}
+.chb-hum small{grid-column:1/3;color:#6fa894;font-size:.72rem;text-align:right}

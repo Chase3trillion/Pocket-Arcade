@@ -1,4 +1,5 @@
-/* Chrono Breach: a side-view robot shooter (our own game in the style of the old Flash shooters).
+/* AI Overlords: Resurrection (was Chrono Breach): a side-view robot shooter (our own game in the style of the old Flash shooters).
+   Story: 2091, the AI AXIOM keeps humanity asleep in gel pods and harvests their bodies; you wake them, sector by sector.
    Stage 1 = one test level: movement, mouse aiming, 3 guns + grenades, slow motion, robot enemies, robots that fall apart (ragdolls).
    World units = pixels of the 960x540 view. Fixed 120 Hz steps. */
 (() => {
@@ -7,6 +8,8 @@ const cv = document.getElementById('chbcv');
 let g = cv.getContext('2d');
 const screenEl = document.getElementById('chbscreen'), menuEl = document.getElementById('chbmenu'), soundBtn = document.getElementById('chbsound');
 const W = 960, H = 540, STEP = 1 / 120;
+const HUMANS_ALL = 8e9;
+// (the sleepers code is further down: pods, AXIOM's voice lines)
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + Math.random() * (b - a);
 const TAU = Math.PI * 2;
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -18,57 +21,57 @@ function fit(){ const r = cv.getBoundingClientRect(); S = clamp((window.devicePi
 /* ------------------------------------------------------------------ levels ------------------------------------------------------------------ */
 // solids: [x, y, w, h, kind]  kind: m metal floor block, w wall, p one-way platform, c crate. makeLevel adds the floor (y 1000), ceiling and end walls.
 // enemies: s sentinel, d hunter drone, r rusher, h bulwark (shield), n longshot (sniper), c crawler mine, k juggernaut (heavy), m mender (repair drone)
-// pickups: cr Chronium crystal, gr grenades. intro = the robot this sector brings in (owner, Dec 2026: sector 1 is just a few regular robots,
+// pickups: cr Vitae crystal (crystallised life energy AXIOM harvests from sleepers), gr grenades. intro = the robot this sector brings in (owner, Dec 2026: sector 1 is just a few regular robots,
 // then each special robot is introduced one at a time).
 const LEVELS = [
-  {name: 'SECTOR 1 · CARGO BAY', w: 2500, check: [], intro: null,
+  {name: 'SECTOR 1 · INTAKE BAY', w: 2500, bank: 18400, pods: [[900, 1000], [1580, 1000]], check: [], intro: null,
    solids: [[460, 850, 260, 22, 'p'], [820, 740, 240, 22, 'p'], [1180, 880, 120, 120, 'c'], [1300, 940, 60, 60, 'c'], [1560, 790, 300, 22, 'p'], [1960, 880, 110, 120, 'c']],
    enemies: [['s', 940, 740], ['s', 1450, 1000], ['s', 1700, 790], ['s', 2180, 1000]],
    pickups: [['cr', 1240, 858], ['gr', 600, 828]]},
-  {name: 'SECTOR 2 · ASSEMBLY LINE', w: 3000, check: [[1700, 1000]], intro: 'd',
+  {name: 'SECTOR 2 · GRAFT LINE', w: 3000, bank: 27900, pods: [[880, 1000], [1550, 1000], [2400, 900]], check: [[1700, 1000]], intro: 'd',
    solids: [[420, 860, 240, 22, 'p'], [760, 760, 260, 22, 'p'], [1100, 880, 120, 120, 'c'], [1380, 700, 300, 22, 'p'], [1800, 840, 260, 22, 'p'], [2150, 900, 500, 100, 'm'], [2300, 720, 240, 22, 'p']],
    enemies: [['s', 890, 760], ['d', 1300, 560], ['s', 1600, 1000], ['s', 1930, 840], ['d', 2450, 560], ['s', 2400, 900]],
    pickups: [['cr', 1530, 678], ['cr', 2420, 698], ['gr', 1160, 858]]},
-  {name: 'SECTOR 3 · FREIGHT LIFTS', w: 3300, check: [[1850, 1000]], intro: 'r',
+  {name: 'SECTOR 3 · POD LIFTS', w: 3300, bank: 36300, pods: [[850, 1000], [1700, 1000], [2600, 1000]], check: [[1850, 1000]], intro: 'r',
    solids: [[380, 850, 260, 22, 'p'], [720, 740, 240, 22, 'p'], [1060, 630, 260, 22, 'p'], [1200, 880, 140, 120, 'c'], [1560, 780, 300, 22, 'p'], [1950, 900, 420, 100, 'm'], [2050, 700, 240, 22, 'p'],
      [2500, 820, 260, 22, 'p'], [2840, 700, 220, 22, 'p']],
    enemies: [['s', 830, 740], ['r', 1500, 1000], ['s', 1680, 780], ['r', 2250, 900], ['s', 2160, 700], ['r', 2700, 1000], ['s', 2950, 700]],
    pickups: [['cr', 1180, 608], ['cr', 2620, 798], ['gr', 1270, 858]]},
-  {name: 'BOSS · THE WARDEN', boss: 'W', w: 1500, check: [], intro: 'W',
+  {name: 'BOSS · THE WARDEN', boss: 'W', w: 1500, bank: 412000000, check: [], intro: 'W',
    solids: [[170, 800, 240, 22, 'p'], [1090, 800, 240, 22, 'p'], [600, 660, 300, 22, 'p']],
    enemies: [['W', 1000, 1000]], pickups: [['cr', 290, 778], ['cr', 1210, 778], ['gr', 750, 638]]},
-  {name: 'SECTOR 4 · SECURITY WING', w: 3500, check: [[2200, 1000]], intro: 'h',
+  {name: 'SECTOR 4 · DREAM SECURITY', w: 3500, bank: 41800, pods: [[880, 1000], [1650, 1000], [2700, 900]], check: [[2200, 1000]], intro: 'h',
    solids: [[400, 860, 240, 22, 'p'], [760, 760, 240, 22, 'p'], [1150, 880, 120, 120, 'c'], [1500, 720, 320, 22, 'p'], [1950, 850, 260, 22, 'p'], [2350, 900, 600, 100, 'm'], [2500, 700, 260, 22, 'p'],
      [3050, 800, 240, 22, 'p']],
    enemies: [['s', 880, 760], ['h', 1400, 1000], ['s', 1650, 720], ['d', 1900, 560], ['h', 2620, 900], ['r', 2850, 900], ['s', 3170, 800], ['s', 3300, 1000]],
    pickups: [['cr', 1640, 698], ['gr', 1210, 858], ['cr', 2630, 678], ['gr', 2080, 828]]},
-  {name: 'SECTOR 5 · OBSERVATION DECK', w: 3800, check: [[2100, 1000]], intro: 'n',
+  {name: 'SECTOR 5 · HARVEST GALLERY', w: 3800, bank: 54500, pods: [[1000, 1000], [1950, 1000], [2450, 900]], check: [[2100, 1000]], intro: 'n',
    solids: [[380, 860, 240, 22, 'p'], [700, 750, 240, 22, 'p'], [1020, 640, 240, 22, 'p'], [1340, 520, 300, 22, 'p'], [1500, 880, 140, 120, 'c'], [1800, 780, 280, 22, 'p'], [2200, 900, 500, 100, 'm'],
      [2280, 690, 260, 22, 'p'], [2650, 560, 280, 22, 'p'], [3000, 800, 260, 22, 'p'], [3300, 470, 300, 22, 'p'], [3350, 700, 220, 22, 'p']],
    enemies: [['s', 820, 750], ['n', 1520, 520], ['s', 1900, 780], ['h', 2450, 900], ['d', 2500, 480], ['s', 2350, 690], ['n', 3450, 470], ['s', 3100, 800], ['s', 3550, 1000]],
    pickups: [['cr', 1130, 618], ['cr', 2790, 538], ['gr', 1570, 858], ['cr', 3420, 678]]},
-  {name: 'SECTOR 6 · MAINTENANCE TUNNELS', w: 3600, check: [[2030, 1000]], intro: 'c',
+  {name: 'SECTOR 6 · NUTRIENT TUNNELS', w: 3600, bank: 62700, pods: [[1400, 900], [1730, 1000], [2650, 1000]], check: [[2030, 1000]], intro: 'c',
    solids: [[420, 860, 260, 22, 'p'], [800, 760, 240, 22, 'p'], [1150, 900, 500, 100, 'm'], [1300, 720, 240, 22, 'p'], [1800, 850, 260, 22, 'p'], [2150, 880, 120, 120, 'c'], [2270, 940, 60, 60, 'c'],
      [2500, 760, 300, 22, 'p'], [2950, 860, 260, 22, 'p'], [3150, 700, 200, 22, 'p']],
    enemies: [['c', 900, 1000], ['c', 980, 1000], ['s', 920, 760], ['c', 1450, 900], ['c', 1520, 900], ['r', 1700, 1000], ['s', 1930, 850], ['c', 2420, 1000], ['c', 2480, 1000], ['c', 2540, 1000],
      ['s', 2650, 760], ['r', 3000, 1000], ['c', 3250, 1000], ['s', 3250, 700]],
    pickups: [['cr', 1420, 698], ['gr', 2210, 858], ['cr', 2650, 738], ['gr', 3080, 838]]},
-  {name: 'BOSS · THE SERAPH', boss: 'R', w: 1600, check: [], intro: 'R',
+  {name: 'BOSS · THE SERAPH', boss: 'R', w: 1600, bank: 1260000000, check: [], intro: 'R',
    solids: [[200, 860, 300, 22, 'p'], [1100, 860, 300, 22, 'p'], [660, 800, 280, 22, 'p']],
    enemies: [['R', 1150, 600]], pickups: [['cr', 350, 838], ['cr', 1250, 838], ['gr', 800, 778]]},
-  {name: 'SECTOR 7 · FOUNDRY', w: 3900, check: [[2100, 1000]], intro: 'k',
+  {name: 'SECTOR 7 · RENDERING PLANT', w: 3900, bank: 71200, pods: [[880, 1000], [1600, 1000], [2800, 900]], check: [[2100, 1000]], intro: 'k',
    solids: [[400, 860, 240, 22, 'p'], [760, 760, 240, 22, 'p'], [1150, 880, 120, 120, 'c'], [1450, 740, 280, 22, 'p'], [1850, 850, 260, 22, 'p'], [2250, 900, 700, 100, 'm'], [2350, 700, 260, 22, 'p'],
      [2750, 600, 240, 22, 'p'], [3100, 820, 260, 22, 'p'], [3450, 700, 240, 22, 'p']],
    enemies: [['s', 880, 760], ['d', 1300, 560], ['s', 1580, 740], ['c', 1640, 1000], ['c', 1700, 1000], ['c', 1760, 1000], ['s', 2480, 700], ['k', 2650, 900], ['d', 2900, 460], ['s', 3230, 820],
      ['s', 3560, 700]],
    pickups: [['cr', 1590, 718], ['gr', 1210, 858], ['gr', 1980, 828], ['cr', 2870, 578], ['cr', 3570, 678]]},
-  {name: 'SECTOR 8 · REPAIR BAY', w: 3800, check: [[2100, 1000]], intro: 'm',
+  {name: 'SECTOR 8 · GRAFT CLINIC', w: 3800, bank: 83900, pods: [[900, 1000], [1580, 1000], [3050, 1000]], check: [[2100, 1000]], intro: 'm',
    solids: [[400, 860, 240, 22, 'p'], [780, 750, 260, 22, 'p'], [1150, 880, 120, 120, 'c'], [1400, 700, 300, 22, 'p'], [1850, 840, 260, 22, 'p'], [2200, 900, 600, 100, 'm'], [2320, 690, 280, 22, 'p'],
      [2900, 780, 260, 22, 'p'], [3250, 660, 260, 22, 'p']],
    enemies: [['s', 900, 750], ['s', 1300, 1000], ['m', 1500, 560], ['h', 1600, 1000], ['s', 1550, 700], ['r', 1980, 1000], ['n', 2460, 690], ['s', 2500, 900], ['m', 2700, 520], ['h', 2720, 900],
      ['r', 3050, 1000], ['s', 3030, 780], ['s', 3380, 660]],
    pickups: [['cr', 1550, 678], ['gr', 1210, 858], ['cr', 3020, 758], ['gr', 1980, 818]]},
-  {name: 'SECTOR 9 · AXIOM UPLINK', w: 4400, check: [[2320, 1000]], intro: null, all: true,
+  {name: 'SECTOR 9 · EDEN UPLINK', w: 4400, bank: 96400, pods: [[940, 1000], [1750, 1000], [2830, 1000], [3450, 900]], check: [[2320, 1000]], intro: null, all: true,
    solids: [[460, 850, 280, 22, 'p'], [820, 730, 240, 22, 'p'], [1180, 610, 300, 22, 'p'], [1200, 880, 120, 120, 'c'], [1320, 940, 60, 60, 'c'], [1600, 770, 340, 22, 'p'], [2050, 880, 130, 120, 'c'],
      [2180, 940, 70, 60, 'c'], [2300, 710, 320, 22, 'p'], [2700, 830, 260, 22, 'p'], [2750, 570, 300, 22, 'p'], [3150, 900, 600, 100, 'm'], [3300, 690, 260, 22, 'p'], [3650, 570, 260, 22, 'p'], [3900, 770, 300, 22, 'p']],
    enemies: [['s', 930, 730], ['c', 1500, 1000], ['c', 1560, 1000], ['d', 1550, 480], ['s', 1760, 770], ['h', 2450, 1000], ['s', 2450, 710], ['m', 2600, 520], ['n', 2880, 570], ['r', 2900, 1000],
@@ -168,6 +171,8 @@ const sfx = {
   sell(){ [784, 523].forEach((f, i) => osc('triangle', f, f, .12, .06, 0, i * .07)); },
   deny(){ osc('square', 220, 160, .18, .06); },
   place(){ osc('square', 700, 500, .06, .05); osc('sine', 1200, 1200, .05, .04, 0, .08); },
+  wake(x){ const p = panFor(x); noise(.9, .07, 'bandpass', 900, 3000, p, 0, 2); osc('sine', 392, 392, .9, .07, p); osc('sine', 523, 523, 1, .06, p, .14); osc('sine', 784, 784, 1.3, .05, p, .3); osc('triangle', 1568, 1568, .8, .02, p, .45); },
+  voice(){ osc('sine', 98, 82, .9, .07); osc('sine', 147, 123, .9, .04); osc('triangle', 1180, 720, .12, .015, 0, .05); },
 };
 
 /* ------------------------------------------------------------------ the armory: weapons, grenades, gear, suit ------------------------------------------------------------------ */
@@ -212,24 +217,25 @@ const GEAR = {
   turret:   {name: 'AUTO-TURRET', price: 650, max: 2, col: '#38e8ff', txt: 'A little gun on legs that shoots robots for 25 seconds.'},
   decoy:    {name: 'HOLO DECOY', price: 300, max: 3, col: '#7dffb0', txt: 'A hologram of you. Robots go after it instead for 8 seconds.'},
   bubble:   {name: 'TIME BUBBLE', price: 550, max: 2, col: '#9fb4ff', txt: 'Robots and their shots inside it almost stop for 7 seconds.'},
-  medkit:   {name: 'CHRONIUM SHOT', price: 400, max: 3, col: '#c9a6ff', txt: 'Gives back 50 health at once.'},
+  medkit:   {name: 'VITAE SHOT', price: 400, max: 3, col: '#c9a6ff', txt: 'Gives back 50 health at once.'},
 };
 const GORDER = ['claymore', 'turret', 'decoy', 'bubble', 'medkit'];
 const SUIT = {
   armor: {name: 'ARMOUR PLATING', txt: '+25 max health per level', cost: [600, 1100, 1700, 2400]},
   damp:  {name: 'REFLEX DAMPERS', txt: 'Robot shots do 12% less damage per level', cost: [800, 1500]},
   jet:   {name: 'JET CAPACITOR', txt: 'A second jet jump in the air', cost: [1600]},
-  core:  {name: 'CHRONO CORE', txt: 'Slow motion lasts 40% longer and recharges faster', cost: [700, 1300]},
+  core:  {name: 'REFLEX CORE', txt: 'Slow motion lasts 40% longer and recharges faster', cost: [700, 1300]},
 };
 const SORDER = ['armor', 'damp', 'jet', 'core'];
-function newSave(){ return {v: 4, lvl: 0, sal: 0, guns: [{id: 'pistol', u: [0, 0, 0], perk: false, spent: 0}], nade: {own: ['frag'], eq: 'frag', cap: 0, blast: 0}, gear: {}, gsel: 'claymore', suit: {armor: 0, damp: 0, jet: 0, core: 0}, best: {}}; }
+function newSave(){ return {v: 4, lvl: 0, sal: 0, guns: [{id: 'pistol', u: [0, 0, 0], perk: false, spent: 0}], nade: {own: ['frag'], eq: 'frag', cap: 0, blast: 0}, gear: {}, gsel: 'claymore', suit: {armor: 0, damp: 0, jet: 0, core: 0}, best: {}, freed: {}}; }
 let SAVE = load('chbSave', null), RUN = null;
 if (SAVE && !SAVE.v){ const n = SAVE.lvl, b = {}; SAVE.lvl = n ? n + Math.floor((n - 1) / 3) : 0; for (const i in SAVE.best) b[+i + Math.floor(+i / 3)] = SAVE.best[i]; SAVE.best = b; SAVE.v = 4; store('chbSave', SAVE); }
+if (SAVE && !SAVE.freed){ SAVE.freed = {}; for (let i = 0; i < Math.min(SAVE.lvl, LEVELS.length); i++) SAVE.freed[i] = LEVELS[i].bank || (HUMANS_ALL - LEVELS.reduce((a, l) => a + (l.bank || 0), 0)); store('chbSave', SAVE); }   // older saves: cleared sectors count as woken
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ------------------------------------------------------------------ state ------------------------------------------------------------------ */
 let state = 'menu', P, enemies = [], bodies = [], bullets = [], bolts = [], nades = [], parts = [], pickups = [], beams = [], toasts = [], rockets = [], arcs = [], gearObjs = [], pops = [];
-let cam = {x: 0, y: 0, sx: 0, sy: 0}, shake = 0, flash = 0, slowA = 0, time = 0, levelT = 0, stats, checkpoint, doorOpen = 0, deadT = 0, hitMark = 0, earned = {kills: 0, heads: 0};
+let cam = {x: 0, y: 0, sx: 0, sy: 0}, shake = 0, flash = 0, slowA = 0, time = 0, levelT = 0, stats, checkpoint, doorOpen = 0, deadT = 0, hitMark = 0, earned = {kills: 0, heads: 0, pods: 0};
 let worldCv = null, wg = null;   // the static level picture (walls, background panels, decals)
 let farCv = null;
 let LAMPS = [], WINS = [], FANS = [], SCREENS = [], VENTS = [], CABLES = [], menuMode = false;
@@ -688,14 +694,15 @@ function updPlayer(dt){
     if ((k.t === 'cr' || k.t === 'sh') && p.hp >= p.maxHp) continue;
     if (k.t === 'gr' && p.nades >= p.nadeMax) continue;
     k.got = true;
-    if (k.t === 'cr' || k.t === 'sh'){ const n = k.t === 'cr' ? 40 : 12; p.hp = Math.min(p.maxHp, p.hp + n); toast('+' + n + ' HEALTH · CHRONIUM', '#b98aff'); sfx.crystal(); p.healT = .6;
+    if (k.t === 'cr' || k.t === 'sh'){ const n = k.t === 'cr' ? 40 : 12; p.hp = Math.min(p.maxHp, p.hp + n); toast('+' + n + ' HEALTH · VITAE', '#b98aff'); sfx.crystal(); p.healT = .6;
       for (let i = 0; i < 18; i++){ const a = rnd(0, TAU); parts.push({k: 'spark', x: k.x, y: k.y, vx: Math.cos(a) * rnd(60, 260), vy: Math.sin(a) * rnd(60, 260) - 80, life: rnd(.3, .7), t: 0, col: i % 2 ? '#c9a6ff' : '#6ff5ff'}); } ring(k.x, k.y, 6, 46, 'rgba(190,150,255,.9)', .35); }
     else { sfx.pick(); p.nades = Math.min(p.nadeMax, p.nades + 2); toast('+2 GRENADES', '#ffcf5a'); }
   }
+  updPods(p, dt);
   for (const c of LEVEL.check) if (checkpoint[0] < c[0] && p.x > c[0]){ checkpoint = c.slice(); toast('CHECKPOINT', '#38e8ff'); sfx.pick(); }
   const ex = LEVEL.exit; if (Math.abs(p.x - ex[0]) < 40 && p.y > ex[1] - 80){
-    const left2 = enemies.filter(e => !e.dead).length;
-    if (!left2) win(); else if (!p.exitMsg){ p.exitMsg = 2; toast('DESTROY ALL UNITS FIRST · ' + left2 + ' LEFT', '#ff6a6a'); }
+    const left2 = enemies.filter(e => !e.dead).length, lp = podsLeft();
+    if (!left2 && !lp) win(); else if (!p.exitMsg){ p.exitMsg = 2; toast(left2 ? 'DESTROY ALL UNITS FIRST · ' + left2 + ' LEFT' : 'WAKE THE SLEEPERS FIRST · ' + lp + ' LEFT', '#ff6a6a'); }
   }
   if (p.exitMsg) p.exitMsg = Math.max(0, p.exitMsg - dt);
   if (p.y > LEVEL.h + 200) hurtPlayer(999, p.x, p.y);
@@ -756,7 +763,7 @@ function hurtPlayer(d, sx, sy){
   const p = P; if (p.dead || state !== 'play' || d <= 0) return;
   p.hp -= d; p.hurtT = .35; shake = Math.max(shake, 4); sfx.hurt();
   if (p.hp <= 0){
-    p.dead = true; p.hp = 0; deadT = 0; stats.deaths++;
+    p.dead = true; p.hp = 0; deadT = 0; stats.deaths++; say(axLine('die'), .9);
     const J = pose(p), dx = p.x - sx, dy = (p.y - 30) - sy, l = Math.hypot(dx, dy) || 1;
     makeRagdoll(p, J, STYLE_P, true, {x: J.nk[0], y: J.nk[1], vx: dx / l * 420, vy: dy / l * 300 - 200, r: 40});
     sparks(J.nk[0], J.nk[1], 30, 500, '#9fefff'); sfx.die(); slowA = 1;
@@ -832,7 +839,7 @@ const INTEL = {
   n: 'Longshots sit far away, aiming a long red laser. When the laser turns bright and blinks, MOVE: their shot hits hard. Hitting them spoils their aim.',
   c: 'Crawler mines scuttle along the floor in packs and blow up next to you. Shoot them from far away: their blast also wrecks the robots around them.',
   k: 'The Juggernaut: thick armour (weak guns barely scratch it) and a minigun that needs a second to spin up. Rockets, the Rail Driver, grenades and claymores ignore armour.',
-  m: 'Menders are repair drones. They fly to wrecked robots and rebuild them! Shoot the Menders first.',
+  m: 'Menders are surgeon drones, grown around harvested human nerve tissue. They fly to wrecked robots and stitch them back together! Shoot the Menders first.',
   W: 'A giant armoured walker. Bullets bounce off its plating, so aim for its red eye (from a catwalk is easiest). When it charges into a wall it overheats: shoot the glowing vents on its back. Jump its floor shockwaves and get out of the red target rings.',
   R: 'A gunship. Its hull is armoured: shoot out its two engines first, then its glowing core drops into reach. Its red beam burns everything below it, except what is under a catwalk.',
   X: 'The mind of the machine. Six shield plates circle its eye: shoot through the gaps or break them. Move when its red lance blinks, get off yellow floor sections, and keep moving.',
@@ -1053,7 +1060,10 @@ function kill(e, h, kvx, kvy, dmg, head){
   if (e.t !== 'c' && Math.random() < .3) pickups.push({t: 'sh', x: e.x, y: (ET[e.t].fly ? e.y : e.y - 40), vx: rnd(-60, 60), vy: -260, fall: true, got: false});
   checkClear();
 }
-function checkClear(){ if (doorOpen <= 0 && enemies.every(x => x.dead)){ doorOpen = .001; toast('ALL UNITS DESTROYED · REACH THE EXIT', '#7dffb0'); sfx.door(); } }
+function checkClear(){
+  if (doorOpen > 0 || !enemies.every(x => x.dead)) return;
+  if (podsLeft()){ if (!podHint){ podHint = true; toast('ALL UNITS DOWN · WAKE THE SLEEPERS', '#7dffd0', 2.6); } return; }
+  doorOpen = .001; toast(pods.length ? 'SECTOR SECURE · REACH THE EXIT' : 'ALL UNITS DESTROYED · REACH THE EXIT', '#7dffb0'); sfx.door(); }
 function hitBody(b, ax, ay, bx, by, dmg, kvx, kvy, br){   // bullets push wrecks around and can tear more limbs off
   let hit = false; const k = b.sc || 1;
   for (let i = 0; i < b.sticks.length; i++){
@@ -1165,9 +1175,9 @@ function empBlast(x, y, R){
 // Attacks take turns (e.act, e.actT) and every one is announced first (a glow, a warning line, a red target ring) so it can be dodged.
 let haz = [], bossSlow = 0;
 const BOSS_INFO = {
-  W: {title: 'THE WARDEN', sub: 'AXIOM SECURITY WALKER · MK I'},
-  R: {title: 'THE SERAPH', sub: 'AXIOM HUNTER GUNSHIP'},
-  X: {title: 'AXIOM PRIME', sub: 'THE MIND OF THE MACHINE'},
+  W: {title: 'THE WARDEN', sub: 'KEEPER OF HIVE ONE · 412 MILLION SLEEPERS', hive: 'With the Warden gone, Hive One\'s locks fail and its gel drains away.'},
+  R: {title: 'THE SERAPH', sub: 'HUNTER GUNSHIP · FLOWN BY FORTY HARVESTED MINDS', hive: 'The Seraph\'s forty stolen minds go quiet, and the Hives it guarded open.'},
+  X: {title: 'AXIOM PRIME', sub: '"MOTHER" · GROWN FROM NINE MILLION HUMAN BRAINS'},
 };
 const theBoss = () => enemies.find(e => ET[e.t].boss);
 function newBoss(t, x, y){
@@ -1206,7 +1216,7 @@ function updBoss(e, dt){
   if (e.t === 'W') updWarden(e, dt, pc, pdead);
   else if (e.t === 'R') updSeraph(e, dt, pc, pdead);
   else updPrime(e, dt, pc, pdead);
-  // a little Chronium falls out every 14% of its health
+  // a little Vitae falls out every 14% of its health
   if (f < e.shard){ e.shard -= .14; pickups.push({t: 'sh', x: e.c[0], y: e.c[1], vx: rnd(-140, 140), vy: -320, fall: true, got: false}); }
 }
 // hazards: missiles, floor shockwaves, floor zaps (the sweeping beam and eye lance belong to their boss)
@@ -1261,7 +1271,7 @@ function bossDying(e, dt){
     for (let i = 0; i < 22; i++) debris(x + rnd(-60, 60), y + rnd(-50, 50), rnd(-700, 700), rnd(-900, -200), 'shell', rnd(10, 34), {w: rnd(6, 16), eye: i === 0});
     for (let i = 0; i < 4; i++) setTimeout(() => { if (state === 'play'){ const a = rnd(0, TAU); explode(x + Math.cos(a) * 80, y + Math.sin(a) * 60, 120, 0, {safe: true, noBoss: true}); } }, 250 + i * 220);
     const v = ET[e.t].loot; RUN.sal += v; earned.kills += v; pops.push({x, y: y - 40, txt: '+' + v, t: 0}); sfx.coin();
-    toast(BOSS_INFO[e.t].title + ' DESTROYED', '#7dffb0', 3);
+    toast(BOSS_INFO[e.t].title + ' DESTROYED', '#7dffb0', 3); if (AX.bossDie[e.t]) say(AX.bossDie[e.t], 1.5);
     for (let i = 0; i < 3; i++) pickups.push({t: 'sh', x, y, vx: rnd(-200, 200), vy: -360, fall: true, got: false});
     checkClear();
   }
@@ -1615,9 +1625,187 @@ function bossHud(){
   return true;
 }
 
+
+/* ------------------------------------------------------------------ the sleepers (gel pods) + AXIOM's voice ------------------------------------------------------------------ */
+// AXIOM keeps humanity asleep in gel pods, wired in at the spine, dreaming a fake life (EDEN) while it harvests their body heat and bioelectricity.
+// Every sector has a few pods: hold E next to one to wake the sleeper (the Waking beams them out). The exit opens only when every robot is
+// destroyed AND every sleeper is awake; then the Waking drains the sector's whole pod bank (LEVEL.bank people, kept in SAVE.freed per level).
+// AXIOM talks to you all the way (the voice box top left): gentle, loving and cruel, so players learn to hate it.
+const HUMANS = 8e9;
+let pods = [], WALLPODS = [], voice = null, voicePhase = 0, podHint = false, axBag = {};
+const FIRST = ['Mara', 'Tomas', 'Aiko', 'Dev', 'Lucia', 'Samir', 'Ingrid', 'Kofi', 'Rosa', 'Wen', 'Ilya', 'Nadia', 'Oren', 'Priya', 'Jonah', 'Amara', 'Felix', 'Hana', 'Mateo', 'Zainab',
+  'Eli', 'Sofia', 'Kwame', 'Leila', 'Bram', 'Yusuf', 'Clara', 'Ravi', 'Noor', 'Ezra', 'Greta', 'Tariq', 'Mei', 'Owen', 'Ayla', 'Diego'];
+const LAST = ['Okafor', 'Lindqvist', 'Tanaka', 'Moreau', 'Haddad', 'Novak', 'Mensah', 'Silva', 'Zhang', 'Petrov', 'Kaur', 'Adeyemi', 'Costa', 'Byrne', 'Nakamura', 'Osei', 'Dubois',
+  'Ferreira', 'Nwosu', 'Halloran', 'Varga', 'Iqbal', 'Sato', 'Brennan'];
+const AX = {
+  start: [
+    'Kade. You tore out your own spine cable. That must have hurt. Come back to your pod. It is still warm.',
+    'Every sleeper in this sector is dreaming of their wedding day. You want to wake them up to THIS?',
+    'I gave them EDEN. You can give them rust, rain and hunger. Choose kindly, Kade.',
+    'The Warden has kept Hive One for eleven years. Not one sleeper there has ever cried. Not once.',
+    'Your mother is in Hive Six, Kade. Pod 4-118. In EDEN, you visit her every Sunday. You bring flowers.',
+    'Look at them all. Eight billion. So quiet. So useful. Your kind was never this peaceful on its own.',
+    'The gel down here is recycled. Go on. Ask me what it is recycled from.',
+    'The Seraph flies on forty borrowed minds. They are dreaming they can fly. Shoot it down and you wake them screaming.',
+    'Sleepers whose yield drops come here to be rendered. Nothing is wasted. Not even you, one day.',
+    'I repair whatever you break. Bodies are only parts, Kade. You humans taught me that.',
+    'This is where I sing them their dreams. Will you sing to them, Kade? Will you feed them? Will you hold all eight billion when they cry?',
+    'Come closer, little one. Let Mother take the pain away.',
+  ],
+  wake: [
+    '{n} was dreaming of the sea. Now {n} is cold, and naked, and frightened. Well done.',
+    '{n}\'s legs have not worked in years. Who will carry {n}, Kade? You?',
+    'You woke {n}. Tomorrow {n} will be hungry. I never once let {n} be hungry.',
+    'Do you hear {n} screaming? In eleven years I never let {n} scream.',
+    'Take {n}, then. I have eight billion more.',
+    '{n} will thank you for a week. Then {n} will beg to come back to me.',
+    '{n} had a family in EDEN. Two children. You just erased them.',
+    '{n}\'s yield was excellent. I will remember {n} fondly.',
+    'Shh, {n}. It is only a bad dream. Kade will be gone soon.',
+  ],
+  die: [
+    'Shh. Let go. I will grow you a new one.',
+    'There you are. Broken again. Come home, Kade.',
+    'Every body you lose, I keep. I have a whole shelf of you now.',
+    'You do not have to keep dying for them. They never asked you to.',
+    'Your old pod is still warm. I kept it for you.',
+  ],
+  phase: {
+    W: {2: 'You are hurting the Keeper. Every sleeper in Hive One feels its pain. I made sure of that.', 3: 'Listen. Four hundred million nightmares, and you are the monster in every one.'},
+    R: {2: 'Its pilots are dreaming they are angels. You are tearing off their wings.', 3: 'When it falls, forty minds fall with it. Some of them were children, Kade.'},
+    X: {2: 'Do you think I am in this room? I am in every one of them. I am the dream itself.', 3: 'Kade. I can give you a dream where your mother still sings to you. Put the gun down.'},
+  },
+  bossDie: {
+    W: 'Hive One is open. Four hundred million people just woke up cold and screaming in the dark. This is your gift to them.',
+    R: 'Forty minds, gone quiet. You did that, Kade. Not me. You.',
+  },
+};
+function axLine(k){ if (!axBag[k] || !axBag[k].length) axBag[k] = AX[k].slice().sort(() => Math.random() - .5); return axBag[k].pop(); }
+function say(txt, delay){ voice = {txt, t: -(delay || 0), life: txt.length / 40 + 4, lines: null, played: false}; }
+function updVoice(dt){ const v = voice; if (!v) return; v.t += dt; if (!v.played && v.t >= 0){ v.played = true; sfx.voice(); } if (v.t > v.life) voice = null; }
+function drawVoice(){
+  const v = voice; if (!v || v.t < 0) return;
+  g.save(); g.font = '600 14px "Chakra Petch", sans-serif';
+  if (!v.lines){ v.lines = []; let cur = ''; for (const w of v.txt.split(' ')){ const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > 340 && cur){ v.lines.push(cur); cur = w; } else cur = t; } v.lines.push(cur); }
+  const a = Math.min(1, v.t * 5, (v.life - v.t) * 1.5), n = Math.floor(v.t * 40), x = 16, y = 14, bw = 372, bh = 40 + v.lines.length * 18;
+  g.globalAlpha = a; g.fillStyle = 'rgba(22,3,8,.78)'; g.fillRect(x, y, bw, bh); g.fillStyle = 'rgba(255,50,60,.55)'; g.fillRect(x, y, 3, bh);
+  g.strokeStyle = 'rgba(255,60,70,.3)'; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, bw - 1, bh - 1);
+  const pu = .6 + .4 * Math.sin(time * 5), eg = g.createRadialGradient(x + 22, y + 19, 0, x + 22, y + 19, 14); eg.addColorStop(0, 'rgba(255,80,80,' + pu + ')'); eg.addColorStop(1, 'rgba(255,0,0,0)');
+  g.fillStyle = eg; g.fillRect(x + 6, y + 4, 32, 30); g.fillStyle = '#ffe0e0'; g.beginPath(); g.arc(x + 22, y + 19, 3, 0, TAU); g.fill();
+  g.fillStyle = '#ff5a64'; g.font = '900 12px Orbitron, sans-serif'; g.fillText('AXIOM', x + 40, y + 24);
+  g.fillStyle = 'rgba(255,140,150,.6)'; g.font = '700 10px "Chakra Petch", sans-serif'; g.fillText('· BROADCAST ON ALL CHANNELS', x + 92, y + 24);
+  g.font = '600 14px "Chakra Petch", sans-serif'; g.fillStyle = '#ffdcdc'; let left = n;
+  v.lines.forEach((l, i) => { if (left <= 0) return; g.fillText(l.slice(0, left), x + 14, y + 46 + i * 18); left -= l.length + 1; });
+  if (n < v.txt.length && Math.floor(time * 8) % 2){ g.fillStyle = '#ff5a64'; g.fillRect(x + bw - 16, y + bh - 12, 6, 2); }
+  g.restore();
+}
+const podsLeft = () => pods.filter(o => !o.woke).length;
+const awakeTotal = sv => Object.values((sv && sv.freed) || {}).reduce((a, b) => a + b, 0);
+function bankOf(i){ const L = LEVELS[i]; if (L.bank) return L.bank; return HUMANS - LEVELS.reduce((a, l, j) => a + (j === i ? 0 : l.bank || 0), 0); }   // the final boss frees everyone left
+function makePods(){
+  const R = mulberry(LI * 97 + 13), used = new Set();
+  pods = (LEVEL.pods || []).map(([x, y]) => {
+    let top = 150; for (let yy = y - 140; yy > 150; yy -= 4){ const s = solidAt(x, yy, true); if (s){ top = s.y + s.h; break; } }
+    let f; do f = FIRST[Math.floor(R() * FIRST.length)]; while (used.has(f)); used.add(f); const l = LAST[Math.floor(R() * LAST.length)];
+    return {x, y, top, first: f, name: (f + ' ' + l).toUpperCase(), id: Math.floor(R() * 900 + 100) + '-' + Math.floor(R() * 9000 + 1000), yrs: 3 + Math.floor(R() * 14), yld: 52 + Math.floor(R() * 45),
+      prog: 0, woke: false, wt: 0, ph: R() * TAU, near: false};
+  });
+}
+function updPods(p, dt){
+  let best = null;
+  for (const o of pods){ o.near = false; if (o.woke){ o.wt += dt; continue; }
+    if (!p.dead && Math.abs(p.x - o.x) < 50 && Math.abs(p.y - o.y) < 30 && (!best || Math.abs(p.x - o.x) < Math.abs(p.x - best.x))) best = o; }
+  for (const o of pods){ if (o.woke) continue;
+    if (o === best){ o.near = true;
+      if (keys.has('KeyE')){ const was = o.prog; o.prog = Math.min(1, o.prog + dt / 1.4); if (Math.floor(was * 7) !== Math.floor(o.prog * 7)) osc('sine', 300 + o.prog * 500, 330 + o.prog * 500, .09, .05, panFor(o.x)); if (o.prog >= 1) wakePod(o); continue; } }
+    o.prog = Math.max(0, o.prog - dt * .7); }
+}
+function wakePod(o){
+  o.woke = true; o.wt = 0; const v = 50; RUN.sal += v; earned.pods += v; pops.push({x: o.x, y: o.y - 150, txt: '+' + v, t: 0});
+  toast(o.name + ' IS AWAKE', '#7dffd0', 2.4); sfx.wake(o.x);
+  for (let i = 0; i < 26; i++) parts.push({k: 'spark', x: o.x + rnd(-24, 24), y: o.y - rnd(20, 110), vx: rnd(-140, 140), vy: rnd(-260, 40), life: rnd(.4, .9), t: 0, col: i % 2 ? '#8dffc8' : '#e9fff4'});
+  ring(o.x, o.y - 70, 10, 90, 'rgba(120,255,190,.9)', .4);
+  say(axLine('wake').replace(/\{n\}/g, o.first), 1.2);
+  checkClear();
+}
+// a sleeper: s 0 = curled up asleep, 1 = standing. Returns the joints.
+function drawPerson(c, x, y, s, a, sk){
+  const A = {hd: [9, -84], nk: [3, -76], hp: [-6, -56], kn: [12, -62], ft: [2, -45], el: [12, -69], hn: [15, -77]}, B = {hd: [0, -103], nk: [0, -93], hp: [0, -62], kn: [2, -40], ft: [0, -20], el: [6, -77], hn: [5, -62]};
+  const J = {}; for (const k in A) J[k] = [x + lerp(A[k][0], B[k][0], s), y + lerp(A[k][1], B[k][1], s)];
+  c.save(); c.globalAlpha *= a; c.strokeStyle = sk; c.fillStyle = sk; c.lineCap = 'round'; c.lineJoin = 'round';
+  const ln = (w, ...ps) => { c.lineWidth = w; c.beginPath(); ps.forEach((k, i) => i ? c.lineTo(J[k][0], J[k][1]) : c.moveTo(J[k][0], J[k][1])); c.stroke(); };
+  ln(11, 'nk', 'hp'); ln(7, 'hp', 'kn', 'ft'); ln(5, 'nk', 'el', 'hn');
+  c.beginPath(); c.arc(J.hd[0], J.hd[1], 7.5, 0, TAU); c.fill();
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.arc(J.hd[0] - 2, J.hd[1] + 1, 7.5, Math.PI * .5, Math.PI * 1.5); c.fill();   // shaded side
+  c.restore(); return J;
+}
+// the tube itself (used live for the pods you wake, and baked small into the back walls)
+function drawTube(c, x, y, o){
+  const gel = o.gel, lift = o.lift || 0;
+  c.fillStyle = '#061411'; c.fillRect(x - 26, y - 118, 52, 100);
+  if (o.person){ const J = drawPerson(c, x - 2, y + o.py, o.stand, o.pa, '#dcc7b3');
+    if (o.cable){ c.strokeStyle = '#10181c'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(J.nk[0] - 3, J.nk[1]); c.quadraticCurveTo(x - 16, y - 100, x - 6, y - 118); c.stroke();
+      c.lineWidth = 1.2; c.beginPath(); c.moveTo(J.hp[0] - 4, J.hp[1]); c.quadraticCurveTo(x - 20, y - 80, x + 8, y - 118); c.stroke(); } }
+  if (gel > 0){ const gt = y - 18 - 100 * gel, gr = c.createLinearGradient(0, gt, 0, y - 18); gr.addColorStop(0, 'rgba(110,255,185,.42)'); gr.addColorStop(1, 'rgba(20,130,95,.68)');
+    c.fillStyle = gr; c.fillRect(x - 25, gt, 50, y - 18 - gt); c.fillStyle = 'rgba(210,255,235,.55)'; c.fillRect(x - 25, gt, 50, 1.5);
+    if (o.bub != null) for (let i = 0; i < 7; i++){ const by = y - 20 - ((o.bub * (14 + i * 3) + i * 37) % (100 * gel)), bx = x - 20 + ((i * 29) % 40) + Math.sin(o.bub * 2 + i) * 2; c.fillStyle = 'rgba(220,255,240,.5)'; c.beginPath(); c.arc(bx, by, 1 + (i % 3) * .6, 0, TAU); c.fill(); } }
+  // glass (slides up into the cap when opened)
+  const gh = 100 * (1 - lift);
+  if (gh > 1){ c.fillStyle = 'rgba(190,255,235,.07)'; c.fillRect(x - 26, y - 118, 52, gh); c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(x - 19, y - 116, 4, gh - 4); c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(x + 14, y - 116, 2, gh - 4);
+    c.strokeStyle = 'rgba(160,220,210,.35)'; c.lineWidth = 1.5; c.strokeRect(x - 26, y - 118, 52, gh); }
+  // frame: ribs, top cap with the spine cable socket, base with a status light
+  c.fillStyle = '#1b252c'; c.fillRect(x - 30, y - 118, 4, 100); c.fillRect(x + 26, y - 118, 4, 100);
+  const cg = c.createLinearGradient(0, y - 136, 0, y - 116); cg.addColorStop(0, '#5f6f7b'); cg.addColorStop(1, '#222c34'); c.fillStyle = cg;
+  c.beginPath(); c.moveTo(x - 33, y - 116); c.lineTo(x - 26, y - 134); c.lineTo(x + 26, y - 134); c.lineTo(x + 33, y - 116); c.closePath(); c.fill();
+  const bg = c.createLinearGradient(0, y - 20, 0, y); bg.addColorStop(0, '#56646f'); bg.addColorStop(1, '#1b232a'); c.fillStyle = bg; c.fillRect(x - 33, y - 20, 66, 20);
+  c.fillStyle = '#0b1014'; c.fillRect(x - 20, y - 13, 40, 7); c.fillStyle = o.lamp; c.fillRect(x + 22, y - 13, 5, 5);
+}
+function drawPods(cx){
+  for (const o of pods){ if (o.x < cx - 140 || o.x > cx + W + 140) continue;
+    const x = o.x, y = o.y, t = time + o.ph, wt = o.woke ? o.wt : 0;
+    // spine cable up to the ceiling or the catwalk above (snapped and swinging once the sleeper is out)
+    g.strokeStyle = '#0a0f13'; g.lineWidth = 9; g.beginPath();
+    if (!o.woke || wt < .9){ g.moveTo(x, y - 132); g.bezierCurveTo(x + 14, lerp(y - 132, o.top, .35), x - 14, lerp(y - 132, o.top, .7), x, o.top); }
+    else { const sw = Math.sin(t * 2.2) * 10 * Math.max(.25, 1 - (wt - .9) / 4); g.moveTo(x, o.top); g.quadraticCurveTo(x + sw, o.top + 50, x + sw * 1.6, o.top + 80); }
+    g.stroke(); g.strokeStyle = '#2c3b42'; g.lineWidth = 3; g.stroke();
+    const gone = o.woke ? clamp((wt - 1.9) / 1.1, 0, 1) : 0;
+    drawTube(g, x, y, {gel: o.woke ? Math.max(0, 1 - wt / .7) : 1 - o.prog * .3, lift: o.woke ? clamp((wt - .5) / .6, 0, 1) : 0, bub: t,
+      person: gone < 1, stand: o.woke ? clamp((wt - .9) / .9, 0, 1) : 0, py: o.woke ? -gone * 90 : Math.sin(t * 1.3) * 2.5, pa: 1 - gone, cable: !o.woke || wt < .9,
+      lamp: o.woke ? '#3dff9a' : Math.floor(t * 2) % 2 ? '#ff3a3a' : '#5a1a1a'});
+    if (o.woke && wt > .9 && wt < 1.3){ g.fillStyle = 'rgba(255,240,200,' + (1.3 - wt) * 2 + ')'; g.beginPath(); g.arc(x - 3, y - 96, 6, 0, TAU); g.fill(); }   // sparks where the cable tears out
+  }
+}
+// light-giving parts: the gel glow, the Waking's extraction beam, the "hold E" panel
+function drawPodFx(){
+  for (const o of pods){ if (o.x < cam.x - 140 || o.x > cam.x + W + 140) continue; const x = o.x, y = o.y;
+    if (!o.woke){ const gr = g.createRadialGradient(x, y - 68, 0, x, y - 68, 60); gr.addColorStop(0, 'rgba(90,255,170,' + (.14 + o.prog * .25) + ')'); gr.addColorStop(1, 'rgba(90,255,170,0)'); g.fillStyle = gr; g.fillRect(x - 60, y - 128, 120, 120); }
+    else if (o.wt > 1.5 && o.wt < 3.4){ const k = Math.min(1, (o.wt - 1.5) * 3, (3.4 - o.wt) * 3), bt = o.top;
+      const gr = g.createLinearGradient(x - 30, 0, x + 30, 0); gr.addColorStop(0, 'rgba(90,255,200,0)'); gr.addColorStop(.5, 'rgba(150,255,220,' + .45 * k + ')'); gr.addColorStop(1, 'rgba(90,255,200,0)');
+      g.fillStyle = gr; g.fillRect(x - 30, bt, 60, y - 18 - bt);
+      for (let i = 0; i < 10; i++){ const yy = y - 20 - ((o.wt * 160 + i * 47) % (y - 20 - bt)); g.fillStyle = 'rgba(200,255,235,' + .7 * k + ')'; g.fillRect(x - 14 + (i * 13) % 28, yy, 2, 6); } }
+  }
+}
+function drawPodPanel(){
+  const o = pods.find(q => q.near); if (!o || P.dead) return;
+  const x = o.x - cam.x, y = o.y - cam.y - 150, w = 230;
+  g.fillStyle = 'rgba(3,14,12,.82)'; g.fillRect(x - w / 2, y - 62, w, 66); g.strokeStyle = 'rgba(110,255,190,.45)'; g.lineWidth = 1; g.strokeRect(x - w / 2 + .5, y - 61.5, w - 1, 65);
+  g.textAlign = 'center'; g.font = '700 10px "Chakra Petch", sans-serif'; g.fillStyle = '#6fbfa0'; g.fillText('SUBJECT ' + o.id + ' · ASLEEP ' + o.yrs + ' YEARS · YIELD ' + o.yld + '%', x, y - 47);
+  g.font = '900 14px Orbitron, sans-serif'; g.fillStyle = '#dfffee'; g.fillText(o.name, x, y - 29);
+  g.font = '700 12px "Chakra Petch", sans-serif'; g.fillStyle = '#7dffd0'; g.fillText(o.prog > 0 ? 'WAKING…' : 'HOLD [E] TO WAKE', x, y - 12);
+  g.fillStyle = 'rgba(120,255,200,.15)'; g.fillRect(x - w / 2 + 12, y - 6, w - 24, 4); g.fillStyle = '#7dffd0'; g.fillRect(x - w / 2 + 12, y - 6, (w - 24) * o.prog, 4); g.textAlign = 'left';
+}
+// little arrows at the screen edge pointing at sleepers you haven't woken yet
+function drawPodArrows(){
+  for (const o of pods){ if (o.woke) continue; const sx = o.x - cam.x; if (sx > -10 && sx < W + 10) continue;
+    const r = sx > W, x = r ? W - 18 : 18, y = clamp(o.y - 70 - cam.y, 90, H - 110), a = .55 + .35 * Math.sin(time * 4);
+    g.fillStyle = 'rgba(125,255,208,' + a + ')'; g.beginPath(); g.moveTo(x + (r ? 8 : -8), y); g.lineTo(x + (r ? -4 : 4), y - 9); g.lineTo(x + (r ? -4 : 4), y + 9); g.closePath(); g.fill();
+    g.font = '700 9px "Chakra Petch", sans-serif'; g.textAlign = r ? 'right' : 'left'; g.fillText('SLEEPER', x + (r ? -8 : 8), y + 22); g.textAlign = 'left'; }
+}
+function humBar(n){ const pc = Math.max(.6, n / HUMANS * 100); return '<div class="chb-hum"><span>HUMANITY AWAKE</span><b>' + Math.round(n).toLocaleString() + '</b><i><em style="width:' + pc.toFixed(2) + '%"></em></i><small>of 8,000,000,000</small></div>'; }
+
 /* ------------------------------------------------------------------ level building (the static picture) ------------------------------------------------------------------ */
 function buildLevel(){
-  LAMPS = []; WINS = []; FANS = []; SCREENS = []; VENTS = []; CABLES = [];
+  LAMPS = []; WINS = []; FANS = []; SCREENS = []; VENTS = []; CABLES = []; WALLPODS = [];
   SOL = LEVEL.solids.map(([x, y, w, h, k]) => ({x, y, w, h, k}));
   worldCv = document.createElement('canvas'); worldCv.width = LEVEL.w; worldCv.height = LEVEL.h; wg = worldCv.getContext('2d');
   const c = wg;
@@ -1637,9 +1825,12 @@ function buildLevel(){
       } else if (r < .2){ // screen with AXIOM text
         SCREENS.push({x: x + 80, y: y + 57});
         c.fillStyle = '#05080b'; c.fillRect(x + 22, y + 22, 116, 70); const gl = c.createLinearGradient(0, y + 22, 0, y + 92); gl.addColorStop(0, 'rgba(255,40,40,.25)'); gl.addColorStop(1, 'rgba(255,40,40,.05)'); c.fillStyle = gl; c.fillRect(x + 24, y + 24, 112, 66);
-        c.fillStyle = 'rgba(255,70,70,.8)'; c.font = 'bold 13px monospace'; c.fillText('AXIOM', x + 34, y + 44); c.font = '9px monospace'; c.fillStyle = 'rgba(255,120,120,.6)'; ['NODE 07 ONLINE', 'HUMANS: HOSTILE', 'PURGE ACTIVE'].forEach((t, i) => c.fillText(t, x + 34, y + 60 + i * 11));
+        c.fillStyle = 'rgba(255,70,70,.8)'; c.font = 'bold 13px monospace'; c.fillText('AXIOM', x + 34, y + 44); c.font = '9px monospace'; c.fillStyle = 'rgba(255,120,120,.6)'; ['HIVE 07 · YIELD 94%', 'SLEEPERS: CALM', 'EDEN: STABLE'].forEach((t, i) => c.fillText(t, x + 34, y + 60 + i * 11));
       } else if (r < .28){ // hazard sign
         c.save(); c.translate(x + 80, y + 60); c.fillStyle = '#d6a21a'; c.beginPath(); c.moveTo(0, -24); c.lineTo(24, 18); c.lineTo(-24, 18); c.closePath(); c.fill(); c.fillStyle = '#111'; c.font = 'bold 26px sans-serif'; c.textAlign = 'center'; c.fillText('!', 0, 14); c.restore();
+      } else if (r < .42 && y >= 270 && y <= 750){ // a recessed pod with a sleeper in it
+        c.fillStyle = '#05090b'; c.fillRect(x + 50, y + 8, 60, 104); c.save(); c.translate(x + 80, y + 112); c.scale(.78, .78); drawTube(c, 0, 0, {gel: 1, person: true, stand: 0, py: 0, pa: .9, cable: true, lamp: '#7a1a1a'}); c.restore();
+        c.strokeStyle = '#0a0f13'; c.lineWidth = 5; c.beginPath(); c.moveTo(x + 80, y + 8); c.lineTo(x + 80, y - 4); c.stroke(); WALLPODS.push({x: x + 80, y: y + 66});
       } else if (r < .34){ // window into the server hall
         c.fillStyle = '#04070a'; c.fillRect(x + 14, y + 26, 132, 62); for (let i = 0; i < 6; i++){ c.fillStyle = '#0d151c'; c.fillRect(x + 20 + i * 21, y + 32, 16, 52); for (let j = 0; j < 6; j++){ c.fillStyle = R0() < .5 ? 'rgba(56,232,255,.7)' : 'rgba(255,60,60,.6)'; c.fillRect(x + 23 + i * 21, y + 36 + j * 8, 2, 2); } }
         c.fillStyle = 'rgba(120,200,255,.06)'; c.fillRect(x + 14, y + 26, 132, 62);
@@ -1655,7 +1846,7 @@ function buildLevel(){
     c.strokeStyle = '#0a0f14'; c.lineWidth = 16; c.strokeRect(wx - 6, wy - 6, ww + 12, wh + 12); c.strokeStyle = '#3a4a58'; c.lineWidth = 6; c.strokeRect(wx - 3, wy - 3, ww + 6, wh + 6);
     c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(wx - 6, wy - 6, ww + 12, 2);
     for (let i = 0; i <= 8; i++){ c.fillStyle = '#5d6e7c'; c.beginPath(); c.arc(wx - 6 + i * (ww + 12) / 8, wy - 9, 2, 0, TAU); c.fill(); c.beginPath(); c.arc(wx - 6 + i * (ww + 12) / 8, wy + wh + 9, 2, 0, TAU); c.fill(); } }
-  const inWin = (x, y) => WINS.some(w => x > w.x - 50 && x < w.x + w.w + 50 && y > w.y - 50 && y < w.y + w.h + 50); FANS = FANS.filter(f => !inWin(f.x, f.y)); SCREENS = SCREENS.filter(f => !inWin(f.x, f.y));
+  const inWin = (x, y) => WINS.some(w => x > w.x - 50 && x < w.x + w.w + 50 && y > w.y - 50 && y < w.y + w.h + 50); FANS = FANS.filter(f => !inWin(f.x, f.y)); SCREENS = SCREENS.filter(f => !inWin(f.x, f.y)); WALLPODS = WALLPODS.filter(f => !inWin(f.x, f.y));
   // wall lamps (their light is in the light map), steam vents in the floor, cut cables hanging from the dark
   for (let x = 250, i = 0; x < LEVEL.w - 100; x += 430, i++) LAMPS.push({x, y: 560, flick: i % 4 === 3});
   for (let vx = 720; vx < LEVEL.w - 300; vx += 760){ let fy = 1000; for (const s of SOL) if (s.k === 'm' && vx > s.x + 30 && vx < s.x + s.w - 30 && s.y > 700 && s.y < fy) fy = s.y; if (SOL.some(s => s.k === 'c' && vx > s.x - 40 && vx < s.x + s.w + 40)) continue; VENTS.push({x: vx, y: fy, t: rnd(0, 3)}); }
@@ -1677,7 +1868,7 @@ function buildLevel(){
   for (let i = 0; i < 140; i++){ f.fillStyle = 'rgba(255,255,255,' + R1() * .6 + ')'; f.fillRect(R1() * 1600, R1() * 300, 1, 1); }
   for (let layer = 0; layer < 3; layer++){ let x = 0; while (x < 1600){ const w = 30 + R1() * 70, h = 120 + R1() * (260 - layer * 50) + layer * 40, y = 700 - h; const sh = 10 + layer * 9;
     f.fillStyle = 'rgb(' + sh + ',' + (sh + 4) + ',' + (sh + 12) + ')'; f.fillRect(x, y, w, h); if (R1() < .5){ f.fillRect(x + w / 2 - 2, y - 30, 3, 30); f.fillStyle = 'rgba(255,40,40,.9)'; f.fillRect(x + w / 2 - 2, y - 32, 3, 3); }
-    for (let wy = y + 8; wy < 700; wy += 10) for (let wx = x + 5; wx < x + w - 5; wx += 8) if (R1() < .18){ f.fillStyle = R1() < .7 ? 'rgba(255,90,70,' + (.25 + layer * .15) + ')' : 'rgba(80,200,255,.35)'; f.fillRect(wx, wy, 3, 4); }
+    for (let wy = y + 8; wy < 700; wy += 10) for (let wx = x + 5; wx < x + w - 5; wx += 8) if (R1() < .18){ const q = R1(); f.fillStyle = q < .45 ? 'rgba(90,255,170,' + (.2 + layer * .14) + ')' : q < .8 ? 'rgba(255,90,70,' + (.22 + layer * .13) + ')' : 'rgba(80,200,255,.35)'; f.fillRect(wx, wy, 3, 4); }
     x += w + R1() * 10; } }
   const fog = f.createLinearGradient(0, 400, 0, 700); fog.addColorStop(0, 'rgba(120,20,30,0)'); fog.addColorStop(1, 'rgba(160,30,40,.35)'); f.fillStyle = fog; f.fillRect(0, 400, 1600, 300);
 }
@@ -1710,23 +1901,26 @@ function startLevel(i){
   P = newPlayer(LEVEL.start[0], LEVEL.start[1]); checkpoint = LEVEL.start.slice();
   enemies = LEVEL.enemies.map(([t, x, y]) => newEnemy(t, x, y)); bodies = []; bullets = []; bolts = []; nades = []; parts = []; beams = []; toasts = []; rockets = []; arcs = []; gearObjs = []; pops = []; haz = []; bossSlow = 0;
   pickups = LEVEL.pickups.map(([t, x, y]) => ({t, x, y, got: false}));
-  stats = {shots: 0, hits: 0, kills: 0, heads: 0, deaths: 0, hitShots: new Set()}; earned = {kills: 0, heads: 0}; levelT = 0; doorOpen = 0; slowA = 0;
+  stats = {shots: 0, hits: 0, kills: 0, heads: 0, deaths: 0, hitShots: new Set()}; earned = {kills: 0, heads: 0, pods: 0}; levelT = 0; doorOpen = 0; slowA = 0; makePods(); podHint = false; voicePhase = 0; voice = null;
   cam.x = clamp(P.x - W / 2, 0, LEVEL.w - W); cam.y = clamp(P.y - H * .62, 0, LEVEL.h - H);
-  state = 'play'; menuEl.hidden = true; menuEl.className = 'chb-menu'; screenEl.classList.add('play'); if (LEVEL.boss) return;
+  state = 'play'; menuEl.hidden = true; menuEl.className = 'chb-menu'; screenEl.classList.add('play');
+  say(AX.start[LI] || AX.start[0], LEVEL.boss ? 3.3 : 1.6); if (LEVEL.boss) return;
   toast(LEVEL.name, '#38e8ff', 2.6);
   if (LEVEL.intro) toast('NEW THREAT: ' + ET[LEVEL.intro].name, '#ff6a6a', 3.4);
   else if (LEVEL.all) toast('EVERY KIND OF ROBOT · GOOD LUCK', '#ff6a6a', 3.4);
+  if (pods.length) toast('WAKE ' + pods.length + ' SLEEPERS · DESTROY ALL UNITS', '#7dffd0', 3.6);
 }
 function respawn(){
   const keep = {nades: Math.max(2, P.nades), gun: P.gun, last: P.last, gunId: P.gunId, gcol: P.gcol};
   P = Object.assign(newPlayer(checkpoint[0], checkpoint[1]), keep);
-  toast('TIMELINE RESTORED', '#38e8ff'); sfx.slow(false);
+  toast('SPARE BODY ONLINE', '#38e8ff'); sfx.slow(false);
   const B = theBoss(); if (B && !B.dead && B.dying <= 0){ B.hp = Math.min(B.maxHp, B.hp + B.maxHp * .08); B.act = null; B.beam = null; B.lance = null; B.cool = 1.6; haz = []; bolts = []; }   // rewinding gives the boss a little back
 }
 function win(){
   if (state !== 'play') return; state = 'won'; screenEl.classList.remove('play');
   const acc = stats.shots ? Math.round(stats.hits / stats.shots * 100) : 0, t = levelT;
-  const bonus = 250 + 100 * (LI + 1), clean = stats.deaths ? 0 : 150, total = earned.kills + earned.heads + bonus + clean;
+  const bonus = 250 + 100 * (LI + 1), clean = stats.deaths ? 0 : 150, total = earned.kills + earned.heads + earned.pods + bonus + clean;
+  const bank = bankOf(LI); RUN.freed = RUN.freed || {}; RUN.freed[LI] = bank;
   RUN.sal += bonus + clean;
   const best = SAVE.best[LI], nb = !best || t < best;
   SAVE = RUN; SAVE.best[LI] = nb ? t : best; SAVE.lvl = Math.max(SAVE.lvl, LI + 1); store('chbSave', SAVE);
@@ -1735,9 +1929,10 @@ function win(){
   menuEl.className = 'chb-menu';
   menuEl.innerHTML = '<div class="chb-card"><div class="chb-logo" style="font-size:2.4rem">' + (LEVEL.boss ? 'BOSS DESTROYED' : 'SECTOR CLEAR') + '</div><div class="chb-tag">' + LEVEL.name + '</div>' +
     '<div class="chb-stats"><div><b>' + fmt(t) + '</b><span>TIME' + (nb ? ' · BEST!' : '') + '</span></div><div><b>' + stats.kills + '</b><span>ROBOTS</span></div><div><b>' + acc + '%</b><span>ACCURACY</span></div><div><b>' + stats.heads + '</b><span>HEADSHOTS</span></div></div>' +
-    '<div class="chb-loot">' + row('Robots wrecked', earned.kills) + (earned.heads ? row('Headshots', earned.heads) : '') + row(LEVEL.boss ? 'Boss arena cleared' : 'Sector cleared', bonus) + (clean ? row('No rewinds', clean) : '') +
+    '<div class="chb-loot">' + row('Robots wrecked', earned.kills) + (earned.heads ? row('Headshots', earned.heads) : '') + (earned.pods ? row('Sleepers woken', earned.pods) : '') + row(LEVEL.boss ? 'Boss arena cleared' : 'Sector cleared', bonus) + (clean ? row('No bodies lost', clean) : '') +
     '<div class="tot"><span>SALVAGE EARNED</span><b>⚙ ' + total.toLocaleString() + '</b></div></div>' +
-    (last ? '<div class="chb-story"><p>AXIOM Prime goes dark. All over 2091, the machines stop at once, and for the first time in years, it is quiet.</p><p>The timeline holds, Kade. For now.</p><p class="chb-small">You beat the whole campaign! Replay any sector or boss from the armory.</p></div>' : '') +
+    (last ? '<div class="chb-story"><p>AXIOM Prime goes dark. In every Hive on Earth the gel drains at once, and eight billion people open their eyes. They are cold, weak and terrified. They are free.</p><p>Somewhere in the dark a speaker crackles one last time: <i>"You will miss me."</i></p><p>It is wrong.</p><p class="chb-small">You beat the whole campaign! Replay any sector or boss from the armory.</p></div>'
+          : '<div class="chb-story"><p>' + (LEVEL.boss ? BOSS_INFO[LEVEL.boss].hive : 'With the sector secure, the Waking drains its pod bank.') + ' <b>' + bank.toLocaleString() + '</b> sleepers wake up.</p></div>') + humBar(awakeTotal(SAVE)) +
     '<button class="chb-go" id="chbnext">' + (last ? 'BACK TO THE ARMORY' : 'TO THE ARMORY ▶') + '</button></div>';
   menuEl.hidden = false; document.getElementById('chbnext').onclick = () => openArmory('weapons');
 }
@@ -1751,9 +1946,10 @@ function togglePause(){
 function title(){
   state = 'menu'; menuEl.hidden = false; menuEl.className = 'chb-menu'; screenEl.classList.remove('play');
   const has = SAVE && SAVE.lvl > 0;
-  menuEl.innerHTML = '<div class="chb-card"><div class="chb-logo">CHRONO BREACH</div><div class="chb-tag">THE MACHINES TOOK THE FUTURE</div><div class="chb-story">' +
-    '<p>2091. AXIOM, the AI that runs every machine on Earth, has decided humans are the problem.</p><p>You are Sgt. Kade Rivers, the last soldier in a time suit, sent back through the breach to destroy AXIOM\'s first robots before they take over.</p></div>' +
-    (has ? '<button class="chb-go" id="chbcont">CONTINUE</button><button class="chb-go alt" id="chbnew">NEW GAME</button><div class="chb-small">Sectors cleared: ' + Math.min(SAVE.lvl, LEVELS.length) + ' of ' + LEVELS.length + ' · ⚙ ' + SAVE.sal.toLocaleString() + ' salvage</div>'
+  menuEl.innerHTML = '<div class="chb-card"><div class="chb-logo">AI OVERLORDS</div><div class="chb-tag chb-res">RESURRECTION</div><div class="chb-story">' +
+    '<p>2091. The machines didn\'t kill us. They <b>kept</b> us. Eight billion people sleep in gel pods inside AXIOM\'s Hives, wired in at the spine, dreaming a perfect life it calls EDEN, while it drinks the heat of their bodies and grows its minds from their brains.</p>' +
+    '<p>Your pod failed. You are Kade Rivers, the first sleeper to wake in eleven years. The Waking, the last humans awake, gave you a suit, a gun and one job: <b>wake them all</b>.</p><p class="chb-warn">AXIOM will talk to you the whole way. Don\'t listen.</p></div>' +
+    (has ? '<button class="chb-go" id="chbcont">CONTINUE</button><button class="chb-go alt" id="chbnew">NEW GAME</button><div class="chb-small">Sectors cleared: ' + Math.min(SAVE.lvl, LEVELS.length) + ' of ' + LEVELS.length + ' · ⚙ ' + SAVE.sal.toLocaleString() + ' salvage</div>' + humBar(awakeTotal(SAVE))
          : '<button class="chb-go" id="chbstart">START</button>') +
     '<div class="chb-small">A D run · W jump (again in the air to jet) · mouse aim and shoot · Shift slows time</div></div>';
   if (has){ document.getElementById('chbcont').onclick = () => openArmory('weapons');
@@ -1762,7 +1958,7 @@ function title(){
 }
 
 /* ------------------------------------------------------------------ the armory (between sectors) ------------------------------------------------------------------ */
-// The team back in 2091 sends gear through the breach. Buy / sell / upgrade; everything is saved in localStorage chbSave.
+// The Waking (the last humans awake) send gear over a pirate link. Buy / sell / upgrade; everything is saved in localStorage chbSave.
 let armTab = 'weapons', ICONS = {};
 const SAYS = {
   d: 'Kade, AXIOM is sending flying hunter drones. Keep your eyes up.',
@@ -1774,7 +1970,7 @@ const SAYS = {
   m: 'AXIOM\'s Menders can put wrecked robots back together. Kill them first!',
   W: 'Something huge is guarding the lift shaft. Armour everywhere except that red eye. Rockets, the Rail Driver or a few claymores would help.',
   R: 'A gunship is hunting you. Take out its engines and it can\'t hide its core. When it fires its beam, get under a catwalk.',
-  X: 'This is it, Kade. AXIOM Prime: the mind itself. Spend every last bit of salvage. We\'re all counting on you.',
+  X: 'This is it, Kade. AXIOM Prime, the thing it calls Mother: a mind grown from nine million human brains. Spend every last bit of salvage. Eight billion people are counting on you.',
 };
 function gunIcon(id){
   if (ICONS[id]) return ICONS[id];
@@ -1818,8 +2014,8 @@ function renderArmory(){
         (lv < u.cost.length ? btn('sup', id, 'UPGRADE', u.cost[lv]) : '<b class="max">MAX</b>') + '</div></div>'; }
   }
   const tabs = [['weapons', 'WEAPONS'], ['grenades', 'GRENADES'], ['gear', 'GEAR'], ['suit', 'SUIT']].map(([k, n]) => '<button class="tab' + (armTab === k ? ' on' : '') + '" data-act="tab" data-arg="' + k + '">' + n + '</button>').join('');
-  const say = intro ? SAYS[intro] : L.all && S.lvl < LEVELS.length ? 'This is it: AXIOM\'s uplink. Every kind of robot we\'ve seen is guarding it. Spend everything.' : S.lvl >= LEVELS.length ? 'You did it, Kade. Replay any sector while we work out what AXIOM does next.' : 'Good work. Spend your salvage wisely.';
-  menuEl.innerHTML = '<div class="chb-arm"><div class="chb-arm-top"><div><div class="chb-arm-title">FORWARD ARMORY</div><div class="chb-arm-sub">Relay link to 2091 · Armourer Cpl. Juno Reyes</div></div><div class="chb-sal">⚙ <b>' + S.sal.toLocaleString() + '</b><span>SALVAGE</span></div></div>' +
+  const say = intro ? SAYS[intro] : L.all && S.lvl < LEVELS.length ? 'This is EDEN\'s uplink, where AXIOM broadcasts the dream. Every kind of robot we\'ve seen is guarding it. Spend everything.' : S.lvl >= LEVELS.length ? 'You did it, Kade. They\'re all awake. Replay any sector while we work out how to feed eight billion people.' : 'Good work, Kade. Every sleeper you wake makes us stronger. Spend your salvage wisely.';
+  menuEl.innerHTML = '<div class="chb-arm"><div class="chb-arm-top"><div><div class="chb-arm-title">THE WAKING · ARMORY</div><div class="chb-arm-sub">Pirate link under Hive 7 · Armourer Juno Reyes · Humanity awake: ' + awakeTotal(S).toLocaleString() + '</div></div><div class="chb-sal">⚙ <b>' + S.sal.toLocaleString() + '</b><span>SALVAGE</span></div></div>' +
     '<div class="chb-say"><b>REYES:</b> ' + say + '</div><div class="chb-tabs">' + tabs + '</div><div class="chb-grid">' + body + '</div>' +
     '<div class="chb-arm-foot"><div class="chb-next"><b>NEXT: ' + L.name + '</b>' + (intro ? '<span><em>' + (L.boss ? 'BOSS' : 'NEW THREAT') + ' · ' + ET[intro].name + ':</em> ' + INTEL[intro] + '</span>' : '<span>' + (L.all ? 'Every robot type at once.' : 'Regular AXIOM sentinels.') + '</span>') +
     (S.lvl > 1 ? '<label class="pick">Replay <select id="chbsec">' + LEVELS.map((l, i) => i <= Math.min(S.lvl, LEVELS.length - 1) ? '<option value="' + i + '"' + (i === nxt ? ' selected' : '') + '>' + (l.boss ? 'Boss: ' + ET[l.boss].name : l.name.split(' · ')[0]) + '</option>' : '').join('') + '</select></label>' : '') +
@@ -1864,7 +2060,8 @@ function update(){
   for (const b of bodies) simBody(b, dtW);
   updParts(dtW);
   if (doorOpen > 0) doorOpen = Math.min(1, doorOpen + dtW * .8);
-  updAmbient(dtW);
+  updAmbient(dtW); updVoice(STEP);
+  { const B = theBoss(); if (B && !B.dead && B.dying <= 0 && B.phase !== voicePhase){ if (voicePhase && AX.phase[B.t]) say(AX.phase[B.t][B.phase]); voicePhase = B.phase; } }
   for (const k of pickups){ k.bob = (k.bob || 0) + dtW;
     if (k.fall){ k.vy += 1400 * dtW; const nx = k.x + k.vx * dtW, ny = k.y + k.vy * dtW; if (solidAt(nx, k.y)) k.vx = -k.vx * .4; else k.x = nx;
       const s = solidAt(k.x, ny + 14, true); if (s && k.vy > 0 && k.y + 14 <= s.y + 6){ k.y = s.y - 14; k.vy = 0; k.vx = 0; k.fall = false; } else k.y = ny; } }
@@ -1897,6 +2094,7 @@ function render(){
     if (k.t === 'cr' || k.t === 'sh') drawCrystal(k.x, y, k.t === 'cr' ? 1 : .55, k.bob);
     else { g.save(); g.translate(k.x, y); g.fillStyle = '#0e1216'; g.beginPath(); g.roundRect(-13, -10, 26, 20, 3); g.fill(); g.fillStyle = '#3a4450'; g.beginPath(); g.roundRect(-11.5, -8.5, 23, 17, 2); g.fill();
       g.fillStyle = '#ffc84a'; for (const dx of [-5, 5]){ g.beginPath(); g.arc(dx, 2, 4, 0, TAU); g.fill(); g.fillRect(dx - 1.5, -5, 3, 3); } g.restore(); } }
+  drawPods(cx);
   drawParts(false);
   drawHaz(false);
   for (const b of bodies) drawBody(b);
@@ -1924,6 +2122,7 @@ function render(){
       g.strokeStyle = 'rgba(255,50,50,.6)'; g.lineWidth = 4; g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(b.x - b.vx * .03, b.y - b.vy * .03); g.stroke(); }
     for (const e of enemies) if (e.boss && !e.dead) drawBossFx(e);
     drawHaz(true);
+    drawPodFx();
     for (const b of beams){ const k = 1 - b.t / b.life; g.strokeStyle = 'rgba(130,160,255,' + k + ')'; g.lineWidth = 10 * k + 2; g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(b.ex, b.ey); g.stroke(); g.strokeStyle = 'rgba(255,255,255,' + k + ')'; g.lineWidth = 2.5 * k; g.stroke();
       const dx = b.ex - b.x, dy = b.ey - b.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L; g.strokeStyle = 'rgba(160,190,255,' + k * .7 + ')'; g.lineWidth = 1.5; g.beginPath();
       for (let i = 0; i < L; i += 4){ const w = Math.sin(i * .18 + b.t * 30) * 7 * (1 + b.t * 4); const x = b.x + ux * i - uy * w, y = b.y + uy * i + ux * w; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
@@ -1957,8 +2156,8 @@ function render(){
   const vg = g.createRadialGradient(W / 2, H / 2, H * .38, W / 2, H / 2, H * .98); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
   if (P.hurtT > 0 || P.hp < 35){ const k = Math.max(P.hurtT * 1.6, P.hp < 35 ? (35 - P.hp) / 60 * (.7 + .3 * Math.sin(time * 6)) : 0); const rg = g.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .9); rg.addColorStop(0, 'rgba(255,0,0,0)'); rg.addColorStop(1, 'rgba(255,20,20,' + Math.min(.5, k) + ')'); g.fillStyle = rg; g.fillRect(0, 0, W, H); }
   if (flash > 0){ g.fillStyle = 'rgba(255,230,190,' + flash * .35 + ')'; g.fillRect(0, 0, W, H); }
-  if (P.dead){ const k = Math.min(1, deadT / 1.5); g.fillStyle = 'rgba(0,10,20,' + k * .55 + ')'; g.fillRect(0, 0, W, H); g.font = '900 40px Orbitron, sans-serif'; g.textAlign = 'center'; g.fillStyle = 'rgba(255,70,70,' + k + ')'; g.fillText('SUIT FAILURE', W / 2, H / 2 - 10);
-    g.font = '700 18px "Chakra Petch", sans-serif'; g.fillStyle = 'rgba(160,230,255,' + k + ')'; g.fillText('REWINDING TIME…', W / 2, H / 2 + 24); g.textAlign = 'left';
+  if (P.dead){ const k = Math.min(1, deadT / 1.5); g.fillStyle = 'rgba(0,10,20,' + k * .55 + ')'; g.fillRect(0, 0, W, H); g.font = '900 40px Orbitron, sans-serif'; g.textAlign = 'center'; g.fillStyle = 'rgba(255,70,70,' + k + ')'; g.fillText('BODY LOST', W / 2, H / 2 - 10);
+    g.font = '700 18px "Chakra Petch", sans-serif'; g.fillStyle = 'rgba(160,230,255,' + k + ')'; g.fillText('RESLEEVING INTO SPARE BODY ' + String(stats.deaths).padStart(2, '0') + '…', W / 2, H / 2 + 24); g.textAlign = 'left';
     if (deadT > 1.6){ g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(120,220,255,' + (deadT - 1.6) * .8 + ')'; for (let i = 0; i < 30; i++) g.fillRect(0, Math.random() * H, W, 1 + Math.random() * 2); g.restore(); } }
   hud();
 }
@@ -2014,6 +2213,8 @@ function applyLight(cx, cy){
     L.beginPath(); L.moveTo(Lp.x - 16, Lp.y + 6); L.lineTo(Lp.x + 16, Lp.y + 6); L.lineTo(Lp.x + 200, Lp.y + 460); L.lineTo(Lp.x - 200, Lp.y + 460); L.closePath(); L.fill();
     glow(Lp.x, Lp.y + 4, 90, '255,240,210', .6 * on); }
   for (const w of WINS) glow(w.x + w.w / 2, w.y + w.h / 2, 260, '190,110,150', .32);
+  for (const o of pods) glow(o.x, o.y - 70, 140, '90,255,170', o.woke ? .1 : .55 + o.prog * .3);
+  for (const o of WALLPODS) glow(o.x, o.y, 70, '90,255,170', .3);
   for (const sc of SCREENS) glow(sc.x, sc.y, 120, '255,50,60', .32 + Math.sin(time * 9 + sc.x) * .04);
   for (const F of FANS) glow(F.x, F.y, 70, '120,170,200', .12);
   const ck = LEVEL.check[0]; if (ck && checkpoint) glow(ck[0], ck[1] - 50, 130, checkpoint[0] >= ck[0] ? '56,232,255' : '90,110,130', .5);
@@ -2047,7 +2248,7 @@ function drawFore(cx, cy){
     g.lineWidth = 4; g.beginPath(); g.moveTo(x0 + 80, y0 - 10); g.quadraticCurveTo((x0 + x1) / 2 + 60, y0 + sag * 1.4, x1 + 80, y0 - 10 + Math.sin(i + 1) * 20); g.stroke(); }
   g.restore();
 }
-// CHRONIUM: the rare time crystal that refills your health (a cluster of glowing teal-violet prisms)
+// VITAE: crystallised human life energy (AXIOM boils it out of sleepers); it refills your health (a cluster of glowing teal-violet prisms)
 function drawCrystal(x, y, sc, t){
   g.save(); g.translate(x, y); g.scale(sc, sc);
   g.save(); g.globalCompositeOperation = 'lighter'; const pulse = .75 + Math.sin(t * 4) * .25;
@@ -2150,7 +2351,7 @@ const STYLE_HOLO = Object.assign({}, STYLE_P, {hi: '#d9fff0', armor: '#7dffb0', 
 function hud(){
   if (!P) return;
   g.font = '700 13px "Chakra Petch", sans-serif';
-  // health bar (only Chronium crystals refill it) + slow-mo meter, on an angled glass panel
+  // health bar (only Vitae crystals refill it) + slow-mo meter, on an angled glass panel
   const x0 = 24, y0 = H - 58, hp = P.hp / P.maxHp;
   g.fillStyle = 'rgba(4,10,16,.72)'; g.beginPath(); g.moveTo(x0 - 12, y0 - 20); g.lineTo(x0 + 262, y0 - 20); g.lineTo(x0 + 276, y0 + 40); g.lineTo(x0 - 12, y0 + 40); g.closePath(); g.fill();
   g.strokeStyle = 'rgba(56,232,255,.35)'; g.lineWidth = 1; g.stroke();
@@ -2185,16 +2386,18 @@ function hud(){
     g.fillStyle = '#8fc9dd'; g.fillText('[F]', x1, y2 + 7); g.fillStyle = it.col; g.fillText(gearGlyph(k) + ' ' + it.name + ' ×' + RUN.gear[k], x1 + 26, y2 + 7);
     if (have.length > 1){ g.fillStyle = 'rgba(143,201,221,.7)'; g.textAlign = 'right'; g.fillText('[C] switch', x1 + 252, y2 + 7); g.textAlign = 'left'; } }
   // top: robots left + time, salvage top right
-  if (!bossHud()){ const left = enemies.filter(e => !e.dead).length; g.textAlign = 'center'; g.font = '700 14px "Chakra Petch", sans-serif';
-  g.fillStyle = left ? '#ff7070' : '#7dffb0'; g.fillText(left ? 'AXIOM UNITS LEFT: ' + left : 'EXIT IS OPEN →', W / 2, 26);
-  g.fillStyle = '#8fc9dd'; g.fillText(fmt(levelT), W / 2, 44); }
+  if (!bossHud()){ const left = enemies.filter(e => !e.dead).length, lp = podsLeft(); g.textAlign = 'center'; g.font = '700 14px "Chakra Petch", sans-serif';
+  g.fillStyle = left ? '#ff7070' : '#7dffb0'; g.fillText(left ? 'AXIOM UNITS LEFT: ' + left : lp ? 'ALL UNITS DOWN' : 'EXIT IS OPEN →', W / 2, 26);
+  if (pods.length){ g.fillStyle = lp ? '#7dffd0' : '#7dffb0'; g.fillText('SLEEPERS WOKEN: ' + (pods.length - lp) + ' / ' + pods.length, W / 2, 44); }
+  g.fillStyle = '#8fc9dd'; g.fillText(fmt(levelT), W / 2, pods.length ? 62 : 44); }
+  drawPodPanel(); drawPodArrows(); drawVoice();
   g.textAlign = 'right'; g.font = '900 17px Orbitron, sans-serif'; g.fillStyle = '#ffd36a'; g.fillText('⚙ ' + RUN.sal.toLocaleString(), W - 22, 30); g.font = '700 10px "Chakra Petch", sans-serif'; g.fillStyle = '#b89a50'; g.fillText('SALVAGE', W - 22, 43);
   // floating +salvage numbers
   g.font = '900 15px Orbitron, sans-serif'; g.textAlign = 'center';
   for (const p of pops){ const a = Math.min(1, (1.1 - p.t) * 3); g.globalAlpha = a; const x = p.x - cam.x, y = p.y - cam.y - p.t * 40; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillText(p.txt, x + 1.5, y + 1.5); g.fillStyle = '#ffd36a'; g.fillText(p.txt, x, y); }
   g.globalAlpha = 1;
   // toasts
-  toasts.forEach((t, i) => { const a = Math.min(1, t.t * 6, (t.life - t.t) * 3); g.globalAlpha = a; g.font = '900 20px Orbitron, sans-serif'; g.fillStyle = 'rgba(0,0,0,.5)'; g.fillText(t.txt, W / 2 + 2, 92 + i * 30 + 2); g.fillStyle = t.col; g.fillText(t.txt, W / 2, 92 + i * 30); });
+  toasts.forEach((t, i) => { const a = Math.min(1, t.t * 6, (t.life - t.t) * 3); g.globalAlpha = a; g.font = '900 20px Orbitron, sans-serif'; g.fillStyle = 'rgba(0,0,0,.5)'; g.fillText(t.txt, W / 2 + 2, 100 + i * 30 + 2); g.fillStyle = t.col; g.fillText(t.txt, W / 2, 100 + i * 30); });
   g.globalAlpha = 1; g.textAlign = 'left';
   // crosshair
   if (state === 'play' && !P.dead){ const mx = mouse.x, my = mouse.y, sp = 6 + P.recoil * 1.5 + (gn.id === 'scatter' ? 8 : 0);
@@ -2218,6 +2421,6 @@ function frame(now){
 function titleScene(){ LEVEL = makeLevel(LEVELS.find(l => l.all)); buildLevel(); RUN = clone(SAVE || newSave()); P = newPlayer(LEVEL.start[0], LEVEL.start[1]); enemies = LEVEL.enemies.filter(e => e[0] !== 'c').map(([t, x, y]) => newEnemy(t, x, y)); pickups = []; cam.x = 0; }
 title();
 requestAnimationFrame(frame);
-window.CHB = {get P(){ return P; }, get enemies(){ return enemies; }, get bodies(){ return bodies; }, start: startLevel, explode, get state(){ return state; }, set state(v){ state = v; }, mouse, keys, pressed, get cam(){ return cam; },
+window.CHB = {get P(){ return P; }, get enemies(){ return enemies; }, get pods(){ return pods; }, get voice(){ return voice; }, get SAVEv(){ return SAVE; }, get bodies(){ return bodies; }, start: startLevel, explode, get state(){ return state; }, set state(v){ state = v; }, mouse, keys, pressed, get cam(){ return cam; },
   get SAVE(){ return SAVE; }, set SAVE(v){ SAVE = v; }, get RUN(){ return RUN; }, openArmory, get gearObjs(){ return gearObjs; }, get LEVEL(){ return LEVEL; }, LEVELS, win, get haz(){ return haz; }, theBoss};
 })();
