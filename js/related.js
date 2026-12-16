@@ -69,7 +69,7 @@ var GAMES = {
   'movies':        ['Movie Marathon', 'movies-card.jpg', '#ffcf4a', ['classictrivia', 'geotrivia', 'hangman', 'wordless']],
   'impossible':    ['This. Game. Is. Impossible.', 'impossible-card.png', '#ffb000', ['coreball', 'terd', 'colourgate', 'scavenger']],
   'motomania':     ['MotoMania', 'motomania-card.png', '#ffb21f', ['rally', 'pacific', 'asteroidz', 'scribble']],
-  'chrono':        ['AI Overlords', 'chrono-card.png', '#38e8ff', ['stickmanofgod', 'pacific', 'skyshield', 'asteroidz']]
+  'chrono':        ['AI Overlord', 'chrono-card.png', '#38e8ff', ['stickmanofgod', 'pacific', 'skyshield', 'asteroidz']]
 };
 var page = decodeURIComponent(location.pathname.split('/').pop() || '').replace(/\.html$/, '');
 var me = GAMES[page], main = document.querySelector('main');

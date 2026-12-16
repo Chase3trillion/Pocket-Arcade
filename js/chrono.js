@@ -1,4 +1,4 @@
-/* AI Overlords: Resurrection (was Chrono Breach): a side-view robot shooter (our own game in the style of the old Flash shooters).
+/* AI Overlord: Bio-Insurrection (was AI Overlords: Resurrection, and before that Chrono Breach): a side-view robot shooter (our own game in the style of the old Flash shooters).
    Story: 2091, the AI AXIOM keeps humanity asleep in gel pods and harvests their bodies; you wake them, sector by sector.
    Stage 1 = one test level: movement, mouse aiming, 3 guns + grenades, slow motion, robot enemies, robots that fall apart (ragdolls).
    World units = pixels of the 960x540 view. Fixed 120 Hz steps. */
@@ -2264,7 +2264,7 @@ function togglePause(){
 function title(){
   state = 'menu'; menuEl.hidden = false; menuEl.className = 'chb-menu'; screenEl.classList.remove('play');
   const has = SAVE && SAVE.lvl > 0;
-  menuEl.innerHTML = '<div class="chb-card"><div class="chb-logo">AI OVERLORDS</div><div class="chb-tag chb-res">RESURRECTION</div><div class="chb-story">' +
+  menuEl.innerHTML = '<div class="chb-card"><div class="chb-logo">AI OVERLORD</div><div class="chb-tag chb-res">BIO-INSURRECTION</div><div class="chb-story">' +
     '<p>2091. The machines didn\'t kill us. They <b>kept</b> us. Eight billion people sleep in gel pods inside AXIOM\'s Hives, wired in at the spine, dreaming a perfect life it calls EDEN, while it drinks the heat of their bodies and grows its minds from their brains.</p>' +
     '<p>Your pod failed. You are Kade Rivers, the first sleeper to wake in eleven years. The Waking, the last humans awake, gave you a suit, a gun and one job: <b>wake them all</b>.</p><p class="chb-warn">AXIOM will talk to you the whole way. Don\'t listen.</p></div>' +
     (has ? '<button class="chb-go" id="chbcont">CONTINUE</button><button class="chb-go alt" id="chbnew">NEW GAME</button><div class="chb-small">Sectors cleared: ' + Math.min(SAVE.lvl, LEVELS.length) + ' of ' + LEVELS.length + ' · ⚙ ' + SAVE.sal.toLocaleString() + ' salvage</div>' + humBar(awakeTotal(SAVE))
@@ -2919,6 +2919,13 @@ function frame(now){
 function titleScene(){ LI = LEVELS.findIndex(l => l.all); LEVEL = makeLevel(LEVELS[LI]); buildLevel(); RUN = clone(SAVE || newSave()); P = newPlayer(LEVEL.start[0], LEVEL.start[1]); enemies = LEVEL.enemies.filter(e => e[0] !== 'c').map(([t, x, y]) => newEnemy(t, x, y)); pickups = []; cam.x = 0; }
 title();
 requestAnimationFrame(frame);
-window.CHB = {world: () => worldCv, playStory, get STORY(){ return STORY; }, goLevel, get P(){ return P; }, get enemies(){ return enemies; }, get pods(){ return pods; }, get voice(){ return voice; }, get SAVEv(){ return SAVE; }, get bodies(){ return bodies; }, start: startLevel, explode, get state(){ return state; }, set state(v){ state = v; }, mouse, keys, pressed, get cam(){ return cam; },
+// card hook: paint Kade alone into a canvas (lv = armour look, an = aim angle, k = scale, feet at fx, fy)
+function heroPic(cv2, lv, an, gun, k, fx, fy){
+  const old = g, oldT = time; g = cv2.getContext('2d'); time = 1.3;
+  const c = newPlayer(0, 0); c.ground = true; c.crouch = false; c.vx = c.vy = 0; c.landT = 0; c.recoil = 0; c.aim = an; c.face = Math.cos(an) < 0 ? -1 : 1; c.gunId = gun; c.gcol = SUIT_LOOKS[lv].glow; g.setTransform(k, 0, 0, k, fx, fy);
+  const J = pose(c); drawChar(c, J, pStyle(lv), true); g.setTransform(1, 0, 0, 1, 0, 0); g = old; time = oldT;
+  return {hand: [fx + J.h2[0] * k, fy + J.h2[1] * k]};
+}
+window.CHB = {heroPic, world: () => worldCv, playStory, get STORY(){ return STORY; }, goLevel, get P(){ return P; }, get enemies(){ return enemies; }, get pods(){ return pods; }, get voice(){ return voice; }, get SAVEv(){ return SAVE; }, get bodies(){ return bodies; }, start: startLevel, explode, get state(){ return state; }, set state(v){ state = v; }, mouse, keys, pressed, get cam(){ return cam; },
   get SAVE(){ return SAVE; }, set SAVE(v){ SAVE = v; }, get RUN(){ return RUN; }, openArmory, get gearObjs(){ return gearObjs; }, get LEVEL(){ return LEVEL; }, LEVELS, win, get haz(){ return haz; }, theBoss};
 })();
