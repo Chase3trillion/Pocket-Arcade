@@ -2919,13 +2919,6 @@ function frame(now){
 function titleScene(){ LI = LEVELS.findIndex(l => l.all); LEVEL = makeLevel(LEVELS[LI]); buildLevel(); RUN = clone(SAVE || newSave()); P = newPlayer(LEVEL.start[0], LEVEL.start[1]); enemies = LEVEL.enemies.filter(e => e[0] !== 'c').map(([t, x, y]) => newEnemy(t, x, y)); pickups = []; cam.x = 0; }
 title();
 requestAnimationFrame(frame);
-// card hook: paint Kade alone into a canvas (lv = armour look, an = aim angle, k = scale, feet at fx, fy)
-function heroPic(cv2, lv, an, gun, k, fx, fy){
-  const old = g, oldT = time; g = cv2.getContext('2d'); time = 1.3;
-  const c = newPlayer(0, 0); c.ground = true; c.crouch = false; c.vx = c.vy = 0; c.landT = 0; c.recoil = 0; c.aim = an; c.face = Math.cos(an) < 0 ? -1 : 1; c.gunId = gun; c.gcol = SUIT_LOOKS[lv].glow; g.setTransform(k, 0, 0, k, fx, fy);
-  const J = pose(c); drawChar(c, J, pStyle(lv), true); g.setTransform(1, 0, 0, 1, 0, 0); g = old; time = oldT;
-  return {hand: [fx + J.h2[0] * k, fy + J.h2[1] * k]};
-}
-window.CHB = {heroPic, world: () => worldCv, playStory, get STORY(){ return STORY; }, goLevel, get P(){ return P; }, get enemies(){ return enemies; }, get pods(){ return pods; }, get voice(){ return voice; }, get SAVEv(){ return SAVE; }, get bodies(){ return bodies; }, start: startLevel, explode, get state(){ return state; }, set state(v){ state = v; }, mouse, keys, pressed, get cam(){ return cam; },
+window.CHB = {world: () => worldCv, playStory, get STORY(){ return STORY; }, goLevel, get P(){ return P; }, get enemies(){ return enemies; }, get pods(){ return pods; }, get voice(){ return voice; }, get SAVEv(){ return SAVE; }, get bodies(){ return bodies; }, start: startLevel, explode, get state(){ return state; }, set state(v){ state = v; }, mouse, keys, pressed, get cam(){ return cam; },
   get SAVE(){ return SAVE; }, set SAVE(v){ SAVE = v; }, get RUN(){ return RUN; }, openArmory, get gearObjs(){ return gearObjs; }, get LEVEL(){ return LEVEL; }, LEVELS, win, get haz(){ return haz; }, theBoss};
 })();
