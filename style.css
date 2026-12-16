@@ -4643,3 +4643,38 @@ h1.brand{display:flex;align-items:center;gap:18px;margin:0 0 14px;font-size:inhe
 .chb-looks{flex-wrap:nowrap}
 .chb-looks figure{flex:1 1 0;min-width:0}
 .chb-looks figcaption{font-size:.52rem;letter-spacing:0;overflow-wrap:anywhere}
+/* AI Overlords stage 6: options, stars, sectors, medals */
+.chb-opts{max-width:680px;text-align:left}
+.chb-opts .chb-logo{text-align:center}
+.chb-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0;font-family:"Chakra Petch",sans-serif;color:#cfeaf5;font-weight:700;letter-spacing:.06em}
+.chb-opt>div{display:flex;align-items:center;gap:6px}
+.chb-seg{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:.8rem;letter-spacing:.08em;color:#cfeaf5;background:#1a2632;border:1px solid rgba(56,232,255,.25);border-radius:4px;padding:6px 12px;cursor:pointer}
+.chb-seg.on{background:linear-gradient(#7ff3ff,#22c4e0);color:#04121c;border-color:transparent;box-shadow:0 0 10px rgba(56,232,255,.5)}
+.chb-opt input[type=range]{width:200px;accent-color:#38e8ff}
+.chb-vol{width:44px;text-align:right;color:#fff}
+.chb-keyh{margin:14px 0 6px;font-family:Orbitron,sans-serif;font-weight:800;color:#38e8ff;letter-spacing:.1em;font-size:.85rem}
+.chb-keyh small{display:block;font-family:"Chakra Petch",sans-serif;font-weight:500;color:#8fc9dd;letter-spacing:0;font-size:.75rem;margin-top:2px}
+.chb-keys2{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-bottom:12px}
+.chb-key{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:#cfeaf5;border-bottom:1px solid rgba(56,232,255,.08);padding:2px 0}
+.chb-kb{min-width:92px;font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:.78rem;color:#fff;background:#24313e;border:1px solid rgba(255,255,255,.18);border-bottom-width:3px;border-radius:4px;padding:3px 8px;cursor:pointer}
+.chb-kb.wait{background:#ffd34a;color:#1e1300;animation:chbblink .6s infinite alternate}
+@keyframes chbblink{to{opacity:.55}}
+.chb-opts .chb-go{display:inline-block;margin-top:6px}
+.chb-opts .chb-go:not(.alt){float:right}
+.chb-stars i{font-style:normal;color:rgba(255,255,255,.18);font-size:1.15em;margin-right:1px}
+.chb-stars i.on{color:#ffd34a;text-shadow:0 0 8px rgba(255,211,74,.7)}
+.chb-starrow{margin:4px 0 2px;font-size:1.7rem}
+.chb-starrow small{display:block;font-size:.75rem;color:#8fc9dd;letter-spacing:.06em}
+.chb-sec .n{font-family:Orbitron,sans-serif;font-size:.62rem;letter-spacing:.14em;color:#38e8ff}
+.chb-sec.boss .n{color:#ff6a6a}
+.chb-sec h3{margin:0}
+.chb-sec p{margin:0;font-size:.78rem;color:#8fc9dd}
+.chb-sec.locked{opacity:.45}
+.chb-sec .foot{margin-top:auto}
+.chb-sec-key{grid-column:1/-1;margin:2px 0 4px}
+.chb-med{flex-direction:row;align-items:center;gap:10px;opacity:.5}
+.chb-med.got{opacity:1;border-color:rgba(255,211,74,.5);box-shadow:inset 0 0 18px rgba(255,211,74,.08)}
+.chb-med .medal{font-size:1.8rem;width:40px;text-align:center;color:#56606e}
+.chb-med h3{margin:0}
+.chb-med p{margin:0;font-size:.78rem;color:#8fc9dd}
+.game.pic.chb{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(8,16,28,.97) 0%,rgba(8,16,28,.8) 38%,rgba(8,16,28,0) 52%),url("chrono-card.png") center top/cover no-repeat}
