@@ -139,9 +139,8 @@ $('wmsound').addEventListener('click', () => setMute(!muted));
 setMute(muted);
 
 /* ---------- game ---------- */
-let G = null, region = store.get('fuRegion', 'A'), tick = 0, msgT = 0, len = store.get('fuLen', 'r');   // len: 'r' = 15 states, 'all' = every state of the region
+let G = null, region = store.get('fuRegion', 'A'), tick = 0, msgT = 0, len = 'all';   // every round = every state of the chosen region (owner asked: no 15-states option)
 if (!REGIONS[region]) region = 'A';
-if (len !== 'r' && len !== 'all') len = 'r';
 const best = store.get('fuBest', {});
 const bestKey = (r, l) => l === 'all' ? r + '*' : r;
 function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -271,17 +270,12 @@ function menu(){
     const n = Object.values(COUNTRY).filter(c => inReg(c, k)).length, b = best[bestKey(k, len)];
     return `<button class="wm-opt ${k === region ? 'on' : ''}" data-r="${k}"><b>${REGIONS[k]}</b><span>${n} states</span><em>${b ? `Best ${b.score}/${b.max}` : '&nbsp;'}</em></button>`;
   }).join('');
-  const nAll = Object.values(COUNTRY).filter(c => inReg(c, region)).length;
   showPanel(`<div class="wm-card menu">
     <p class="wm-title">Find the U.S. States</p>
     <p class="wm-sub">We name a state (and show its flag), you click it on the map. 3 tries each.</p>
     <div class="wm-opts">${opts}</div>
-    <div class="fu-lens"><span>How many?</span>
-      <button class="fu-len ${len === 'r' ? 'on' : ''}" data-l="r">${Math.min(ROUND, nAll)} states</button>
-      <button class="fu-len ${len === 'all' ? 'on' : ''}" data-l="all">All ${nAll} states</button></div>
     <button class="wm-go big" id="wmstart">Start ▶</button></div>`);
   $('wmpanel').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { region = b.dataset.r; store.set('fuRegion', region); SND.click(); menu(); });
-  $('wmpanel').querySelectorAll('[data-l]').forEach(b => b.onclick = () => { len = b.dataset.l; store.set('fuLen', len); SND.click(); menu(); });
   $('wmstart').onclick = () => { SND.click(); start(); };
 }
 function showPanel(html){ const p = $('wmpanel'); p.innerHTML = html; p.classList.add('on'); }
