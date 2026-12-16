@@ -7,8 +7,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Flags of the World Test: name 15 flags | ThinkLab Arcade</title>
-<meta name="description" content="Free flags of the world quiz: guess 15 country flags from 6 choices, or type the country in Expert mode. Stuck on the spelling? Pick it from the A to Z list of all 195 countries. Play the whole world or one continent.">
+<title>Flags of the World Test: name 15 flags or all 195 | ThinkLab Arcade</title>
+<meta name="description" content="Free flags of the world quiz: guess 15 country flags (or all 195) from 6 choices, or type the country in Expert mode. Stuck on the spelling? Pick it from the A to Z list of all 195 countries. Play the whole world or one continent.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -25,9 +25,11 @@
         <details class="gi-box">
           <summary>How to play</summary>
           <ul>
-            <li>You get <b>15 flags</b>, one at a time. Pick how to play on the start screen:</li>
+            <li>Flags come one at a time. Pick how to play on the start screen:</li>
             <li><b>Guess the Flag:</b> click the right country out of <b>6 choices</b> (or press keys 1-6). The wrong choices are often flags that look alike, so look closely!</li>
             <li><b>Expert:</b> no choices. Type the country's name and press <b>Enter</b> (or Guess).</li>
+            <li>As you type, a list pops up under the box with every country that starts with those letters: click one (or pick it with ↓ and press Enter) to guess it.</li>
+            <li>Choose <b>15 flags</b> or <b>all of them</b> (all 195 for the whole world). In a long game you can press <b>End game here</b> to stop and see your score.</li>
             <li>In Expert, not sure how to spell it? Find it in the <b>A to Z list</b> of all 195 countries on the right and click it: it's filled into the box for you. Then press Enter.</li>
             <li>The list shrinks to matching names as you type. Click a letter to jump to it.</li>
             <li>If you type something that isn't a country, it doesn't count: fix it and try again. A real country that's wrong counts as a miss, and you're shown the right answer.</li>
@@ -62,10 +64,12 @@
             <p class="fw-msg" id="fwmsg">Which country's flag is this?</p>
             <div class="fw-choices" id="fwchoices"></div>
             <form class="fw-form" id="fwform" autocomplete="off">
-              <input id="fwin" type="text" placeholder="Type the country..." spellcheck="false" autocomplete="off" aria-label="Country name">
+              <input id="fwin" type="text" placeholder="Start typing the country..." spellcheck="false" autocomplete="off" aria-label="Country name">
               <button type="submit" class="fw-go" id="fwguess">Guess</button>
               <button type="button" class="fw-go alt" id="fwskip">Skip</button>
+              <div class="fw-ac" id="fwac"></div>
             </form>
+            <button type="button" class="fw-end" id="fwend">End game here</button>
             <div class="fw-panel" id="fwpanel"></div>
           </div>
           <div class="fw-list">

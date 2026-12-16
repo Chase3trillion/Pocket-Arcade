@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>US State Flags Test: name all 50 state flags | ThinkLab Arcade</title>
+<meta name="description" content="Free US state flags quiz: guess 15 state flags (or all 50) from 6 choices, or type the state in Expert mode with a list that pops up as you type. Play all 50 states or one region: Northeast, Midwest, South or West.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide sfq">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="fw-logo">US State Flags Test</h1>
+    <div class="stats"><button class="btn" id="fwsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="fwlayout">
+      <aside class="gi-side" id="fwside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>State flags come one at a time. Choose <b>15 flags</b> or <b>all 50</b>.</li>
+            <li><b>Guess the Flag:</b> click the right state out of <b>6 choices</b> (or press keys 1-6). The wrong choices are often flags that look alike, so look closely!</li>
+            <li><b>Expert:</b> no choices. Start typing the state: a list pops up under the box with every state that starts with those letters. Click one (or pick it with ↓ and press Enter) to guess it.</li>
+            <li>There's also an <b>A to Z list</b> of all 50 states on the right. Click a state to fill it into the box, then press Enter.</li>
+            <li>A wrong answer shows the right one. Press <b>Next</b> (or Enter) to go on. Don't know it? Press <b>Skip</b> (or Esc).</li>
+            <li>In a game of all 50 you can press <b>End game here</b> to stop and see your score.</li>
+            <li>Play all 50 states or one region (Northeast, Midwest, South, West). Your best score for each is saved on this computer.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li><b>Read the flag!</b> Lots of them write the state's name on it: Arkansas, California, Iowa, Kansas, Montana, Nevada, Oklahoma, Oregon, Wisconsin, Illinois, North and South Dakota.</li>
+            <li>Over 20 flags are a seal on a dark blue background. Look at the seal's details: Michigan has two animals (an elk and a moose), Pennsylvania has two horses, Vermont has a pine tree and a cow, Washington has George Washington (and is green!).</li>
+            <li><b>Lookalikes:</b> Alabama is a plain red X on white; Florida is the same X with a seal in the middle. Texas has one big star by a blue stripe; Tennessee has three stars in a blue circle.</li>
+            <li>Easy ones to lock in: Maryland (black and gold checks), New Mexico (red sun on yellow), Ohio (the only flag that isn't a rectangle), Alaska (the Big Dipper), Hawaii (a little British flag).</li>
+            <li>New flags: Minnesota (2024) has a dark blue shape like the state with a white star; Utah (2024) has a beehive; Mississippi (2021) has a magnolia flower.</li>
+            <li>Read your result review: the flags you missed are the ones to learn next.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="fw-wrap" id="fwwrap">
+          <div class="fw-stage" id="fwstage">
+            <div class="fw-hud">
+              <div><span>Flag</span><b id="fwnum">-</b></div>
+              <div class="fw-dots" id="fwdots"></div>
+              <div><span>Score</span><b id="fwscore">0</b></div>
+              <div><span>Time</span><b id="fwtime">0:00</b></div>
+            </div>
+            <div class="fw-flagbox" id="fwflagbox"><img id="fwflag" alt="Which state's flag is this?"><i class="fw-sheen"></i></div>
+            <p class="fw-msg" id="fwmsg">Which state's flag is this?</p>
+            <div class="fw-choices" id="fwchoices"></div>
+            <form class="fw-form" id="fwform" autocomplete="off">
+              <input id="fwin" type="text" placeholder="Start typing the state..." spellcheck="false" autocomplete="off" aria-label="State name">
+              <button type="submit" class="fw-go" id="fwguess">Guess</button>
+              <button type="button" class="fw-go alt" id="fwskip">Skip</button>
+              <div class="fw-ac" id="fwac"></div>
+            </form>
+            <button type="button" class="fw-end" id="fwend">End game here</button>
+            <div class="fw-panel" id="fwpanel"></div>
+          </div>
+          <div class="fw-list">
+            <div class="fw-lh"><b>All states</b><span id="fwcount">50</span></div>
+            <div class="fw-az" id="fwaz"></div>
+            <div class="fw-items" id="fwitems"></div>
+          </div>
+        </div>
+        <p class="fw-credit">Flag pictures: <a href="https://commons.wikimedia.org/wiki/Flags_of_the_U.S._states_and_territories" target="_blank" rel="noopener">Wikimedia Commons</a> (public domain).</p>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/stateflags-data.js"></script>
+<script>
+/* settings for the shared flags script (js/flags.js) */
+window.FW_CFG = {
+  key: 'sf', title: 'US State Flags Test', thing: 'state', things: 'states',
+  rows: SF_STATES,
+  url: code => 'img/stateflags/' + code + '.webp',
+  regions: {A: 'All 50 states', N: 'Northeast', M: 'Midwest', S: 'South', W: 'West'},
+  rorder: ['A', 'N', 'M', 'S', 'W'],
+  regionTitle: 'Which states?', regionSub: 'All 50, or one part of the country.',
+  ranks: [[0, 'Lost on the interstate'], [4, 'Tourist'], [7, 'Road tripper'], [10, 'Cross-country trucker'], [13, 'Flag historian'], [15, 'State flag master!']],
+  demo: ['tx', 'co', 'ca', 'az', 'nm', 'ak', 'md', 'hi'],
+  picMC: ['az', ['New Mexico', 'Colorado', 'Arizona', 'Texas', 'Utah', 'Nevada'], 2, 1],
+  picEX: ['co', 'Co', ['Colorado', 'Connecticut']],
+  alike(a, b, C){   // colour shares (last field of each row): 100 - how much they overlap
+    const h = code => { const c = C.find(x => x.code === code), o = {}; (c.extra || '').split(',').forEach(p => { const [k, v] = p.split(':'); o[k] = +v; }); return o; };
+    const A = h(a), B = h(b); let same = 0; for (const k in A) same += Math.min(A[k], B[k] || 0);
+    return (100 - same) * 2.5;
+  }
+};
+</script>
+<script src="js/flags.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
