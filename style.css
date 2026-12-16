@@ -4468,3 +4468,66 @@ h1.brand{display:flex;align-items:center;gap:18px;margin:0 0 14px;font-size:inhe
 .mo-pt span{font-size:.86cqw}
 .mo-trk{grid-template-columns:repeat(5,minmax(0,1fr))}
 .mo-tc b{white-space:normal;font-size:.92cqw;line-height:1.35;min-height:3.4cqw;padding-bottom:.3cqw}
+/* MotoMania: players, Grand Prix cups, standings and podium */
+.mo-modes .mo-mode{width:26cqw;padding:2.4cqw 2cqw}
+.mo-modes{gap:3cqw}
+.mo-opt.off{filter:grayscale(.85) brightness(.6)}
+.mo-opt.off.on{filter:grayscale(.85) brightness(.75)}
+.mo-pls{display:flex;gap:2cqw}
+.mo-pl{font-size:1.3cqw;padding:1.2cqw 2cqw;background:linear-gradient(180deg,#3a2a7a,#1e1250);color:#b8b0e0}
+.mo-pl.sel{background:linear-gradient(180deg,#2ad08a,#0f8a5a);color:#fff}
+.mo-p1{color:#5ac8ff}.mo-p2{color:#ff7a9a}
+.mo-pt.taken{filter:grayscale(1) brightness(.5)}
+.mo-cls em{display:flex;gap:.6cqw;margin-top:.4cqh}
+.mo-cupi{height:auto;display:inline-block;vertical-align:middle;filter:drop-shadow(0 .25cqw 0 rgba(0,0,0,.4))}
+.mo-cupi path,.mo-cupi rect{fill:var(--tc);stroke:var(--tc)}
+.mo-cupi.gold{--tc:#ffd34a}.mo-cupi.silver{--tc:#dfe6f2}.mo-cupi.bronze{--tc:#d88a48}.mo-cupi.none{--tc:rgba(255,255,255,.16)}
+.mo-stars{font-style:normal;display:inline-flex;gap:.3cqw;font-size:2cqw;vertical-align:middle}
+.mo-stars b{color:rgba(255,255,255,.2);font-weight:400}.mo-stars b.on{color:#ffd34a;text-shadow:0 0 1cqw rgba(255,211,74,.7)}
+.mo-troph{font-size:1.25cqw;color:#ffd34a;text-shadow:.2cqw .2cqw 0 #1a0c40;display:flex;align-items:center;gap:1cqw}
+.mo-cups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2cqw;width:100%;margin:auto 0}
+.mo-cup{padding:0;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(180deg,color-mix(in srgb,var(--cc) 55%,#2e1a80),#1c1050)}
+.mo-cuptop{display:flex;flex-direction:column;align-items:center;gap:.8cqh;padding:1.6cqw 1cqw 1cqw}
+.mo-cuptop .mo-ico{font-size:4.2cqw}
+.mo-cuptop b{font-weight:400;font-size:1.35cqw;color:#fff;text-shadow:.2cqw .2cqw 0 #1a0c40}
+.mo-cuptop span{font-size:.8cqw;color:#ffe9a8}
+.mo-thumbs{display:grid;grid-template-columns:repeat(2,1fr);gap:.3cqw;padding:0 .8cqw}
+.mo-thumbs img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:.5cqw;display:block}
+.mo-cup .mo-thumbs:has(img:nth-child(5)){grid-template-columns:repeat(4,1fr)}
+.mo-cupbot{min-height:6cqw;display:flex;align-items:center;justify-content:center;gap:1cqw;padding:1cqw;font-size:.8cqw;line-height:1.5;color:#e4dcff;text-align:center}
+.mo-stand{display:flex;flex-direction:column;gap:.5cqw;width:62cqw;margin-top:.5cqh}
+.mo-srow{display:grid;grid-template-columns:5cqw 4.4cqw 1fr 6cqw 6cqw;align-items:center;gap:1cqw;padding:.3cqw 1.2cqw;border-radius:1cqw;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 45%,#1c1050),#1c1050 60%);box-shadow:0 0 0 .25cqw #120838;font-size:1.3cqw}
+.mo-srow i{font-style:normal;color:#ffd34a}
+.mo-srow canvas{width:4.4cqw;height:auto}
+.mo-srow b{font-weight:400;color:#fff;white-space:nowrap}
+.mo-srow em{font-style:normal;font-size:.75cqw;color:#fff;background:#e02a2a;padding:.25cqw .5cqw;border-radius:.4cqw;vertical-align:middle}
+.mo-srow.me{box-shadow:0 0 0 .3cqw #ffd34a;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 55%,#3a2490),#3a2490 60%)}
+.mo-gain{color:#7dff6a;text-align:right;opacity:0;transition:opacity .3s}
+.mo-srow.got .mo-gain{opacity:1}
+.mo-tot{text-align:right;font-size:1.6cqw;color:#fff}
+.mo-next{font-size:1.15cqw;color:#c8c0f0;text-shadow:.2cqw .2cqw 0 #000}
+.mo-row{display:flex;gap:2cqw;margin-top:auto;margin-bottom:1cqh}
+.mo-row .mo-opt{font-size:1.4cqw;padding:1.3cqw 2.4cqw}
+.mo-go2{background:linear-gradient(180deg,#ff8a2a,#e02a2a)}
+.mo-podium{display:flex;align-items:flex-end;gap:1.5cqw;margin-top:1cqh}
+.mo-pod{display:flex;flex-direction:column;align-items:center;gap:.4cqw;width:15cqw}
+.mo-pod canvas{width:11cqw;height:auto}
+.mo-pod b{font-weight:400;font-size:1.05cqw;color:#fff;text-shadow:.2cqw .2cqw 0 #000}
+.mo-pod div{width:100%;display:flex;align-items:flex-start;justify-content:center;padding-top:.8cqw;font-size:2.6cqw;color:#1a0c40;border-radius:.8cqw .8cqw 0 0}
+.mo-pod.p1 div{height:12cqh;background:linear-gradient(180deg,#ffe58a,#e0a81e)}
+.mo-pod.p2 div{height:8cqh;background:linear-gradient(180deg,#f4f8ff,#a8b4c8)}
+.mo-pod.p3 div{height:5cqh;background:linear-gradient(180deg,#f0b07a,#a8642e)}
+.mo-pod.me b{color:#ffd34a}
+.mo-award{display:flex;align-items:center;gap:2cqw;padding:1.2cqw 2.4cqw;border-radius:1.4cqw;background:rgba(20,10,50,.82);box-shadow:0 0 0 .35cqw #ffd34a}
+.mo-award>div{display:flex;flex-direction:column;gap:.6cqw}
+.mo-award b{font-weight:400;font-size:1.6cqw;color:#ffd34a}
+.mo-award span{font-family:system-ui,sans-serif;font-size:1.25cqw;color:#e4dcff}
+.mo-award .mo-unl{font-family:inherit;font-size:1.05cqw;color:#7dff6a;animation:mo-blink 1s steps(2,end) infinite}
+.mo-standingsbg,.mo-podiumbg,.mo-cupbg,.mo-classbg{background:rgba(10,6,30,.55)}
+.mo-stand{gap:.35cqw;width:58cqw}
+.mo-srow{grid-template-columns:4.4cqw 3.2cqw 1fr 5cqw 5cqw;padding:.15cqw 1.2cqw;font-size:1.1cqw}
+.mo-srow canvas{width:3.2cqw}
+.mo-tot{font-size:1.35cqw}
+.mo-standingsbg .mo-m,.mo-podiumbg .mo-m{gap:1.4cqh}
+.mo-award .mo-stars b{font-size:2.4cqw;color:rgba(255,255,255,.2)}
+.mo-award .mo-stars b.on{color:#ffd34a}
