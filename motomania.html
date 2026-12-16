@@ -8,7 +8,6 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MotoMania: a retro kart racer | ThinkLab Arcade</title>
-<meta name="robots" content="noindex, nofollow">
 <meta name="description" content="MotoMania: a retro pseudo-3D kart racer in your browser. Drift, boost and race on wild tracks.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -17,11 +16,11 @@
 <main class="mo-page">
   <div class="mo-bar">
     <a class="btn" href="index.html">Back to games</a>
-    <h1 class="mo-h1">MotoMania <small>test version: menus, drivers and tracks</small></h1>
+    <h1 class="mo-h1">MotoMania</h1>
     <div class="mo-btns">
-      <button class="btn" id="motune" title="Show the tuning panel (T)">Tuning</button>
+      <button class="btn" id="motune" title="Show the tuning panel (T)" hidden>Tuning</button>
       <button class="btn" id="mosound" title="Sound on/off (M)">Sound: on</button>
-      <button class="btn" id="momusic" title="Music on/off (N)">Music: on</button>
+      
     </div>
   </div>
   <div class="mo-wrap">
@@ -29,28 +28,13 @@
       <details class="gi-box" open>
         <summary>How to play</summary>
         <ul>
-          <li><b>↑ / W</b> accelerate, <b>↓ / S</b> brake and reverse, <b>← → / A D</b> steer.</li>
-          <li><b>Drift:</b> hold <b>Space</b> (or Shift) while turning. Keep turning to charge it: sparks go <b style="color:#5ac8ff">blue</b>, then <b style="color:#ffa23a">orange</b>, then <b style="color:#d07aff">purple</b>. Let go for a speed boost.</li>
-          <li><b>Steer the drift:</b> the whole way through a drift, hold toward the corner for a tight hairpin (charges faster), let go of the arrows for a medium curve, or hold away from it for a wide, almost straight slide. Tapping in-out-in while drifting charges the sparks even faster.</li>
-          <li>Grass and sand slow you down. Barriers bounce you back. On the floating tracks (Bloxorium, Asteroidz) you can fall off the edge.</li>
-          <li><b>Jumps:</b> drive over a striped ramp and press <b>Space</b> (or Shift) on the ramp or in the air to do a flip: you get a speed boost when you land.</li>
-          <li><b>Menus:</b> pick Race or Time trial, your driver and the track with the arrow keys and Enter (or the mouse, or a game controller); Esc goes back. <b>Esc</b> during a race pauses it (restart, change driver or track, quit).</li>
-          <li><b>Race:</b> 3 laps against 7 rivals. Press <b>↑</b> just before GO for a rocket start. Your place is at the bottom left; after the finish pick Race again, Next track and more.</li>
-          <li><b>Items:</b> drive through the glass <b>!</b> boxes to get one (racers further back get better ones). <b>X</b> (or E / Ctrl) uses it; hold <b>↓</b> while using to throw a Bouncer backwards.</li>
-          <li><b>Nitro</b> boost (Triple: 3 boosts) · <b>Oil Slick</b> dropped behind you · <b>Bouncer</b> ball that bounces off barriers · <b>Hornet</b> chases the racer just ahead · <b>Bubble Shield</b> blocks one hit · <b>Rocket Ride</b> drives you at top speed and knocks karts aside · <b>Lightning</b> strikes whoever is in 1st.</li>
-          <li><b>Bumping:</b> karts are solid. Ram someone while you're boosting (nitro, a drift boost or a slipstream) and they spin out.</li>
-          <li><b>Tracks:</b> 10 tracks, each with its own theme and its own trouble: crate pushers, cracked squares, falling bolts, rocks, missiles, memory squares, loo rolls, hellfire. Some cross over themselves.</li>
-          <li>On Marauder Invasion and Asteroidz Belt the boxes also hold a <b>Marauder Cannon</b> / <b>Plasma Cannon</b>: 3 shots straight ahead that knock out marauders, break rocks and spin out karts.</li>
-          <li>On Memory Lane, squares on the road light up a pattern as you come near, then go dark. Drive over the ones you remember for boosts.</li>
-          <li><b>Drivers:</b> Hector, Ace, King, Coupanye, Frog Man, Snake, Hangman, Hazmat, Gas Mask, Scrib Jiblet, C-Terd, Soko-Man or Stickman. Each race you face 7 of the others.</li>
-          <li><b>R</b> restarts, <b>T</b> opens the tuning panel, <b>M</b> sound, <b>N</b> music, <b>P</b> pause. A game controller works too.</li>
-        </ul>
-      </details>
-      <details class="gi-box">
-        <summary>About this test</summary>
-        <ul>
-          <li>This is a test version: all 13 drivers, 10 tracks and the menus are in; cups and the rest come next.</li>
-          <li>Open <b>Tuning</b> to change speed, grip, drifting and the camera live. <b>Copy settings</b> copies the numbers so they can be sent back.</li>
+          <li><b>↑ / W</b> gas, <b>↓ / S</b> brake, <b>← → / A D</b> steer.</li>
+          <li><b>Drift:</b> hold <b>Space</b> or <b>Shift</b> while turning. The sparks go <b style="color:#5ac8ff">blue</b>, <b style="color:#ffa23a">orange</b>, <b style="color:#d07aff">purple</b>: let go for a boost.</li>
+          <li><b>Items:</b> drive through a <b>!</b> box, then press <b>X</b> to use it.</li>
+          <li>Press <b>↑</b> just before GO for a rocket start. On a ramp, press <b>Space</b> to flip.</li>
+          <li><b>2 players:</b> player 1 uses <b>W A S D</b>, <b>Left Shift</b> drift, <b>Q</b> item. Player 2 uses the <b>arrows</b>, <b>Right Shift</b> drift, <b>Enter</b> item.</li>
+          <li><b>Controller:</b> stick steers, <b>A</b> gas, <b>B</b> brake, shoulder button drifts, <b>Y</b> item, <b>Start</b> pauses.</li>
+          <li><b>Esc</b> pauses, <b>M</b> sound.</li>
         </ul>
       </details>
     </aside>
@@ -58,6 +42,7 @@
       <canvas id="mocv" width="480" height="270"></canvas>
       <div class="mo-menu" id="momenu" hidden></div>
       <div class="mo-res" id="mores" hidden></div>
+      <p class="hint mo-credit">Engine sounds cut from recordings by Whiep and Lextek Products (CC BY 3.0) and Viktor Khodyeyev (public domain); crowd by starlite (public domain); all via Wikimedia Commons.</p>
     </div>
     <aside class="mo-tune" id="motunebox" hidden>
       <div class="mo-tune-h">Tuning <button class="btn" id="mocopy">Copy settings</button> <button class="btn" id="moreset">Reset</button></div>
@@ -67,6 +52,8 @@
 </main>
 <script src="js/motomania-tracks.js"></script>
 <script src="js/motomania-models.js"></script>
+<script src="js/motomania-sounds.js"></script>
 <script src="js/motomania.js"></script>
+<script src="js/related.js"></script>
 </body>
 </html>

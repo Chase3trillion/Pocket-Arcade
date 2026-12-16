@@ -8,7 +8,7 @@ var GAMES = {
   'typing':        ['Typing Speed Test', 'typing-card.svg', '#7cc4ff', ['spelling', 'speedtests', 'wordless', 'mathtest']],
   'sokoban':       ['Sokoban', 'sokoban-card.png', '#c59bff', ['bloxorium', 'gridlock', 'sliding', 'pipes']],
   'bloxorium':     ['Bloxorium', 'bloxorium-card.png', '#5eead4', ['sokoban', 'gridlock', 'minotaur', 'sliding']],
-  'pacific':       ['1945', 'pacific-card.png', '#ffc93a', ['skyshield', 'marauders', 'asteroidz', 'scavenger']],
+  'pacific':       ['1945', 'pacific-card.png', '#ffc93a', ['motomania', 'skyshield', 'marauders', 'asteroidz']],
   'skyshield':     ['Skyshield', 'skyshield-card.png', '#5ff3ff', ['pacific', 'stickmanofgod', 'asteroidz', 'marauders']],
   'terd':          ['Crappy Terd', 'terd-card.png', '#c98a52', ['colourgate', 'scribble', 'impossible', 'zigzag']],
   'coreball':      ['Coreball', 'coreball-card.png', '#f2f7f5', ['perfectstop', 'colourgate', 'impossible', 'zigzag']],
@@ -60,14 +60,15 @@ var GAMES = {
   'stackfall':     ['Stackfall', 'stackfall-card.png', '#9b7bff', ['2048', 'glimmer', 'bricks', 'pipes']],
   'glimmer':       ['Glimmer Mine', 'glimmer-card.png', '#b05cff', ['stackfall', '2048', 'memory', 'bricks']],
   'go':            ['Go', 'go-card.png', '#e8b866', ['flipside', 'chess-bots', 'chess', 'dropfour']],
-  'rally':         ['Neon Rally', 'rally-card.png', '#36f2ff', ['bricks', 'quickdraw', 'aim', 'snake']],
+  'rally':         ['Neon Rally', 'rally-card.png', '#36f2ff', ['motomania', 'bricks', 'quickdraw', 'aim']],
   'minotaur':      ['Minotaur’s Lair', 'minotaur-card.png', '#d0453a', ['bloxorium', 'sokoban', 'chess', 'gridlock']],
-  'scribble':      ['Scribble Sprint', 'scribble-card.png', '#ff8fb0', ['stickmanofgod', 'terd', 'stickbridge', 'zigzag']],
+  'scribble':      ['Scribble Sprint', 'scribble-card.png', '#ff8fb0', ['stickmanofgod', 'motomania', 'terd', 'stickbridge']],
   'stickmanofgod':    ['Stickman of God', 'stickmanofgod-card.png', '#d0342c', ['pacific', 'scribble', 'skyshield', 'asteroidz']],
   'vault':         ['Vault Cracker', 'vault-card.png', '#e3b84c', ['wordless', 'battle-brigade', 'minesweeper', 'suguru']],
   'classictrivia': ['Classic Trivia', 'classictrivia-card.png', '#ffd23f', ['movies', 'geotrivia', 'flags', 'capitals']],
   'movies':        ['Movie Marathon', 'movies-card.jpg', '#ffcf4a', ['classictrivia', 'geotrivia', 'hangman', 'wordless']],
-  'impossible':    ['This. Game. Is. Impossible.', 'impossible-card.png', '#ffb000', ['coreball', 'terd', 'colourgate', 'scavenger']]
+  'impossible':    ['This. Game. Is. Impossible.', 'impossible-card.png', '#ffb000', ['coreball', 'terd', 'colourgate', 'scavenger']],
+  'motomania':     ['MotoMania', 'motomania-card.png', '#ffb21f', ['rally', 'pacific', 'asteroidz', 'scribble']]
 };
 var page = decodeURIComponent(location.pathname.split('/').pop() || '').replace(/\.html$/, '');
 var me = GAMES[page], main = document.querySelector('main');
