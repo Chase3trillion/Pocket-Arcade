@@ -4533,3 +4533,31 @@ h1.brand{display:flex;align-items:center;gap:18px;margin:0 0 14px;font-size:inhe
 .mo-award .mo-stars b.on{color:#ffd34a}
 .mo-credit{position:absolute;left:0;right:0;top:100%;margin:14px 0 0;line-height:1.35;font-size:12px;text-align:center;color:#9a92bc}
 .game.pic.moto{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(16,24,40,.97) 0%,rgba(16,24,40,.72) 30%,rgba(16,24,40,0) 55%),url("motomania-card.png") center top/cover no-repeat}
+/* ---- Chrono Breach (chb-) ---- */
+.chb-body{background:#070b12}
+.chb-page{max-width:none;padding:12px 16px 30px}
+.chb-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.chb-h1{margin:0;font-family:Orbitron,sans-serif;font-weight:900;font-size:1.7rem;letter-spacing:.08em;text-transform:uppercase;color:#e8f6ff;text-shadow:0 0 12px rgba(56,232,255,.7),3px 3px 0 #0b3a52}
+.chb-h1 small{display:block;font-family:"Chakra Petch",sans-serif;font-size:.7rem;letter-spacing:.12em;color:#ff5a5a;text-shadow:none}
+.chb-btns{display:flex;gap:8px}
+.chb-wrap{display:flex;justify-content:center;align-items:flex-start;gap:24px}
+.chb-side{width:250px;flex:none}
+.chb-screen{position:relative;flex:none;line-height:0;padding:5px;background:#0b1220;border-radius:6px;box-shadow:0 0 0 2px #38e8ff,0 0 22px rgba(56,232,255,.35),0 18px 40px rgba(0,0,0,.6)}
+.chb-screen canvas{display:block;width:min(1100px,calc(100vw - 340px));min-width:640px;aspect-ratio:16/9;height:auto;background:#000}
+.chb-screen.play canvas{cursor:none}
+.chb-menu{position:absolute;inset:5px;display:flex;align-items:center;justify-content:center;line-height:1.35;font-family:"Chakra Petch",sans-serif;color:#dff4ff;background:radial-gradient(ellipse at 50% 40%,rgba(10,30,50,.72),rgba(2,6,12,.92))}
+.chb-menu[hidden]{display:none}
+.chb-card{text-align:center;max-width:620px;padding:20px}
+.chb-logo{font-family:Orbitron,sans-serif;font-weight:900;font-size:clamp(2rem,5vw,3.6rem);letter-spacing:.08em;margin:0 0 4px;color:#fff;text-shadow:0 0 18px #38e8ff,0 0 40px rgba(56,232,255,.5),4px 4px 0 #ff2a3a}
+.chb-tag{font-size:.95rem;letter-spacing:.3em;color:#ff5a5a;margin-bottom:18px}
+.chb-story{font-size:1.02rem;color:#bfe6f5;margin:0 auto 20px;max-width:520px}
+.chb-story p{margin:.35em 0}
+.chb-go{font-family:Orbitron,sans-serif;font-weight:800;font-size:1.1rem;letter-spacing:.12em;color:#04121c;background:linear-gradient(#7ff3ff,#22c4e0);border:0;border-radius:6px;padding:12px 34px;cursor:pointer;box-shadow:0 0 18px rgba(56,232,255,.6),0 4px 0 #0b6f86}
+.chb-go:hover{filter:brightness(1.12)}
+.chb-go.alt{background:linear-gradient(#56606e,#3a434f);color:#e8f6ff;box-shadow:0 4px 0 #1c222b;margin-left:10px}
+.chb-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 22px}
+.chb-stats div{background:rgba(56,232,255,.08);border:1px solid rgba(56,232,255,.35);border-radius:6px;padding:8px 4px}
+.chb-stats b{display:block;font-family:Orbitron,sans-serif;font-size:1.35rem;color:#fff}
+.chb-stats span{font-size:.78rem;letter-spacing:.12em;color:#8fc9dd}
+.chb-small{font-size:.85rem;color:#8fc9dd;margin-top:14px}
+@media (max-width:980px){.chb-wrap{flex-direction:column-reverse;align-items:center}.chb-screen canvas{width:calc(100vw - 50px);min-width:0}.chb-side{width:min(560px,100%)}}

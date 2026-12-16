@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chrono Breach: a time-travel robot shooter | ThinkLab Arcade</title>
+<meta name="description" content="Chrono Breach: travel back in time and blast the robots of an evil AI apart. A side-scrolling shooter in your browser.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Orbitron:wght@800;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="chb-body">
+<main class="chb-page">
+  <div class="chb-bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="chb-h1">Chrono Breach <small>test level: stage 1</small></h1>
+    <div class="chb-btns"><button class="btn" id="chbsound" title="Sound on/off (M)">Sound: on</button></div>
+  </div>
+  <div class="chb-wrap">
+    <aside class="gi-side chb-side" style="--ac:#38e8ff">
+      <details class="gi-box" open>
+        <summary>How to play</summary>
+        <ul>
+          <li><b>A D</b> run, <b>W</b> or <b>Space</b> jump (press again in the air to jet jump), <b>S</b> crouch.</li>
+          <li><b>Mouse</b> aims, <b>click</b> shoots, <b>right-click</b> or <b>G</b> throws a grenade.</li>
+          <li><b>1 2 3</b> or the mouse wheel switch guns, <b>R</b> reloads.</li>
+          <li>Hold <b>Shift</b> to slow time.</li>
+          <li>Destroy every robot, then reach the exit door.</li>
+          <li><b>Esc</b> pauses, <b>M</b> sound.</li>
+        </ul>
+      </details>
+    </aside>
+    <div class="chb-screen" id="chbscreen">
+      <canvas id="chbcv" width="960" height="540"></canvas>
+      <div class="chb-menu" id="chbmenu"></div>
+    </div>
+  </div>
+</main>
+<script src="js/chrono.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
