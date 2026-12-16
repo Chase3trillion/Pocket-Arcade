@@ -4723,3 +4723,24 @@ h1.brand{display:flex;align-items:center;gap:18px;margin:0 0 14px;font-size:inhe
 .sfq .fw-review img{background:rgba(255,255,255,.08)}
 .sfq .fw-pic{background:#13234d}
 .game.pic.sfq{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(14,27,64,.97) 0%,rgba(14,27,64,.78) 30%,rgba(14,27,64,0) 55%),url("stateflags-card.png") center top/cover no-repeat}
+/* ===== Find the U.S. States (findstate.html, js/findstate.js): Find the Country's classes with an Americana look ===== */
+.usm .wm-stage{background:radial-gradient(circle,rgba(255,255,255,.1) 1.5px,transparent 2.3px) 0 0/30px 30px,linear-gradient(160deg,#20356d,#16285a 55%,#0e1b40);box-shadow:7px 7px 0 #e0485d,0 18px 40px rgba(0,0,0,.4)}
+.usm .wm-hud span{color:#ffb8c2}
+.usm .wm-mapbox{background:repeating-linear-gradient(0deg,transparent 0 39px,rgba(40,70,110,.06) 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,rgba(40,70,110,.06) 39px 40px),radial-gradient(ellipse at 50% 40%,#f8f4e8,#e9e2cf 75%,#ddd4bd)}
+.usm #wmsea{display:none}
+.usm .wm-c{stroke:#3d4652;stroke-width:.9px}
+.usm .fu-inset{fill:rgba(255,255,255,.35);stroke:#8a8270;stroke-width:1.2px;stroke-dasharray:5 4;vector-effect:non-scaling-stroke;pointer-events:none}
+.usm .wm-find img{width:76px;aspect-ratio:3/2;object-fit:contain;border-radius:3px;box-shadow:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.usm .wm-lab{background:#b22234}
+.usm .wm-go{background:#ffd5db}.usm .wm-go.alt{background:#fffdf5}
+.usm .wm-card{box-shadow:6px 6px 0 #e0485d}
+.usm .wm-opts{grid-template-columns:repeat(2,1fr)}.usm .wm-opt:first-child{grid-column:1/-1}
+.usm .wm-review img{object-fit:contain;background:#e9e4d6}
+.usm .wm-card.res .wm-review{max-height:300px;overflow-y:auto}
+.usm .wm-dots{flex-wrap:wrap;gap:4px}.usm .wm-dots i{width:11px;height:11px}
+.fu-lens{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:-6px 0 14px}
+.fu-lens span{font-weight:800;color:#4d6470}
+.fu-len{font:inherit;font-size:16px;font-weight:800;padding:5px 16px;border-radius:99px;cursor:pointer;color:#1d3340;border:2px solid #cfd8d2;background:#f4f1e6}
+.fu-len:hover{border-color:#1d3340}.fu-len.on{color:#fff;background:#b22234;border-color:#b22234}
+.fu-plug{margin:12px 0 0;font-size:15px;color:#4d6470}.fu-plug a{color:#b22234;font-weight:800}
+.game.pic.fus{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(14,27,64,.97) 0%,rgba(14,27,64,.78) 30%,rgba(14,27,64,0) 55%),url("findstate-card.png") center top/cover no-repeat}
