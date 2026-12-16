@@ -159,7 +159,7 @@ $('fwin').addEventListener('focus', drawAC);
 
 /* ---------- game ---------- */
 let G = null, region = store.get(K + 'Region', RORDER[0]), tick = 0, mode = store.get(K + 'Mode', 'mc');   // mode: 'mc' = Guess the Flag (6 choices), 'ex' = Expert (type it)
-let len = store.get(K + 'Len', 'r');   // 'r' = 15 flags, 'all' = every flag in the region
+let len = CFG.fixedLen || store.get(K + 'Len', 'r');   // 'r' = 15 flags, 'all' = every flag in the region (a page can fix it with CFG.fixedLen)
 if (!REGIONS[region]) region = RORDER[0];
 if (mode !== 'mc' && mode !== 'ex') mode = 'mc';
 if (len !== 'r' && len !== 'all') len = 'r';
@@ -338,7 +338,7 @@ function menu(){   // step 1: pick the game (Guess the Flag / Expert), step 2: p
   const [mf, mb, mok, mbad] = CFG.picMC, [xf, xt, xl] = CFG.picEX;
   showPanel(`<div class="fw-card menu">
     <p class="fw-title">${CFG.title}</p>
-    <p class="fw-sub">${ROUND} flags, or all ${C.length}. Pick a game:</p>
+    <p class="fw-sub">${CFG.menuSub || `${ROUND} flags, or all ${C.length}. Pick a game:`}</p>
     <div class="fw-modes">
       <button class="fw-mode" data-m="mc"><b>Guess the Flag</b><span>Pick the right ${CFG.thing} out of 6</span>
         <div class="fw-pic mc"><div class="fw-pflag">${f(mf)}</div>
@@ -362,9 +362,9 @@ function regions(){
     <p class="fw-title">${CFG.regionTitle}</p>
     <p class="fw-sub">${CFG.regionSub}</p>
     <div class="fw-opts">${opts}</div>
-    <div class="fw-lens"><span>How many?</span>
+    ${CFG.fixedLen ? '' : `<div class="fw-lens"><span>How many?</span>
       <button class="fw-len ${len === 'r' ? 'on' : ''}" data-l="r">${Math.min(ROUND, nAll)} flags</button>
-      <button class="fw-len ${len === 'all' ? 'on' : ''}" data-l="all">All ${nAll} flags</button></div>
+      <button class="fw-len ${len === 'all' ? 'on' : ''}" data-l="all">All ${nAll} flags</button></div>`}
     <div class="fw-btns"><button class="fw-go alt" id="fwback">◀ Back</button><button class="fw-go big" id="fwstart">Start ▶</button></div></div>`);
   $('fwpanel').querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
     region = b.dataset.r; store.set(K + 'Region', region); SND.click(); regions();

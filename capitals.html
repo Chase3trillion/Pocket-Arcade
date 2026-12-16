@@ -27,9 +27,11 @@
         <details class="gi-box">
           <summary>How to play</summary>
           <ul>
-            <li>You get <b>15 countries</b>, one at a time. Pick how to play on the start screen:</li>
+            <li>Countries come one at a time: choose <b>15</b> or <b>all of them</b> (all 195 for the whole world). Pick how to play on the start screen:</li>
             <li><b>Guess the Capital:</b> click the right capital out of <b>6 choices</b> (or press keys 1-6). Watch out: famous cities that aren't the capital (like Sydney) are often among them.</li>
             <li><b>Expert:</b> no choices. Type the <b>capital city</b> and press <b>Enter</b> (or Guess).</li>
+            <li>As you type, a list pops up under the box with every capital that starts with those letters: click one (or pick it with ↓ and press Enter) to guess it.</li>
+            <li>In a long game you can press <b>End game here</b> to stop and see your score.</li>
             <li>In Expert, not sure how to spell it? Find it in the <b>A to Z list</b> of every capital on the right and click it: it's filled in for you. Then press Enter.</li>
             <li>The list shrinks to matching names as you type. Click a letter to jump to it.</li>
             <li>Some countries have more than one capital (South Africa has three, Bolivia two): any of them counts.</li>
@@ -70,10 +72,12 @@
             <p class="cq-msg" id="cqmsg">&nbsp;</p>
             <div class="cq-choices" id="cqchoices"></div>
             <form class="cq-form" id="cqform" autocomplete="off">
-              <input id="cqin" type="text" placeholder="Type the capital..." spellcheck="false" autocomplete="off" aria-label="Capital city">
+              <input id="cqin" type="text" placeholder="Start typing the capital..." spellcheck="false" autocomplete="off" aria-label="Capital city">
               <button type="submit" class="cq-go" id="cqguess">Guess</button>
               <button type="button" class="cq-go alt" id="cqskip">Skip</button>
+              <div class="cq-ac" id="cqac"></div>
             </form>
+            <button type="button" class="cq-end" id="cqend">End game here</button>
             <div class="cq-panel" id="cqpanel"></div>
           </div>
           <div class="cq-list">

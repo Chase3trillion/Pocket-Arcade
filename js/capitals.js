@@ -1,4 +1,5 @@
-/* Capitals of the World Test: 15 countries. Guess the Capital = pick from 6 cities (famous non-capitals mixed in); Expert = type it, an A-Z list of every capital helps with spelling.
+/* Capitals of the World Test: 15 countries or all of them. Guess the Capital = pick from 6 cities (famous non-capitals mixed in); Expert = type it: a drop-down under the box
+   lists the capitals that start with the typed letters, and an A-Z list of every capital helps with spelling.
    Countries + flags come from js/flags-data.js, capitals from js/capitals-data.js. */
 (() => {
 'use strict';
@@ -91,16 +92,66 @@ $('cqaz').addEventListener('click', e => {
 $('cqitems').addEventListener('click', e => {
   const b = e.target.closest('.cq-it'); if (!b) return;
   const c = LIST[+b.dataset.i];
-  $('cqin').value = c.city; SND.click(); drawList();
+  $('cqin').value = c.city; SND.click(); drawList(); drawAC();
   $('cqitems').querySelectorAll('.cq-it').forEach(x => x.classList.toggle('pick', LIST[+x.dataset.i].city === c.city));
   $('cqin').focus();
   if (G && !G.wait) msg(`Press <b>Enter</b> to guess <b>${c.city}</b>.`, '');
 });
-$('cqin').addEventListener('input', () => { drawList(); if (G && !G.wait) msg('&nbsp;', ''); });
+$('cqin').addEventListener('input', () => { acSel = -1; drawList(); drawAC(); if (G && !G.wait) msg('&nbsp;', ''); });
+
+/* ---------- the drop-down under the box: capitals that start with what was typed ---------- */
+let acSel = -1, acList = [];
+function acMatches(q){
+  if (!q) return [];
+  const first = [], words = [];
+  for (const c of LIST){
+    const n = norm(c.city);
+    if (n.startsWith(q)) first.push(c); else if (n.split(' ').some(w => w.startsWith(q))) words.push(c);
+  }
+  const seen = new Set();
+  return first.concat(words).filter(c => !seen.has(c.city) && seen.add(c.city)).slice(0, 8);
+}
+function hl(name, q){   // bold the typed part where it starts
+  const n = norm(name);
+  const at = n.startsWith(q) ? 0 : n.split(' ').reduce((p, w, i, a) => p >= 0 ? p : w.startsWith(q) ? a.slice(0, i).join(' ').length + 1 : -1, -1);
+  if (at < 0 || n.length !== name.length) return esc(name);
+  return esc(name.slice(0, at)) + '<b>' + esc(name.slice(at, at + q.length)) + '</b>' + esc(name.slice(at + q.length));
+}
+function drawAC(){
+  const q = norm($('cqin').value), box = $('cqac');
+  acList = G && !G.wait && !G.done ? acMatches(q) : [];
+  if (acList.length === 1 && norm(acList[0].city) === q) acList = [];   // already typed in full
+  if (acSel >= acList.length) acSel = acList.length - 1;
+  box.innerHTML = acList.map((c, i) => `<button type="button" class="cq-aci${i === acSel ? ' on' : ''}" data-i="${i}">${hl(c.city, q)}</button>`).join('');
+  box.classList.toggle('on', acList.length > 0);
+}
+function hideAC(){ acList = []; acSel = -1; $('cqac').classList.remove('on'); $('cqac').innerHTML = ''; }
+function pickAC(i){
+  const c = acList[i]; if (!c || !G || G.wait) return;
+  $('cqin').value = c.city; hideAC(); drawList(); guess();
+}
+$('cqac').addEventListener('mousedown', e => e.preventDefault());   // keep the focus in the box
+$('cqac').addEventListener('click', e => { const b = e.target.closest('.cq-aci'); if (b) pickAC(+b.dataset.i); });
+$('cqin').addEventListener('keydown', e => {
+  if (!acList.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    e.preventDefault();
+    acSel = e.key === 'ArrowDown' ? (acSel + 1 >= acList.length ? -1 : acSel + 1) : (acSel - 1 < -1 ? acList.length - 1 : acSel - 1);
+    drawAC();
+  } else if (e.key === 'Enter' && acSel >= 0){ e.preventDefault(); e.stopPropagation(); pickAC(acSel); }
+  else if (e.key === 'Tab'){ e.preventDefault(); $('cqin').value = acList[Math.max(0, acSel)].city; acSel = -1; drawList(); drawAC(); }
+  else if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); hideAC(); }
+});
+$('cqin').addEventListener('blur', () => setTimeout(hideAC, 120));
+$('cqin').addEventListener('focus', drawAC);
 
 /* ---------- game ---------- */
 let G = null, region = store.get('cqRegion', 'W'), tick = 0, mode = store.get('cqMode', 'mc');   // 'mc' = Guess the Capital (6 choices), 'ex' = Expert (type it)
+let len = store.get('cqLen', 'r');   // 'r' = 15 countries, 'all' = every country in the region
 if (!REGIONS[region]) region = 'W';
+if (len !== 'r' && len !== 'all') len = 'r';
+const bestKey = (r, l) => l === 'all' ? r + '*' : r;   // "all" rounds are kept apart from 15-country rounds
+const poolOf = r => C.filter(c => r === 'W' || c.reg === r);
 if (mode !== 'mc' && mode !== 'ex') mode = 'mc';
 const bestEx = store.get('cqBest', {}), bestMC = store.get('cqBestMC', {});   // cqBest keeps the typed (Expert) records it always had
 const bestOf = m => m === 'ex' ? bestEx : bestMC;
@@ -122,10 +173,11 @@ const esc = s => s.replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&
 
 function start(){
   hidePanel();
-  const pool = C.filter(c => region === 'W' || c.reg === region);
-  G = {list: shuffle(pool.slice()).slice(0, ROUND), i: 0, score: 0, right: 0, hints: 0, res: [], t0: Date.now(), wait: false, hint: false, mode};
+  const pool = poolOf(region);
+  G = {len, list: shuffle(pool.slice()).slice(0, len === 'all' ? pool.length : ROUND), i: 0, score: 0, right: 0, hints: 0, res: [], t0: Date.now(), wait: false, hint: false, mode};
   $('cqwrap').classList.toggle('mc', mode === 'mc'); fit();
-  $('cqdots').innerHTML = G.list.map(() => '<i></i>').join('');
+  $('cqstage').classList.toggle('long', G.list.length > 20);
+  $('cqdots').innerHTML = G.list.length > 20 ? '<div class="cq-bar"><i id="cqbar"></i></div>' : G.list.map(() => '<i></i>').join('');
   clearInterval(tick); tick = setInterval(() => { if (G && !G.done) $('cqtime').textContent = fmt(Date.now() - G.t0); }, 250);
   $('cqstage').classList.add('playing');
   show();
@@ -137,8 +189,8 @@ function show(){
   const q = $('cqq'); q.classList.remove('in', 'ok', 'bad'); void q.offsetWidth; q.classList.add('in');
   $('cqnum').textContent = (G.i + 1) + '/' + G.list.length;
   $('cqscore').textContent = G.score;
-  [...$('cqdots').children].forEach((d, k) => d.className = k < G.res.length ? (G.res[k].ok ? 'ok' : 'bad') : k === G.i ? 'cur' : '');
-  $('cqin').value = ''; $('cqin').disabled = false; drawList();
+  dots();
+  $('cqin').value = ''; $('cqin').disabled = false; drawList(); hideAC();
   $('cqguess').textContent = 'Guess'; $('cqskip').hidden = false;
   G.hint = false; $("cqhint").hidden = true; $("cqhintbtn").hidden = false; $("cqhintbtn").disabled = false;
   msg('&nbsp;', '');
@@ -148,6 +200,10 @@ function show(){
     $('cqchoices').innerHTML = G.opts.map((o, k) => `<button class="cq-ch" data-k="${k}"><i>${k + 1}</i>${o.city}</button>`).join('') + '<button class="cq-go cq-next" id="cqnext" hidden>Next ▶</button>';
     $('cqnext').onclick = () => next();
   } else { $('cqchoices').innerHTML = ''; $('cqin').focus(); }
+}
+function dots(){
+  if (G.list.length > 20){ $('cqbar').style.width = (G.res.length / G.list.length * 100) + '%'; return; }
+  [...$('cqdots').children].forEach((d, k) => d.className = k < G.res.length ? (G.res[k].ok ? 'ok' : 'bad') : k === G.i ? 'cur' : '');
 }
 function choose(k){
   if (!G || G.done || G.wait || G.mode !== 'mc' || !G.opts[k]) return;
@@ -161,7 +217,12 @@ function guess(){
   if (G.wait){ next(); return; }
   const v = $('cqin').value.trim();
   if (!v){ shake(); msg('Type a capital first, or pick one from the list.', 'warn'); SND.nope(); return; }
-  const k = norm(v), hit = CITY.get(k) || DECOY.get(k);
+  const k = norm(v);
+  let hit = CITY.get(k) || DECOY.get(k);
+  if (!hit){   // only one capital starts with what was typed: take it
+    const m = acMatches(k).filter(c => norm(c.city).startsWith(k));
+    if (m.length === 1){ hit = m[0]; answer(hit, false); return; }
+  }
   if (!hit){
     const s = suggest(v); shake(); SND.nope();
     msg(`"${esc(v)}" isn't a capital on the list.` + (s ? ` Did you mean <button class="cq-sug" data-city="${esc(s.city)}">${s.city}</button>?` : ' Check the spelling in the list.'), 'warn');
@@ -170,13 +231,14 @@ function guess(){
   answer(hit, !CITY.has(k));
 }
 function answer(hit, decoy){
+  if (!G || G.done || G.wait) return;
+  hideAC();
   const c = G.list[G.i], ok = !!hit && !decoy && hit.code === c.code;
   const pts = ok ? (G.hint ? HINT_PTS : PTS) : 0;
   G.res.push({c, ok, pts, hint: G.hint, said: hit ? hit.city : null});
   $("cqhintbtn").hidden = true;
   const q = $('cqq');
-  $('cqdots').children[G.i].className = ok ? 'ok' : 'bad';
-  G.wait = true; $('cqin').disabled = true;
+  G.wait = true; dots(); $('cqin').disabled = true;
   if (ok){
     G.score += pts; G.right++; $("cqscore").textContent = G.score; q.classList.add("ok"); SND.right(); pop("+" + pts);
     msg(`<b>Correct! +${pts}</b>${G.hint ? " (with hint)" : ""} ${c.cities.length > 1 ? `${c.name}'s capitals are ${c.cities.join(', ')}.` : `${c.cap} is the capital of ${c.name}.`}`, 'ok');
@@ -203,6 +265,14 @@ function shake(){ const f = $('cqform'); f.classList.remove('shake'); void f.off
 
 $('cqform').addEventListener('submit', e => { e.preventDefault(); guess(); });
 $("cqskip").addEventListener("click", () => { if (G && !G.done && !G.wait) answer(null); });
+$('cqend').addEventListener('click', () => {   // "all" rounds: stop here and see how you did
+  if (!G || G.done) return;
+  const b = $('cqend');
+  if (!b.classList.contains('sure')){ b.classList.add('sure'); b.textContent = 'Click again to end'; setTimeout(() => { b.classList.remove('sure'); b.textContent = 'End game here'; }, 2500); return; }
+  b.classList.remove('sure'); b.textContent = 'End game here';
+  if (!G.res.length){ menu(); return; }
+  G.stopped = true; finish();
+});
 function showHint(){
   if (!G || G.done || G.wait || G.hint) return;
   G.hint = true; G.hints++; SND.click();
@@ -231,20 +301,26 @@ document.addEventListener('keydown', e => {
 /* ---------- results ---------- */
 const RANKS = [[0, "Lost tourist"], [40, "Day tripper"], [70, "Backpacker"], [100, "Seasoned traveller"], [130, "Diplomat"], [150, "Atlas master!"]];
 function finish(){
-  G.done = true; clearInterval(tick);
+  G.done = true; clearInterval(tick); hideAC();
   const time = Date.now() - G.t0, n = G.list.length, sc = G.score, max = n * PTS;
   const rank = RANKS.filter(r => sc * 150 / max >= r[0]).pop()[1];
-  const best = bestOf(G.mode), b = best[region];
+  const best = bestOf(G.mode), bk = bestKey(region, G.len), b = best[bk];
   const nb = !b || sc > b.score || (sc === b.score && time < b.time);
-  if (nb){ best[region] = {score: sc, time, max}; store.set(G.mode === 'ex' ? 'cqBest' : 'cqBestMC', best); }
+  if (nb){ best[bk] = {score: sc, time, max}; store.set(G.mode === 'ex' ? 'cqBest' : 'cqBestMC', best); }
   SND.end();
-  const review = G.res.map(r => `<li class="${r.ok ? 'ok' : 'bad'}"><img src="${urlOf(r.c.code)}" alt=""><span class="cn">${r.c.name}</span><b>${r.c.cities.join(' / ')}</b><em>${r.ok ? (r.hint ? "✓ +5 with hint" : "✓ +10") : r.said ? '✗ ' + r.said : '✗ skipped'}</em></li>`).join('');
+  const item = r => `<li class="${r.ok ? 'ok' : 'bad'}"><img src="${urlOf(r.c.code)}" alt=""><span class="cn">${r.c.name}</span><b>${r.c.cities.join(' / ')}</b><em>${r.ok ? (r.hint ? "✓ +5 with hint" : "✓ +10") : r.said ? '✗ ' + r.said : '✗ skipped'}</em></li>`;
+  let review;
+  if (n <= 20) review = `<ul class="cq-review">${G.res.map(item).join('')}</ul>`;
+  else {   // long rounds: only the misses, they're the ones to learn
+    const miss = G.res.filter(r => !r.ok);
+    review = miss.length ? `<p class="cq-rh">Capitals to learn (${miss.length})</p><ul class="cq-review">${miss.map(item).join('')}</ul>` : `<p class="cq-rh">Not a single miss!</p>`;
+  }
   showPanel(`<div class="cq-card res">
-    <p class="cq-kick">${MODES[G.mode]} · ${REGIONS[region]}</p>
+    <p class="cq-kick">${MODES[G.mode]} · ${REGIONS[region]}${G.len === 'all' ? ' · all ' + n : ''}</p>
     <p class="cq-big">${sc}<small>/${max} points</small></p>
     <p class="cq-rank">${rank}</p>
-    <p class="cq-sub">${G.right} of ${n} right · ${G.hints} hint${G.hints === 1 ? "" : "s"} used · ${fmt(time)}${nb ? " · <b>★ New best!</b>" : b ? ` · Best ${b.score}/${b.max || max}` : ""}</p>
-    <ul class="cq-review">${review}</ul>
+    <p class="cq-sub">${G.right} of ${n} right · ${G.hints} hint${G.hints === 1 ? "" : "s"} used · ${fmt(time)}${G.stopped ? ` · ended after ${G.res.length}` : ''}${nb ? " · <b>★ New best!</b>" : b ? ` · Best ${b.score}/${b.max || max}` : ""}</p>
+    ${review}
     <div class="cq-btns"><button class="cq-go" id="cqagain">Play again ▶</button><button class="cq-go alt" id="cqchange">Change game</button></div></div>`);
   $('cqagain').onclick = () => { SND.click(); start(); };
   $('cqchange').onclick = () => { SND.click(); menu(); };
@@ -252,7 +328,7 @@ function finish(){
 
 /* ---------- menu ---------- */
 function menu(){   // step 1: pick the game (Guess the Capital / Expert), step 2: pick the region
-  G = null; clearInterval(tick); $('cqstage').classList.remove('playing'); $('cqchoices').innerHTML = '';
+  G = null; clearInterval(tick); $('cqstage').classList.remove('playing', 'long'); $('cqchoices').innerHTML = ''; hideAC();
   const d = C[Math.floor(Math.random() * C.length)];
   $('cqflag').src = urlOf(d.code); $('cqcountry').textContent = d.name;
   $('cqin').value = ''; drawList();
@@ -260,7 +336,7 @@ function menu(){   // step 1: pick the game (Guess the Capital / Expert), step 2
   const f = code => `<img src="${urlOf(code)}" alt="">`;
   showPanel(`<div class="cq-card menu">
     <p class="cq-title">Capitals of the World Test</p>
-    <p class="cq-sub">${ROUND} countries, 10 points each (5 with a 💡 hint). Pick a game:</p>
+    <p class="cq-sub">${ROUND} countries or all ${C.length}, 10 points each (5 with a 💡 hint). Pick a game:</p>
     <div class="cq-modes">
       <button class="cq-mode" data-m="mc"><b>Guess the Capital</b><span>Pick the right city out of 6</span>
         <div class="cq-pic"><div class="cq-pq">${f('fr')}<span>Capital of <b>France</b>?</span></div>
@@ -275,19 +351,23 @@ function menu(){   // step 1: pick the game (Guess the Capital / Expert), step 2
 function regions(){
   $('cqwrap').classList.toggle('mc', mode === 'mc'); fit();
   const opts = RORDER.map(k => {
-    const n = k === 'W' ? C.length : C.filter(c => c.reg === k).length, b = bestOf(mode)[k];
+    const n = poolOf(k).length, b = bestOf(mode)[bestKey(k, len)];
     return `<button class="cq-opt ${k === region ? 'on' : ''}" data-r="${k}"><b>${REGIONS[k]}</b><span>${n} countries</span><em>${b ? `Best ${b.score}/${b.max || Math.min(ROUND, n) * PTS}` : "&nbsp;"}</em></button>`;
   }).join('');
+  const nAll = poolOf(region).length;
   showPanel(`<div class="cq-card menu">
     <p class="cq-kick">${MODES[mode]}</p>
     <p class="cq-title">Which countries?</p>
     <p class="cq-sub">The whole world, or one continent.</p>
     <div class="cq-opts">${opts}</div>
+    <div class="cq-lens"><span>How many?</span>
+      <button class="cq-len ${len === 'r' ? 'on' : ''}" data-l="r">${Math.min(ROUND, nAll)} countries</button>
+      <button class="cq-len ${len === 'all' ? 'on' : ''}" data-l="all">All ${nAll} countries</button></div>
     <div class="cq-btns"><button class="cq-go alt" id="cqback">◀ Back</button><button class="cq-go big" id="cqstart">Start ▶</button></div></div>`);
   $('cqpanel').querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
-    region = b.dataset.r; store.set('cqRegion', region); SND.click();
-    $('cqpanel').querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', x === b));
+    region = b.dataset.r; store.set('cqRegion', region); SND.click(); regions();
   });
+  $('cqpanel').querySelectorAll('[data-l]').forEach(b => b.onclick = () => { len = b.dataset.l; store.set('cqLen', len); SND.click(); regions(); });
   $('cqback').onclick = () => { SND.click(); menu(); };
   $('cqstart').onclick = () => { SND.click(); start(); };
 }
@@ -304,5 +384,5 @@ function fit(){
 }
 window.addEventListener('resize', fit);
 drawList(); menu(); fit();
-window.CQ = {C, CITY, DECOY, LIST, start, answer, choose, choicesFor, norm, suggest, get G(){ return G; }};
+window.CQ = {C, CITY, DECOY, LIST, start, answer, choose, choicesFor, norm, suggest, acMatches, setLen: l => { len = l; }, get G(){ return G; }};
 })();

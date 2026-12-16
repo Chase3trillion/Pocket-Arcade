@@ -4744,3 +4744,22 @@ h1.brand{display:flex;align-items:center;gap:18px;margin:0 0 14px;font-size:inhe
 .fu-len:hover{border-color:#1d3340}.fu-len.on{color:#fff;background:#b22234;border-color:#b22234}
 .fu-plug{margin:12px 0 0;font-size:15px;color:#4d6470}.fu-plug a{color:#b22234;font-weight:800}
 .game.pic.fus{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(14,27,64,.97) 0%,rgba(14,27,64,.78) 30%,rgba(14,27,64,0) 55%),url("findstate-card.png") center top/cover no-repeat}
+/* Capitals of the World Test: drop-down of capitals under the typing box, 15-or-all choice, End button, progress bar for long rounds */
+.cq-stage{overflow:visible}.cq-panel{border-radius:15px}
+.cq-ac{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:4;display:none;flex-direction:column;max-height:300px;overflow-y:auto;padding:5px;border-radius:12px;border:2.5px solid #1d2a4a;background:#fff;box-shadow:0 12px 26px rgba(29,42,74,.35)}
+.cq-ac.on{display:flex}
+.cq-aci{display:block;width:100%;text-align:left;font:inherit;font-size:19px;font-weight:600;line-height:1.25;padding:6px 12px;border:0;border-radius:8px;cursor:pointer;color:#1d2a4a;background:none}
+.cq-aci b{font-weight:900;text-decoration:underline;text-decoration-color:#c0392b;text-decoration-thickness:3px}
+.cq-aci:hover,.cq-aci.on{background:#fbe3c8}
+.cq-lens{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 4px}
+.cq-lens span{font-weight:800;color:#5a6688}
+.cq-len{font:inherit;font-size:16px;font-weight:800;padding:5px 16px;border-radius:99px;cursor:pointer;color:#1d2a4a;border:2px solid rgba(29,42,74,.25);background:#f6edd6}
+.cq-len:hover{border-color:#1d2a4a}.cq-len.on{color:#fff;background:#c0392b;border-color:#c0392b}
+.cq-end{display:none;margin-top:auto;padding:4px 14px;font:inherit;font-size:14px;font-weight:700;color:#5a6688;background:none;border:2px solid rgba(29,42,74,.25);border-radius:99px;cursor:pointer;position:relative;top:10px}
+.cq-stage.playing.long .cq-end{display:block}
+.cq-end:hover{color:#1d2a4a;border-color:#1d2a4a}
+.cq-end.sure{color:#fff;background:#c0392b;border-color:#c0392b}
+.cq-bar{width:220px;height:12px;border-radius:99px;background:rgba(29,42,74,.12);overflow:hidden}
+.cq-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2e8b57,#6fcf97);transition:width .3s}
+.cq-rh{margin:12px 0 0;font-weight:800;color:#c0392b}
+.cq-card.res .cq-review{max-height:330px;overflow-y:auto}

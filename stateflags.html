@@ -8,7 +8,7 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>US State Flags Test: name all 50 state flags | ThinkLab Arcade</title>
-<meta name="description" content="Free US state flags quiz: guess 15 state flags (or all 50) from 6 choices, or type the state in Expert mode with a list that pops up as you type. Play all 50 states or one region: Northeast, Midwest, South or West.">
+<meta name="description" content="Free US state flags quiz: guess all 50 state flags from 6 choices, or type the state in Expert mode with a list that pops up as you type. Play all 50 states or one region: Northeast, Midwest, South or West.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -25,7 +25,7 @@
         <details class="gi-box">
           <summary>How to play</summary>
           <ul>
-            <li>State flags come one at a time. Choose <b>15 flags</b> or <b>all 50</b>.</li>
+            <li>State flags come one at a time: every state in the part of the country you pick (all 50, or one region).</li>
             <li><b>Guess the Flag:</b> click the right state out of <b>6 choices</b> (or press keys 1-6). The wrong choices are often flags that look alike, so look closely!</li>
             <li><b>Expert:</b> no choices. Start typing the state: a list pops up under the box with every state that starts with those letters. Click one (or pick it with ↓ and press Enter) to guess it.</li>
             <li>There's also an <b>A to Z list</b> of all 50 states on the right. Click a state to fill it into the box, then press Enter.</li>
@@ -83,11 +83,12 @@
 /* settings for the shared flags script (js/flags.js) */
 window.FW_CFG = {
   key: 'sf', title: 'US State Flags Test', thing: 'state', things: 'states',
+  fixedLen: 'all', menuSub: 'Name every state flag, all 50 or one region at a time. Pick a game:',   // owner: no "how many" choice, the regions are enough
   rows: SF_STATES,
   url: code => 'img/stateflags/' + code + '.webp',
   regions: {A: 'All 50 states', N: 'Northeast', M: 'Midwest', S: 'South', W: 'West'},
   rorder: ['A', 'N', 'M', 'S', 'W'],
-  regionTitle: 'Which states?', regionSub: 'All 50, or one part of the country.',
+  regionTitle: 'Which states?', regionSub: 'All 50 flags, or just one part of the country.',
   ranks: [[0, 'Lost on the interstate'], [4, 'Tourist'], [7, 'Road tripper'], [10, 'Cross-country trucker'], [13, 'Flag historian'], [15, 'State flag master!']],
   demo: ['tx', 'co', 'ca', 'az', 'nm', 'ak', 'md', 'hi'],
   picMC: ['az', ['New Mexico', 'Colorado', 'Arizona', 'Texas', 'Utah', 'Nevada'], 2, 1],
