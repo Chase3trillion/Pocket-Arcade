@@ -6,7 +6,7 @@
 // The pistol is drawn in front of the eye, big and in plain view. Painted by hand here (the game only draws Kade
 // from the side), in the game's colours.
 const {chromium} = require('playwright'), path = require('path'), fs = require('fs');
-const HX = +(process.env.HX || 236), HY = +(process.env.HY || 254);   // the gun fist
+const HX = +(process.env.HX || 318), HY = +(process.env.HY || 342);   // the gun fist
 (async () => {
   const b = await chromium.launch(), p = await b.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -14,7 +14,7 @@ const HX = +(process.env.HX || 236), HY = +(process.env.HY || 254);   // the gun
   const url = await p.evaluate(([HX, HY]) => {
     const cv = document.getElementById('c'), x = cv.getContext('2d');
     const A = {hi: '#a9b6c8', armor: '#2b3242', mid: '#1b202b', dark: '#10131a', joint: '#030407', suit: '#0c0f15', glow: '#5dffc0'};
-    const E = {x: 372, y: 372, r: 90};        // the eye
+    const E = {x: 350, y: 486, r: 74};        // the eye
     const H = [HX, HY];                         // the fist holding the gun
     const layer = () => { const c = document.createElement('canvas'); c.width = 960; c.height = 1536; const L = c.getContext('2d'); L.scale(2, 2); return [c, L]; };
     const kit = L => {
@@ -67,48 +67,48 @@ const HX = +(process.env.HX || 236), HY = +(process.env.HY || 254);   // the gun
     L.save(); L.shadowColor = A.glow; L.shadowBlur = 8; L.strokeStyle = A.glow; L.lineWidth = 1.4; L.beginPath(); L.moveTo(-36, 34); L.quadraticCurveTo(0, 46, 36, 34); L.stroke(); L.restore();
     L.restore();
     // gun arm: shoulder pad and upper arm reaching toward the fist
-    const el = [H[0] + 58, H[1] - 40];
-    limb([272, 250], el, 27, 23);
     pl([[262, 210], [312, 202], [336, 234], [326, 286], [290, 298], [262, 270]], [262, 202, 336, 298]); sm([[272, 268], [304, 282], [326, 252]], 1.4);
     redLight(L, 1);
-    L.globalCompositeOperation = 'destination-out'; L.fillStyle = ling(0, 390, 0, 510, ['rgba(0,0,0,0)', 'rgba(0,0,0,1)']); L.fillRect(0, 390, 480, 378); L.globalCompositeOperation = 'source-over';
+    L.globalCompositeOperation = 'destination-out'; L.fillStyle = ling(0, 440, 0, 560, ['rgba(0,0,0,0)', 'rgba(0,0,0,1)']); L.fillRect(0, 440, 480, 328); L.globalCompositeOperation = 'source-over';
 
-    // ================= the gun hand + P-9 pistol (in FRONT of the eye, in plain view) =================
+    // ================= the gun arm, reaching straight out toward us and down, and the P-9 seen from behind =================
     const [gc, G] = layer(); const k2 = kit(G);
-    const tgt = [E.x - 2, E.y + 4];                          // aimed into the eye, just above its centre
-    const dx = tgt[0] - H[0], dy = tgt[1] - H[1], an = Math.atan2(dy, dx);
-    const glen = Math.hypot(dx, dy) - E.r * .42;              // muzzle pressed onto the lens, inside the rim
-    // forearm from the bent elbow (out to the side, like the reference) down to the fist
-    k2.limb([H[0] + 58, H[1] - 40], H, 21, 17, A.suit);
-    { const ax = H[0] + 58, ay = H[1] - 40, ux = (H[0] - ax), uy = (H[1] - ay), d = Math.hypot(ux, uy), nx = -uy / d * 19, ny = ux / d * 19;
-      k2.pl([[ax + ux * .12 + nx, ay + uy * .12 + ny], [ax + ux * .78 + nx * .9, ay + uy * .78 + ny * .9], [ax + ux * .78 - nx * .9, ay + uy * .78 - ny * .9], [ax + ux * .12 - nx, ay + uy * .12 - ny]], [ax - 20, ay - 20, H[0] + 20, H[1] + 20], [A.hi, A.armor, A.mid]);
-      k2.sm([[ax + ux * .2, ay + uy * .2], [ax + ux * .7, ay + uy * .7]], 1.6);
-      G.beginPath(); G.arc(ax, ay, 17, 0, 7); G.fillStyle = k2.ling(ax - 17, ay - 17, ax + 17, ay + 17, [A.hi, A.armor, A.dark]); G.fill(); G.lineWidth = 2.2; G.strokeStyle = A.joint; G.stroke(); }   // elbow guard
-    G.save(); G.translate(H[0], H[1]); G.rotate(an);
-    const sl = G.createLinearGradient(0, -24, 0, 2); sl.addColorStop(0, '#eef2f6'); sl.addColorStop(.3, '#a7b1bd'); sl.addColorStop(1, '#3c434d');
-    const gun = () => {   // pistol seen from the side: slide on top, frame, trigger guard, grip under the fist
-      G.beginPath(); G.roundRect(-14, -24, glen + 14, 26, 6);                                   // slide
-      G.moveTo(-14, 0); G.lineTo(glen * .55, 0); G.lineTo(glen * .55, 12); G.lineTo(-6, 12); G.closePath();   // frame
-      G.moveTo(-10, 4); G.lineTo(14, 4); G.lineTo(2, 62); G.lineTo(-26, 58); G.closePath();       // grip
-    };
-    G.save(); G.shadowColor = 'rgba(0,0,0,.9)'; G.shadowBlur = 16; G.shadowOffsetY = 7; G.lineJoin = 'round'; G.lineWidth = 6; G.strokeStyle = A.joint; gun(); G.stroke(); G.restore();
-    G.fillStyle = G.createLinearGradient(-26, 0, 14, 0); G.fillStyle.addColorStop(0, '#3b434e'); G.fillStyle.addColorStop(1, '#7a8492'); G.beginPath(); G.moveTo(-10, 4); G.lineTo(14, 4); G.lineTo(2, 62); G.lineTo(-26, 58); G.closePath(); G.fill();
-    G.fillStyle = '#262b33'; G.beginPath(); G.moveTo(-14, 0); G.lineTo(glen * .55, 0); G.lineTo(glen * .55, 12); G.lineTo(-6, 12); G.closePath(); G.fill();
-    G.lineWidth = 4; G.strokeStyle = '#1b1f25'; G.beginPath(); G.moveTo(16, 12); G.quadraticCurveTo(24, 30, 44, 14); G.stroke();   // trigger guard
-    G.fillStyle = '#0b0d10'; G.fillRect(22, 10, 4, 12);   // trigger
-    G.fillStyle = sl; G.beginPath(); G.roundRect(-14, -24, glen + 14, 26, 6); G.fill();
-    G.fillStyle = 'rgba(0,0,0,.45)'; for (let i = 0; i < 7; i++) G.fillRect(-8 + i * 5, -21, 2.4, 19);   // serrations
-    G.fillStyle = 'rgba(255,255,255,.85)'; G.fillRect(28, -23, glen - 40, 2.4);                           // top highlight
-    G.fillStyle = 'rgba(0,0,0,.35)'; G.fillRect(28, -6, glen - 40, 3);                                    // ejection line
-    G.fillStyle = '#14171c'; G.fillRect(glen - 18, -30, 7, 7); G.fillRect(-10, -30, 9, 7);               // sights
-    G.fillStyle = '#14171c'; G.beginPath(); G.roundRect(glen - 8, -22, 10, 22, 3); G.fill();             // muzzle
-    G.fillStyle = '#000'; G.beginPath(); G.arc(glen - 2, -11, 4.5, 0, 7); G.fill();
-    G.save(); G.shadowColor = A.glow; G.shadowBlur = 10; G.fillStyle = A.glow; G.fillRect(glen * .34, -12, glen * .46, 3); G.restore();
-    G.fillStyle = '#1d2229'; G.font = 'bold 11px monospace'; G.fillText('P-9', 30, -10);
+    const SH = [268, 240];                                       // shoulder
+    // arm: widens as it comes toward the camera
+    k2.limb(SH, H, 24, 34, A.suit);
+    { const ux = H[0] - SH[0], uy = H[1] - SH[1], d = Math.hypot(ux, uy), nx = -uy / d, ny = ux / d, at = (t, w) => [SH[0] + ux * t + nx * w, SH[1] + uy * t + ny * w];
+      k2.pl([at(.08, 26), at(.48, 30), at(.48, -30), at(.08, -26)], [SH[0] - 20, SH[1] - 20, H[0], H[1]], [A.hi, A.armor, A.mid]);          // upper arm plate
+      k2.pl([at(.55, 31), at(.85, 35), at(.85, -35), at(.55, -31)], [SH[0], SH[1] - 20, H[0] + 20, H[1] + 20], [A.hi, A.armor, A.mid]);   // bracer
+      k2.sm([at(.1, 0), at(.46, 0)], 1.6); k2.sm([at(.6, 10), at(.84, 12)], 1.4); }
+    // where the gun points: straight down into the top of the eye
+    const tip = [E.x - 6, E.y - E.r * .55], dx = tip[0] - H[0], dy = tip[1] - H[1], an = Math.atan2(dy, dx), glen = Math.hypot(dx, dy);
+    // fist (gauntlet) round the grip
+    G.save(); G.translate(H[0], H[1]); G.rotate(an - Math.PI / 2);
+    G.beginPath(); G.roundRect(-36, -36, 72, 60, 22); G.fillStyle = k2.ling(-30, -30, 30, 20, [A.hi, A.armor, A.dark]); G.fill(); G.lineWidth = 2.4; G.strokeStyle = A.joint; G.stroke();
+    G.strokeStyle = A.joint; G.lineWidth = 2; for (let i = 0; i < 3; i++){ G.beginPath(); G.moveTo(10, -24 + i * 13); G.lineTo(29, -22 + i * 13); G.stroke(); }   // fingers wrapped round
+    k2.sm([[-24, 12], [-6, 16]], 1.3);
     G.restore();
-    // armoured fist wrapped round the grip
-    G.beginPath(); G.ellipse(H[0], H[1], 20, 17, an, 0, 7); G.fillStyle = k2.ling(H[0] - 20, H[1] - 20, H[0] + 20, H[1] + 20, [A.hi, A.armor, A.dark]); G.fill(); G.lineWidth = 2.2; G.strokeStyle = A.joint; G.stroke();
-    G.save(); G.translate(H[0], H[1]); G.rotate(an); G.strokeStyle = A.joint; G.lineWidth = 1.8; for (let i = -1; i <= 1; i++){ G.beginPath(); G.moveTo(-6 + i * 9, -16); G.lineTo(-2 + i * 9, 17); G.stroke(); } G.restore();
+    // the pistol, from behind and above: rear of the slide at the fist, muzzle (nearer the camera, so bigger) on the eye
+    G.save(); G.translate(H[0], H[1]); G.rotate(an);
+    const r0 = -20, w0 = 13, w1 = 18;
+    const body = () => { G.beginPath(); G.moveTo(r0, -w0); G.lineTo(glen, -w1); G.lineTo(glen, w1); G.lineTo(r0, w0); G.closePath(); };
+    G.save(); G.shadowColor = 'rgba(0,0,0,.9)'; G.shadowBlur = 16; G.shadowOffsetY = 6; G.lineJoin = 'round'; G.lineWidth = 5; G.strokeStyle = A.joint; body(); G.stroke(); G.restore();
+    const top = G.createLinearGradient(0, -w1, 0, w1); top.addColorStop(0, '#3c434d'); top.addColorStop(.3, '#c9d1da'); top.addColorStop(.5, '#f2f5f8'); top.addColorStop(.7, '#9aa4b0'); top.addColorStop(1, '#2c323a');
+    G.fillStyle = top; body(); G.fill();
+    G.fillStyle = 'rgba(0,0,0,.45)'; for (let i = 0; i < 6; i++){ G.fillRect(r0 + 4 + i * 5, -w0 + 1, 2.2, w0 * 2 - 2); }   // rear serrations
+    G.fillStyle = '#14171c'; G.beginPath(); G.roundRect(r0 - 4, -w0 - 3, 9, w0 * 2 + 6, 2); G.fill();             // rear sight
+    G.fillStyle = '#5dffc0'; G.fillRect(r0 - 3, -2, 3, 4);                                                    // sight dot
+    G.fillStyle = 'rgba(0,0,0,.35)'; G.fillRect(r0 + 40, -1.5, glen - r0 - 56, 3);                           // rib line
+    G.save(); G.shadowColor = A.glow; G.shadowBlur = 10; G.fillStyle = A.glow; G.fillRect(glen * .45, -w1 + 2.5, glen * .38, 2.4); G.fillRect(glen * .45, w1 - 5, glen * .38, 2.4); G.restore();
+    G.fillStyle = '#14171c'; G.beginPath(); G.roundRect(glen - 22, -4, 8, 8, 2); G.fill();                    // front sight
+    // muzzle end, tipped toward the camera: dark bore
+    G.fillStyle = '#20252c'; G.beginPath(); G.ellipse(glen, 0, 6, w1, 0, 0, 7); G.fill(); G.lineWidth = 2; G.strokeStyle = A.joint; G.stroke();
+    G.fillStyle = '#000'; G.beginPath(); G.ellipse(glen + 1, 0, 3.2, 6.5, 0, 0, 7); G.fill();
+    G.restore();
+    // thumb along the side of the slide
+    G.save(); G.translate(H[0], H[1]); G.rotate(an);
+    G.beginPath(); G.roundRect(-14, -24, 30, 12, 6); G.fillStyle = k2.ling(-14, -24, 16, -12, [A.hi, A.armor]); G.fill(); G.lineWidth = 2; G.strokeStyle = A.joint; G.stroke();
+    G.restore();
     redLight(G, .55);
 
     // ================= compose =================
@@ -137,7 +137,7 @@ const HX = +(process.env.HX || 236), HY = +(process.env.HY || 254);   // the gun
     x.restore();
     x.drawImage(gc, 0, 0, 480, 768);
     const out = document.createElement('canvas'); out.width = 480; out.height = 768; const o = out.getContext('2d');
-    o.fillStyle = '#000'; o.fillRect(0, 0, 480, 768); o.imageSmoothingQuality = 'high'; o.drawImage(cv, 34, 4, 480 * .86, 768 * .86); return out.toDataURL('image/png');   // whole scene a bit smaller so the eye sits above the card's title
+    o.fillStyle = '#000'; o.fillRect(0, 0, 480, 768); o.imageSmoothingQuality = 'high'; o.drawImage(cv, 78, 6, 480 * .74, 768 * .74); return out.toDataURL('image/png');   // whole scene a bit smaller so the eye sits above the card's title
   }, [HX, HY]);
   fs.writeFileSync(path.resolve(__dirname, '../chrono-card.png'), Buffer.from(url.split(',')[1], 'base64'));
   console.log('saved chrono-card.png', errs); await b.close();

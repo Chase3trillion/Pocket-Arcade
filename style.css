@@ -4677,4 +4677,4 @@ h1.brand{display:flex;align-items:center;gap:18px;margin:0 0 14px;font-size:inhe
 .chb-med .medal{font-size:1.8rem;width:40px;text-align:center;color:#56606e}
 .chb-med h3{margin:0}
 .chb-med p{margin:0;font-size:.78rem;color:#8fc9dd}
-.game.pic.chb{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(8,16,28,.97) 0%,rgba(8,16,28,.8) 38%,rgba(8,16,28,0) 52%),url("chrono-card.png") center top/cover no-repeat}
+.game.pic.chb{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(8,16,28,.97) 0%,rgba(8,16,28,.85) 30%,rgba(8,16,28,0) 42%),url("chrono-card.png") center top/cover no-repeat}
