@@ -15,14 +15,15 @@
   x.fillStyle = INK;
   x.fillRect(150, GY - 70, 54, 70);              // block he's jumping
   x.fillRect(362, -10, 82, GY - 70 + 10);        // hanging bar ahead
-  // the man (scale 2.4), mid-jump
-  const k = 2.4, mx = 178, feet = GY - 190;
-  const L = (px, py, a, w, l) => { x.save(); x.translate(mx + px * k, feet + py * k); x.rotate(a); x.fillRect(-w * k / 2, 0, w * k, l * k); x.restore(); };
-  const top = -66, hip = -24;
-  L(0, hip, -1.2, 9, 14); L(12, hip + 5, .25, 9, 13); L(-2, hip, .55, 9, 22);
-  x.fillRect(mx - 8 * k, feet + (top + 19) * k, 16 * k, 25 * k);
-  x.fillRect(mx - 9 * k, feet + top * k, 18 * k, 16 * k);
-  L(0, top + 21, -2.3, 7, 19); L(0, top + 21, 1.9, 7, 19);
+  // the man (scale 2.4), mid-jump: round head, rounded limbs (same shapes as the game)
+  const k = 2.4, mx = 178, feet = GY - 200;
+  x.strokeStyle = x.fillStyle = INK; x.lineCap = x.lineJoin = "round";
+  const seg = (x1, y1, x2, y2, w) => { x.lineWidth = w * k; x.beginPath(); x.moveTo(mx + x1 * k, feet + y1 * k); x.lineTo(mx + x2 * k, feet + y2 * k); x.stroke(); };
+  const limb2 = (px, py, a, b, l, w) => { const kx = px + Math.sin(a) * l, ky = py + Math.cos(a) * l; seg(px, py, kx, ky, w); seg(kx, ky, kx + Math.sin(b) * l, ky + Math.cos(b) * l, w); };
+  limb2(0, -26, .95, -.45, 12, 8.5); limb2(0, -26, -.25, -1.35, 12, 8.5);
+  limb2(2, -43, 1.9, 2.5, 9.5, 6.5); limb2(2, -43, -1.7, -1.1, 9.5, 6.5);
+  seg(0, -26, 2, -45, 12);
+  x.beginPath(); x.arc(mx + 3 * k, feet - 56 * k, 9.5 * k, 0, 7); x.fill();
   // dust where he took off
   x.fillStyle = '#c9592a'; [[96, 8], [80, 6], [112, 5], [66, 4]].forEach(([a, s], i) => x.fillRect(a, GY - 6 - i * 5, s, s));
   const out = await new Promise(r => c.toBlob(r, 'image/png'));

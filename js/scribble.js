@@ -4,7 +4,7 @@
 const $ = id => document.getElementById(id);
 const cv = $('ddcv'), cx = cv.getContext('2d');
 const W = 960, H = 480, GY = 380, PX = 220, MPX = 40, STEP = 1 / 120;
-const G = 3100, JV = 950, HOLD_T = .16, HOLD_G = .5, CUT = 780, SLAM = 700;
+const G = 3400, JV = 880, DJV = 560, CUT = 680, SLAM = 700;   // full jump ~114 px, tap ~68, double jump adds ~46
 const PW = 22, PH = 66, DW = 36, DH = 34, BARB = 46;
 const INK = '#141414';
 // sky, far, ground (flat two-tone looks); a new one every 500 m
@@ -30,6 +30,7 @@ function tone(type, f0, f1, d, v, t0 = 0){ if (mute || !audio()) return; const t
 function noise(d, v, f, type = 'lowpass'){ if (mute || !audio()) return; const t = ac.currentTime, n = Math.floor(ac.sampleRate * d), b = ac.createBuffer(1, n, ac.sampleRate), a = b.getChannelData(0); for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2); const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; fl.type = type; fl.frequency.value = f; g.gain.value = v; s.connect(fl); fl.connect(g); g.connect(ac.destination); s.start(t); }
 const sfx = {
   jump(){ tone('square', 330, 700, .09, .05); },
+  dbl(){ tone('square', 620, 1240, .08, .045); },
   land(){ noise(.06, .25, 500); },
   duck(){ noise(.09, .18, 2200, 'bandpass'); },
   slam(){ tone('square', 500, 160, .08, .04); },
@@ -44,7 +45,7 @@ $('ddsound').addEventListener('click', () => { mute = !mute; save('ddMute', mute
 /* ---------- state ---------- */
 let S;
 function fresh(st){
-  return {st, t: 0, dist: 0, obs: [], freeAt: 1.5, lastK: 'd', count: 0, P: {y: 0, vy: 0, ground: true, duck: false, holdT: 0, cut: false, buf: 0, coy: 0, ph: 0, slam: false},
+  return {st, t: 0, dist: 0, obs: [], freeAt: 1.5, lastK: 'd', count: 0, P: {y: 0, vy: 0, ground: true, duck: false, holdT: 0, cut: false, buf: 0, coy: 0, ph: 0, slam: false, dbl: false, spin: 0},
     parts: [], dust: [], deadT: 0, shake: 0, flash: 0, zone: 0, zoneT: 9, lastHundred: 0, newBest: false, passedBest: best <= 0, pop: null};
 }
 const inp = {jumpHeld: false, duckHeld: false, jumpPress: false};
@@ -57,13 +58,13 @@ const PATS = {
   low:      {m: 0,   w: 3,   it: () => [{k: 'b', w: r(26, 40), h: r(26, 40)}]},
   bar:      {m: 0,   w: 2.5, it: () => [{k: 'r', w: r(36, 70)}]},
   float:    {m: 40,  w: 1.5, it: () => [{k: 'f', w: r(34, 48), h: r(28, 36)}]},
-  tall:     {m: 80,  w: 2,   it: () => [{k: 'b', w: r(28, 36), h: r(64, 96), full: 1}]},
-  wide:     {m: 120, w: 1.5, it: v => [{k: 'b', w: r(90, 140) + v * .04, h: r(24, 34), full: 1}]},
+  tall:     {m: 80,  w: 2,   it: () => [{k: 'b', w: r(28, 36), h: r(54, 74), full: 1}]},
+  wide:     {m: 120, w: 1.5, it: v => [{k: 'b', w: r(60, 90) + v * .06, h: r(22, 30), full: 1}]},
   longbar:  {m: 180, w: 1.5, it: v => [{k: 'r', w: r(140, 240) + v * .12}]},
   double:   {m: 250, w: 1.5, it: () => [{k: "b", w: r(26, 36), h: r(26, 36)}, {k: "b", w: r(26, 36), h: r(26, 36), g: r(.52, .62)}]},
   jumpduck: {m: 320, w: 1.5, it: () => [{k: 'b', w: r(26, 36), h: r(26, 36)}, {k: 'r', w: r(40, 90), g: r(.34, .48)}]},
   duckjump: {m: 420, w: 1.3, it: () => [{k: 'r', w: r(50, 110)}, {k: 'b', w: r(26, 36), h: r(26, 36), g: r(.32, .45)}]},
-  stairs:   {m: 520, w: 1,   it: () => [{k: 'b', w: 30, h: r(26, 32), full: 1}, {k: 'b', w: 32, h: r(62, 80), g: 0, full: 1}]},
+  stairs:   {m: 520, w: 1,   it: () => [{k: 'b', w: 30, h: r(26, 32), full: 1}, {k: 'b', w: 32, h: r(52, 66), g: 0, full: 1}]},
   mover:    {m: 700, w: 1.2, it: () => [{k: 'b', w: r(28, 36), h: r(26, 36), vx: r(140, 260)}]},
   hurdles:  {m: 900, w: 1,   it: () => [{k: 'b', w: 28, h: r(26, 32)}, {k: 'b', w: 28, h: r(26, 32), g: r(.52, .6)}, {k: 'b', w: 28, h: r(26, 32), g: r(.52, .6)}]}
 };
@@ -110,22 +111,26 @@ function update(dt){
   const P = S.P, v = speed();
   S.t += dt; S.dist += v * dt;
   for (const o of S.obs) o.x -= o.vx * dt;
-  // jumping
-  if (inp.jumpPress){ P.buf = .12; inp.jumpPress = false; }
-  if (P.buf > 0 && (P.ground || P.coy > 0)){
-    P.vy = JV; P.ground = false; P.holdT = 0; P.cut = false; P.buf = 0; P.coy = 0; P.slam = false; sfx.jump();
+  // jumping: press on the ground = jump (hold for full height); press again in the air = one small double jump (with a quick flip)
+  const doJump = () => { P.vy = JV; P.ground = false; P.holdT = 0; P.cut = false; P.buf = 0; P.slam = false; P.dbl = false; P.spin = 0; sfx.jump(); };
+  if (inp.jumpPress){
+    inp.jumpPress = false;
+    if (P.ground) doJump();
+    else if (!P.dbl){ P.dbl = true; P.vy = DJV; P.cut = true; P.slam = false; P.spin = .001; sfx.dbl(); for (let i = 0; i < 8; i++){ const a = i / 8 * Math.PI * 2; S.dust.push({x: S.dist + PX + Math.cos(a) * 6, y: P.y + 4, vx: Math.cos(a) * 140, vy: Math.sin(a) * 50 - 40, t: .25, s: 4}); } }
+    else P.buf = .12;
   }
+  if (P.buf > 0 && P.ground) doJump();
   P.buf -= dt;
   if (!P.ground){
     let g = G;
-    if (P.vy > 0 && inp.jumpHeld && !P.cut && P.holdT < HOLD_T) g *= HOLD_G;
     if (!inp.jumpHeld && !P.cut){ P.cut = true; if (P.vy > CUT) P.vy = CUT; }
     if (inp.duckHeld){ if (!P.slam){ P.slam = true; P.vy = Math.min(P.vy, -SLAM); sfx.slam(); } g *= 1.8; }
+    if (P.spin) P.spin = Math.min(1, P.spin + dt / .38);
     P.holdT += dt; P.vy -= g * dt; P.y += P.vy * dt;
-    if (P.y <= 0){ P.y = 0; P.vy = 0; P.ground = true; P.slam = false; sfx.land(); for (let i = 0; i < 6; i++) S.dust.push({x: S.dist + PX + r(-12, 12), y: 2, vx: r(-160, 40), vy: r(40, 160), t: r(.25, .45), s: r(3, 6)}); }
+    if (P.y <= 0){ P.y = 0; P.vy = 0; P.ground = true; P.slam = false; P.dbl = false; P.spin = 0; sfx.land(); for (let i = 0; i < 6; i++) S.dust.push({x: S.dist + PX + r(-12, 12), y: 2, vx: r(-160, 40), vy: r(40, 160), t: r(.25, .45), s: r(3, 6)}); }
   }
   const wasDuck = P.duck; P.duck = P.ground && inp.duckHeld; if (P.duck && !wasDuck) sfx.duck();
-  P.ph += dt * v / 36;
+  P.ph += dt * (4.6 + v / 320);
   if (P.ground && Math.random() < dt * 14) S.dust.push({x: S.dist + PX - 10, y: 1, vx: r(-90, -20), vy: r(20, 70), t: r(.15, .3), s: r(2, 4)});
   // hits
   const [l, rr, b, t] = playerBox();
@@ -152,7 +157,7 @@ function die(){
   S.newBest = m > best; if (S.newBest){ best = m; save('ddBest', best); }
   S.final = m;
   const x0 = S.dist + PX, y0 = P.y + (P.duck ? 18 : 34);
-  [[16, 16], [10, 24], [6, 18], [6, 18], [7, 22], [7, 22], [8, 8], [8, 8]].forEach(([w, h]) =>
+  [[19, 19], [12, 22], [7, 13], [7, 13], [8, 14], [8, 14], [8, 13], [8, 13], [7, 10], [7, 10]].forEach(([w, h]) =>
     S.parts.push({x: x0 + r(-8, 8), y: y0 + r(-10, 20), w, h, vx: r(-260, 180) - v * .15, vy: r(300, 900), a: 0, va: r(-14, 14)}));
 }
 
@@ -217,34 +222,46 @@ function draw(){
   // player
   if (S.st !== 'dead') drawMan(PX, GY - S.P.y, S.P, S.st === 'menu');
   cx.fillStyle = INK;
-  for (const q of S.parts){ cx.save(); cx.translate(q.x - cam, GY - q.y - q.h / 2); cx.rotate(q.a); cx.fillRect(-q.w / 2, -q.h / 2, q.w, q.h); cx.restore(); }
+  for (const q of S.parts){ cx.save(); cx.translate(q.x - cam, GY - q.y - q.h / 2); cx.rotate(q.a); cx.beginPath(); cx.roundRect(-q.w / 2, -q.h / 2, q.w, q.h, Math.min(q.w, q.h) / 2); cx.fill(); cx.restore(); }
   cx.setTransform(k, 0, 0, k, 0, 0);
   if (S.flash > 0){ cx.fillStyle = 'rgba(255,255,255,' + S.flash * .6 + ')'; cx.fillRect(0, 0, W, H); }
   hud(p);
 }
-function limb(x, y, a, w, l){ cx.save(); cx.translate(x, y); cx.rotate(a); cx.fillRect(-w / 2, 0, w, l); cx.restore(); }
+function seg(x1, y1, x2, y2, w){ cx.lineWidth = w; cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke(); }
+// a limb in two parts; angles are measured from straight down, positive = forward (to the right)
+function limb2(x, y, a, b, l, w){ const kx = x + Math.sin(a) * l, ky = y + Math.cos(a) * l; seg(x, y, kx, ky, w); seg(kx, ky, kx + Math.sin(b) * l, ky + Math.cos(b) * l, w); }
 function drawMan(x, gy, P, idle){
-  cx.fillStyle = INK;
-  if (P.duck){                      // squat: chunky head over a short body, knees bent, arms forward
-    const b = Math.abs(Math.sin(P.ph * Math.PI)) * 1.5;
-    limb(x - 2, gy - 13, -1.35, 9, 15); limb(x + 11, gy - 13, .15, 9, 13);
-    limb(x - 4, gy - 13, .35, 9, 14);
-    cx.save(); cx.translate(x - 1, gy - 12 - b); cx.rotate(.45); cx.fillRect(-8, -14, 16, 16); cx.restore();
-    cx.fillRect(x + 1, gy - 35 - b, 18, 17);
-    limb(x + 3, gy - 22 - b, -1.5, 7, 15);
+  cx.fillStyle = cx.strokeStyle = INK; cx.lineCap = cx.lineJoin = 'round';
+  if (P.duck){                      // crouch: body leaning forward, round head low and in front, knees bent
+    const b = Math.sin(P.ph * Math.PI * 2) * .8;
+    limb2(x - 6, gy - 12, 1.3, -.2, 10, 8.5); limb2(x - 6, gy - 12, .5, -1.3, 10, 8.5);
+    seg(x - 6, gy - 13 + b, x + 6, gy - 21 + b, 12);
+    cx.beginPath(); cx.arc(x + 15, gy - 25 + b, 8.5, 0, 7); cx.fill();
+    limb2(x + 6, gy - 20 + b, .9, 1.6, 9, 6.5);
     return;
   }
-  const air = !P.ground && !idle, s = idle ? 0 : Math.sin(P.ph * Math.PI);
-  const bob = idle ? Math.sin(performance.now() / 300) * 1.5 : P.ground ? -Math.abs(Math.cos(P.ph * Math.PI)) * 3 : 0;
-  const hipY = gy - 24 + bob, top = gy - 66 + bob;
-  // legs
-  if (air){ limb(x, hipY, -1.2, 9, 14); limb(x + 12, hipY + 5, .25, 9, 13); limb(x - 2, hipY, .55, 9, 22); }
-  else { limb(x, hipY, s * .7, 9, 24); limb(x, hipY, -s * .7, 9, 24); }
-  // body, head, arms (chunky blocks)
-  cx.fillRect(x - 8, top + 19, 16, 25);
-  cx.fillRect(x - 9, top, 18, 16);
-  if (air){ limb(x, top + 21, -2.3, 7, 19); limb(x, top + 21, 1.9, 7, 19); }
-  else { limb(x, top + 21, -s * .8, 7, 19); limb(x, top + 21, s * .8, 7, 19); }
+  const air = !P.ground && !idle, f = P.ph * Math.PI;
+  const bob = idle ? Math.sin(performance.now() / 320) * 1.2 : air ? 0 : 1 - Math.abs(Math.sin(f)) * 2.5;
+  cx.save();
+  if (air && P.spin){ const e = 1 - Math.pow(1 - P.spin, 3); cx.translate(x, gy - 34); cx.rotate(e * Math.PI * 2); cx.translate(-x, -(gy - 34)); }
+  const hx = x, hy = gy - 26 + bob, sx = x + 2, sy = gy - 45 + bob;
+  if (air){
+    limb2(hx, hy, .95, -.45, 12, 8.5); limb2(hx, hy, -.25, -1.35, 12, 8.5);
+    limb2(sx, sy + 2, 1.9, 2.5, 9.5, 6.5); limb2(sx, sy + 2, -1.7, -1.1, 9.5, 6.5);
+  } else if (idle){
+    limb2(hx, hy, .12, .12, 13, 8.5); limb2(hx, hy, -.12, -.12, 13, 8.5);
+    limb2(sx, sy + 2, .25, .5, 10, 6.5); limb2(sx, sy + 2, -.2, .2, 10, 6.5);
+  } else {
+    for (let i = 0; i < 2; i++){
+      const fi = f + i * Math.PI, a = .6 * Math.sin(fi), bend = .15 + 1.15 * Math.max(0, Math.cos(fi));
+      limb2(hx, hy, a, a - bend, 13, 8.5);
+      const ua = -.6 * Math.sin(fi);
+      limb2(sx, sy + 2, ua, ua + 1.35, 10, 6.5);
+    }
+  }
+  seg(hx, hy, sx, sy, 12);
+  cx.beginPath(); cx.arc(x + 3, gy - 56 + bob, 9.5, 0, 7); cx.fill();
+  cx.restore();
 }
 function txt(t, x, y, size, col, align = 'center', edge){ cx.font = size + 'px Bungee, Impact, sans-serif'; cx.textAlign = align; if (edge){ cx.lineJoin = 'round'; cx.lineWidth = size / 6; cx.strokeStyle = edge; cx.strokeText(t, x, y); } cx.fillStyle = col; cx.fillText(t, x, y); }
 function hud(p){
@@ -253,7 +270,7 @@ function hud(p){
     txt("JUMP. DUCK. DON'T STOP.", W / 2, 192, 20, shade(p[2], .75));
     const blink = Math.sin(performance.now() / 260) > -.4;
     if (blink) txt(touch ? 'TAP TO RUN' : 'PRESS SPACE TO RUN', W / 2, 262, 28, '#fff');
-    txt(touch ? 'RIGHT SIDE = JUMP   ·   HOLD LEFT SIDE = DUCK' : 'SPACE / ↑ = JUMP (HOLD = HIGHER)   ·   ↓ = DUCK', W / 2, 300, 15, shade(p[2], .7));
+    txt(touch ? 'RIGHT SIDE = JUMP   ·   HOLD LEFT SIDE = DUCK' : 'SPACE / ↑ = JUMP (AGAIN IN THE AIR = DOUBLE JUMP)   ·   ↓ = DUCK', W / 2, 300, 15, shade(p[2], .7));
     if (best) txt('BEST ' + best + ' M', W / 2, 336, 18, INK);
     return;
   }
@@ -352,7 +369,7 @@ function botInput(){
     if (P.ground) inp.jumpHeld = false;
     return;
   }
-  const full = o.top > 44 || o.w > 70, air = full ? .75 : .5, tj = Math.max(.03, air / 2 - o.w / vE / 2 - (full ? .1 : .04));
+  const full = o.top > 44 || o.w > 70, air = full ? .52 : .41, tj = Math.max(.03, air / 2 - o.w / vE / 2 - (full ? .1 : .04));
   if (P.ground && t < tj && t > -.05){ inp.jumpPress = true; inp.jumpHeld = true; S.botHold = full ? .2 : .02; }
   if (!P.ground){ S.botHold -= STEP; if (S.botHold <= 0) inp.jumpHeld = false; }
 }
