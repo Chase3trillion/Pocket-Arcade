@@ -5218,3 +5218,6 @@ body.hb-on{overflow:hidden}
 @media (max-width:560px){.np-scr{padding:14px 12px 22px}.np-hud{gap:4px 12px}.np-hud b{font-size:1.6rem}.np-chip{font-size:.92rem;padding:6px 9px}.np-chips{padding:10px;gap:7px}.np-packs{grid-template-columns:1fr 1fr;gap:10px}.np-pack{min-height:100px;padding:10px}.np-pack b{font-size:1.15rem}.np-club{box-shadow:5px 5px 0 #c8213a}}
 @media (max-width:640px){#nplayout.stack>#npside{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.np-bubble.pop,.np-chip.pop,.np-chip.wrong{animation:none}}
+.np-arrow{white-space:nowrap}
+@media (max-width:560px){.np-nav{gap:8px}.np-nav span{min-width:0;font-size:.8rem}.np-arrow{padding:0 12px;font-size:.92rem}}
+.game.pic.npl{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(20,28,38,.98) 0%,rgba(20,28,38,.88) 38%,rgba(20,28,38,.35) 52%,rgba(20,28,38,0) 62%),url("punchline-card.png") center top/cover no-repeat}
