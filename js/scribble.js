@@ -339,8 +339,9 @@ function drawMan(x, gy, P, idle){
     limb2(sx, sy + 2, .15, .35, 10, AW); limb2(sx, sy + 2, -.15, .15, 10, AW);
   } else {
     for (let i = 0; i < 2; i++){
-      const fi = f + i * Math.PI, lift = Math.pow(Math.max(0, Math.sin(fi)), .8), a = 1.15 * lift;
-      limb2(hx, hy, a, -a * .95, 13, LW);                       // knee comes up in front, foot stays under the hip
+      const fi = f + i * Math.PI, lift = Math.pow(Math.max(0, Math.sin(fi)), .8), base = i ? -.14 : .14, ox = i ? -2 : 2;   // legs a little apart so you can see them take turns
+      if (i === 0) limb2(hx + ox, hy, base + 1.1 * lift, base - 1.05 * lift, 13, LW);   // near leg: knee comes up in front, foot comes back down under the hip
+      else limb2(hx + ox, hy, base + .55 * lift, base - 1.7 * lift, 13, LW);         // far leg: heel kicks up behind, so the two clearly take turns
       const ua = -.2 * Math.sin(fi);
       limb2(sx, sy + 2, ua, ua + 1.1, 10, AW);
     }
