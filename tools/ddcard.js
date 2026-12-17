@@ -13,17 +13,18 @@
   x.fillStyle = 'rgba(255,255,255,.35)'; [[20, 150, 120], [260, 120, 90], [60, 260, 70]].forEach(([a, y, w]) => x.fillRect(a, y, w, 3));
   // obstacles
   x.fillStyle = INK;
-  x.fillRect(150, GY - 70, 54, 70);              // block he's jumping
-  x.fillRect(362, -10, 82, GY - 70 + 10);        // hanging bar ahead
+  for (let i = 0; i < 3; i++){ x.beginPath(); x.moveTo(132 + i * 26, GY); x.lineTo(145 + i * 26, GY - 46); x.lineTo(158 + i * 26, GY); x.fill(); }   // spikes he is jumping
+  x.fillRect(362, -10, 82, GY - 84 + 10);        // hanging bar ahead, with teeth
+  for (let i = 0; i < 6; i++){ x.beginPath(); x.moveTo(362 + i * 13.67, GY - 84); x.lineTo(369 + i * 13.67, GY - 68); x.lineTo(375.67 + i * 13.67, GY - 84); x.fill(); }
   // the man (scale 2.4), mid-jump: round head, rounded limbs (same shapes as the game)
   const k = 2.4, mx = 178, feet = GY - 200;
   x.strokeStyle = x.fillStyle = INK; x.lineCap = x.lineJoin = "round";
   const seg = (x1, y1, x2, y2, w) => { x.lineWidth = w * k; x.beginPath(); x.moveTo(mx + x1 * k, feet + y1 * k); x.lineTo(mx + x2 * k, feet + y2 * k); x.stroke(); };
   const limb2 = (px, py, a, b, l, w) => { const kx = px + Math.sin(a) * l, ky = py + Math.cos(a) * l; seg(px, py, kx, ky, w); seg(kx, ky, kx + Math.sin(b) * l, ky + Math.cos(b) * l, w); };
-  limb2(0, -26, .95, -.45, 12, 8.5); limb2(0, -26, -.25, -1.35, 12, 8.5);
-  limb2(2, -43, 1.9, 2.5, 9.5, 6.5); limb2(2, -43, -1.7, -1.1, 9.5, 6.5);
-  seg(0, -26, 2, -45, 12);
-  x.beginPath(); x.arc(mx + 3 * k, feet - 56 * k, 9.5 * k, 0, 7); x.fill();
+  limb2(0, -26, .95, -.5, 12, 5.5); limb2(0, -26, -.2, -1.2, 12, 5.5);
+  limb2(1, -43, 1.7, 2.3, 9.5, 4.5); limb2(1, -43, -1.5, -1, 9.5, 4.5);
+  seg(0, -26, 1, -45, 7);
+  x.beginPath(); x.arc(mx + 2 * k, feet - 56 * k, 9.5 * k, 0, 7); x.fill();
   // dust where he took off
   x.fillStyle = '#c9592a'; [[96, 8], [80, 6], [112, 5], [66, 4]].forEach(([a, s], i) => x.fillRect(a, GY - 6 - i * 5, s, s));
   const out = await new Promise(r => c.toBlob(r, 'image/png'));
