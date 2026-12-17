@@ -4,7 +4,7 @@
 const $ = id => document.getElementById(id);
 const cv = $('ddcv'), cx = cv.getContext('2d');
 const W = 960, H = 480, GY = 380, PX = 220, MPX = 40, STEP = 1 / 120;
-const G = 3300, JV = 950, HOLD_T = .16, HOLD_G = .5, CUT = 620, SLAM = 700;
+const G = 3100, JV = 950, HOLD_T = .16, HOLD_G = .5, CUT = 780, SLAM = 700;
 const PW = 22, PH = 66, DW = 36, DH = 34, BARB = 46;
 const INK = '#141414';
 // sky, far, ground (flat two-tone looks); a new one every 500 m
@@ -60,12 +60,12 @@ const PATS = {
   tall:     {m: 80,  w: 2,   it: () => [{k: 'b', w: r(28, 36), h: r(64, 96), full: 1}]},
   wide:     {m: 120, w: 1.5, it: v => [{k: 'b', w: r(90, 140) + v * .04, h: r(24, 34), full: 1}]},
   longbar:  {m: 180, w: 1.5, it: v => [{k: 'r', w: r(140, 240) + v * .12}]},
-  double:   {m: 250, w: 1.5, it: () => [{k: 'b', w: r(26, 36), h: r(26, 36)}, {k: 'b', w: r(26, 36), h: r(26, 36), g: r(.44, .56)}]},
+  double:   {m: 250, w: 1.5, it: () => [{k: "b", w: r(26, 36), h: r(26, 36)}, {k: "b", w: r(26, 36), h: r(26, 36), g: r(.52, .62)}]},
   jumpduck: {m: 320, w: 1.5, it: () => [{k: 'b', w: r(26, 36), h: r(26, 36)}, {k: 'r', w: r(40, 90), g: r(.34, .48)}]},
   duckjump: {m: 420, w: 1.3, it: () => [{k: 'r', w: r(50, 110)}, {k: 'b', w: r(26, 36), h: r(26, 36), g: r(.32, .45)}]},
   stairs:   {m: 520, w: 1,   it: () => [{k: 'b', w: 30, h: r(26, 32), full: 1}, {k: 'b', w: 32, h: r(62, 80), g: 0, full: 1}]},
   mover:    {m: 700, w: 1.2, it: () => [{k: 'b', w: r(28, 36), h: r(26, 36), vx: r(140, 260)}]},
-  hurdles:  {m: 900, w: 1,   it: () => [{k: 'b', w: 28, h: r(26, 32)}, {k: 'b', w: 28, h: r(26, 32), g: r(.44, .52)}, {k: 'b', w: 28, h: r(26, 32), g: r(.44, .52)}]}
+  hurdles:  {m: 900, w: 1,   it: () => [{k: 'b', w: 28, h: r(26, 32)}, {k: 'b', w: 28, h: r(26, 32), g: r(.52, .6)}, {k: 'b', w: 28, h: r(26, 32), g: r(.52, .6)}]}
 };
 const TUT = ['low', 'bar', 'low', 'float'];
 const kindOf = it => it.k === 'b' ? (it.full ? 'J' : 'j') : 'd';
@@ -80,7 +80,7 @@ function generate(){
     const m = metres() + (S.freeAt - S.t) * v / MPX, d = Math.min(1, m / 1500);
     const name = pickPat(m), items = PATS[name].it(v);
     const first = kindOf(items[0]), prev = S.lastK;
-    let floor = {jj: .42, jJ: .46, jd: .32, dj: .28, dJ: .3, dd: .22}[(prev === 'J' ? 'j' : prev) + first] + (prev === 'J' ? .14 : 0);
+    let floor = {jj: .52, jJ: .56, jd: .36, dj: .3, dJ: .32, dd: .22}[(prev === 'J' ? 'j' : prev) + first] + (prev === 'J' ? .14 : 0);
     const gap = Math.max(floor, lerp(1.0, .46, d) * r(.85, 1.35));
     let ta = S.freeAt + gap, pR = S.dist + PX + PW / 2, endT = ta;
     items.forEach((it, i) => {
@@ -102,8 +102,8 @@ function start(){
 }
 function playerBox(){
   const P = S.P, x0 = S.dist + PX;
-  if (P.duck) return [x0 - DW / 2 + 3, x0 + DW / 2 - 3, P.y, P.y + DH - 4];
-  return [x0 - PW / 2 + 3, x0 + PW / 2 - 3, P.y + 2, P.y + (P.ground ? PH - 4 : PH - 10)];
+  if (P.duck) return [x0 - DW / 2 + 4, x0 + DW / 2 - 4, P.y, P.y + DH - 5];
+  return P.ground ? [x0 - 7, x0 + 7, P.y + 2, P.y + PH - 6] : [x0 - 6, x0 + 6, P.y + 9, P.y + PH - 10];   // a little smaller than the drawing, so near misses count as misses
 }
 function update(dt){
   if (S.st !== 'play'){ updFx(dt); if (S.st === 'dead') S.deadT += dt; return; }
@@ -206,7 +206,7 @@ function draw(){
   // obstacles
   cx.fillStyle = INK;
   for (const o of S.obs){
-    const x = o.x - cam + PX - PW / 2; if (x > W + 20 || x + o.w < -20) continue;
+    const x = o.x - cam + PX; if (x > W + 20 || x + o.w < -20) continue;
     if (o.k === 'r'){ cx.fillRect(x, -30, o.w, GY - BARB + 30); cx.fillStyle = shade(p[0], .7); cx.fillRect(x + 4, GY - BARB - 10, o.w - 8, 3); cx.fillStyle = INK; }
     else cx.fillRect(x, GY - o.top, o.w, o.top - o.bot);
     if (o.vx){ cx.globalAlpha = .45; for (let i = 0; i < 3; i++) cx.fillRect(x + o.w + 8 + i * 14, GY - o.top + 6 + i * 8, 22 - i * 5, 3); cx.globalAlpha = 1; }
@@ -352,7 +352,7 @@ function botInput(){
     if (P.ground) inp.jumpHeld = false;
     return;
   }
-  const full = o.top > 44 || o.w > 70, air = full ? .7 : .37, tj = Math.max(.03, air / 2 - o.w / vE / 2 - (full ? .1 : .04));
+  const full = o.top > 44 || o.w > 70, air = full ? .75 : .5, tj = Math.max(.03, air / 2 - o.w / vE / 2 - (full ? .1 : .04));
   if (P.ground && t < tj && t > -.05){ inp.jumpPress = true; inp.jumpHeld = true; S.botHold = full ? .2 : .02; }
   if (!P.ground){ S.botHold -= STEP; if (S.botHold <= 0) inp.jumpHeld = false; }
 }
