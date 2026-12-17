@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pattern Matrix IQ Test: find the missing piece | ThinkLab Arcade</title>
+<meta name="description" content="Free pattern matrix IQ test in your browser: a 3x3 grid of shapes follows hidden rules and one square is missing. 15 puzzles that get harder, then a just-for-fun IQ-style score and every rule explained.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="px-logo">Pattern Matrix IQ Test</h1>
+    <div class="stats"><button class="btn" id="pxsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="pxlayout">
+      <aside class="gi-side" id="pxside" style="--ac:#ff5a3c">
+        <details class="gi-box" open>
+          <summary>How to play</summary>
+          <ul>
+            <li>Each puzzle is a <b>3×3 grid</b> of shapes. The bottom-right square is missing.</li>
+            <li>Read each <b>row left to right</b>. Shape, size, shading, how many shapes and where they sit can each follow a rule.</li>
+            <li>Pick the piece that fits every rule, then press <b>Next</b>. Your pick shows in the grid so you can check it.</li>
+            <li><b>15 puzzles</b> that get harder as you go. Harder ones count for more. You can <b>Skip</b>, but you can't go back.</li>
+            <li>No time limit. Keys <b>1 to 8</b> pick an answer and <b>Enter</b> moves on.</li>
+            <li>At the end you get a just-for-fun <b>IQ-style score</b>, and you can open any puzzle to see the answer and its rules.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Take <b>one feature at a time</b>: first the shape, then the size, then the shading, then the count.</li>
+            <li><b>Rows, not columns:</b> every rule works across a row. Work out the rule from the top two rows, then use it on the bottom one.</li>
+            <li>If a row holds the <b>same three things in a new order</b>, the missing one is whichever the bottom row hasn't used yet.</li>
+            <li>For shading, think of white as 0 and black as 5. Sometimes the third column is the first <b>plus or minus</b> the second.</li>
+            <li>For dots in a grid, check if they <b>move clockwise</b>, or if column 3 keeps the spots that are in <b>one or both</b> of the first two.</li>
+            <li>Rule out answers: if one choice has the wrong shape, cross it off and move to the next feature.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="px-stage" id="pxstage">
+          <div class="px-hud" id="pxhud" hidden><div class="px-prog" id="pxprog"></div><b id="pxtime">0:00</b></div>
+
+          <div class="px-scr px-intro" id="pxintro">
+            <div class="px-itext">
+              <h2>Find the missing piece</h2>
+              <p>Fifteen grids of shapes. Each one follows hidden rules across its rows, and one square is missing. Pick the piece that fits.</p>
+              <button class="px-go" id="pxstart">Start the test</button>
+              <p class="px-best" id="pxbest"></p>
+              <p class="px-fine">Just for fun. This is not a real or clinical IQ test.</p>
+            </div>
+            <div class="px-card px-demo"><div class="px-matrix" id="pxdemo"></div></div>
+          </div>
+
+          <div class="px-scr px-play" id="pxtest" hidden>
+            <div class="px-card">
+              <div class="px-mhead"><span id="pxqnum">Puzzle 1 of 15</span><span id="pxqdiff"></span></div>
+              <div class="px-matrix" id="pxmatrix"></div>
+            </div>
+            <div class="px-side">
+              <h2>Which piece completes the grid?</h2>
+              <div class="px-choices" id="pxchoices"></div>
+              <div class="px-acts"><button class="px-go ghost" id="pxskip">Skip</button><button class="px-go" id="pxnext" disabled>Next</button></div>
+            </div>
+          </div>
+
+          <div class="px-scr px-result" id="pxresult" hidden>
+            <div class="px-res">
+              <div class="px-card">
+                <p class="px-lbl">Your IQ-style score</p>
+                <div class="px-iq" id="pxiq"></div>
+                <p class="px-pct" id="pxpct"></p>
+                <svg id="pxbell" viewBox="0 0 600 200" role="img" aria-label="Bell curve with your score marked"></svg>
+                <p class="px-fine dark">Just for fun: worked out from 15 randomly made puzzles, weighted by difficulty. It is not a real IQ measurement.</p>
+              </div>
+              <div class="px-stats" id="pxstats"></div>
+            </div>
+            <h3 class="px-rh">Review your answers</h3>
+            <p class="px-sub">Pick a puzzle to see the right piece and the rules behind it.</p>
+            <div class="px-revgrid" id="pxrevgrid"></div>
+            <div class="px-card px-review" id="pxreview" hidden></div>
+            <div class="px-acts center"><button class="px-go" id="pxagain">Take a new test</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/matrix.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>

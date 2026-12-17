@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Comes Next? Timed number sequence test | ThinkLab Arcade</title>
+<meta name="description" content="Free number sequence game in your browser: find the next number in 2, 6, 12, 20, ? against the clock. Rules climb from adding the same amount to squares, alternating patterns, Fibonacci-style sums and primes.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="wn-logo">What Comes Next?</h1>
+    <div class="stats"><button class="btn" id="wnsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="wnlayout">
+      <aside class="gi-side" id="wnside" style="--ac:#ff7a1a">
+        <details class="gi-box" open>
+          <summary>How to play</summary>
+          <ul>
+            <li>A row of numbers follows a hidden rule. <b>Type the next number</b> and press <b>Enter</b>.</li>
+            <li><b>Sprint:</b> 3 minutes, as many as you can. Harder sequences and quick answers score more, and <b>3 in a row</b> starts a streak bonus.</li>
+            <li><b>Survival:</b> every sequence has its own timer, and it gets shorter as you go. A wrong answer, a skip or running out of time costs one of <b>3 lives</b>.</li>
+            <li>Every <b>3 right answers</b> moves you up a level (up to level 5), with trickier rules.</li>
+            <li>Get one wrong and you see the answer and the rule before the next one.</li>
+            <li>Type on your <b>keyboard</b> or click the keypad. <b>−</b> for negative numbers, <b>Backspace</b> fixes a typo, <b>S</b> or Tab skips, <b>Esc</b> ends, <b>M</b> mutes.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li><b>Look at the gaps first.</b> Write the differences between neighbours: 2, 6, 12, 20 has gaps 4, 6, 8, so the next gap is 10.</li>
+            <li>If the gaps grow fast, try <b>multiplying</b>: is each number 2× or 3× the one before?</li>
+            <li>Know your <b>squares</b> (1, 4, 9, 16, 25, 36…) and <b>cubes</b> (1, 8, 27, 64, 125…) by heart.</li>
+            <li>If the numbers zig-zag up and down, it may be <b>two sequences taking turns</b>. Read every other number.</li>
+            <li>If each number looks like <b>the two before added up</b>, it's Fibonacci-style.</li>
+            <li>Still stuck? Try primes (2, 3, 5, 7, 11, 13…) or "double it, then add 1". Then skip: time matters more.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="wn-stage" id="wnstage">
+          <div class="wn-bar" id="wnbar"><i></i></div>
+          <div class="wn-hud" id="wnhud" hidden>
+            <div><span>Time</span><b id="wntime">3:00</b></div>
+            <div><span id="wnscorel">Score</span><b id="wnscore">0</b></div>
+            <div><span id="wnstreakl">Streak</span><b id="wnstreak">0</b></div>
+          </div>
+
+          <div class="wn-scr wn-menu" id="wnmenu">
+            <div>
+              <h2>What comes next?</h2>
+              <p>A row of numbers follows a hidden rule. Find the next one before the clock runs out. It starts easy and gets trickier every three right answers.</p>
+              <div class="wn-modes" id="wnmodes">
+                <button class="wn-mode" data-m="sprint"><b>Sprint</b><span>3 minutes, as many as you can</span><em id="wnbsprint"></em></button>
+                <button class="wn-mode" data-m="survival"><b>Survival</b><span>A clock on every sequence, 3 lives</span><em id="wnbsurvival"></em></button>
+              </div>
+            </div>
+            <div class="wn-show" aria-hidden="true">
+              <div class="wn-row"><i>2</i><i>6</i><i>12</i><i>20</i><i class="q">?</i></div>
+              <div class="wn-row"><i>1</i><i>1</i><i>2</i><i>3</i><i>5</i><i class="q">?</i></div>
+              <div class="wn-row"><i>4</i><i>9</i><i>16</i><i>25</i><i class="q">?</i></div>
+            </div>
+          </div>
+
+          <div class="wn-scr wn-play" id="wnplay" hidden>
+            <div class="wn-lvl"><span class="wn-pill" id="wnlvl">Level 1</span><span id="wnnum">Sequence 1</span><span class="wn-lives" id="wnlives"></span></div>
+            <div class="wn-seq" id="wnseq"></div>
+            <p class="wn-msg" id="wnmsg" aria-live="polite"></p>
+            <div class="wn-pad" id="wnpad">
+              <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="back" aria-label="Delete">⌫</button>
+              <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="-" aria-label="Minus">−</button>
+              <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="enter" class="go">Enter</button>
+              <button data-k="skip" class="sk">Skip</button><button data-k="0">0</button><button data-k="end" class="sk">End</button>
+            </div>
+          </div>
+
+          <div class="wn-scr wn-end" id="wnend" hidden>
+            <div class="wn-res">
+              <div>
+                <p class="wn-over" id="wnover">Time's up</p>
+                <div class="wn-big" id="wnfinal">0</div>
+                <p class="wn-rank" id="wnrank"></p>
+              </div>
+              <div class="wn-stats" id="wnstats"></div>
+            </div>
+            <div class="wn-acts"><button class="wn-go" id="wnagain">Play again</button><button class="wn-go ghost" id="wnback">Change mode</button></div>
+            <h3>Every sequence, explained</h3>
+            <div class="wn-list" id="wnlist"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/nextnum.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
