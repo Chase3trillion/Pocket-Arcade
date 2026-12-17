@@ -5143,3 +5143,78 @@ body.hb-on{overflow:hidden}
 .cats-row{grid-template-columns:repeat(9,1fr);gap:10px}
 .cat{font-size:.88rem}
 @media (max-width:980px){.cats-row{grid-template-columns:repeat(3,1fr)}}
+
+/* Name That Punchline (punchline.html): comedy club. Brick wall, red curtain valance, spotlight, white speech bubble, cream cue-card punchlines */
+.np-logo{margin:0;font-family:"Luckiest Guy",Impact,sans-serif;font-weight:400;letter-spacing:.03em;font-size:clamp(24px,4vw,36px);color:#ffcf4a;text-shadow:3px 3px 0 #c8213a}
+.np-club{--pc:#ffcf4a;position:relative;border-radius:22px;border:3px solid var(--ink);overflow:hidden;color:#fff;font-family:Nunito,system-ui,sans-serif;box-shadow:8px 8px 0 #c8213a;
+  background:radial-gradient(60% 55% at 50% 22%,rgba(255,236,170,.32),rgba(255,236,170,0) 70%),
+    linear-gradient(rgba(14,8,6,.55),rgba(14,8,6,.78)),
+    repeating-linear-gradient(0deg,#2b1712 0 3px,transparent 3px 34px),
+    repeating-linear-gradient(90deg,#2b1712 0 3px,transparent 3px 68px) 0 0/68px 68px,
+    repeating-linear-gradient(90deg,#2b1712 0 3px,transparent 3px 68px) 34px 34px/68px 68px,
+    linear-gradient(#7a3b2c,#6a3123)}
+.np-club::after{content:"";position:absolute;inset:auto 0 0 0;height:60px;background:linear-gradient(transparent,rgba(0,0,0,.45));pointer-events:none}
+.np-curtain{height:44px;background:radial-gradient(30px 40px at 30px 0,#e23a4f 60%,transparent 62%) 0 0/60px 44px repeat-x,linear-gradient(#a3162b,#7d0f20);border-bottom:4px solid #e0b04a;box-shadow:0 6px 14px rgba(0,0,0,.45)}
+.np-curtain{background:linear-gradient(90deg,rgba(0,0,0,.25) 0 2px,transparent 2px 30px,rgba(255,255,255,.08) 30px 32px,transparent 32px 60px) 0 0/60px 100%,linear-gradient(#c21f36,#8c1022)}
+.np-scr{position:relative;z-index:1;padding:18px 20px 26px}
+.np-h{font-family:"Luckiest Guy",Impact,sans-serif;font-weight:400;font-size:clamp(28px,5vw,40px);letter-spacing:.03em;text-align:center;margin:6px 0 0;color:#ffcf4a;text-shadow:3px 3px 0 #c8213a,0 0 24px rgba(255,207,74,.5)}
+.np-tag{text-align:center;margin:4px 0 18px;font-weight:800;color:#f3e3c8}
+.np-packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.np-pack{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;font:inherit;color:#2a1810;background:#fff8e7;border:3px solid var(--ink);border-radius:14px;padding:12px 14px;cursor:pointer;box-shadow:0 5px 0 var(--pc),0 5px 0 3px var(--ink);transition:transform .12s;min-height:112px}
+.np-pack:hover{transform:translateY(-3px) rotate(-.6deg)}
+.np-pack b{font-family:"Luckiest Guy",Impact,sans-serif;font-weight:400;font-size:1.35rem;letter-spacing:.02em;line-height:1.05;color:#2a1810}
+.np-pack span{font-weight:700;font-size:.95rem;line-height:1.25;color:#6a5040}
+.np-pack em{margin-top:auto;font-style:normal;font-weight:900;font-size:.82rem;background:var(--pc);color:#1b0f08;border-radius:99px;padding:2px 10px}
+.np-hud{display:grid;grid-template-columns:repeat(3,auto) 1fr;gap:6px 22px;align-items:end;margin-bottom:10px}
+.np-hud div{display:flex;flex-direction:column;align-items:center}
+.np-hud span{font-size:.72rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#e8d3b5}
+.np-hud b{font-family:"Luckiest Guy",Impact,sans-serif;font-weight:400;font-size:2.1rem;line-height:1;letter-spacing:.02em}
+.np-hud b.hot{color:#ffcf4a}
+.np-hud .np-hud-r{align-items:flex-end}
+#nptime.hurry{color:#ff5a6a;animation:hbpulse .5s infinite alternate}
+#npgive{font:inherit;font-size:.8rem;font-weight:800;background:none;border:0;color:#e8d3b5;text-decoration:underline;cursor:pointer;padding:2px 0}
+#npgive.arm{color:#ff8a8a}
+.np-mic{position:relative;display:flex;justify-content:center;padding:4px 0 18px}
+.np-bubble{position:relative;max-width:720px;width:100%;background:#fff;color:#1e130c;border:3px solid var(--ink);border-radius:22px;padding:18px 24px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.35);min-height:96px;display:flex;flex-direction:column;justify-content:center}
+.np-bubble::after{content:"";position:absolute;left:50%;bottom:-17px;width:26px;height:26px;background:#fff;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
+.np-bubble p{margin:0;font-weight:800;font-size:clamp(18px,2.6vw,25px);line-height:1.3}
+.np-bubble .np-reveal{font-family:"Luckiest Guy",Impact,sans-serif;font-weight:400;letter-spacing:.02em;font-size:clamp(18px,2.6vw,24px);margin-top:0;max-height:0;overflow:hidden;transition:max-height .25s,margin .25s}
+.np-bubble.good .np-reveal,.np-bubble.bad .np-reveal{max-height:200px;margin-top:10px}
+.np-bubble.good{background:#e6ffe9}.np-bubble.good::after{background:#e6ffe9}.np-bubble.good .np-reveal{color:#178a3e}
+.np-bubble.bad{background:#fff0ee}.np-bubble.bad::after{background:#fff0ee}.np-bubble.bad .np-reveal{color:#c8213a}
+.np-bubble.bad .np-reveal::before{content:"It was: ";font-family:Nunito,sans-serif;font-weight:900;font-size:.8em}
+.np-bubble.pop{animation:nppop .3s cubic-bezier(.2,1.5,.4,1)}
+@keyframes nppop{from{transform:scale(.92);opacity:.4}}
+.np-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 14px}
+.np-nav span{font-weight:800;font-size:.9rem;color:#e8d3b5;min-width:120px;text-align:center}
+.np-arrow{font:inherit;font-weight:900;font-size:1rem;min-height:44px;padding:0 18px;border-radius:99px;border:3px solid #fff;background:rgba(0,0,0,.25);color:#fff;cursor:pointer}
+.np-arrow:hover{background:#fff;color:#1e130c}
+.np-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;padding:14px;border-radius:16px;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.12)}
+.np-chip{font:inherit;font-weight:700;font-size:.98rem;line-height:1.25;color:#2a1810;background:#fff8e7;border:2px solid #2a1810;border-radius:9px;padding:7px 11px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.4);transition:transform .1s,background .15s;text-align:left;max-width:100%}
+.np-chip:hover:not(:disabled){background:#ffe58a;transform:translateY(-2px)}
+.np-chip:disabled{cursor:default}
+.np-chip.ok{background:#2fbf71;color:#fff;border-color:#13562f}
+.np-chip.miss{background:#c8213a;color:#fff;border-color:#5c0b18}
+.np-chip.pop{animation:nppop .35s cubic-bezier(.2,1.5,.4,1)}
+.np-chip.wrong{background:#ff8a8a;animation:npshake .4s}
+@keyframes npshake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.np-rpack{text-align:center;font-weight:900;font-size:1.05rem;color:#e8d3b5;margin:6px 0 0}
+.np-rscore{display:flex;justify-content:center;align-items:baseline;gap:8px;font-family:"Luckiest Guy",Impact,sans-serif}
+.np-rscore b{font-weight:400;font-size:clamp(80px,16vw,120px);line-height:1;color:#ffcf4a;text-shadow:5px 5px 0 #c8213a}
+.np-rscore span{font-size:2rem}
+.np-rrank{text-align:center;font-family:"Luckiest Guy",Impact,sans-serif;font-size:1.7rem;letter-spacing:.03em;margin:6px 0 0}
+.np-rline{text-align:center;font-weight:800;margin:4px 0 0;color:#f3e3c8}
+.np-acts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0 6px}
+.np-btn{font:inherit;font-weight:900;font-size:1.1rem;min-height:48px;padding:0 22px;border-radius:99px;border:3px solid var(--ink);background:#ffcf4a;color:#1e130c;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+.np-btn.ghost{background:#fff8e7}
+.np-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.np-review{list-style:none;padding:0;margin:16px auto 0;max-width:720px;display:grid;gap:8px}
+.np-review li{display:flex;gap:12px;align-items:flex-start;background:#fff8e7;color:#2a1810;border-radius:12px;padding:10px 14px;border-left:8px solid #999}
+.np-review li.ok{border-left-color:#2fbf71}.np-review li.bad{border-left-color:#c8213a}
+.np-review p{margin:0;font-weight:700;font-size:.95rem}
+.np-review b{display:block;margin-top:3px;font-weight:900;color:#1e130c}
+.np-mark{font-weight:900;font-size:1.2rem;width:1.2em;flex:none;text-align:center}
+.np-review li.ok .np-mark{color:#2fbf71}.np-review li.bad .np-mark{color:#c8213a}.np-review li.skip .np-mark{color:#999}
+@media (max-width:560px){.np-scr{padding:14px 12px 22px}.np-hud{gap:4px 12px}.np-hud b{font-size:1.6rem}.np-chip{font-size:.92rem;padding:6px 9px}.np-chips{padding:10px;gap:7px}.np-packs{grid-template-columns:1fr 1fr;gap:10px}.np-pack{min-height:100px;padding:10px}.np-pack b{font-size:1.15rem}.np-club{box-shadow:5px 5px 0 #c8213a}}
+@media (max-width:640px){#nplayout.stack>#npside{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.np-bubble.pop,.np-chip.pop,.np-chip.wrong{animation:none}}

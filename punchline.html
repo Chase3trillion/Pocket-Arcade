@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name That Punchline: match each joke to its punchline | ThinkLab Arcade</title>
+<meta name="description" content="Free joke game: read the setup, then pick its punchline from the list. 8 joke packs of 20 (walks into a bar, knock knock, dad jokes, doctor doctor and more), against the clock.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="np-logo">Name That Punchline</h1>
+    <div class="stats"><button class="btn" id="npsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="nplayout">
+      <aside class="gi-side" id="npside" style="--ac:#ffcf4a">
+        <details class="gi-box" open>
+          <summary>How to play</summary>
+          <ul>
+            <li>Pick a joke pack. Each has <b>20 jokes</b>.</li>
+            <li>The comedian reads a <b>setup</b>. Click the <b>punchline</b> that goes with it from the list below.</li>
+            <li>Right: the punchline turns green. Wrong: that joke counts as a miss and you see the real punchline.</li>
+            <li>Stuck? <b>Next</b> and <b>Prev</b> skip between the jokes you haven't answered yet.</li>
+            <li>You have <b>7 minutes</b>. Score = jokes matched out of 20. <b>Give up</b> (click twice) ends it early.</li>
+            <li>Keys: <b>←</b> / <b>→</b> skip, <b>M</b> mute.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Look for the <b>pun</b>: the punchline usually twists a word from the setup (bar tender, frayed knot).</li>
+            <li>Skip the hard ones first and come back. Every right answer removes one choice, so the last jokes get easy.</li>
+            <li>The punchlines are in alphabetical order, so you can scan for a word quickly.</li>
+            <li>Read the whole setup: who is talking often gives it away.</li>
+          </ul>
+        </details>
+      </aside>
+
+      <div class="gi-main">
+        <div class="np-club" id="npclub">
+          <div class="np-curtain" aria-hidden="true"></div>
+          <!-- pack menu -->
+          <div class="np-scr" id="npmenu">
+            <h2 class="np-h">Tonight's line-up</h2>
+            <p class="np-tag">Pick a set. Match all 20 setups to their punchlines.</p>
+            <div class="np-packs" id="nppacks"></div>
+          </div>
+          <!-- play -->
+          <div class="np-scr" id="npplay" hidden>
+            <div class="np-hud">
+              <div><span>Remaining</span><b id="nprem" class="hot">20</b></div>
+              <div><span>Correct</span><b id="npok">0</b></div>
+              <div><span>Wrong</span><b id="npbad">0</b></div>
+              <div class="np-hud-r"><span>Time</span><b id="nptime">7:00</b><button id="npgive">Give up</button></div>
+            </div>
+            <div class="np-mic">
+              <div class="np-bubble" id="npbubble"><p id="npsetup"></p><p class="np-reveal" id="npreveal"></p></div>
+            </div>
+            <div class="np-nav">
+              <button class="np-arrow" id="npprev">← Prev</button>
+              <span id="npnum"></span>
+              <button class="np-arrow" id="npnext">Next →</button>
+            </div>
+            <div class="np-chips" id="npchips"></div>
+          </div>
+          <!-- results -->
+          <div class="np-scr" id="npres" hidden>
+            <p class="np-rpack" id="nprpack"></p>
+            <div class="np-rscore"><b id="nprscore">0</b><span>/ 20</span></div>
+            <p class="np-rrank" id="nprrank"></p>
+            <p class="np-rline" id="nprline"></p>
+            <div class="np-acts"><button class="np-btn" id="npagain">Play again</button><button class="np-btn ghost" id="npmenub">Other packs</button></div>
+            <ol class="np-review" id="npreview"></ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/punchline-data.js"></script>
+<script src="js/punchline.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
