@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tower Puzzle (The Tower of Hanoi): free online game | ThinkLab Arcade</title>
+<meta name="description" content="Play the Tower of Hanoi free in your browser: move the whole stack of discs to another peg, one at a time, never putting a bigger disc on a smaller one. 3 to 10 discs, hints and a solver.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide th-page">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="th-logo">Tower Puzzle<span class="th-sub2">(The Tower of Hanoi)</span></h1>
+    <div class="stats"><button class="btn" id="thsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout">
+      <aside class="gi-side" style="--ac:#f2b544">
+        <details class="gi-box" open>
+          <summary>How to play</summary>
+          <ul>
+            <li>Move the <b>whole tower</b> from the left peg to <b>either other peg</b>.</li>
+            <li>Move <b>one disc at a time</b>: only the top disc of a peg can move.</li>
+            <li><b>Never</b> put a bigger disc on top of a smaller one.</li>
+            <li>Click a peg to pick up its top disc, then click the peg to put it on. You can also <b>drag</b> discs, or use keys <b>1 2 3</b>.</li>
+            <li>Try to finish in the <b>least moves possible</b> (shown at the top). Do it and you get 3 stars.</li>
+            <li><b>Z</b> undo, <b>R</b> restart, <b>H</b> hint, <b>Esc</b> puts a disc back, <b>M</b> sound. Stuck? <b>Solve it for me</b> shows you how (but then it doesn't count for your best).</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Think backwards: to move the <b>biggest disc</b>, every other disc must first be stacked on the third peg.</li>
+            <li>So moving a tower of 5 is: move the 4 on top out of the way, move the big one, then move the 4 back on top of it.</li>
+            <li>The <b>smallest disc moves every other turn</b>, always round the pegs in the same direction.</li>
+            <li>In between, there's only ever <b>one legal move</b> that doesn't touch the smallest disc. Make it!</li>
+            <li>Odd number of discs? Put the smallest disc on the peg you want the tower to end on. Even number? Put it on the other one.</li>
+            <li>Each extra disc doubles the work: least moves = 2 × the last level + 1 (7, 15, 31, 63...).</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="th-wrap">
+          <div class="th-hud">
+            <div class="th-ds"><span>Discs</span><div><button class="th-ar" id="thless" aria-label="Fewer discs">◀</button><b id="thn">3</b><button class="th-ar" id="thmore" aria-label="More discs">▶</button></div></div>
+            <div><span>Moves</span><b id="thmoves">0</b></div>
+            <div><span>Least moves</span><b id="thmin">7</b></div>
+            <div><span>Time</span><b id="thtime">0:00</b></div>
+            <div><span>Best</span><b id="thbest">–</b></div>
+          </div>
+          <div class="th-stage">
+            <canvas id="thcv" width="960" height="560"></canvas>
+            <div class="th-over" id="thmenu" hidden></div>
+            <div class="th-over" id="thres" hidden></div>
+          </div>
+          <p class="th-msg" id="thmsg">&nbsp;</p>
+          <div class="th-tools">
+            <button class="th-b" id="thundo">↶ Undo</button>
+            <button class="th-b" id="threstart">↺ Restart</button>
+            <button class="th-b gold" id="thhint">💡 Hint</button>
+            <button class="th-b" id="thauto">Solve it for me</button>
+            <button class="th-b" id="thmenub">Choose discs</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/tower.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
