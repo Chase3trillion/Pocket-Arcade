@@ -5033,3 +5033,32 @@ h1.brand{display:flex;align-items:center;gap:18px;margin:0 0 14px;font-size:inhe
 /* homepage cards: Pattern Matrix IQ Test, What Comes Next? */
 .game.pic.pxm,.game.pic.wnx{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(20,28,38,.98) 0%,rgba(20,28,38,.88) 38%,rgba(20,28,38,.35) 52%,rgba(20,28,38,0) 62%),var(--cardimg) center top/cover no-repeat}
 .game.pic.pxm{--cardimg:url("matrix-card.svg")}.game.pic.wnx{--cardimg:url("nextnum-card.png")}
+
+/* Ebony Keys (ebonykeys.html): black-lacquer grand piano case, ivory lanes, ebony keys, gold trim */
+.ek-logo{margin:0;font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:clamp(24px,3.2vw,36px)}
+.ek-piano{position:relative;padding:14px 18px 22px;border-radius:22px;background:linear-gradient(160deg,#2b2622 0%,#0c0a09 38%,#16120f 70%,#050404 100%);border:3px solid var(--ink);box-shadow:inset 0 2px 0 rgba(255,255,255,.16),inset 0 0 0 6px #0b0908,inset 0 0 0 7.5px #b8913f,8px 8px 0 #d8b25a,0 30px 60px -20px rgba(0,0,0,.7)}
+.ek-plate{display:flex;justify-content:center;margin:0 0 12px}
+.ek-plate span{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:900;font-size:1.5rem;letter-spacing:.04em;line-height:1;padding:6px 20px 8px;border-radius:6px;color:transparent;background:linear-gradient(180deg,#fff8dc 0%,#f6d987 45%,#d9ad4c 58%,#fde9a8 100%);-webkit-background-clip:text;background-clip:text;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.ek-board{position:relative;border-radius:6px;overflow:hidden;box-shadow:0 0 0 2px #b8913f,0 0 0 5px #0b0908,inset 0 8px 14px -8px rgba(0,0,0,.5);touch-action:none;user-select:none;-webkit-user-select:none}
+.ek-board canvas{display:block;touch-action:none;cursor:pointer}
+.ek-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;background:rgba(14,10,8,.84);color:#f6ecd6;backdrop-filter:blur(2px)}
+.ek-over h2{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:1.9rem;margin:0 0 4px;color:#f0d27c}
+.ek-modes{display:grid;gap:10px;width:100%;max-width:290px}
+.ek-modes button{display:grid;text-align:left;background:linear-gradient(180deg,#2a211b,#120d0a);color:#f6ecd6;border:1.5px solid #b8913f;border-radius:12px;padding:9px 14px;cursor:pointer;transition:transform .12s,border-color .12s}
+.ek-modes button:hover{transform:translateY(-2px);border-color:#f0d27c}
+.ek-modes b{font-family:"Playfair Display",Georgia,serif;font-size:1.3rem;line-height:1.15;color:#f0d27c}
+.ek-modes span{font-size:.95rem;color:#cdbfa6}
+.ek-modes em{font-style:normal;font-size:.9rem;color:#f6ecd6}
+.ek-modes em:empty{display:none}
+.ek-song{display:flex;flex-direction:column;gap:4px;font-size:.95rem;color:#cdbfa6;margin-top:6px;width:100%;max-width:290px;text-align:left}
+.ek-song select{font:inherit;font-size:1rem;color:#f6ecd6;background:#1a1410;border:1.5px solid #b8913f;border-radius:10px;padding:6px 10px;min-height:40px}
+.ek-over-t{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:700;font-size:1.7rem;color:#f0d27c;margin:0}
+.ek-big{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:clamp(52px,9vw,76px);line-height:1}
+.ek-big small{display:block;font-size:.28em;font-weight:700;color:#cdbfa6;margin-top:4px}
+.ek-rank{font-weight:700;font-size:1.1rem;margin:0}
+.ek-best{color:#f0d27c;margin:0;min-height:1.2em}
+.ek-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.ek-go{font:inherit;font-weight:800;font-size:1.1rem;min-height:46px;padding:0 22px;border-radius:99px;border:2px solid #d8b25a;background:linear-gradient(180deg,#f0d27c,#c49a3e);color:#1b130b;cursor:pointer}
+.ek-go.ghost{background:transparent;color:#f0d27c}
+@media(prefers-reduced-motion:reduce){.ek-modes button{transition:none}}
+.game.pic.ekp{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(20,28,38,.98) 0%,rgba(20,28,38,.88) 38%,rgba(20,28,38,.35) 52%,rgba(20,28,38,0) 62%),url("ebonykeys-card.png") center top/cover no-repeat}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ebony Keys: tap the black piano tiles, miss nothing | ThinkLab Arcade</title>
+<meta name="description" content="Free piano tiles game in your browser: tap only the black keys as they come, never the ivory. Classic 50-tile sprint, endless Arcade that keeps speeding up, and 30-second Zen, with classical tunes played as you tap.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="ek-logo">Ebony Keys</h1>
+    <div class="stats"><button class="btn" id="eksound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="eklayout">
+      <aside class="gi-side" id="ekside" style="--ac:#d8b25a">
+        <details class="gi-box" open>
+          <summary>How to play</summary>
+          <ul>
+            <li>Tap the <b>black keys</b> in order, from the bottom up. Each one plays the next note of the tune.</li>
+            <li><b>Never tap the ivory.</b> One wrong tap and the song is over.</li>
+            <li><b>Classic:</b> 50 keys as fast as you can. Lowest time wins.</li>
+            <li><b>Arcade:</b> the keys scroll by themselves and keep speeding up. Let one slip off the bottom and it's over.</li>
+            <li><b>Zen:</b> 30 seconds. Tap as many as you can.</li>
+            <li>Click or tap the keys, or use <b>D F J K</b> for the four lanes. The clock starts on the first key. <b>Esc</b> goes back to the menu, <b>M</b> mutes.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li><b>Two hands on D F J K</b> is faster than the mouse: left hand on D F, right hand on J K.</li>
+            <li><b>Read ahead.</b> Look one or two keys up, not at the one you're pressing.</li>
+            <li>Find a <b>rhythm</b>: the tune helps. Tapping in time is steadier than mashing.</li>
+            <li>In Arcade, stay calm when it speeds up: a steady pace beats a panicked one.</li>
+            <li>In Classic, a clean run beats a rushed one. One slip ends it, so go fast, but not reckless.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="ek-piano" id="ekpiano">
+          <div class="ek-plate"><span>Ebony Keys</span></div>
+          <div class="ek-board" id="ekboard">
+            <canvas id="ekcv" aria-label="Piano tiles board"></canvas>
+            <div class="ek-over" id="ekmenu">
+              <h2>Choose a mode</h2>
+              <div class="ek-modes" id="ekmodes">
+                <button data-m="classic"><b>Classic</b><span>50 keys, fastest time</span><em id="ekbclassic"></em></button>
+                <button data-m="arcade"><b>Arcade</b><span>Endless, keeps speeding up</span><em id="ekbarcade"></em></button>
+                <button data-m="zen"><b>Zen</b><span>30 seconds, as many as you can</span><em id="ekbzen"></em></button>
+              </div>
+              <label class="ek-song">Tune
+                <select id="eksong">
+                  <option value="random">Surprise me</option>
+                  <option value="ode">Ode to Joy (Beethoven)</option>
+                  <option value="elise">Für Elise (Beethoven)</option>
+                  <option value="minuet">Minuet in G (Petzold)</option>
+                  <option value="twinkle">Twinkle, Twinkle (Mozart variations)</option>
+                  <option value="canon">Canon in D (Pachelbel)</option>
+                </select>
+              </label>
+            </div>
+            <div class="ek-over" id="ekres" hidden>
+              <p class="ek-over-t" id="ekrtitle"></p>
+              <div class="ek-big" id="ekrbig"></div>
+              <p class="ek-rank" id="ekrrank"></p>
+              <p class="ek-best" id="ekrbest"></p>
+              <div class="ek-acts"><button class="ek-go" id="ekagain">Play again</button><button class="ek-go ghost" id="ekmenub">Modes</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/ebonykeys.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
