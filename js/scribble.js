@@ -50,7 +50,7 @@ function fresh(st){
 }
 const inp = {jumpHeld: false, duckHeld: false, jumpPress: false};
 const metres = () => S.dist / MPX;
-const speed = () => Math.min(1100, 440 + metres() * .38);
+const speed = () => Math.min(1100, 460 + metres() * .55);   // gets fast quickly, like the dinosaur game; top speed at ~1160 m
 
 /* ---------- obstacles ---------- */
 // Every obstacle is black. k = how it is passed: 'b' jump over, 'r' duck under (reaches the top of the screen), 'f' duck under or jump over.
@@ -66,32 +66,37 @@ const PATS = {
   low:      {m: 0,   w: 2.2, it: () => [J.block()]},
   spikes:   {m: 0,   w: 2.2, it: () => [J.spikes()]},
   bar:      {m: 0,   w: 2.3, it: () => [{k: 'r', look: 'bar', w: r(36, 70)}]},
-  hsaw:     {m: 40,  w: 1.4, it: () => { const R = r(16, 19); return [{k: 'r', look: 'hsaw', R, w: R * 2 - 6, dx: -3, bot: BARB + 6}]; }},
-  saw:      {m: 60,  w: 1.6, it: () => [J.saw()]},
-  tall:     {m: 80,  w: 1.6, it: () => [{k: 'b', look: 'pillar', w: r(28, 34), h: r(54, 72), full: 1}]},
-  wide:     {m: 120, w: 1.3, it: v => { const n = 3 + Math.floor(Math.random() * (2 + v / 450)); return [Object.assign(J.spikes(n), {full: 1})]; }},
-  birdlow:  {m: 150, w: 1.1, it: () => [{k: 'b', look: 'bird', w: 34, bot: 6, h: 30, vx: r(110, 170)}]},
-  birdhigh: {m: 150, w: 1.1, it: () => [{k: 'f', look: 'bird', w: 34, bot: 50, h: 22, vx: r(110, 170)}]},
-  longbar:  {m: 180, w: 1.3, it: v => [{k: 'r', look: 'bar', w: r(140, 240) + v * .12}]},
-  double:   {m: 250, w: 1.4, it: () => [J.small(), Object.assign(J.small(), {g: r(.52, .62)})]},
-  crusher:  {m: 300, w: 1.2, it: () => [{k: 'r', look: 'crusher', w: r(44, 60), ph: r(0, 6.3)}]},
-  jumpduck: {m: 320, w: 1.4, it: () => [J.small(), {k: 'r', look: Math.random() < .5 ? 'bar' : 'hsaw', R: 17, w: r(40, 80), dx: 0, bot: BARB + 6, g: r(.34, .48)}]},
-  duckjump: {m: 420, w: 1.2, it: () => [{k: 'r', look: 'bar', w: r(50, 110)}, Object.assign(J.small(), {g: r(.32, .45)})]},
-  stairs:   {m: 520, w: .9,  it: () => [{k: 'b', look: 'block', w: 30, h: r(26, 32), full: 1}, {k: 'b', look: 'pillar', w: 30, h: r(52, 64), g: 0, full: 1}]},
-  roller:   {m: 700, w: 1.1, it: () => [Object.assign(J.saw(r(17, 20)), {vx: r(140, 240), roll: 1})]},
-  hurdles:  {m: 900, w: .9,  it: () => [J.spikes(1), Object.assign(J.spikes(1), {g: r(.52, .6)}), Object.assign(J.spikes(1), {g: r(.52, .6)})]}
+  hsaw:     {m: 20,  w: 1.4, it: () => { const R = r(16, 19); return [{k: 'r', look: 'hsaw', R, w: R * 2 - 6, dx: -3, bot: BARB + 6}]; }},
+  saw:      {m: 30,  w: 1.6, it: () => [J.saw()]},
+  tall:     {m: 40,  w: 1.6, it: () => [{k: 'b', look: 'pillar', w: r(28, 34), h: r(54, 72), full: 1}]},
+  wide:     {m: 60, w: 1.3, it: v => { const n = 3 + Math.floor(Math.random() * (2 + v / 450)); return [Object.assign(J.spikes(n), {full: 1})]; }},
+  birdlow:  {m: 75, w: 1.1, it: () => [{k: 'b', look: 'bird', w: 34, bot: 6, h: 30, vx: r(110, 170)}]},
+  birdhigh: {m: 75, w: 1.1, it: () => [{k: 'f', look: 'bird', w: 34, bot: 50, h: 22, vx: r(110, 170)}]},
+  longbar:  {m: 90, w: 1.3, it: v => [{k: 'r', look: 'bar', w: r(140, 240) + v * .12}]},
+  double:   {m: 125, w: 1.4, it: () => [J.small(), Object.assign(J.small(), {g: r(.52, .62)})]},
+  crusher:  {m: 150, w: 1.2, it: () => [{k: 'r', look: 'crusher', w: r(44, 60), ph: r(0, 6.3)}]},
+  jumpduck: {m: 160, w: 2.6, it: () => [J.small(), {k: 'r', look: Math.random() < .5 ? 'bar' : 'hsaw', R: 17, w: r(40, 80), dx: 0, bot: BARB + 6, g: r(.34, .48)}]},
+  duckjump: {m: 210, w: 1.6, it: () => [{k: 'r', look: 'bar', w: r(50, 110)}, Object.assign(J.small(), {g: r(.32, .45)})]},
+  stairs:   {m: 260, w: .9,  it: () => [{k: 'b', look: 'block', w: 30, h: r(26, 32), full: 1}, {k: 'b', look: 'pillar', w: 30, h: r(52, 64), g: 0, full: 1}]},
+  roller:   {m: 350, w: 1.1, it: () => [Object.assign(J.saw(r(17, 20)), {vx: r(140, 240), roll: 1})]},
+  hurdles:  {m: 450, w: .9,  it: () => [J.spikes(1), Object.assign(J.spikes(1), {g: r(.52, .6)}), Object.assign(J.spikes(1), {g: r(.52, .6)})]}
 };
-const TUT = ['low', 'bar', 'spikes', 'hsaw'];
+const TUT = ['low', 'spikes', 'bar', 'low'];
+// owner: about 80% jumping, 20% ducking. Ducks are surprises between jumps (never two duck patterns in a row; often right after a jump).
+const DUCKS = {bar: 1, hsaw: 1, birdhigh: 1, longbar: 1, crusher: 1, jumpduck: 1, duckjump: 1};
+const DUCK_SHARE = .36;   // share of patterns (no two duck patterns in a row); works out to about 20% of obstacles
 const kindOf = it => it.k === 'b' ? (it.full ? 'J' : 'j') : 'd';
 function pickPat(m){
   if (S.count < TUT.length) return TUT[S.count];
-  const ok = Object.entries(PATS).filter(([, p]) => m >= p.m), tot = ok.reduce((a, [, p]) => a + p.w, 0);
-  let x = Math.random() * tot; for (const [n, p] of ok){ x -= p.w; if (x <= 0) return n; } return 'low';
+  const duck = !S.lastDuck && Math.random() < DUCK_SHARE;
+  const ok = Object.entries(PATS).filter(([n, p]) => m >= p.m && !!DUCKS[n] === duck), tot = ok.reduce((a, [, p]) => a + p.w, 0);
+  let x = Math.random() * tot, pick = duck ? 'bar' : 'low'; for (const [n, p] of ok){ x -= p.w; if (x <= 0){ pick = n; break; } }
+  S.lastDuck = duck; return pick;
 }
 function generate(){
   const v = speed();
   while (S.freeAt < S.t + (W + 260) / v){
-    const m = metres() + (S.freeAt - S.t) * v / MPX, d = Math.min(1, m / 1500);
+    const m = metres() + (S.freeAt - S.t) * v / MPX, d = Math.min(1, m / 1000);
     const name = pickPat(m), items = PATS[name].it(v);
     const first = kindOf(items[0]), prev = S.lastK;
     let floor = {jj: .52, jJ: .56, jd: .36, dj: .3, dJ: .32, dd: .22}[(prev === 'J' ? 'j' : prev) + first] + (prev === 'J' ? .14 : 0);
@@ -138,7 +143,7 @@ function update(dt){
   if (inp.jumpPress){
     inp.jumpPress = false;
     if (P.ground) doJump();
-    else if (!P.dbl){ P.dbl = true; P.vy = DJV; P.cut = true; P.slam = false; P.spin = .001; sfx.dbl(); for (let i = 0; i < 8; i++){ const a = i / 8 * Math.PI * 2; S.dust.push({x: S.dist + PX + Math.cos(a) * 6, y: P.y + 4, vx: Math.cos(a) * 140, vy: Math.sin(a) * 50 - 40, t: .25, s: 4}); } }
+    else if (!P.dbl){ P.dbl = true; P.vy = DJV; P.cut = true; P.slam = false; sfx.dbl(); for (let i = 0; i < 8; i++){ const a = i / 8 * Math.PI * 2; S.dust.push({x: S.dist + PX + Math.cos(a) * 6, y: P.y + 4, vx: Math.cos(a) * 140, vy: Math.sin(a) * 50 - 40, t: .25, s: 4}); } }
     else P.buf = .12;
   }
   if (P.buf > 0 && P.ground) doJump();
@@ -338,13 +343,16 @@ function drawMan(x, gy, P, idle){
     limb2(hx, hy, .1, .1, 13, LW); limb2(hx, hy, -.1, -.1, 13, LW);
     limb2(sx, sy + 2, .15, .35, 10, AW); limb2(sx, sy + 2, -.15, .15, 10, AW);
   } else {
-    for (let i = 0; i < 2; i++){
-      const fi = f + i * Math.PI, lift = Math.pow(Math.max(0, Math.sin(fi)), .8), base = i ? -.14 : .14, ox = i ? -2 : 2;   // legs a little apart so you can see them take turns
-      if (i === 0) limb2(hx + ox, hy, base + 1.1 * lift, base - 1.05 * lift, 13, LW);   // near leg: knee comes up in front, foot comes back down under the hip
-      else limb2(hx + ox, hy, base + .55 * lift, base - 1.7 * lift, 13, LW);         // far leg: heel kicks up behind, so the two clearly take turns
+    // both legs stomp the same way (knee up in front, foot back down under the hip), taking turns.
+    // The far leg and arm are drawn first, a touch lighter and a few pixels back, so you can see there are two.
+    for (let i = 1; i >= 0; i--){
+      const fi = f + i * Math.PI, lift = Math.pow(Math.max(0, Math.sin(fi)), .8), ox = i ? -4 : 1;
+      cx.strokeStyle = i ? '#3b3b3b' : INK;
+      limb2(hx + ox, hy, 1.1 * lift, -1.05 * lift, 13, LW);
       const ua = -.2 * Math.sin(fi);
-      limb2(sx, sy + 2, ua, ua + 1.1, 10, AW);
+      limb2(sx + ox * .5, sy + 2, ua, ua + 1.1, 10, AW);
     }
+    cx.strokeStyle = INK;
   }
   seg(hx, hy, sx, sy, BW);
   cx.beginPath(); cx.arc(x + 2, gy - 56, 9.5, 0, 7); cx.fill();
