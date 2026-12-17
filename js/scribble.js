@@ -206,18 +206,18 @@ function draw(){
   // obstacles
   cx.fillStyle = INK;
   for (const o of S.obs){
-    const x = o.x - cam + PX; if (x > W + 20 || x + o.w < -20) continue;
+    const x = o.x - cam; if (x > W + 20 || x + o.w < -20) continue;
     if (o.k === 'r'){ cx.fillRect(x, -30, o.w, GY - BARB + 30); cx.fillStyle = shade(p[0], .7); cx.fillRect(x + 4, GY - BARB - 10, o.w - 8, 3); cx.fillStyle = INK; }
     else cx.fillRect(x, GY - o.top, o.w, o.top - o.bot);
     if (o.vx){ cx.globalAlpha = .45; for (let i = 0; i < 3; i++) cx.fillRect(x + o.w + 8 + i * 14, GY - o.top + 6 + i * 8, 22 - i * 5, 3); cx.globalAlpha = 1; }
   }
   // dust
   cx.fillStyle = shade(p[2], .85);
-  for (const d of S.dust) cx.fillRect(d.x - cam + PX - d.s / 2, GY - d.y - d.s, d.s, d.s);
+  for (const d of S.dust) cx.fillRect(d.x - cam - d.s / 2, GY - d.y - d.s, d.s, d.s);
   // player
   if (S.st !== 'dead') drawMan(PX, GY - S.P.y, S.P, S.st === 'menu');
   cx.fillStyle = INK;
-  for (const q of S.parts){ cx.save(); cx.translate(q.x - cam + PX, GY - q.y - q.h / 2); cx.rotate(q.a); cx.fillRect(-q.w / 2, -q.h / 2, q.w, q.h); cx.restore(); }
+  for (const q of S.parts){ cx.save(); cx.translate(q.x - cam, GY - q.y - q.h / 2); cx.rotate(q.a); cx.fillRect(-q.w / 2, -q.h / 2, q.w, q.h); cx.restore(); }
   cx.setTransform(k, 0, 0, k, 0, 0);
   if (S.flash > 0){ cx.fillStyle = 'rgba(255,255,255,' + S.flash * .6 + ')'; cx.fillRect(0, 0, W, H); }
   hud(p);
