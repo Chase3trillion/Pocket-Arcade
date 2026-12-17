@@ -60,7 +60,7 @@ var GAMES = {
   'colourgate':    ['Colour Gate', 'colourgate-card.jpg', '#ffc93c', ['coreball', 'terd', 'impossible', 'perfectstop']],
   'stickbridge':   ['Stick Bridge', 'stickbridge-card.jpg', '#ffd23f', ['zigzag', 'terd', 'scribble', 'perfectstop']],
   'zigzag':        ['Zig Zag', 'zigzag-card.jpg', '#ffb347', ['colourgate', 'stickbridge', 'impossible', 'perfectstop']],
-  'ebonykeys':     ['Ebony Keys', 'ebonykeys-card.png', '#d8b25a', ['perfectstop', 'reaction', 'typing', 'speedtests']],
+  'ebonykeys':     ['Only Hit The Black Keys', 'ebonykeys-card.png', '#d8b25a', ['perfectstop', 'reaction', 'typing', 'speedtests']],
   'pipes':         ['Pipe Panic', 'pipes-card.png', '#7dd63a', ['gridlock', 'sokoban', 'stackfall', 'minesweeper']],
   'battle-brigade':['Battle-Brigade', 'battle-brigade-card.png', '#d2b464', ['minesweeper', 'vault', 'chess-bots', 'dropfour']],
   'flipside':      ['Othello (Reversi)', 'flipside-card.png', '#7fd99b', ['go', 'chess-bots', 'dropfour', 'tictactoe']],

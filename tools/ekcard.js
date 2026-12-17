@@ -1,4 +1,4 @@
-// Homepage card for Ebony Keys: run inside ebonykeys.html. Paints the piano board on a canvas and saves .preview/ebonykeys-card.png (copy it to the repo root).
+// Homepage card for Only Hit The Black Keys: run inside ebonykeys.html. Paints the piano board on a canvas and saves .preview/ebonykeys-card.png (copy it to the repo root).
 (async () => {
   await document.fonts.load('italic 900 80px "Playfair Display"');
   const c = document.createElement('canvas'); c.width = 960; c.height = 1536; const g = c.getContext('2d');
@@ -8,7 +8,7 @@
   g.strokeStyle = '#b8913f'; g.lineWidth = 6; rr(26, 26, 908, 1484, 34); g.stroke();
   // nameplate
   const tg = g.createLinearGradient(0, 60, 0, 150); tg.addColorStop(0, '#fff8dc'); tg.addColorStop(.5, '#f0cc72'); tg.addColorStop(.6, '#c99a3a'); tg.addColorStop(1, '#fde9a8');
-  g.fillStyle = tg; g.font = 'italic 900 92px "Playfair Display", Georgia, serif'; g.textAlign = 'center'; g.fillText('Ebony Keys', 480, 140);
+  g.fillStyle = tg; g.font = 'italic 900 66px "Playfair Display", Georgia, serif'; g.textAlign = 'center'; g.fillText('Only Hit The Black Keys', 480, 128);
   // board, tilted a little
   g.save(); g.translate(480, 590); g.scale(.9, .9); g.rotate(-.05);
   const BW = 640, BH = 860, x0 = -BW / 2, y0 = -BH / 2 + 30, lw = BW / 4, rh = BH / 4;

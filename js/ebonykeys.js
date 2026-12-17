@@ -1,4 +1,4 @@
-// Ebony Keys: our piano-tiles game. 4 lanes, tap the black keys in order, never the ivory.
+// Only Hit The Black Keys (files: ebonykeys): our piano-tiles game. 4 lanes, tap the black keys in order, never the ivory.
 // Classic (50 keys, time), Arcade (scrolls by itself, speeds up), Zen (30 s). Each key plays the next note of a public-domain tune.
 (() => {
 const $ = id => document.getElementById(id);

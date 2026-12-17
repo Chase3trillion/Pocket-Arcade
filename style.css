@@ -5034,11 +5034,11 @@ h1.brand{display:flex;align-items:center;gap:18px;margin:0 0 14px;font-size:inhe
 .game.pic.pxm,.game.pic.wnx{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(20,28,38,.98) 0%,rgba(20,28,38,.88) 38%,rgba(20,28,38,.35) 52%,rgba(20,28,38,0) 62%),var(--cardimg) center top/cover no-repeat}
 .game.pic.pxm{--cardimg:url("matrix-card.svg")}.game.pic.wnx{--cardimg:url("nextnum-card.png")}
 
-/* Ebony Keys (ebonykeys.html): black-lacquer grand piano case, ivory lanes, ebony keys, gold trim */
+/* Only Hit The Black Keys (ebonykeys.html): black-lacquer grand piano case, ivory lanes, ebony keys, gold trim */
 .ek-logo{margin:0;font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:clamp(24px,3.2vw,36px)}
 .ek-piano{position:relative;padding:14px 18px 22px;border-radius:22px;background:linear-gradient(160deg,#2b2622 0%,#0c0a09 38%,#16120f 70%,#050404 100%);border:3px solid var(--ink);box-shadow:inset 0 2px 0 rgba(255,255,255,.16),inset 0 0 0 6px #0b0908,inset 0 0 0 7.5px #b8913f,8px 8px 0 #d8b25a,0 30px 60px -20px rgba(0,0,0,.7)}
 .ek-plate{display:flex;justify-content:center;margin:0 0 12px}
-.ek-plate span{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:900;font-size:1.5rem;letter-spacing:.04em;line-height:1;padding:6px 20px 8px;border-radius:6px;color:transparent;background:linear-gradient(180deg,#fff8dc 0%,#f6d987 45%,#d9ad4c 58%,#fde9a8 100%);-webkit-background-clip:text;background-clip:text;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.ek-plate span{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:900;font-size:1.25rem;letter-spacing:.02em;white-space:nowrap;line-height:1;padding:6px 20px 8px;border-radius:6px;color:transparent;background:linear-gradient(180deg,#fff8dc 0%,#f6d987 45%,#d9ad4c 58%,#fde9a8 100%);-webkit-background-clip:text;background-clip:text;text-shadow:0 1px 0 rgba(0,0,0,.3)}
 .ek-board{position:relative;border-radius:6px;overflow:hidden;box-shadow:0 0 0 2px #b8913f,0 0 0 5px #0b0908,inset 0 8px 14px -8px rgba(0,0,0,.5);touch-action:none;user-select:none;-webkit-user-select:none}
 .ek-board canvas{display:block;touch-action:none;cursor:pointer}
 .ek-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;background:rgba(14,10,8,.84);color:#f6ecd6;backdrop-filter:blur(2px)}
