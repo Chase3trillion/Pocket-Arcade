@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chase n' Race: free troll platformer with 30 levels | ThinkLab Arcade</title>
+<meta name="description" content="Chase n' Race is a free troll platformer, the sister game of Duck n' Dash. Get the round guy to the door in 30 levels, while the floors drop, spikes pop up, the door runs away and the controls play tricks on you.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="dd-logo cr-logo">Chase n' Race</h1>
+    <div class="stats"><button class="btn" id="crsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="crlayout">
+      <aside class="gi-side" id="crside" style="--ac:#5fd4c4">
+        <details class="gi-box" open>
+          <summary>How to play</summary>
+          <ul>
+            <li>Get the round guy to the <b>door</b>. That's it. Easy, right?</li>
+            <li><b>Move</b> with ← → (or A D). <b>Jump</b> with Space, ↑ or W. Hold jump for a higher jump.</li>
+            <li>Every level has a <b>trick</b>: floors drop, spikes pop up, blocks fall, the door runs off, the controls change...</li>
+            <li>Touch anything spiky, get squashed or fall off and you start the level again. Die as often as you like.</li>
+            <li><b>R</b> restarts the level, <b>Esc</b> opens the level list, <b>M</b> mutes.</li>
+            <li>Beat a level to open the next one. 30 levels in all.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Never trust anything. The ground, the door, the jump button.</li>
+            <li>Dying is how you learn a level. Next time you know the trick.</li>
+            <li>Watch the level name: it is often a clue.</li>
+            <li>When something feels off, stop and wait a moment before charging ahead.</li>
+            <li>Lowest deaths per level are saved, so you can go back and do it cleaner.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="cr-wrap" id="crwrap">
+          <canvas id="crcv"></canvas>
+          <div class="cr-menu" id="crmenu" hidden>
+            <div class="cr-title">CHASE N' RACE</div>
+            <div class="cr-sub">Same round guy. 30 new levels. Every one of them is out to get you.</div>
+            <button class="cr-play" id="crplay">Play</button>
+            <div class="cr-grid" id="crgrid"></div>
+            <div class="cr-info" id="crinfo"></div>
+          </div>
+        </div>
+        <div class="cr-tools"><button class="btn" id="crretry">Restart (R)</button><button class="btn" id="crmenubtn">Levels (Esc)</button></div>
+        <div class="cr-touch" id="crtouch"><button data-k="l">◀</button><button data-k="r">▶</button><button data-k="d">▼</button><button data-k="j">JUMP</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/chase.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
