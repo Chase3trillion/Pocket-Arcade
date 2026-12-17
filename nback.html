@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dual N-Back: free working memory training | ThinkLab Arcade</title>
+<meta name="description" content="Free dual n-back in your browser: remember where the square was and which letter was spoken N steps back. Adaptive levels, position and sound scores for every block.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="nb-logo">Dual N-Back</h1>
+    <div class="stats"><button class="btn" id="nbsettings">Settings</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout">
+      <aside class="gi-side" style="--ac:#3a7bd5">
+        <details class="gi-box" open>
+          <summary>How to play</summary>
+          <ul>
+            <li>Every few seconds a <b>square lights up</b> on the grid and a <b>letter is spoken</b>.</li>
+            <li>Press <b>A</b> (or the Position button) when the square is in the <b>same place as N steps back</b>.</li>
+            <li>Press <b>L</b> (or the Sound button) when the letter is the <b>same as N steps back</b>.</li>
+            <li>Both can match at once: then press both. If nothing matches, press nothing.</li>
+            <li>Example, 2-back: K, T, <b>K</b> → the third letter matches (it's the same as 2 steps back).</li>
+            <li>A block is 20 answers. Your score per channel = hits ÷ (hits + missed + wrong presses).</li>
+            <li><b>Adaptive</b>: 80% or more on both = N goes up, under 50% on either = N goes down.</li>
+            <li>Turn your sound on. <b>Space</b> or <b>Esc</b> pauses.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Keep a short <b>rolling list</b> in your head: say the last N letters to yourself and drop the oldest each time.</li>
+            <li>For positions, name the squares (1 to 9, or "top left"...) and treat them like the letters.</li>
+            <li>Don't guess. A wrong press counts against you as much as a miss.</li>
+            <li>It's meant to feel hard. If you pass every block, N goes up until it does.</li>
+            <li>Short daily sessions (about 20 blocks) work better than one long one.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="nb-wrap">
+          <div class="nb-hud">
+            <div><span>Level</span><b id="nbn">2-back</b></div>
+            <div><span>Block</span><b id="nbblk">0</b></div>
+            <div><span>Best</span><b id="nbbest">–</b></div>
+          </div>
+          <div class="nb-stage">
+            <progress class="nb-prog" id="nbtrials" value="0" max="22"></progress>
+            <p class="nb-state" id="nbstate">&nbsp;</p>
+            <div class="nb-grid" id="nbgrid"></div>
+            <div class="nb-keys">
+              <button class="nb-key" id="nbpos"><kbd>A</kbd>Position match</button>
+              <button class="nb-key" id="nbsnd"><kbd>L</kbd>Sound match</button>
+            </div>
+            <div class="nb-over" id="nbmenu" hidden></div>
+            <div class="nb-over" id="nbres" hidden></div>
+            <div class="nb-over" id="nbpause" hidden><div class="nb-card"><h2>Paused</h2><div class="nb-btns"><button class="nb-b dark" id="nbresume">Resume</button><button class="nb-b" id="nbquit">End session</button></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/nback.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
