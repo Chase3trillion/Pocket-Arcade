@@ -71,7 +71,7 @@ var GAMES = {
   'go':            ['Go', 'go-card.png', '#e8b866', ['flipside', 'chess-bots', 'chess', 'dropfour']],
   'rally':         ['Neon Rally', 'rally-card.png', '#36f2ff', ['motomania', 'bricks', 'quickdraw', 'aim']],
   'minotaur':      ['Minotaur’s Lair', 'minotaur-card.png', '#d0453a', ['bloxorium', 'sokoban', 'tower', 'gridlock']],
-  'scribble':      ['Scribble Sprint', 'scribble-card.png', '#ff8fb0', ['stickmanofgod', 'motomania', 'terd', 'stickbridge']],
+  'scribble':      ['Duck n\' Dash', 'duckndash-card.png', '#ff9a5c', ['zigzag', 'terd', 'impossible', 'stickbridge']],
   'stickmanofgod':    ['Stickman of God', 'stickmanofgod-card.png', '#d0342c', ['chrono', 'pacific', 'scribble', 'skyshield']],
   'vault':         ['Vault Cracker', 'vault-card.png', '#e3b84c', ['wordless', 'battle-brigade', 'minesweeper', 'suguru']],
   'classictrivia': ['Classic Trivia', 'classictrivia-card.png', '#ffd23f', ['movies', 'headbands', 'geotrivia', 'flags']],
