@@ -5062,3 +5062,80 @@ h1.brand{display:flex;align-items:center;gap:18px;margin:0 0 14px;font-size:inhe
 .ek-go.ghost{background:transparent;color:#f0d27c}
 @media(prefers-reduced-motion:reduce){.ek-modes button{transition:none}}
 .game.pic.ekp{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(20,28,38,.98) 0%,rgba(20,28,38,.88) 38%,rgba(20,28,38,.35) 52%,rgba(20,28,38,0) 62%),url("ebonykeys-card.png") center top/cover no-repeat}
+
+/* Headbands (headbands.html): game-night party look, phone first. Purple stage, striped sweatband, chunky deck tiles; full-screen forehead view while playing */
+.hb-logo{margin:0;font-family:"Bowlby One",Impact,sans-serif;font-weight:400;letter-spacing:.02em;font-size:clamp(26px,5vw,38px);color:#ffd23f;text-shadow:3px 3px 0 #ff4f8b}
+.hb-stage{position:relative;border-radius:24px;border:3px solid var(--ink);background:radial-gradient(120% 80% at 50% 0%,#5a2a9c 0%,#34156a 55%,#220c48 100%);box-shadow:8px 8px 0 #ffd23f;overflow:hidden;color:#fff;font-family:"Baloo 2",system-ui,sans-serif}
+.hb-band{height:26px;background:repeating-linear-gradient(90deg,#ff4f8b 0 36px,#ffd23f 36px 72px,#14b8c4 72px 108px,#fff 108px 116px);border-bottom:3px solid var(--ink);box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),inset 0 5px 0 rgba(255,255,255,.3)}
+.hb-scr{padding:0 0 22px}
+.hb-pick{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;font-size:clamp(22px,4.4vw,30px);margin:16px 18px 12px;text-align:center;letter-spacing:.02em}
+.hb-decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:12px;padding:0 16px}
+.hb-deck{position:relative;display:grid;grid-template-rows:auto auto 1fr auto;justify-items:start;text-align:left;gap:0;min-height:132px;padding:12px 12px 10px;border-radius:16px;border:3px solid var(--ink);background:var(--dc);color:#fff;font:inherit;cursor:pointer;box-shadow:0 5px 0 var(--ink),inset 0 -40px 40px -30px rgba(0,0,0,.25);transition:transform .12s,box-shadow .12s;overflow:hidden}
+.hb-deck::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.09) 0 10px,transparent 10px 20px);pointer-events:none}
+.hb-deck:hover{transform:translateY(-3px);box-shadow:0 8px 0 var(--ink),inset 0 -40px 40px -30px rgba(0,0,0,.25)}
+.hb-deck:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.hb-deck i{font-style:normal;font-size:34px;line-height:1;margin-bottom:6px;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.25))}
+.hb-deck b{font-weight:800;font-size:1.2rem;line-height:1.1;text-shadow:2px 2px 0 rgba(0,0,0,.25)}
+.hb-deck span{font-size:.92rem;line-height:1.2;opacity:.95;margin-top:2px}
+.hb-deck em{font-style:normal;font-weight:800;font-size:.82rem;margin-top:8px;background:rgba(0,0,0,.28);padding:2px 9px;border-radius:99px}
+.hb-opts{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;margin:18px 16px 0}
+.hb-seg{display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.25);border-radius:99px;padding:4px}
+.hb-seg span{font-weight:800;font-size:.95rem;padding:0 8px 0 10px;color:#e6d8ff}
+.hb-seg button{font:inherit;font-weight:800;font-size:1rem;min-height:40px;min-width:54px;padding:0 14px;border-radius:99px;border:0;background:transparent;color:#fff;cursor:pointer}
+.hb-seg button.on{background:#ffd23f;color:#2a0f4d}
+.hb-rdeck{text-align:center;font-weight:800;font-size:1.1rem;margin:16px 16px 0;color:#e6d8ff}
+.hb-score{display:flex;flex-direction:column;align-items:center;line-height:1}
+.hb-score b{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;font-size:clamp(84px,20vw,130px);color:#ffd23f;text-shadow:5px 5px 0 #ff4f8b}
+.hb-score span{font-weight:800;font-size:1.2rem;margin-top:2px}
+.hb-rrank{text-align:center;font-family:"Bowlby One",Impact,sans-serif;font-weight:400;font-size:1.4rem;margin:12px 0 0}
+.hb-rbest{text-align:center;margin:2px 0 0;min-height:1.3em;color:#ffd23f;font-weight:800}
+.hb-acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 16px 4px}
+.hb-btn{font:inherit;font-weight:800;font-size:1.15rem;min-height:50px;padding:0 24px;border-radius:99px;border:3px solid var(--ink);background:#ffd23f;color:#2a0f4d;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+.hb-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.hb-btn.ghost{background:#fff}
+.hb-list{list-style:none;margin:16px auto 0;padding:0 16px;max-width:520px;display:grid;gap:6px}
+.hb-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;border-radius:12px;font-weight:800;font-size:1.1rem;background:rgba(255,255,255,.08)}
+.hb-list li span{font-size:.85rem;font-weight:600;opacity:.85}
+.hb-list li.ok{background:#2fbf71;color:#fff}
+.hb-list li.no{color:#cbb8ee;text-decoration:line-through;text-decoration-thickness:2px}
+.hb-list li.no span{text-decoration:none}
+.hb-list li.left{color:#cbb8ee}
+
+/* full-screen forehead view */
+body.hb-on{overflow:hidden}
+.hb-live{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--dc,#5a2a9c);color:#fff;font-family:"Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.hb-live::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.07) 0 28px,transparent 28px 56px),radial-gradient(90% 70% at 50% 45%,rgba(255,255,255,.12),rgba(0,0,0,.28));pointer-events:none}
+.hb-live::after{content:"";position:absolute;left:0;right:0;top:0;height:clamp(14px,3vh,24px);background:repeating-linear-gradient(90deg,#ff4f8b 0 36px,#ffd23f 36px 72px,#14b8c4 72px 108px,#fff 108px 116px);opacity:.9}
+.hb-live[hidden]{display:none}
+.hb-top{position:absolute;top:clamp(22px,5vh,40px);left:0;right:0;display:flex;justify-content:center;gap:14px;pointer-events:none}
+.hb-top span{font-family:"Bowlby One",Impact,sans-serif;font-size:clamp(20px,5vh,34px);line-height:1;padding:8px 18px;border-radius:99px;background:rgba(0,0,0,.32);min-width:2.6em;text-align:center}
+.hb-top span+span::before{content:"✓ ";color:#9dffc5}
+.hb-live.ready .hb-top{opacity:.0}
+.hb-live.hurry #hbtimer{background:#e8263a;animation:hbpulse .5s infinite alternate}
+@keyframes hbpulse{to{transform:scale(1.12)}}
+.hb-x{position:absolute;top:calc(clamp(22px,5vh,40px) + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));z-index:3;width:46px;height:46px;border-radius:50%;border:0;background:rgba(0,0,0,.32);color:#fff;font-size:22px;cursor:pointer}
+.hb-word{position:relative;z-index:1;max-width:92vw;text-align:center;font-weight:800;line-height:1.02;letter-spacing:-.01em;text-shadow:0 .05em 0 rgba(0,0,0,.28),0 .1em .3em rgba(0,0,0,.25);overflow-wrap:break-word;hyphens:auto;animation:hbin .28s cubic-bezier(.2,1.4,.4,1)}
+.hb-word.small{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.1}
+@keyframes hbin{from{transform:scale(.7);opacity:0}}
+.hb-sub{position:relative;z-index:1;margin-top:2vh;font-size:clamp(15px,3.4vh,22px);text-align:center;max-width:86vw;line-height:1.3;opacity:.95}
+.hb-live.ready.tilt .hb-sub::after{content:"";display:block;height:8px;margin:14px auto 0;width:min(60vw,320px);border-radius:99px;background:linear-gradient(90deg,#ffd23f calc(var(--hold,0)*100%),rgba(0,0,0,.3) 0)}
+.hb-taps{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;padding:0 12px calc(12px + env(safe-area-inset-bottom));z-index:2}
+.hb-live.tilt .hb-taps,.hb-live.ready .hb-taps{display:none}
+.hb-tap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:clamp(64px,16vh,110px);border-radius:18px;border:3px solid rgba(0,0,0,.35);color:#fff;font:inherit;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.3)}
+.hb-tap b{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;font-size:clamp(20px,4.5vh,30px);line-height:1}
+.hb-tap small{font-size:.85rem;opacity:.85;margin-top:4px}
+.hb-tap.pass{background:#ff8a1f}
+.hb-tap.got{background:#1fb866}
+.hb-tap:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+@media (pointer:coarse){.hb-tap small{display:none}}
+.hb-flash{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;font-family:"Bowlby One",Impact,sans-serif;font-size:clamp(48px,16vmin,150px);color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.25);opacity:0;pointer-events:none;transform:scale(1.15);transition:opacity .12s,transform .25s cubic-bezier(.2,1.4,.4,1)}
+.hb-flash.show{opacity:1;transform:none}
+.hb-flash.got{background:#1fb866}
+.hb-flash.pass{background:#ff8a1f}
+.hb-flash.end{background:#2a0f4d;color:#ffd23f}
+@media (max-width:560px){.hb-decks{grid-template-columns:1fr 1fr;gap:10px;padding:0 12px}.hb-deck{min-height:120px;padding:10px}.hb-deck span{font-size:.85rem}.hb-stage{box-shadow:5px 5px 0 #ffd23f}}
+@media (prefers-reduced-motion:reduce){.hb-word,.hb-live.hurry #hbtimer{animation:none}.hb-flash{transition:none}}
+@media (max-width:560px){.hb-page .bar{flex-wrap:nowrap;gap:8px;margin-bottom:12px}.hb-page .bar .btn{padding:6px 10px;font-size:.85rem}.hb-logo{font-size:24px}}
+@media (max-width:640px){#hblayout.stack>#hbside{grid-template-columns:1fr}}
+.hb-seg[hidden]{display:none}
+.game.pic.hbd{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(20,28,38,.98) 0%,rgba(20,28,38,.88) 38%,rgba(20,28,38,.35) 52%,rgba(20,28,38,0) 62%),url("headbands-card.png") center top/cover no-repeat}

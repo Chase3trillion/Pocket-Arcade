@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a0f4d">
+<title>Headbands: the phone-on-your-forehead guessing party game | ThinkLab Arcade</title>
+<meta name="description" content="Free party guessing game for phones: hold your phone to your forehead, your friends give clues, tilt down when you get it, tilt up to pass. 10 decks, 30 to 90 second rounds. Works on computers too.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="hb-page">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="hb-logo">Headbands</h1>
+    <div class="stats"><button class="btn" id="hbsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="hblayout">
+      <aside class="gi-side" id="hbside" style="--ac:#ffd23f">
+        <details class="gi-box" open>
+          <summary>How to play</summary>
+          <ul>
+            <li>One player is the <b>guesser</b>. Pick a deck, then hold the phone <b>on your forehead</b>, screen facing your friends.</li>
+            <li>Your friends see the word and give you clues: talk, act it out, hum, anything except saying the word.</li>
+            <li>Got it? <b>Tilt the phone down</b> (screen to the floor). Stuck? <b>Tilt it up</b> to pass. Then bring it back upright for the next word.</li>
+            <li>Get as many as you can before the clock runs out, then pass the phone on.</li>
+            <li><b>No tilting?</b> Switch Controls to Tap: tap the right side for Got it, the left side to Pass.</li>
+            <li><b>On a computer:</b> the guesser sits with their back to the screen. Friends press <b>→ / Space</b> for Got it and <b>←</b> to Pass.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li><b>Clue-givers:</b> start broad ("it's an animal"), then get specific. Acting it out is often faster than talking.</li>
+            <li><b>Guessers:</b> shout guesses fast. Wrong guesses cost nothing.</li>
+            <li><b>Pass early.</b> Ten seconds stuck on one word is three easy words you didn't get.</li>
+            <li>Turn the brightness up and hold the phone still so everyone can read it.</li>
+            <li>Take turns, and the one with the highest score at the end wins.</li>
+          </ul>
+        </details>
+      </aside>
+
+      <div class="gi-main">
+        <div class="hb-stage" id="hbstage">
+          <!-- menu -->
+          <div class="hb-scr" id="hbmenu">
+            <div class="hb-band" aria-hidden="true"></div>
+            <h2 class="hb-pick">Pick a deck</h2>
+            <div class="hb-decks" id="hbdecks"></div>
+            <div class="hb-opts">
+              <div class="hb-seg" id="hbtime" role="group" aria-label="Round time">
+                <span>Time</span><button data-v="30">30s</button><button data-v="60">60s</button><button data-v="90">90s</button>
+              </div>
+              <div class="hb-seg" id="hbctl" role="group" aria-label="Controls">
+                <span>Controls</span><button data-v="tilt">Tilt</button><button data-v="tap">Tap</button>
+              </div>
+            </div>
+          </div>
+          <!-- results -->
+          <div class="hb-scr" id="hbres" hidden>
+            <div class="hb-band" aria-hidden="true"></div>
+            <p class="hb-rdeck" id="hbrdeck"></p>
+            <div class="hb-score"><b id="hbrscore">0</b><span>correct</span></div>
+            <p class="hb-rrank" id="hbrrank"></p>
+            <p class="hb-rbest" id="hbrbest"></p>
+            <div class="hb-acts">
+              <button class="hb-btn" id="hbagain">Next player</button>
+              <button class="hb-btn ghost" id="hbdeckbtn">Change deck</button>
+            </div>
+            <ol class="hb-list" id="hblist"></ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- full-screen play area (forehead view) -->
+<div class="hb-live" id="hblive" hidden>
+  <button class="hb-x" id="hbexit" aria-label="Stop the round">✕</button>
+  <div class="hb-top"><span id="hbtimer">60</span><span id="hbcount">0</span></div>
+  <div class="hb-word" id="hbword"></div>
+  <div class="hb-sub" id="hbsub"></div>
+  <div class="hb-taps" id="hbtaps">
+    <button class="hb-tap pass" id="hbpass"><b>Pass</b><small>← or tilt up</small></button>
+    <button class="hb-tap got" id="hbgot"><b>Got it!</b><small>→ / Space or tilt down</small></button>
+  </div>
+  <div class="hb-flash" id="hbflash"></div>
+</div>
+
+<script src="js/headbands-words.js"></script>
+<script src="js/headbands.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
