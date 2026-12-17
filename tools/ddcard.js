@@ -14,8 +14,11 @@
   // obstacles
   x.fillStyle = INK;
   for (let i = 0; i < 3; i++){ x.beginPath(); x.moveTo(132 + i * 26, GY); x.lineTo(145 + i * 26, GY - 46); x.lineTo(158 + i * 26, GY); x.fill(); }   // spikes he is jumping
-  x.fillRect(362, -10, 82, GY - 84 + 10);        // hanging bar ahead, with teeth
-  for (let i = 0; i < 6; i++){ x.beginPath(); x.moveTo(362 + i * 13.67, GY - 84); x.lineTo(369 + i * 13.67, GY - 68); x.lineTo(375.67 + i * 13.67, GY - 84); x.fill(); }
+  // floating drone ahead at head height (the duck obstacle), with a rotor on top and teeth underneath
+  x.beginPath(); x.roundRect(352, GY - 200, 100, 84, 12); x.fill();
+  for (let i = 0; i < 6; i++){ x.beginPath(); x.moveTo(358 + i * 14.67, GY - 117); x.lineTo(365.3 + i * 14.67, GY - 100); x.lineTo(372.7 + i * 14.67, GY - 117); x.fill(); }
+  x.fillRect(398, GY - 222, 8, 22); x.fillRect(352, GY - 228, 100, 7);
+  x.fillStyle = '#ff9a5c'; x.beginPath(); x.arc(372, GY - 172, 7, 0, 7); x.fill(); x.fillStyle = '#141414';
   // the man (scale 2.4), mid-jump: round head, rounded limbs (same shapes as the game)
   const k = 2.4, mx = 178, feet = GY - 200;
   x.strokeStyle = x.fillStyle = INK; x.lineCap = x.lineJoin = "round";

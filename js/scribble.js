@@ -3,8 +3,8 @@
 (() => {
 const $ = id => document.getElementById(id);
 const cv = $('ddcv'), cx = cv.getContext('2d');
-const W = 960, H = 480, GY = 380, PX = 220, MPX = 40, STEP = 1 / 120;
-const G = 3400, JV = 880, DJV = 560, CUT = 680, SLAM = 700;   // full jump ~114 px, tap ~68, double jump adds ~46
+const W = 960, H = 480, GY = 436, PX = 220, MPX = 40, STEP = 1 / 120;
+const G = 3200, JV = 700, DJV = 430, HG = .55, HOLD = .18, SLAM = 700;   // tap = ~77 px high, .44 s in the air; holding jump (up to .18 s) = ~120 px, .57 s; double jump adds a little
 const PW = 22, PH = 66, DW = 36, DH = 34, BARB = 46;
 const INK = '#141414';
 // sky, far, ground (flat two-tone looks); a new one every 500 m
@@ -53,76 +53,78 @@ const metres = () => S.dist / MPX;
 const speed = () => Math.min(1100, 460 + metres() * .55);   // gets fast quickly, like the dinosaur game; top speed at ~1160 m
 
 /* ---------- obstacles ---------- */
-// Every obstacle is black. k = how it is passed: 'b' jump over, 'r' duck under (reaches the top of the screen), 'f' duck under or jump over.
+// Every obstacle is black. k = how it is passed: 'b' jump over (sits on the ground), 'f' floating at head height: duck under (a big jump can clear it too).
 // look = how it is drawn. The hit box (x, w, bot, top) is a little inside the drawing for spikes, saws and birds.
-// g = gap (s) after the previous item's end; g: 0 = touching the previous one.
-const J = {   // things to jump over
-  block:  () => ({k: 'b', look: 'block', w: r(26, 38), h: r(26, 38)}),
-  spikes: (n = Math.random() < .6 ? 1 : 2) => { const sh = r(26, 32); return {k: 'b', look: 'spikes', n, sh, w: n * 22 - 10, dx: -5, h: sh * .72}; },
-  saw:    (R = r(17, 21)) => ({k: 'b', look: 'saw', R, w: R * 1.3, dx: -R * .35, h: R * 1.3}),
-  small(){ const x = Math.random(); return x < .4 ? J.block() : x < .75 ? J.spikes(1) : J.saw(r(16, 19)); }
+// Owner (Dec 2026): about 85% of what you do is jumping, ducking only now and then; jump obstacles are big/wide enough that
+// you have to judge how long to hold jump. Each pattern is one action (one jump or one duck) unless it says otherwise.
+// g = gap (s) after the previous item's end.
+const FB = 46;   // floating things start this high (ducking man is 34 tall)
+const J = {
+  block:  () => ({k: 'b', look: 'block', w: r(34, 58), h: r(30, 46)}),
+  spikes: (n = 1 + Math.floor(Math.random() * 3)) => { const sh = r(28, 34); return {k: 'b', look: 'spikes', n, sh, w: n * 22 - 10, dx: -5, h: sh * .72}; },
+  saw:    (R = r(20, 26)) => ({k: 'b', look: 'saw', R, w: R * 1.3, dx: -R * .35, h: R * 1.3}),
+  pillar: () => ({k: 'b', look: 'pillar', w: r(30, 42), h: r(62, 74)}),
+  // wide things: you must hold jump for most of them, and time the take-off
+  pit(v, d){ const w = v * r(lerp(.2, .3, d), lerp(.34, .42, d)), n = Math.max(3, Math.round((w + 10) / 22)); const sh = r(26, 32); return {k: 'b', look: 'spikes', n, sh, w: n * 22 - 10, dx: -5, h: sh * .72}; },
+  long(v, d){ return {k: 'b', look: 'block', w: v * r(lerp(.18, .26, d), lerp(.3, .38, d)), h: r(24, 34)}; },
+  any(v, d){ const x = Math.random(); return x < .25 ? J.block() : x < .5 ? J.spikes() : x < .7 ? J.saw() : x < .85 ? J.pit(v, d * .6) : J.long(v, d * .6); }
+};
+const F = {   // floating, at head height
+  drone:  () => ({k: 'f', look: 'drone', w: r(40, 60), bot: FB, h: r(34, 48)}),
+  fsaw:   () => { const R = r(18, 22); return {k: 'f', look: 'fsaw', R, w: R * 1.5, dx: -R * .25, bot: FB + 3, h: R * 1.5}; },
+  log:    v => ({k: 'f', look: 'log', w: r(90, 150) + v * .06, bot: FB, h: r(26, 32)}),
+  bird:   () => ({k: 'f', look: 'bird', w: 34, bot: FB + 4, h: 22, vx: r(110, 170)}),
+  any(v){ const x = Math.random(); return x < .35 ? F.drone() : x < .6 ? F.fsaw() : x < .85 ? F.log(v) : F.bird(); }
 };
 const PATS = {
-  low:      {m: 0,   w: 2.2, it: () => [J.block()]},
-  spikes:   {m: 0,   w: 2.2, it: () => [J.spikes()]},
-  bar:      {m: 0,   w: 2.3, it: () => [{k: 'r', look: 'bar', w: r(36, 70)}]},
-  hsaw:     {m: 20,  w: 1.4, it: () => { const R = r(16, 19); return [{k: 'r', look: 'hsaw', R, w: R * 2 - 6, dx: -3, bot: BARB + 6}]; }},
-  saw:      {m: 30,  w: 1.6, it: () => [J.saw()]},
-  tall:     {m: 40,  w: 1.6, it: () => [{k: 'b', look: 'pillar', w: r(28, 34), h: r(54, 72), full: 1}]},
-  wide:     {m: 60, w: 1.3, it: v => { const n = 3 + Math.floor(Math.random() * (2 + v / 450)); return [Object.assign(J.spikes(n), {full: 1})]; }},
-  birdlow:  {m: 75, w: 1.1, it: () => [{k: 'b', look: 'bird', w: 34, bot: 6, h: 30, vx: r(110, 170)}]},
-  birdhigh: {m: 75, w: 1.1, it: () => [{k: 'f', look: 'bird', w: 34, bot: 50, h: 22, vx: r(110, 170)}]},
-  longbar:  {m: 90, w: 1.3, it: v => [{k: 'r', look: 'bar', w: r(140, 240) + v * .12}]},
-  double:   {m: 125, w: 1.4, it: () => [J.small(), Object.assign(J.small(), {g: r(.52, .62)})]},
-  crusher:  {m: 150, w: 1.2, it: () => [{k: 'r', look: 'crusher', w: r(44, 60), ph: r(0, 6.3)}]},
-  jumpduck: {m: 160, w: 2.6, it: () => [J.small(), {k: 'r', look: Math.random() < .5 ? 'bar' : 'hsaw', R: 17, w: r(40, 80), dx: 0, bot: BARB + 6, g: r(.34, .48)}]},
-  duckjump: {m: 210, w: 1.6, it: () => [{k: 'r', look: 'bar', w: r(50, 110)}, Object.assign(J.small(), {g: r(.32, .45)})]},
-  stairs:   {m: 260, w: .9,  it: () => [{k: 'b', look: 'block', w: 30, h: r(26, 32), full: 1}, {k: 'b', look: 'pillar', w: 30, h: r(52, 64), g: 0, full: 1}]},
-  roller:   {m: 350, w: 1.1, it: () => [Object.assign(J.saw(r(17, 20)), {vx: r(140, 240), roll: 1})]},
-  hurdles:  {m: 450, w: .9,  it: () => [J.spikes(1), Object.assign(J.spikes(1), {g: r(.52, .6)}), Object.assign(J.spikes(1), {g: r(.52, .6)})]}
+  block:    {m: 0,   w: 1.6, it: () => [J.block()]},
+  spikes:   {m: 0,   w: 1.6, it: () => [J.spikes()]},
+  pit:      {m: 0,   w: 2.4, it: (v, d) => [J.pit(v, d)]},
+  saw:      {m: 20,  w: 1.4, it: () => [J.saw()]},
+  long:     {m: 40,  w: 1.8, it: (v, d) => [J.long(v, d)]},
+  pillar:   {m: 60,  w: 1.4, it: () => [J.pillar()]},
+  birdlow:  {m: 90,  w: 1,   it: () => [{k: 'b', look: 'bird', w: 34, bot: 6, h: 30, vx: r(110, 170)}]},
+  islands:  {m: 130, w: 1.6, it: (v, d) => [J.pit(v, d * .5), Object.assign(J.pit(v, d * .5), {g: r(.2, .28)})]},   // two jumps: land in the gap, jump again
+  roller:   {m: 220, w: 1.1, it: () => [Object.assign(J.saw(r(20, 24)), {vx: r(140, 240), roll: 1})]},
+  double:   {m: 300, w: 1.1, it: (v, d) => [J.any(v, d), Object.assign(J.any(v, d), {g: r(.36, .46)})]},
+  // ducks
+  duck:     {m: 0,   w: 3,   duck: 1, it: v => [F.any(v)]},
+  jumpduck: {m: 150, w: 2,   duck: 1, it: (v, d) => [J.any(v, d), Object.assign(F.any(v), {g: r(.3, .42)})]}
 };
-const TUT = ['low', 'spikes', 'bar', 'low'];
-// owner: about 80% jumping, 20% ducking. Ducks are surprises between jumps (never two duck patterns in a row; often right after a jump).
-const DUCKS = {bar: 1, hsaw: 1, birdhigh: 1, longbar: 1, crusher: 1, jumpduck: 1, duckjump: 1};
-const DUCK_SHARE = .36;   // share of patterns (no two duck patterns in a row); works out to about 20% of obstacles
-const kindOf = it => it.k === 'b' ? (it.full ? 'J' : 'j') : 'd';
+const TUT = ['block', 'pit', 'duck', 'spikes', 'long'];
+const DUCK_SHARE = .14;   // share of picks that are a duck pattern (never two in a row)
+const kindOf = it => it.k === 'b' ? 'j' : 'd';
 function pickPat(m){
   if (S.count < TUT.length) return TUT[S.count];
   const duck = !S.lastDuck && Math.random() < DUCK_SHARE;
-  const ok = Object.entries(PATS).filter(([n, p]) => m >= p.m && !!DUCKS[n] === duck), tot = ok.reduce((a, [, p]) => a + p.w, 0);
-  let x = Math.random() * tot, pick = duck ? 'bar' : 'low'; for (const [n, p] of ok){ x -= p.w; if (x <= 0){ pick = n; break; } }
+  const ok = Object.entries(PATS).filter(([, p]) => m >= p.m && !!p.duck === duck), tot = ok.reduce((a, [, p]) => a + p.w, 0);
+  let x = Math.random() * tot, pick = duck ? 'duck' : 'block'; for (const [n, p] of ok){ x -= p.w; if (x <= 0){ pick = n; break; } }
   S.lastDuck = duck; return pick;
 }
 function generate(){
   const v = speed();
   while (S.freeAt < S.t + (W + 260) / v){
-    const m = metres() + (S.freeAt - S.t) * v / MPX, d = Math.min(1, m / 1000);
-    const name = pickPat(m), items = PATS[name].it(v);
+    const m = metres() + (S.freeAt - S.t) * v / MPX, d = Math.min(1, m / 900);
+    const name = pickPat(m), items = PATS[name].it(v, d);
     const first = kindOf(items[0]), prev = S.lastK;
-    let floor = {jj: .52, jJ: .56, jd: .36, dj: .3, dJ: .32, dd: .22}[(prev === 'J' ? 'j' : prev) + first] + (prev === 'J' ? .14 : 0);
-    const gap = Math.max(floor, lerp(1.0, .46, d) * r(.85, 1.35));
+    // room needed: time to land after the last jump + time to take off before the next one (wide things need less run-up, narrow ones a tap jump)
+    const lead = it => { const wt = (it.w + PW) / (v + (it.vx || 0)); return Math.max(.06, ((wt < .16 ? .46 : .58) - wt) / 2); };
+    const floor = (prev === 'j' ? S.lastLead : .1) + (first === 'j' ? lead(items[0]) : .12) + .12;
+    const gap = Math.max(floor, lerp(.95, .36, d) * r(.85, 1.3));
     let ta = S.freeAt + gap, pR = S.dist + PX + PW / 2, endT = ta;
     items.forEach((it, i) => {
-      const vE = v + (it.vx || 0), prevO = S.obs[S.obs.length - 1];
-      if (i) ta = it.g === 0 ? ta + prevO.w / vE : endT + it.g;
+      const vE = v + (it.vx || 0);
+      if (i) ta = endT + Math.max(it.g, (it.k === 'b' ? lead(it) : .12) + (items[i - 1].k === 'b' ? lead(items[i - 1]) : .1) + .1);
       const o = Object.assign({}, it, {vx: it.vx || 0, dx: it.dx || 0, x: pR + vE * (ta - S.t)});
-      o.bot = it.bot !== undefined ? it.bot : it.k === 'b' ? 0 : BARB;
-      o.top = it.k === 'b' ? o.bot + it.h : it.k === 'f' ? o.bot + it.h : 999;
-      if (it.k === 'b' && it.bot) o.top = it.bot + it.h;
+      o.bot = it.bot || 0; o.top = o.bot + it.h;
       S.obs.push(o);
       endT = ta + (it.w + PW) / vE;
-      S.lastK = kindOf(it);
+      S.lastK = kindOf(it); S.lastLead = it.k === 'b' ? lead(it) : 0;
     });
     S.freeAt = endT; S.count++;
   }
 }
-// the crusher pumps up and down; at its lowest it still leaves room to duck
-function moveObs(dt){
-  for (const o of S.obs){
-    o.x -= o.vx * dt;
-    if (o.look === 'crusher') o.bot = BARB + 80 * (.5 + .5 * Math.sin(S.t * 4.8 + o.ph));
-  }
-}
+function moveObs(dt){ for (const o of S.obs) o.x -= o.vx * dt; }
 
 /* ---------- update ---------- */
 function start(){
@@ -139,22 +141,21 @@ function update(dt){
   S.t += dt; S.dist += v * dt;
   moveObs(dt);
   // jumping: press on the ground = jump (hold for full height); press again in the air = one small double jump (with a quick flip)
-  const doJump = () => { P.vy = JV; P.ground = false; P.holdT = 0; P.cut = false; P.buf = 0; P.slam = false; P.dbl = false; P.spin = 0; sfx.jump(); };
+  const doJump = () => { P.vy = JV; P.ground = false; P.holdT = 0; P.buf = 0; P.slam = false; P.dbl = false; sfx.jump(); };
   if (inp.jumpPress){
     inp.jumpPress = false;
     if (P.ground) doJump();
-    else if (!P.dbl){ P.dbl = true; P.vy = DJV; P.cut = true; P.slam = false; sfx.dbl(); for (let i = 0; i < 8; i++){ const a = i / 8 * Math.PI * 2; S.dust.push({x: S.dist + PX + Math.cos(a) * 6, y: P.y + 4, vx: Math.cos(a) * 140, vy: Math.sin(a) * 50 - 40, t: .25, s: 4}); } }
+    else if (!P.dbl){ P.dbl = true; P.vy = DJV; P.slam = false; sfx.dbl(); for (let i = 0; i < 8; i++){ const a = i / 8 * Math.PI * 2; S.dust.push({x: S.dist + PX + Math.cos(a) * 6, y: P.y + 4, vx: Math.cos(a) * 140, vy: Math.sin(a) * 50 - 40, t: .25, s: 4}); } }
     else P.buf = .12;
   }
   if (P.buf > 0 && P.ground) doJump();
   P.buf -= dt;
   if (!P.ground){
     let g = G;
-    if (!inp.jumpHeld && !P.cut){ P.cut = true; if (P.vy > CUT) P.vy = CUT; }
+    if (inp.jumpHeld && !P.dbl && P.holdT < HOLD && P.vy > 0) g *= HG;   // the longer you hold jump (up to HOLD), the longer and higher the jump
     if (inp.duckHeld){ if (!P.slam){ P.slam = true; P.vy = Math.min(P.vy, -SLAM); sfx.slam(); } g *= 1.8; }
-    if (P.spin) P.spin = Math.min(1, P.spin + dt / .38);
     P.holdT += dt; P.vy -= g * dt; P.y += P.vy * dt;
-    if (P.y <= 0){ P.y = 0; P.vy = 0; P.ground = true; P.slam = false; P.dbl = false; P.spin = 0; sfx.land(); for (let i = 0; i < 6; i++) S.dust.push({x: S.dist + PX + r(-12, 12), y: 2, vx: r(-160, 40), vy: r(40, 160), t: r(.25, .45), s: r(3, 6)}); }
+    if (P.y <= 0){ P.y = 0; P.vy = 0; P.ground = true; P.slam = false; P.dbl = false; sfx.land(); for (let i = 0; i < 6; i++) S.dust.push({x: S.dist + PX + r(-12, 12), y: 2, vx: r(-160, 40), vy: r(40, 160), t: r(.25, .45), s: r(3, 6)}); }
   }
   const wasDuck = P.duck; P.duck = P.ground && inp.duckHeld; if (P.duck && !wasDuck) sfx.duck();
   P.ph += dt * (4.6 + v / 320);
@@ -221,14 +222,13 @@ function draw(){
   // ground
   cx.fillStyle = p[2]; cx.fillRect(-30, GY, W + 60, H - GY + 40);
   cx.fillStyle = shade(p[2], .82); cx.fillRect(-30, GY, W + 60, 4);
-  for (let x = -((cam) % 90); x < W + 90; x += 90) cx.fillRect(x, GY + 24, 34, 4);
-  for (let x = -((cam * 1.0 + 40) % 180); x < W + 180; x += 180) cx.fillRect(x, GY + 62, 60, 4);
+  for (let x = -((cam) % 90); x < W + 90; x += 90) cx.fillRect(x, GY + 20, 34, 4);
   // 100 m posts
   cx.font = '16px Bungee, Impact, sans-serif'; cx.textAlign = 'center';
   const m0 = Math.floor((cam - PX) / MPX / 100) * 100;
   for (let mm = Math.max(100, m0); mm < (cam + W) / MPX + 100; mm += 100){
     const x = mm * MPX - cam + PX; if (x < -40 || x > W + 40) continue;
-    cx.fillStyle = shade(p[2], .8); cx.fillRect(x - 2, GY + 4, 4, 18); cx.fillText(mm + '', x, GY + 52);
+    cx.fillStyle = shade(p[2], .8); cx.fillRect(x - 2, GY + 4, 4, 10); cx.fillText(mm + '', x, GY + 34);
   }
   // best flag
   if (best > 0 && S.st !== 'menu'){
@@ -288,23 +288,28 @@ function drawOb(o, x, p){
       teeth(x, g - o.top + 10, o.w, 10, false);
       break;
     }
-    case 'bar': {               // hangs from the top, with a row of teeth along the bottom
-      cx.fillRect(x, -30, o.w, g - o.bot - 10 + 30);
-      teeth(x, g - o.bot - 10, o.w, 10, true);
+    case 'drone': {             // hovering block with a spinning rotor on top and teeth underneath
+      const yb = g - o.bot, yt = g - o.top, bob = Math.sin(t * 6 + o.x * .02) * 1.5;
+      cx.beginPath(); cx.roundRect(x, yt + bob, o.w, o.h - 8, 6); cx.fill();
+      teeth(x + 3, yb - 8 + bob, o.w - 6, 8, true);
+      cx.fillRect(x + o.w / 2 - 2, yt - 9 + bob, 4, 9);
+      const bw = (o.w * .55 + 8) * Math.abs(Math.cos(t * 30)); cx.fillRect(x + o.w / 2 - bw, yt - 12 + bob, bw * 2, 3);
+      cx.fillStyle = p[0]; cx.beginPath(); cx.arc(x + 10, yt + 12 + bob, 3.5, 0, 7); cx.fill(); cx.fillStyle = INK;
       break;
     }
-    case 'hsaw': {              // a saw blade on a pole from the ceiling
-      const R = o.R, cxx = x + o.w / 2, cy = g - o.bot - R + 4;
-      cx.fillRect(cxx - 2.5, -30, 5, cy + 30);
-      sawShape(cxx, cy, R, t * 10, p[0]);
+    case 'fsaw': {              // a saw blade spinning in mid-air, with a little rotor keeping it up
+      const R = o.R, cxx = dx + o.w / 2 + R * .25, cy = g - o.bot - o.h / 2;
+      sawShape(cxx, cy, R, t * 12, p[0]);
+      cx.fillRect(cxx - 2, cy - R - 8, 4, 8);
+      const bw = (R * .9) * Math.abs(Math.cos(t * 30)); cx.fillRect(cxx - bw, cy - R - 10, bw * 2, 3);
       break;
     }
-    case 'crusher': {           // a heavy block on a piston that pumps up and down
-      const by = g - o.bot - 10;
-      cx.fillRect(x + o.w / 2 - 5, -30, 10, by - 24 + 30);
-      cx.fillRect(x - 4, by - 30, o.w + 8, 8);
-      cx.fillRect(x, by - 24, o.w, 24);
-      teeth(x, by, o.w, 10, true);
+    case 'log': {               // a long spiked beam floating at head height
+      const yb = g - o.bot, yt = g - o.top;
+      cx.fillRect(x, yt + 6, o.w, o.h - 14);
+      teeth(x, yb - 8, o.w, 8, true);
+      teeth(x, yt + 6, o.w, 6, false);
+      cx.fillStyle = p[0]; for (let i = 14; i < o.w - 10; i += 26) cx.fillRect(x + i, yt + o.h / 2 - 2, 10, 3); cx.fillStyle = INK;
       break;
     }
     case 'bird': {              // flaps toward you
@@ -343,16 +348,13 @@ function drawMan(x, gy, P, idle){
     limb2(hx, hy, .1, .1, 13, LW); limb2(hx, hy, -.1, -.1, 13, LW);
     limb2(sx, sy + 2, .15, .35, 10, AW); limb2(sx, sy + 2, -.15, .15, 10, AW);
   } else {
-    // both legs stomp the same way (knee up in front, foot back down under the hip), taking turns.
-    // The far leg and arm are drawn first, a touch lighter and a few pixels back, so you can see there are two.
-    for (let i = 1; i >= 0; i--){
-      const fi = f + i * Math.PI, lift = Math.pow(Math.max(0, Math.sin(fi)), .8), ox = i ? -4 : 1;
-      cx.strokeStyle = i ? '#3b3b3b' : INK;
-      limb2(hx + ox, hy, 1.1 * lift, -1.05 * lift, 13, LW);
+    // gentle jog on the spot: each knee lifts a little in turn, the foot tucks a little behind; body stays still
+    for (let i = 0; i < 2; i++){
+      const fi = f + i * Math.PI, lift = Math.max(0, Math.sin(fi)), ox = i ? -1.5 : 1.5, a = .55 * lift + (i ? -.06 : .06);
+      limb2(hx + ox, hy, a, a - 1.15 * lift, 13, LW);
       const ua = -.2 * Math.sin(fi);
-      limb2(sx + ox * .5, sy + 2, ua, ua + 1.1, 10, AW);
+      limb2(sx, sy + 2, ua, ua + 1.1, 10, AW);
     }
-    cx.strokeStyle = INK;
   }
   seg(hx, hy, sx, sy, BW);
   cx.beginPath(); cx.arc(x + 2, gy - 56, 9.5, 0, 7); cx.fill();
@@ -451,22 +453,49 @@ document.fonts && document.fonts.load('20px Bungee');
 
 /* ---------- test hook ---------- */
 // DD.bot(): a simple autoplayer used to check the levels are fair; DD.sim(n) runs n bot runs headless and reports distances.
+// test autoplayer: plans each jump by trying take-off times and hold lengths with the game's own physics, then jumps in the middle of the safe window
+function flight(delay, hold, v, target){
+  const x0 = S.dist + PX;
+  const obs = S.obs.filter(o => o.x + o.w > x0 - 30 && o.x < x0 + v * 1.6).map(o => ({t: o === target, x: o.x - x0 - 2, w: o.w + 4, bot: o.bot, top: o.top + 2, f: o.k === 'f', vE: v + o.vx}));
+  let y = 0, vy = 0, ground = true, t = 0, tj = -1, hT = 0;
+  for (let n = 0; n < 260; n++){
+    for (const o of obs) o.x -= o.vE * STEP;
+    if (ground && tj < 0 && t >= delay - 1e-9){ vy = JV; ground = false; tj = t; hT = 0; }
+    if (!ground){ let g = G; if (t - tj < hold && hT < HOLD && vy > 0) g *= HG; hT += STEP; vy -= g * STEP; y += vy * STEP; if (y <= 0){ y = 0; ground = true; } }
+    t += STEP;
+    const bx = ground ? [-7, 7, y + 2, y + PH - 6] : [-6, 6, y + 9, y + PH - 10];
+    for (const o of obs){ if (o.f && tj < 0) continue; if (o.x < bx[1] && o.x + o.w > bx[0] && o.bot < bx[3] && o.top > bx[2]) return false; }
+    if (tj >= 0 && ground) return obs.every(o => !o.t || o.x + o.w < -6);   // must land past the obstacle it jumped for
+  }
+  return false;
+}
+function planJump(v, span, target){
+  const holds = [0, .03, .06, .09, .12, .15, .18, .22], ds = [];
+  for (let d = 0; d <= span; d += STEP * 2){
+    const ok = holds.filter(h => flight(d, h, v, target));
+    if (ok.length) ds.push({d, h: ok[Math.floor(ok.length / 2)]}); else if (ds.length) break;
+  }
+  return ds.length ? ds[Math.floor(ds.length / 2)] : null;
+}
 function botInput(){
-  const P = S.P, v = speed(), pl = S.dist + PX - PW / 2;
-  let o = S.obs.find(q => q.x + q.w > pl - 4);
-  if (o && o.k === 'b'){ const nx = S.obs.find(q => q !== o && q.k === 'b' && Math.abs(q.x - (o.x + o.w)) < 6); if (nx) o = {k: 'b', x: o.x, w: o.w + nx.w, top: Math.max(o.top, nx.top), vx: 0}; }
-  inp.duckHeld = false;
-  if (!o) { inp.jumpHeld = false; return; }
-  const vE = v + o.vx, t = (o.x - (S.dist + PX + PW / 2)) / vE;
-  if (o.k !== 'b'){
-    if (t < (P.ground ? .1 : .3)) inp.duckHeld = true;
-    if (!P.ground && P.vy > 0 && t > .3) inp.jumpHeld = false;
-    if (P.ground) inp.jumpHeld = false;
+  const P = S.P, v = speed(), x0 = S.dist + PX;
+  inp.jumpPress = false;
+  const f = S.obs.find(o => o.k === 'f' && o.x + o.w > x0 - 10), tf = f ? (f.x - x0 - 10) / (v + f.vx) : 9;
+  if (!P.ground){
+    S.botHold -= STEP; inp.jumpHeld = S.botHold > 0;
+    inp.duckHeld = P.vy < 0 && tf < .16 && P.y < f.top + 20;
     return;
   }
-  const full = o.top > 44 || o.w > 70, air = full ? .52 : .41, tj = Math.max(.03, air / 2 - o.w / vE / 2 - (full ? .1 : .04));
-  if (P.ground && t < tj && t > -.05){ inp.jumpPress = true; inp.jumpHeld = true; S.botHold = full ? .2 : .02; }
-  if (!P.ground){ S.botHold -= STEP; if (S.botHold <= 0) inp.jumpHeld = false; }
+  const b = S.obs.find(o => o.k === 'b' && o.x + o.w > x0 - 10), tb = b ? (b.x - x0) / (v + b.vx) : 9;
+  inp.duckHeld = tf < .14 && tf < tb;
+  inp.jumpHeld = false;
+  if (!b || tb > .9){ S.plan = null; return; }
+  if (S.plan && S.plan.b === b && !S.plan.re && tb < .35){ S.plan.re = true; if (S.plan.at > 1e8 || !flight(Math.max(0, S.plan.at - S.t), S.plan.hold, v, b)) S.plan = null; }
+  if (!S.plan || S.plan.b !== b){
+    const p = planJump(v, Math.min(.9, tb + .1), b);
+    S.plan = p ? {at: S.t + p.d, hold: p.h, b, re: tb < .35} : {at: 1e9, b, re: tb < .35};
+  }
+  if (S.t >= S.plan.at - 1e-6){ inp.duckHeld = false; inp.jumpPress = true; inp.jumpHeld = true; S.botHold = S.plan.hold; S.plan = null; }
 }
 window.DD = {
   get S(){ return S; }, start, inp, speed,
