@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soda Jet: free jetpack flying game | ThinkLab Arcade</title>
+<meta name="description" content="Soda Jet is a free endless jetpack game. Fly a kid with a jetpack made of two shaken soda bottles through a bottling plant at night: hold to fly, dodge zappers, rockets and lasers, and grab bottle caps.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Titan+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="sj-logo">Soda Jet</h1>
+    <div class="stats"><button class="btn" id="sjsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="sjlayout">
+      <aside class="gi-side" id="sjside" style="--ac:#ff5f7e">
+        <details class="gi-box" open>
+          <summary>How to play</summary>
+          <ul>
+            <li><b>Hold</b> Space, the mouse button or your finger to fizz up. <b>Let go</b> to drop.</li>
+            <li>You run on by yourself and keep getting faster. Fly as far as you can.</li>
+            <li>Dodge the <b>zappers</b> (some spin or slide), the <b>bottle-rockets</b> (a ! warns you where one will come from) and the <b>lasers</b> (a dashed line shows where they'll fire).</li>
+            <li>Grab <b>bottle caps</b> on the way.</li>
+            <li>Bubbles give you a power: 🛡 a shield that saves you once, 🧲 a cap magnet, ⚡ a sugar rush that blasts you forward and can't be hurt.</li>
+            <li><b>P</b> or Esc pauses, <b>M</b> mutes.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Tap quickly to hover at one height instead of shooting up and down.</li>
+            <li>When a ! appears, it follows your height. Move off that line just before it turns red and the rocket fires.</li>
+            <li>Stay near the middle when you can: it's easier to go either way.</li>
+            <li>Don't chase every cap. Distance is what counts.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="sj-wrap" id="sjwrap"><canvas id="sjcv"></canvas></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/sodajet.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>

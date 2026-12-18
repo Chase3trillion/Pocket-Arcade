@@ -5250,3 +5250,9 @@ body.hb-on{overflow:hidden}
 .cr-touch button{font-family:Bungee,Impact,sans-serif;font-size:20px;min-width:64px;height:58px;border:3px solid #141414;border-radius:10px;background:#5fd4c4;box-shadow:3px 3px 0 #141414;touch-action:none}
 @media (pointer:coarse){.cr-touch{display:flex}}
 .game.pic.crc{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(20,28,38,.98) 0%,rgba(20,28,38,.88) 38%,rgba(20,28,38,.35) 52%,rgba(20,28,38,0) 62%),url("chase-card.png") center top/cover no-repeat}
+
+/* Soda Jet (sj-) */
+.sj-logo{margin:0;font-family:"Titan One",Impact,sans-serif;font-weight:400;font-size:clamp(24px,3.6vw,36px);color:#ff5f7e;-webkit-text-stroke:1.5px #1b1230;text-shadow:3px 3px 0 #1b1230;letter-spacing:.02em}
+.sj-wrap{position:relative;margin:0 auto;line-height:0;border:4px solid #1b1230;border-radius:12px;overflow:hidden;box-shadow:0 0 0 3px #ff5f7e,8px 10px 0 3px #1b1230;user-select:none;-webkit-user-select:none;touch-action:none;background:#2a1650;cursor:pointer}
+.sj-wrap canvas{display:block}
+.game.pic.sjc{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(20,28,38,.98) 0%,rgba(20,28,38,.88) 38%,rgba(20,28,38,.35) 52%,rgba(20,28,38,0) 62%),url("sodajet-card.png") center top/cover no-repeat}
