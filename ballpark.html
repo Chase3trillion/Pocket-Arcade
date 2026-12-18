@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ballpark: more or less? and guess the number trivia | ThinkLab Arcade</title>
+<meta name="description" content="Free knowledge game in your browser: pick which is bigger, taller, faster or older, then guess the real number. Mountains, populations, animals, food, history, space and more. Daily game and streak mode.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Graduate&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="bp-logo">Ballpark</h1>
+    <div class="stats"><button class="btn" id="bpsound">Sound: on</button></div>
+  </div>
+
+  <section class="stage">
+    <div class="gi-layout" id="bplayout">
+      <aside class="gi-side" id="bpside" style="--ac:#ffc24a">
+        <details class="gi-box" open>
+          <summary>How to play</summary>
+          <ul>
+            <li>Two kinds of questions: <b>More or less?</b> Click the one that is bigger, taller, faster, older… (keys <b>1</b> / <b>2</b> or ← →).</li>
+            <li><b>Take a guess:</b> type a number and press <b>Enter</b>. Shortcuts like <b>24k</b>, <b>1.3m</b> or <b>2b</b> work.</li>
+            <li>A right pick scores <b>100</b>. A guess scores up to <b>200</b>: the closer you are, the more you get. Within 3% is a <b>Bullseye!</b></li>
+            <li><b>Play:</b> 5 categories, 3 questions each (two picks, then a guess), 2,000 points max. Later picks are closer calls.</li>
+            <li><b>Daily:</b> the same 15 questions for everyone today. <b>Streak:</b> more-or-less picks until your first miss; they get closer as you go.</li>
+            <li><b>M</b> mutes.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li><b>Anchor on something you know.</b> Know Everest is about 8,800 m? Most mountains are a fraction of that.</li>
+            <li>For guesses, being off by <b>10%</b> still gets you most of the points. Getting the <b>size</b> right (thousands or millions?) matters most.</li>
+            <li>If you're unsure, guess on the <b>middle of your range</b>, not the edge.</li>
+            <li>Flight distances: the Earth is about <b>40,000 km</b> around, so nothing is more than 20,000 km away.</li>
+            <li>For years, think of what else happened around then: two events in the same decade are hard, so judge them by the order you learned them.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="bp-stage" id="bpstage">
+          <div class="bp-board" id="bpboard"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/daily.js"></script>
+<script src="js/ballpark-data.js"></script>
+<script src="js/ballpark.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
