@@ -7,8 +7,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Short Fuse: free bomb maze battle game | ThinkLab Arcade</title>
-<meta name="description" content="Short Fuse is a free bomb maze game: drop bombs, set off chain explosions, grab power-ups and be the last one standing. Story mode with 30 stages and bosses, and battles for up to 8 fighters. Play in your browser, no download.">
+<title>Bomb-it: free bomb maze battle game | ThinkLab Arcade</title>
+<meta name="description" content="Bomb-it is a free bomb maze game: drop bombs, set off chain explosions, grab power-ups and be the last one standing. Story mode with 30 stages and bosses, and battles for up to 8 fighters. Play in your browser, no download.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -16,7 +16,7 @@
 <main class="wide">
   <div class="bar">
     <a class="btn" href="index.html">Back to games</a>
-    <h1 class="fz-logo">Short Fuse</h1>
+    <h1 class="fz-logo">Bomb-it</h1>
     <div class="stats"><button class="btn" id="fzmusic">Music: on</button> <button class="btn" id="fzsound">Sound: on</button></div>
   </div>
   <section class="stage">
@@ -52,7 +52,7 @@
       </aside>
       <div class="gi-main">
         <div class="fz-stage" id="fzstage">
-          <canvas id="fzcv" aria-label="Short Fuse game screen"></canvas>
+          <canvas id="fzcv" aria-label="Bomb-it game screen"></canvas>
           <div class="fz-menu" id="fzmenu"></div>
         </div>
         <div class="fz-touch" id="fztouch"><div class="fz-pad">✛</div><button class="fz-tp">II</button><button class="fz-tb">ACT</button><button class="fz-ta">BOMB</button></div>
@@ -60,8 +60,8 @@
     </div>
   </section>
 </main>
-<script src="js/shortfuse-art.js"></script>
-<script src="js/shortfuse.js"></script>
+<script src="js/bombit-art.js"></script>
+<script src="js/bombit.js"></script>
 <script>
 document.getElementById('fzpu').innerHTML = Object.keys(SFA.IT).map(function(k){ var c = SFA.item(k, 0).im, t = SFA.IT[k]; return '<li><img alt="" src="' + c.toDataURL() + '"><span><b>' + t[2] + '</b>: ' + t[3] + '</span></li>'; }).join('');
 </script>

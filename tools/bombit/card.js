@@ -1,5 +1,5 @@
-/* Homepage card for Short Fuse: a hand-placed scene from the game's own sprites (120 x 192 picture pixels, saved 8x).
-   Run inside shortfuse.html; saves .preview/shortfuse-card.png */
+/* Homepage card for Bomb-it: a hand-placed scene from the game's own sprites (120 x 192 picture pixels, saved 8x).
+   Run inside bombit.html; saves .preview/bombit-card.png */
 (async () => {
   const A = SFA, c = document.createElement('canvas'), W = 120, H = 192, Z = 8; c.width = W; c.height = H; const k = c.getContext('2d'), UP = 14, D = (s, x, y) => k.drawImage(s.im, Math.round(x - s.ax), Math.round(y - s.ay + UP)), M = v => v * 16 + 8 - 12;
   for (let y = -1; y < 13; y++) for (let x = 0; x < 9; x++) D(A.tile('garden', 'f', (x + y) & 1), M(x), M(y));
@@ -11,5 +11,5 @@
   D(A.fighter('pickle', 2, 2), M(5), M(1) + 7); D(A.fighter('king', 1, 2), M(1), M(1) + 8); D(A.fighter('frog', 3, 4), M(7) - 2, M(4) + 2); D(A.ride('bunny', 2, 0), M(5), M(6) + 7); D(A.fighter('kade', 2, 5), M(5), M(6) - 5); D(A.fighter('fuse', 2, 5), M(3), M(5) + 10); D(A.bomb('n', 1), M(3), M(5) - 21);
   const r = [[3, 3]]; for (let i = 0; i < 46; i++){ const a = i * 2.4, d = 14 + A.rnd(i, 3) * 34; k.fillStyle = ['#ffe84a', '#ff8a2a', '#fff'][i % 3]; k.fillRect(M(3) + Math.cos(a) * d, M(3) + Math.sin(a) * d * .8 + UP, 1 + (i & 1), 1 + (i & 1)); }
   const o = document.createElement('canvas'); o.width = W * Z; o.height = H * Z; const q = o.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(c, 0, 0, W * Z, H * Z);
-  await fetch('/__save?name=shortfuse-card.png', {method: 'POST', body: await new Promise(r => o.toBlob(r))}); window.cardDone = true;
+  await fetch('/__save?name=bombit-card.png', {method: 'POST', body: await new Promise(r => o.toBlob(r))}); window.cardDone = true;
 })();

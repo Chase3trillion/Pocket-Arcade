@@ -1,4 +1,4 @@
-/* Short Fuse: our own bomb-maze game in the spirit of the 16-bit and DS era ones. Pictures: js/shortfuse-art.js (SFA).
+/* Bomb-it: our own bomb-maze game in the spirit of the 16-bit and DS era ones. Pictures: js/bombit-art.js (SFA).
    Everything runs in 60 fixed steps a second on a 256 x 232 pixel picture that is blown up 4x (text is drawn sharp on top).
    Parts: 1 input, 2 sound, 3 the board + bombs, 4 fighters, 5 computer rivals, 6 story monsters + bosses, 7 rounds, 8 drawing, 9 menus. */
 (function(){
@@ -348,7 +348,7 @@ const url = (s, k) => { const c = document.createElement('canvas'); c.width = s.
 function showPanel(html, name, bk){ screen = name || ''; back = bk || null; menu.className = 'fz-menu' + (html ? ' on' : '') + (name ? ' s-' + name : ''); menu.innerHTML = html || ''; if (html){ const f = menu.querySelector('.fz-b.first') || menu.querySelector('.fz-b'); if (f) focus(f); } }
 function focus(b){ menu.querySelectorAll('.fz-b.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); if (b._f) b._f(); const h = b.dataset.hover; if (h) hover(h, b); }
 const demo = () => { if (G.opt && G.opt.demo && G.mode === 'battle') return; startBattle({demo: true, humans: 0, chars: [], total: 6, level: 'hard', wins: 9, revenge: false, arena: ri(6)}); M.song = null; play('menu'); };
-function title(){ demo(); play('menu'); showPanel(`<div class="fz-title"><h2>SHORT<br>FUSE</h2><button class="fz-b fz-start" data-go="main">PRESS ENTER</button><p>(Play with keyboard or controller)</p></div>`, 'title'); }
+function title(){ demo(); play('menu'); showPanel(`<div class="fz-title"><h2>BOMB-IT</h2><button class="fz-b fz-start" data-go="main">PRESS ENTER</button><p>(Play with keyboard or controller)</p></div>`, 'title'); }
 function mainMenu(){ demo(); play('menu'); const s = story(); showPanel(`<div class="fz-box"><h3>Pick a game</h3><button class="fz-b fz-bar" data-go="story">${img('fs', A.fighter('fuse', 2, 5))}<b>Story</b><span>6 worlds, 30 stages, 6 bosses. 1 or 2 players.</span></button><button class="fz-b fz-bar" data-go="battle">${img('bk', A.bomb('n', 2))}<b>Battle</b><span>Last one standing wins. Up to 8 fighters, 1 to 4 players.</span></button></div>`, 'main', title); }
 const row = (k, lab, v) => `<button class="fz-b fz-opt" data-opt="${k}"><span>${lab}</span><i data-d="-1">◀</i><b>${v}</b><i data-d="1">▶</i></button>`;
 const VAL = {humans: () => OPT.humans, total: () => OPT.total, level: () => ({easy: 'Easy', normal: 'Normal', hard: 'Hard'})[OPT.level], wins: () => OPT.wins, revenge: () => OPT.revenge ? 'On' : 'Off', arena: () => ARENA[OPT.arena][1], sp: () => OPT.sp, diff: () => ({easy: 'Easy', normal: 'Normal', hard: 'Hard'})[OPT.diff]};

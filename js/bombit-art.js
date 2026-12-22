@@ -1,4 +1,4 @@
-/* Short Fuse: all the pictures, drawn as 16-bit style pixel art when the page loads (no picture files).
+/* Bomb-it: all the pictures, drawn as 16-bit style pixel art when the page loads (no picture files).
    Look (owner, Dec 2026): a mix of the 1994 and 2005 (DS) bomb-maze games: 16 px tiles, big heads on tiny bodies, dark outlines,
    bright colours, 4-tone shading. The characters are our own. window.SFA = the picture library; every sprite = {im, w, h, ax, ay}
    (ax, ay = the spot that sits on the middle of the feet / tile). */

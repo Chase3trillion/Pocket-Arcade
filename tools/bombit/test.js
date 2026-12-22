@@ -1,4 +1,4 @@
-/* Checks for Short Fuse. Load in shortfuse.html, then:
+/* Checks for Bomb-it. Load in bombit.html, then:
    FT.battle(arena, n, total, level) = n computer battles; FT.story(stage, tries) = a planning bot plays a story stage with the real rules.
    Keep each call under 45 s. FT.stop() gives the game back. */
 window.FT = (() => {

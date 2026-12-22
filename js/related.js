@@ -12,7 +12,7 @@ var GAMES = {
   'skyshield':     ['Skyshield', 'skyshield-card.webp', '#5ff3ff', ['pacific', 'chrono', 'stickmanofgod', 'asteroidz']],
   'terd':          ['Crappy Terd', 'terd-card.webp', '#c98a52', ['colourgate', 'scribble', 'sodajet', 'chase']],
   'coreball':      ['Coreball', 'coreball-card.png', '#f2f7f5', ['perfectstop', 'colourgate', 'impossible', 'zigzag']],
-  'bricks':        ['Brick Blitz', 'bricks-card.webp', '#3ec7ff', ['rally', 'marauders', 'asteroidz', 'shortfuse']],
+  'bricks':        ['Brick Blitz', 'bricks-card.webp', '#3ec7ff', ['rally', 'marauders', 'asteroidz', 'bombit']],
   'gridlock':      ['Gridlock', 'gridlock-card.webp', '#ffc531', ['sokoban', 'bloxorium', 'tower', 'sliding']],
   'tower':         ['Tower Puzzle', 'tower-card.png', '#3a9ad9', ['gridlock', 'sokoban', 'sliding', 'minotaur']],
   'sudoku':        ['Sudoku', 'sudoku-card.svg', '#ffd23f', ['suguru', 'minesweeper', '2048', 'crossword']],
@@ -70,7 +70,7 @@ var GAMES = {
   'glimmer':       ['Glimmer Mine', 'glimmer-card.webp', '#b05cff', ['stackfall', '2048', 'memory', 'bricks']],
   'go':            ['Go', 'go-card.webp', '#e8b866', ['flipside', 'chess-bots', 'chess', 'dropfour']],
   'rally':         ['Neon Rally', 'rally-card.webp', '#36f2ff', ['motomania', 'bricks', 'quickdraw', 'aim']],
-  'minotaur':      ['Minotaur’s Lair', 'minotaur-card.webp', '#d0453a', ['bloxorium', 'sokoban', 'tower', 'shortfuse']],
+  'minotaur':      ['Minotaur’s Lair', 'minotaur-card.webp', '#d0453a', ['bloxorium', 'sokoban', 'tower', 'bombit']],
   'scribble':      ['Duck n\' Dash', 'duckndash-card.png', '#ff9a5c', ['chase', 'zigzag', 'terd', 'sodajet']],
   'chase':         ['Chase n\' Race', 'chase-card.png', '#5fd4c4', ['scribble', 'impossible', 'terd', 'zigzag']],
   'sodajet':       ['Soda Jet', 'sodajet-card.webp', '#ff5f7e', ['scribble', 'terd', 'pacific', 'chase']],
@@ -80,8 +80,8 @@ var GAMES = {
   'movies':        ['Movie Marathon', 'movies-card.webp', '#ffcf4a', ['classictrivia', 'headbands', 'geotrivia', 'hangman']],
   'ballpark':      ['Ballpark', 'ballpark-card.webp', '#ffc24a', ['classictrivia', 'geotrivia', 'movies', 'nextnum']],
   'impossible':    ['This. Game. Is. Impossible.', 'impossible-card.webp', '#ffb000', ['coreball', 'terd', 'colourgate', 'chase']],
-  'motomania':     ['MotoMania', 'motomania-card.webp', '#ffb21f', ['shortfuse', 'rally', 'pacific', 'asteroidz']],
-  'shortfuse':     ['Short Fuse', 'shortfuse-card.webp', '#ffd23a', ['motomania', 'minotaur', 'bricks', 'battle-brigade']],
+  'motomania':     ['MotoMania', 'motomania-card.webp', '#ffb21f', ['bombit', 'rally', 'pacific', 'asteroidz']],
+  'bombit':     ['Bomb-it', 'bombit-card.webp', '#ffd23a', ['motomania', 'minotaur', 'bricks', 'battle-brigade']],
   'chrono':        ['AI Overlord', 'chrono-card.webp', '#38e8ff', ['stickmanofgod', 'pacific', 'skyshield', 'asteroidz']]
 };
 var page = decodeURIComponent(location.pathname.split('/').pop() || '').replace(/\.html$/, '');
