@@ -105,7 +105,7 @@ main.wide{max-width:1040px}
 .dpad button{height:56px;background:var(--panel);border:3px solid var(--ink);border-radius:12px;font-size:1.6rem}
 .dpad button:active{background:var(--line)}
 
-.game.pic.bx{background:linear-gradient(to top,rgba(10,22,32,.96) 0%,rgba(10,22,32,.7) 40%,rgba(10,22,32,.05) 78%),url("bloxorium-card.png") center/cover no-repeat;image-rendering:auto}
+.game.pic.bx{background:linear-gradient(to top,rgba(10,22,32,.96) 0%,rgba(10,22,32,.7) 40%,rgba(10,22,32,.05) 78%),url("bloxorium-card.webp") center/cover no-repeat;image-rendering:auto}
 
 .game.pic.snk{background:linear-gradient(to top,rgba(10,22,32,.96) 0%,rgba(10,22,32,.7) 40%,rgba(10,22,32,.05) 78%),url("snake-card.png") center/cover no-repeat;image-rendering:auto}
 
@@ -370,7 +370,7 @@ kbd{display:inline-block;min-width:1.6em;padding:0 6px;border:2px solid #e8c77a;
 .sp-win .sk-card ul{margin-bottom:20px}
 .sp-credit{color:var(--mute);font-size:.85rem;margin:-6px 0 0}
 .sp-credit a{color:var(--mute)}
-.game.pic.sld{min-height:400px;background:linear-gradient(to top,rgba(10,22,32,.97) 0%,rgba(10,22,32,.72) 30%,rgba(10,22,32,0) 52%),url("sliding-card.jpg") center top/cover no-repeat;image-rendering:auto}
+.game.pic.sld{min-height:400px;background:linear-gradient(to top,rgba(10,22,32,.97) 0%,rgba(10,22,32,.72) 30%,rgba(10,22,32,0) 52%),url("sliding-card.webp") center top/cover no-repeat;image-rendering:auto}
 
 /* 2048: picture homepage card, How to play / Hints side boxes */
 .game.pic.g48{min-height:400px;background:linear-gradient(to top,rgba(7,19,28,.97) 0%,rgba(7,19,28,.72) 30%,rgba(7,19,28,0) 55%),url("2048-card.svg") center top/cover no-repeat;image-rendering:auto}
@@ -624,7 +624,7 @@ body:has(.gi-layout){overflow-x:hidden}
 .ss-btns[hidden]{display:none}
 .ss-btns .btn{font-size:1.1rem;padding:5px 20px}
 .game.pic.ssc{min-height:400px;background:linear-gradient(to top,rgba(4,6,10,.97) 0%,rgba(4,6,10,.72) 30%,rgba(4,6,10,0) 55%),url("scavenger-card.svg") center top/cover no-repeat;image-rendering:auto}
-.game.pic.ssc{background-image:linear-gradient(to top,rgba(4,6,10,.97) 0%,rgba(4,6,10,.72) 30%,rgba(4,6,10,0) 55%),url("scavenger-card.png")}
+.game.pic.ssc{background-image:linear-gradient(to top,rgba(4,6,10,.97) 0%,rgba(4,6,10,.72) 30%,rgba(4,6,10,0) 55%),url("scavenger-card.webp")}
 
 /* Crappy Terd */
 .td-frame{position:relative;border:4px solid var(--ink);border-radius:16px;overflow:hidden;box-shadow:7px 7px 0 #8d5428;background:#cfe9ee;line-height:0}
@@ -658,7 +658,7 @@ body:has(.gi-layout){overflow-x:hidden}
 .td-btns{position:absolute;z-index:5;left:0;right:0;top:68%;display:flex;justify-content:center;line-height:1.4;animation:skpop .28s cubic-bezier(.2,1.6,.4,1)}
 .td-btns[hidden]{display:none}
 .td-btns .btn{font-size:1.2rem;padding:6px 24px}
-.game.pic.trd{min-height:400px;background:linear-gradient(to top,rgba(40,22,8,.97) 0%,rgba(40,22,8,.72) 30%,rgba(40,22,8,0) 55%),url("terd-card.png") center top/cover no-repeat;image-rendering:auto}
+.game.pic.trd{min-height:400px;background:linear-gradient(to top,rgba(40,22,8,.97) 0%,rgba(40,22,8,.72) 30%,rgba(40,22,8,0) 55%),url("terd-card.webp") center top/cover no-repeat;image-rendering:auto}
 
 /* Drop Four */
 .df-col{display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -692,7 +692,7 @@ body:has(.gi-layout){overflow-x:hidden}
 .df-ctrl{display:flex;gap:12px}
 .df-ctrl .btn{cursor:pointer}
 .df-ctrl .btn:disabled{opacity:.4;cursor:default}
-.game.pic.dfr{min-height:400px;background:linear-gradient(to top,rgba(8,18,26,.97) 0%,rgba(8,18,26,.72) 30%,rgba(8,18,26,0) 55%),url("dropfour-card.png") center top/cover no-repeat;image-rendering:auto}
+.game.pic.dfr{min-height:400px;background:linear-gradient(to top,rgba(8,18,26,.97) 0%,rgba(8,18,26,.72) 30%,rgba(8,18,26,0) 55%),url("dropfour-card.webp") center top/cover no-repeat;image-rendering:auto}
 .df-ctrl{align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
 .df-ctrl .df-status{min-width:260px;max-width:360px;text-align:center;line-height:1.3}
 .df-status.done{font-weight:600;font-size:1rem}
@@ -895,13 +895,13 @@ h1.spd-logo{background:none;color:#ffd23f}
 .sol-dlgbody em{font-style:normal;color:#c25e00;font-weight:700;margin-left:4px}
 .sol-dlgbtns{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px 12px}
 .sol-dlgbtns .sol-btn{min-width:84px}
-.game.pic.sol{min-height:400px;background:linear-gradient(to top,rgba(4,40,14,.97) 0%,rgba(4,40,14,.72) 30%,rgba(4,40,14,0) 55%),url("solitaire-card.png") center top/cover no-repeat;image-rendering:auto}
+.game.pic.sol{min-height:400px;background:linear-gradient(to top,rgba(4,40,14,.97) 0%,rgba(4,40,14,.72) 30%,rgba(4,40,14,0) 55%),url("solitaire-card.webp") center top/cover no-repeat;image-rendering:auto}
 .sol-credit{margin-top:10px;font-size:.8rem;opacity:.75}
 
 /* ===== Asteroidz ===== */
 .az-h1{font-family:Orbitron,"Trebuchet MS",sans-serif;font-weight:900;letter-spacing:.08em;background:linear-gradient(#fff 0%,#bfe6ff 45%,#3f8cff 52%,#1c4fd6 65%,#9fe0ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(40,140,255,.7))}
 .az-frame{position:relative;padding:6px;border-radius:10px;background:linear-gradient(#5b6470,#2a3038 40%,#1a1e24 60%,#4a525c);box-shadow:0 0 0 1px #0b0d10,0 0 28px rgba(40,140,255,.35),0 14px 40px rgba(0,0,0,.6)}
-.az-frame canvas{display:block;border-radius:5px;background:#000;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(120,190,255,.25)}.game.pic.az{min-height:400px;background:linear-gradient(to top,rgba(2,6,22,.97) 0%,rgba(2,6,22,.72) 30%,rgba(2,6,22,0) 55%),url("asteroidz-card.png") center top/cover no-repeat;image-rendering:auto}
+.az-frame canvas{display:block;border-radius:5px;background:#000;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(120,190,255,.25)}.game.pic.az{min-height:400px;background:linear-gradient(to top,rgba(2,6,22,.97) 0%,rgba(2,6,22,.72) 30%,rgba(2,6,22,0) 55%),url("asteroidz-card.webp") center top/cover no-repeat;image-rendering:auto}
 
 /* ---- Bloxorium: the world map of 10 floating regions ---- */
 .bmap{position:absolute;inset:0;overflow:auto;border-radius:12px;padding:16px 18px 22px;background:linear-gradient(180deg,rgba(8,10,22,.82),rgba(8,10,22,.5) 40%,rgba(8,10,22,.7)),url(img/clouds.jpg) center 70%/cover;color:#e8e6f2;animation:bfade .4s ease both}
@@ -1003,7 +1003,7 @@ h1.spd-logo{background:none;color:#ffd23f}
 .cz-rating{text-align:right;color:#cdbf9f;font-size:.95rem}.cz-wrap{width:calc(var(--bs) * 1.056)}
 .cz-frame{width:calc(var(--bs) * 1.056);box-sizing:border-box}
 
-.game.pic.cz{min-height:400px;background:linear-gradient(to top,rgba(20,12,5,.97) 0%,rgba(20,12,5,.72) 30%,rgba(20,12,5,0) 55%),url("chess-card.png") center top/cover no-repeat}
+.game.pic.cz{min-height:400px;background:linear-gradient(to top,rgba(20,12,5,.97) 0%,rgba(20,12,5,.72) 30%,rgba(20,12,5,0) 55%),url("chess-card.webp") center top/cover no-repeat}
 
 /* ===== Chess Puzzles layout v2 (owner asked Dec 2026): board as big as the screen allows, How to play / tips on the left,
    an info panel (run, stats, puzzle details) on the right with the board's height; the two game choices are squares side by side ===== */
@@ -1136,7 +1136,7 @@ main.wide.cz-page{max-width:none}
 .aim-btns .btn{font:inherit;font-weight:800;color:var(--ink);cursor:pointer}
 .aim-btns .aim-again{background:#ff5468;color:#fff}
 .aim-btns .btn:disabled{opacity:.5;cursor:default}
-.game.pic.aim{min-height:400px;background:linear-gradient(to top,rgba(5,15,23,.97) 0%,rgba(5,15,23,.72) 30%,rgba(5,15,23,0) 55%),url("aim-card.png") center top/cover no-repeat}
+.game.pic.aim{min-height:400px;background:linear-gradient(to top,rgba(5,15,23,.97) 0%,rgba(5,15,23,.72) 30%,rgba(5,15,23,0) 55%),url("aim-card.webp") center top/cover no-repeat}
 /* ===== Coreball: an old two-tone LCD handheld ===== */
 .cb-logo{font-family:"Courier New",Courier,monospace;font-weight:900;letter-spacing:.12em}
 .cb-unit{padding:30px 30px 16px;background:linear-gradient(180deg,#d9d4c7,#bdb7a8);border:3px solid var(--ink);border-radius:22px 22px 60px 22px;box-shadow:7px 7px 0 #7c8a5c,inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 0 rgba(0,0,0,.18);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -1283,7 +1283,7 @@ main.wide.cz-page{max-width:none}
 .vm-icon span:nth-child(2){transform:rotate(3deg) translateY(-6px)}
 .vm-icon span:nth-child(3){transform:rotate(-2deg);outline:3px solid #5eead4;outline-offset:2px}
 .vm-panel{background:rgba(15,42,58,.97);backdrop-filter:blur(6px)}
-.game.pic.vbm{min-height:400px;background:linear-gradient(to top,rgba(13,38,54,.97) 0%,rgba(13,38,54,.72) 30%,rgba(13,38,54,0) 55%),url("verbal-card.png") center top/cover no-repeat}
+.game.pic.vbm{min-height:400px;background:linear-gradient(to top,rgba(13,38,54,.97) 0%,rgba(13,38,54,.72) 30%,rgba(13,38,54,0) 55%),url("verbal-card.webp") center top/cover no-repeat}
 /* ===== Number Memory ===== */
 .nm-logo{font-weight:800}
 .nm-stage{position:relative;background:radial-gradient(ellipse at 50% 30%,#3a2d6b,#21194a 60%,#160f33);border:3px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--lilac),0 18px 40px rgba(0,0,0,.4);min-height:440px;display:flex;flex-direction:column;overflow:hidden}
@@ -1320,7 +1320,7 @@ main.wide.cz-page{max-width:none}
 .nm-big small{font-size:.35em;color:var(--ink)}
 .nm-rank{margin:2px 0;font-size:1.35rem;font-weight:800}
 .nm-newb{display:inline-block;font-size:.7em;background:#5eead4;color:#0f2a3a;border-radius:99px;padding:0 10px;margin-left:6px;vertical-align:middle;animation:aimnew .6s ease-in-out infinite alternate}
-.game.pic.nmm{min-height:400px;background:linear-gradient(to top,rgba(18,12,43,.97) 0%,rgba(18,12,43,.72) 30%,rgba(18,12,43,0) 55%),url("numbers-card.png") center top/cover no-repeat}
+.game.pic.nmm{min-height:400px;background:linear-gradient(to top,rgba(18,12,43,.97) 0%,rgba(18,12,43,.72) 30%,rgba(18,12,43,0) 55%),url("numbers-card.webp") center top/cover no-repeat}
 /* ===== Pattern Memory ===== */
 .pm-logo{font-weight:800}
 .pm-hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;padding:0 6px 10px}
@@ -1365,7 +1365,7 @@ main.wide.cz-page{max-width:none}
 .pm-big small{font-size:.38em;color:var(--ink)}
 .pm-rank{margin:2px 0;font-size:1.4rem;font-weight:800}
 .pm-newb{display:inline-block;font-size:.7em;background:#5eead4;color:#0f2a3a;border-radius:99px;padding:0 10px;margin-left:6px;vertical-align:middle;animation:aimnew .6s ease-in-out infinite alternate}
-.game.pic.ptm{min-height:400px;background:linear-gradient(to top,rgba(7,22,41,.97) 0%,rgba(7,22,41,.72) 30%,rgba(7,22,41,0) 55%),url("pattern-card.png") center top/cover no-repeat}
+.game.pic.ptm{min-height:400px;background:linear-gradient(to top,rgba(7,22,41,.97) 0%,rgba(7,22,41,.72) 30%,rgba(7,22,41,0) 55%),url("pattern-card.webp") center top/cover no-repeat}
 /* ===== Sequence Memory ===== */
 .sq-logo{font-weight:800}
 .sq-hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;padding:0 6px 10px}
@@ -1414,7 +1414,7 @@ main.wide.cz-page{max-width:none}
 .sq-big small{font-size:.38em;color:var(--ink)}
 .sq-rank{margin:2px 0;font-size:1.4rem;font-weight:800}
 .sq-newb{display:inline-block;font-size:.7em;background:#5eead4;color:#0f2a3a;border-radius:99px;padding:0 10px;margin-left:6px;vertical-align:middle;animation:aimnew .6s ease-in-out infinite alternate}
-.game.pic.sqm{min-height:400px;background:linear-gradient(to top,rgba(52,38,4,.97) 0%,rgba(52,38,4,.75) 30%,rgba(52,38,4,0) 55%),url("sequence-card.png") center top/cover no-repeat}
+.game.pic.sqm{min-height:400px;background:linear-gradient(to top,rgba(52,38,4,.97) 0%,rgba(52,38,4,.75) 30%,rgba(52,38,4,0) 55%),url("sequence-card.webp") center top/cover no-repeat}
 /* ===== Pipe Panic ===== */
 .pp-logo{font-weight:800}
 .pp-hud{display:grid;grid-template-columns:repeat(4,1fr);align-items:end;padding:0 4px 10px}
@@ -1455,7 +1455,7 @@ main.wide.cz-page{max-width:none}
 .pp-big{margin:0;font-size:3.6rem;font-weight:800;line-height:1.05;color:var(--yellow);text-shadow:0 4px 0 rgba(0,0,0,.35)}
 .pp-rank{margin:2px 0;font-size:1.4rem;font-weight:800}
 .pp-newb{display:inline-block;font-size:.7em;background:#7dd63a;color:#0f2a1a;border-radius:99px;padding:0 10px;margin-left:6px;vertical-align:middle;animation:aimnew .6s ease-in-out infinite alternate}
-.game.pic.ppn{min-height:400px;background:linear-gradient(to top,rgba(24,28,32,.97) 0%,rgba(24,28,32,.74) 30%,rgba(24,28,32,0) 55%),url("pipes-card.png") center top/cover no-repeat}
+.game.pic.ppn{min-height:400px;background:linear-gradient(to top,rgba(24,28,32,.97) 0%,rgba(24,28,32,.74) 30%,rgba(24,28,32,0) 55%),url("pipes-card.webp") center top/cover no-repeat}
 /* ===== The Stroop Experiment ===== */
 .sx-logo{font-weight:800}
 .sx-demo-r{color:#ff4d4d}
@@ -1521,7 +1521,7 @@ main.wide.cz-page{max-width:none}
 .sx-stats span{font-size:.75rem;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;font-weight:800}
 .sx-stats b{font-size:1.25rem}.sx-stats b.g{color:#3ddc6a}.sx-stats b.r{color:#ff6b6b}
 .sx-note{margin:4px auto 6px;max-width:470px;font-size:.88rem;line-height:1.35;color:#cdd6e0}
-.game.pic.sxe{min-height:400px;background:linear-gradient(to top,rgba(11,15,20,.97) 0%,rgba(11,15,20,.72) 30%,rgba(11,15,20,0) 55%),url("stroop-card.png") center top/cover no-repeat}
+.game.pic.sxe{min-height:400px;background:linear-gradient(to top,rgba(11,15,20,.97) 0%,rgba(11,15,20,.72) 30%,rgba(11,15,20,0) 55%),url("stroop-card.webp") center top/cover no-repeat}
 /* Stroop v2: grey screen so black and white ink both show; 7 buttons in two rows */
 .sx-screen{background:radial-gradient(ellipse at 50% 40%,#9aa1aa,#7f8791 65%,#6a717b);box-shadow:7px 7px 0 #b86bff,0 18px 40px rgba(0,0,0,.45),inset 0 0 50px rgba(0,0,0,.28)}
 .sx-screen::after{background:repeating-linear-gradient(0deg,rgba(0,0,0,.035) 0 1px,transparent 1px 3px)}
@@ -1569,7 +1569,7 @@ main.wide.cz-page{max-width:none}
 .bb-big{margin:0;font-size:3.6rem;font-weight:800;line-height:1.05;color:var(--yellow);text-shadow:0 4px 0 rgba(0,0,0,.35)}
 .bb-rank{margin:2px 0;font-size:1.4rem;font-weight:800}
 .bb-newb{display:inline-block;font-size:.7em;background:#3ec7ff;color:#0f2a3a;border-radius:99px;padding:0 10px;margin-left:6px;vertical-align:middle;animation:aimnew .6s ease-in-out infinite alternate}
-.game.pic.bbz{min-height:400px;background:linear-gradient(to top,rgba(9,12,32,.97) 0%,rgba(9,12,32,.72) 30%,rgba(9,12,32,0) 55%),url("bricks-card.png") center top/cover no-repeat}
+.game.pic.bbz{min-height:400px;background:linear-gradient(to top,rgba(9,12,32,.97) 0%,rgba(9,12,32,.72) 30%,rgba(9,12,32,0) 55%),url("bricks-card.webp") center top/cover no-repeat}
 /* ===== Battle-Brigade ===== */
 .bs-logo{font-weight:800}
 .bs-wrap{margin:0 auto}
@@ -1633,7 +1633,7 @@ main.wide.cz-page{max-width:none}
 .bs-go:disabled,.bs-alt:disabled{opacity:.5;cursor:default}
 .bs-panel.res{background:rgba(8,14,22,.35);backdrop-filter:none;align-items:flex-end;padding-bottom:20px}
 .bs-newb{display:inline-block;font-size:.8em;background:#ffd23f;color:#0f2a3a;border-radius:99px;padding:0 10px;margin-left:4px;animation:aimnew .6s ease-in-out infinite alternate}
-.game.pic.bsd{min-height:400px;background:linear-gradient(to top,rgba(10,28,52,.97) 0%,rgba(10,28,52,.72) 30%,rgba(10,28,52,0) 55%),url("battle-brigade-card.png") center top/cover no-repeat}
+.game.pic.bsd{min-height:400px;background:linear-gradient(to top,rgba(10,28,52,.97) 0%,rgba(10,28,52,.72) 30%,rgba(10,28,52,0) 55%),url("battle-brigade-card.webp") center top/cover no-repeat}
 /* ===== Flipside ===== */
 .fs-logo{font-weight:800}
 .fs-wrap{margin:0 auto}
@@ -1714,7 +1714,7 @@ main.wide.cz-page{max-width:none}
 .fs-pips{display:flex;gap:3px}
 .fs-pips i{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d8d3c8 60%,#9d978b)}
 .fs-go{font:inherit;font-size:1.25rem;font-weight:800;padding:6px 40px;background:var(--yellow);color:#0f2a3a;cursor:pointer}
-.game.pic.fsd{min-height:400px;background:linear-gradient(to top,rgba(12,40,24,.97) 0%,rgba(12,40,24,.72) 30%,rgba(12,40,24,0) 55%),url("flipside-card.png") center top/cover no-repeat}
+.game.pic.fsd{min-height:400px;background:linear-gradient(to top,rgba(12,40,24,.97) 0%,rgba(12,40,24,.72) 30%,rgba(12,40,24,0) 55%),url("flipside-card.webp") center top/cover no-repeat}
 /* ===== Stackfall: crisp, hard-edged, no blur ===== */
 .sf-logo{font-weight:800}
 .sf-hud{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:0 4px 10px}
@@ -1752,7 +1752,7 @@ main.wide.cz-page{max-width:none}
 .sf-pad button[data-k=hold]{font-size:1rem}
 .sf-pad button[data-k=hard]{background:#2a2160;border-color:#9b7bff}
 .sf-pad button.down{background:#9b7bff;color:#0b1024;border-color:#e8ecff}
-.game.pic.sfl{min-height:400px;background:linear-gradient(to top,rgba(11,16,36,.97) 0%,rgba(11,16,36,.72) 30%,rgba(11,16,36,0) 55%),url("stackfall-card.png") center top/cover no-repeat}
+.game.pic.sfl{min-height:400px;background:linear-gradient(to top,rgba(11,16,36,.97) 0%,rgba(11,16,36,.72) 30%,rgba(11,16,36,0) 55%),url("stackfall-card.webp") center top/cover no-repeat}
 /* ===== Glimmer Mine: crisp, hard-edged, no blur ===== */
 .gm-logo{font-weight:800}
 .gm-hud{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;padding:0 4px 10px}
@@ -1802,7 +1802,7 @@ main.wide.cz-page{max-width:none}
 .gm-big{margin:4px 0 0;font-size:3.2rem;font-weight:800;line-height:1.05;color:var(--yellow);font-variant-numeric:tabular-nums}
 .gm-rank{margin:2px 0;font-size:1.35rem;font-weight:800}
 .gm-newb{display:inline-block;font-size:.7em;background:#b05cff;color:#120b24;border-radius:4px;padding:0 8px;margin-left:6px;vertical-align:middle}
-.game.pic.gmn{min-height:400px;background:linear-gradient(to top,rgba(18,11,36,.97) 0%,rgba(18,11,36,.72) 30%,rgba(18,11,36,0) 55%),url("glimmer-card.png") center top/cover no-repeat}
+.game.pic.gmn{min-height:400px;background:linear-gradient(to top,rgba(18,11,36,.97) 0%,rgba(18,11,36,.72) 30%,rgba(18,11,36,0) 55%),url("glimmer-card.webp") center top/cover no-repeat}
 @media (max-width:560px){
   .gm-card{padding:12px 12px}
   .gm-title{font-size:2rem}.gm-title.gm-t2{font-size:1.6rem}
@@ -1871,9 +1871,9 @@ main.wide.cz-page{max-width:none}
   .go-lbl{margin:6px 0 4px}.go-lv b{font-size:1.05rem}.go-lv span{font-size:.56rem}.go-seg button{padding:4px 9px;font-size:.92rem}
   .go-pl{padding:4px 5px;gap:5px}.go-pl span{font-size:.62rem}.go-pl em{font-size:1.1rem}.go-pl small{display:none}.go-turn{font-size:.85rem;padding:4px 8px}
 }
-.game.pic.gob{min-height:400px;background:linear-gradient(to top,rgba(30,18,6,.97) 0%,rgba(30,18,6,.75) 30%,rgba(30,18,6,0) 55%),url("go-card.png") center top/cover no-repeat}
+.game.pic.gob{min-height:400px;background:linear-gradient(to top,rgba(30,18,6,.97) 0%,rgba(30,18,6,.75) 30%,rgba(30,18,6,0) 55%),url("go-card.webp") center top/cover no-repeat}
 
-.game.pic.cvb{min-height:400px;background:linear-gradient(to top,rgba(26,14,6,.97) 0%,rgba(26,14,6,.9) 38%,rgba(26,14,6,0) 62%),url("chess-bots-card.png") center top/cover no-repeat}
+.game.pic.cvb{min-height:400px;background:linear-gradient(to top,rgba(26,14,6,.97) 0%,rgba(26,14,6,.9) 38%,rgba(26,14,6,0) 62%),url("chess-bots-card.webp") center top/cover no-repeat}
 /* ===== Chess vs Bots (chess-bots.html): reuses the Chess Puzzles board (.cz-*); .cv-* are the bot picker, player bars and the bot's panel ===== */
 .cv-pick-in{display:grid;grid-template-columns:minmax(0,640px) 340px;gap:24px;align-items:start;justify-content:center;width:100%;font-family:"Baloo 2",sans-serif}
 .cv-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
@@ -2020,7 +2020,7 @@ i.w{background:#f6efe0}i.b{background:#2a2018}i.r{background:linear-gradient(90d
 .wl-go:disabled{opacity:.5}
 .wl-ex{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:5px;font-weight:900;color:#fff;font-size:.8rem;margin:5px 2px 0 0;vertical-align:middle}
 .wl-ex.c{background:#3fb877}.wl-ex.p{background:#e3ad2f}.wl-ex.a{background:#3b4656}
-.game.pic.wlg{min-height:400px;background:linear-gradient(to top,rgba(14,20,38,.97) 0%,rgba(14,20,38,.72) 30%,rgba(14,20,38,0) 55%),url("wordless-card.png") center top/cover no-repeat}
+.game.pic.wlg{min-height:400px;background:linear-gradient(to top,rgba(14,20,38,.97) 0%,rgba(14,20,38,.72) 30%,rgba(14,20,38,0) 55%),url("wordless-card.webp") center top/cover no-repeat}
 /* Wordless: word length choice + Enter bar under the keyboard */
 .wl-row{grid-template-columns:repeat(var(--n,5),var(--t))}
 .wl-top{flex-wrap:wrap}
@@ -2144,7 +2144,7 @@ i.w{background:#f6efe0}i.b{background:#2a2018}i.r{background:linear-gradient(90d
 .hm-board .hm-streak{position:absolute;top:12px;right:18px;margin:0;font-family:"Patrick Hand",cursive;font-weight:400;font-size:1.25rem;color:rgba(243,240,228,.6)}
 .hm-board .hm-streak b{color:var(--chalk);font-weight:400;font-size:1.4rem}
 .hm-slot::after{filter:none;height:3px;opacity:.75;box-shadow:0 0 3px rgba(255,255,255,.25)}
-.game.pic.hmg{min-height:400px;background:linear-gradient(to top,rgba(27,45,35,.97) 0%,rgba(27,45,35,.72) 30%,rgba(27,45,35,0) 55%),url("hangman-card.png") center top/cover no-repeat}
+.game.pic.hmg{min-height:400px;background:linear-gradient(to top,rgba(27,45,35,.97) 0%,rgba(27,45,35,.72) 30%,rgba(27,45,35,0) 55%),url("hangman-card.webp") center top/cover no-repeat}
 /* ===== Anagrams ===== */
 .an-logo{font-family:"Fraunces",Georgia,serif;font-weight:700;letter-spacing:.01em}
 .an-wrap{margin:0 auto;--ink:#1c2a4a;--ink2:#2c3d66;--gold:#b98b2e;--paper:#f8f4ea}
@@ -2228,7 +2228,7 @@ i.w{background:#f6efe0}i.b{background:#2a2018}i.r{background:linear-gradient(90d
 .an-mode span{font-size:.82rem;color:#6d6450;line-height:1.35}
 .an-mode.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .an-msg.stay{top:-6px}
-.game.pic.anm{min-height:400px;background:linear-gradient(to top,rgba(28,42,74,.97) 0%,rgba(28,42,74,.75) 30%,rgba(28,42,74,0) 55%),url("anagram-card.png") center top/cover no-repeat}
+.game.pic.anm{min-height:400px;background:linear-gradient(to top,rgba(28,42,74,.97) 0%,rgba(28,42,74,.75) 30%,rgba(28,42,74,0) 55%),url("anagram-card.webp") center top/cover no-repeat}
 /* ===== Crossword ===== */
 .cw-logo{font-family:"UnifrakturMaguntia",Georgia,serif;font-weight:400;font-size:40px;letter-spacing:.5px}
 .cw-wrap{margin:0 auto;position:relative}
@@ -2309,7 +2309,7 @@ i.w{background:#f6efe0}i.b{background:#2a2018}i.r{background:linear-gradient(90d
 .cw-list{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
 .cw-list ol{min-height:0;flex:0 1 auto}
 .cw-wrap.narrow .cw-right{flex:none;height:auto!important}
-.game.pic.cwd{min-height:400px;background:linear-gradient(to top,rgba(27,26,23,.97) 0%,rgba(27,26,23,.75) 30%,rgba(27,26,23,0) 55%),url("crossword-card.png") center top/cover no-repeat}
+.game.pic.cwd{min-height:400px;background:linear-gradient(to top,rgba(27,26,23,.97) 0%,rgba(27,26,23,.75) 30%,rgba(27,26,23,0) 55%),url("crossword-card.webp") center top/cover no-repeat}
 /* ===== Spelling Bee ===== */
 .sb-logo{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:36px;letter-spacing:.5px}
 .sb-wrap{margin:0 auto;position:relative}
@@ -2414,7 +2414,7 @@ i.w{background:#f6efe0}i.b{background:#2a2018}i.r{background:linear-gradient(90d
 .sb-missed li{display:flex;flex-direction:column;align-items:center;font-size:16px}
 .sb-missed s{font-size:12px;color:#a2564a}
 .sb-cb{display:flex;gap:10px;justify-content:center}
-.game.pic.sbz{min-height:400px;background:linear-gradient(to top,rgba(42,15,20,.97) 0%,rgba(42,15,20,.75) 30%,rgba(42,15,20,0) 55%),url("spelling-card.png") center top/cover no-repeat}
+.game.pic.sbz{min-height:400px;background:linear-gradient(to top,rgba(42,15,20,.97) 0%,rgba(42,15,20,.75) 30%,rgba(42,15,20,0) 55%),url("spelling-card.webp") center top/cover no-repeat}
 .sb-stagebox,.sb-card{font-variant-numeric:lining-nums}
 /* ===== Neon Rally ===== */
 .nr-logo{font-family:"Orbitron",sans-serif;font-weight:900;font-size:30px;letter-spacing:2px;color:#fff;text-shadow:0 0 10px #36f2ff,0 0 24px rgba(255,59,212,.6)}
@@ -2451,7 +2451,7 @@ i.w{background:#f6efe0}i.b{background:#2a2018}i.r{background:linear-gradient(90d
 .nr-score{margin:4px 0 6px;font-family:"Russo One",sans-serif;font-weight:400;font-size:44px;letter-spacing:4px}
 body.nr-phone main.wide>.bar{margin-bottom:6px}
 body.nr-phone .nr-logo{font-size:20px}
-.game.pic.nrl{min-height:400px;background:linear-gradient(to top,rgba(6,10,28,.97) 0%,rgba(6,10,28,.75) 30%,rgba(6,10,28,0) 55%),url("rally-card.png") center top/cover no-repeat}
+.game.pic.nrl{min-height:400px;background:linear-gradient(to top,rgba(6,10,28,.97) 0%,rgba(6,10,28,.75) 30%,rgba(6,10,28,0) 55%),url("rally-card.webp") center top/cover no-repeat}
 
 /* ===== The Labyrinth ===== */
 .lb-logo{font-family:"Cinzel",Georgia,serif;font-weight:900;font-size:32px;letter-spacing:2px;color:#f3d9a0;text-shadow:0 2px 0 #5a3a18,0 0 18px rgba(255,180,80,.35)}
@@ -2518,7 +2518,7 @@ body.nr-phone .nr-logo{font-size:20px}
 .lb-alt{background:#f6ead2;color:#3b2410}
 .lb-go:active,.lb-alt:active{transform:translateY(2px)}
 .game.pic.lab{min-height:400px;background:linear-gradient(to top,rgba(26,17,10,.97) 0%,rgba(26,17,10,.75) 30%,rgba(26,17,10,0) 55%),url("labyrinth-card.png") center top/cover no-repeat}
-.game.pic.mtr{min-height:400px;background:linear-gradient(to top,rgba(26,17,10,.97) 0%,rgba(26,17,10,.75) 30%,rgba(26,17,10,0) 55%),url("minotaur-card.png") center top/cover no-repeat}
+.game.pic.mtr{min-height:400px;background:linear-gradient(to top,rgba(26,17,10,.97) 0%,rgba(26,17,10,.75) 30%,rgba(26,17,10,0) 55%),url("minotaur-card.webp") center top/cover no-repeat}
 
 /* ===== Minotaur's Lair (retro arcade) ===== */
 .mt-body{background:radial-gradient(ellipse at 50% 0%,#1d0b3a 0%,#0a0618 55%,#05030c 100%) fixed}
@@ -2598,7 +2598,7 @@ body.nr-phone .nr-logo{font-size:20px}
 .mt-ri{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#ff8a3a;color:#000;font-family:"Press Start 2P",monospace;font-size:11px}
 .mt-rules li:nth-child(3) .mt-ri{background:#ff3a5a}
 @media (max-width:640px){.mt-grid{grid-template-columns:repeat(4,1fr)}.mt-btns{margin-left:0}.mt-mt{font-size:15px}}
-.game.pic.mtr{background:linear-gradient(to top,rgba(5,3,12,.97) 0%,rgba(5,3,12,.78) 30%,rgba(5,3,12,0) 55%),url("minotaur-card.png") center top/cover no-repeat}
+.game.pic.mtr{background:linear-gradient(to top,rgba(5,3,12,.97) 0%,rgba(5,3,12,.78) 30%,rgba(5,3,12,0) 55%),url("minotaur-card.webp") center top/cover no-repeat}
 .mt-play{position:relative}
 .mt-play>.mt-panel{border-radius:22px;background:rgba(0,0,0,.7)}
 
@@ -2638,7 +2638,7 @@ body.nr-phone .nr-logo{font-size:20px}
 .scr-bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,#9df05a 0 14px,#46c81f 14px 28px);box-shadow:inset 0 6px 0 rgba(255,255,255,.4);transition:width .07s linear}
 .scr-pc{font-family:"Arial Black",sans-serif;font-size:18px;margin:10px 0 2px;color:#fff;-webkit-text-stroke:1px #141428}
 .scr-studio{font-size:12px;color:#1f1f2b;font-weight:bold;margin:8px 0 0}
-.game.pic.scs{background:linear-gradient(to top,rgba(11,44,112,.97) 0%,rgba(11,44,112,.75) 30%,rgba(11,44,112,0) 55%),url("scribble-card.png") center top/cover no-repeat}
+.game.pic.scs{background:linear-gradient(to top,rgba(11,44,112,.97) 0%,rgba(11,44,112,.75) 30%,rgba(11,44,112,0) 55%),url("scribble-card.webp") center top/cover no-repeat}
 .scr-over>*{zoom:var(--k,1)}
 
 /* ===== Vault Cracker ===== */
@@ -2782,7 +2782,7 @@ body.nr-phone .nr-logo{font-size:20px}
 .vc-nums b{font-family:"Share Tech Mono",monospace;font-weight:400;font-size:22px;color:#ffb020}.vc-nums span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#8f99a3}
 .vc-why{margin:6px 0 10px;font-size:17px;color:#cfd6dd}
 .vc-reveal{display:flex;justify-content:center;gap:8px}.vc-reveal .vc-gem{width:44px;height:44px}
-.game.pic.vlt{background:linear-gradient(to top,rgba(20,23,28,.97) 0%,rgba(20,23,28,.75) 30%,rgba(20,23,28,0) 55%),url("vault-card.png") center top/cover no-repeat}
+.game.pic.vlt{background:linear-gradient(to top,rgba(20,23,28,.97) 0%,rgba(20,23,28,.75) 30%,rgba(20,23,28,0) 55%),url("vault-card.webp") center top/cover no-repeat}
 
 /* ===== The Mental Math Test ===== */
 .mm-logo{margin:0;font-size:clamp(22px,3vw,34px)}
@@ -2872,7 +2872,7 @@ body.nr-phone .nr-logo{font-size:20px}
 .mm-nums{list-style:none;display:flex;gap:8px;padding:0;margin:14px 0 0}
 .mm-nums li{flex:1;display:flex;flex-direction:column;padding:8px 4px;border-radius:12px;background:rgba(0,0,0,.22)}
 .mm-nums b{font-size:22px;color:#fff}.mm-nums span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--mute)}
-.game.pic.mmt{background:linear-gradient(to top,rgba(8,48,47,.97) 0%,rgba(8,48,47,.75) 30%,rgba(8,48,47,0) 55%),url("mathtest-card.png") center top/cover no-repeat}
+.game.pic.mmt{background:linear-gradient(to top,rgba(8,48,47,.97) 0%,rgba(8,48,47,.75) 30%,rgba(8,48,47,0) 55%),url("mathtest-card.webp") center top/cover no-repeat}
 
 /* ===== Flags of the World Test ===== */
 .fw-logo{margin:0;font-size:clamp(22px,3vw,34px)}
@@ -2952,17 +2952,17 @@ body.nr-phone .nr-logo{font-size:20px}
 .fw-review span{font-size:11px;color:var(--mute);line-height:1.2}
 .fw-review li.ok span{color:#86efac}.fw-review li.bad span{color:#ffb3c3}
 .fw-btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
-.game.pic.fwt{background:linear-gradient(to top,rgba(11,37,70,.97) 0%,rgba(11,37,70,.75) 30%,rgba(11,37,70,0) 55%),url("flags-card.png") center top/cover no-repeat}
+.game.pic.fwt{background:linear-gradient(to top,rgba(11,37,70,.97) 0%,rgba(11,37,70,.75) 30%,rgba(11,37,70,0) 55%),url("flags-card.webp") center top/cover no-repeat}
 
 /* card height + smooth pictures for the newest homepage cards */
 .game.pic.vlt,.game.pic.mmt,.game.pic.fwt{min-height:400px;image-rendering:auto}
-.game.pic.mmt{background:linear-gradient(to top,rgba(8,48,47,.97) 0%,rgba(8,48,47,.85) 38%,rgba(8,48,47,0) 62%),url("mathtest-card.png") center top/cover no-repeat}
+.game.pic.mmt{background:linear-gradient(to top,rgba(8,48,47,.97) 0%,rgba(8,48,47,.85) 38%,rgba(8,48,47,0) 62%),url("mathtest-card.webp") center top/cover no-repeat}
 
 /* ---- Pacific Aces ---- */
 .pa-h1{font-family:"Black Ops One",Impact,sans-serif;font-weight:400;letter-spacing:.06em;background:linear-gradient(#fff6c8 0%,#ffc93a 45%,#d9781a 56%,#ffdd7a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #3a1a08) drop-shadow(0 0 10px rgba(255,170,40,.35))}
 .pa-frame{position:relative;padding:6px;border-radius:10px;background:linear-gradient(#6b6a4a,#3a3a26 40%,#26261a 60%,#5a5a3c);box-shadow:0 0 0 1px #0d0d08,0 0 26px rgba(255,190,60,.25),0 14px 40px rgba(0,0,0,.6)}
 .pa-frame canvas{display:block;border-radius:5px;background:#10406e;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.game.pic.pa{min-height:400px;background:linear-gradient(to top,rgba(4,16,30,.97) 0%,rgba(4,16,30,.72) 30%,rgba(4,16,30,0) 55%),url("pacific-card.png") center top/cover no-repeat}
+.game.pic.pa{min-height:400px;background:linear-gradient(to top,rgba(4,16,30,.97) 0%,rgba(4,16,30,.72) 30%,rgba(4,16,30,0) 55%),url("pacific-card.webp") center top/cover no-repeat}
 @media (max-width:640px){
   main.pa-page{padding-top:10px}
   main.pa-page>.bar{flex-wrap:nowrap;margin-bottom:8px;gap:8px}
@@ -3064,7 +3064,7 @@ body.pa-max .pa-exit{display:block}
 .cq-review em{font-style:normal;font-size:11px;line-height:1.15;color:#a93226}
 .cq-review li.ok em{color:#22744a}
 .cq-btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
-.game.pic.cqt{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(29,42,74,.97) 0%,rgba(29,42,74,.78) 30%,rgba(29,42,74,0) 55%),url("capitals-card.png") center top/cover no-repeat}
+.game.pic.cqt{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(29,42,74,.97) 0%,rgba(29,42,74,.78) 30%,rgba(29,42,74,0) 55%),url("capitals-card.webp") center top/cover no-repeat}
 
 /* ===== Find the Country Test ===== */
 .wm-logo{margin:0;font-size:clamp(22px,3vw,34px)}
@@ -3145,7 +3145,7 @@ body.pa-max .pa-exit{display:block}
 .wm-review span{font-size:11px;color:#4d6470}
 .wm-review li.p0 span{color:#b42318}
 .wm-btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
-.game.pic.wmt{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(23,58,74,.97) 0%,rgba(23,58,74,.78) 30%,rgba(23,58,74,0) 55%),url("findcountry-card.png") center top/cover no-repeat}
+.game.pic.wmt{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(23,58,74,.97) 0%,rgba(23,58,74,.78) 30%,rgba(23,58,74,0) 55%),url("findcountry-card.webp") center top/cover no-repeat}
 .wm-map:not(.oce) .wm-wrap{display:none}
 .cq-hintbtn{margin-top:12px;font:inherit;font-size:15px;font-weight:800;padding:5px 14px;border-radius:99px;cursor:pointer;color:#7a4b00;background:#fff3c4;border:2px solid #e0b84a;box-shadow:0 3px 0 #d4a42e}
 .cq-hintbtn small{font-weight:600;font-size:12px;color:#8a6a2a}
@@ -3157,9 +3157,9 @@ body.pa-max .pa-exit{display:block}
 @keyframes cq-popup{from{transform:translateY(8px) scale(.7);opacity:0}20%{transform:translateY(0) scale(1.1);opacity:1}to{transform:translateY(-26px);opacity:0}}
 .wm-review li{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:6px;align-items:center;padding:4px 6px}
 .wm-review img{grid-row:1/3;width:34px;aspect-ratio:4/3;margin:0;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
-.game.pic.cqt{background:linear-gradient(to top,rgba(29,42,74,.98) 0%,rgba(29,42,74,.9) 36%,rgba(29,42,74,.55) 50%,rgba(29,42,74,0) 62%),url("capitals-card.png") center top/cover no-repeat}
-.game.pic.cqt{background:linear-gradient(to top,rgba(29,42,74,.98) 0%,rgba(29,42,74,.93) 46%,rgba(29,42,74,.6) 58%,rgba(29,42,74,0) 70%),url("capitals-card.png") center top/cover no-repeat}
-.game.pic.wmt{background:linear-gradient(to top,rgba(23,58,74,.98) 0%,rgba(23,58,74,.93) 46%,rgba(23,58,74,.6) 58%,rgba(23,58,74,0) 70%),url("findcountry-card.png") center top/cover no-repeat}
+.game.pic.cqt{background:linear-gradient(to top,rgba(29,42,74,.98) 0%,rgba(29,42,74,.9) 36%,rgba(29,42,74,.55) 50%,rgba(29,42,74,0) 62%),url("capitals-card.webp") center top/cover no-repeat}
+.game.pic.cqt{background:linear-gradient(to top,rgba(29,42,74,.98) 0%,rgba(29,42,74,.93) 46%,rgba(29,42,74,.6) 58%,rgba(29,42,74,0) 70%),url("capitals-card.webp") center top/cover no-repeat}
+.game.pic.wmt{background:linear-gradient(to top,rgba(23,58,74,.98) 0%,rgba(23,58,74,.93) 46%,rgba(23,58,74,.6) 58%,rgba(23,58,74,0) 70%),url("findcountry-card.webp") center top/cover no-repeat}
 
 /* 8 category tiles (Strategy and Geography added Dec 2026) */
 .cats-row{grid-template-columns:repeat(8,1fr);gap:12px}
@@ -3323,7 +3323,7 @@ body.pa-max .pa-exit{display:block}
 .gt-map{margin-top:8px}
 .gt-book.over .gt-page{min-height:620px}
 .gt-res{padding-top:14px}
-.game.pic.gtv{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(14,22,52,.98) 0%,rgba(14,22,52,.92) 44%,rgba(14,22,52,.55) 56%,rgba(14,22,52,0) 68%),url("geotrivia-card.png") center top/cover no-repeat}
+.game.pic.gtv{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(14,22,52,.98) 0%,rgba(14,22,52,.92) 44%,rgba(14,22,52,.55) 56%,rgba(14,22,52,0) 68%),url("geotrivia-card.webp") center top/cover no-repeat}
 @media (max-width:1330px){#gtlayout{grid-template-columns:1fr}#gtlayout>.gi-main{grid-column:1;grid-row:1;justify-self:center;max-width:calc(100vw - 24px)}#gtlayout>.gi-side{grid-column:1;grid-row:2;justify-self:center;display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:14px;width:min(800px,calc(100vw - 32px))}}
 @media (max-width:640px){#gtlayout>.gi-side{grid-template-columns:1fr}}
 
@@ -3486,7 +3486,7 @@ body.pa-max .pa-exit{display:block}
 #ctlayout>.gi-side{width:min(1000px,calc(100vw - 32px));gap:14px}
 @media (max-width:640px){#ctlayout>.gi-side{grid-template-columns:1fr}}
 .ct-hub{width:68px;height:68px;margin:-34px 0 0 -34px}
-.game.pic.ctv{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(26,7,51,.98) 0%,rgba(26,7,51,.92) 44%,rgba(26,7,51,.55) 56%,rgba(26,7,51,0) 68%),url("classictrivia-card.png") center top/cover no-repeat}
+.game.pic.ctv{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(26,7,51,.98) 0%,rgba(26,7,51,.92) 44%,rgba(26,7,51,.55) 56%,rgba(26,7,51,0) 68%),url("classictrivia-card.webp") center top/cover no-repeat}
 .sq-sub,.game h2 .sub{display:block;font-size:.55em;font-weight:700;opacity:.8;margin-top:2px}
 /* ===== Gridlock wood look (Dec 2026) ===== */
 .gl-packs{grid-template-columns:repeat(5,1fr)}
@@ -3540,7 +3540,7 @@ body.pa-max .pa-exit{display:block}
 .gl-mini i.k{background:#e3261c;box-shadow:0 0 6px rgba(255,60,40,.6)}
 .gl-mini::after{background:#ff5a4a}
 @media (max-width:760px){.gl-packs{grid-template-columns:repeat(3,1fr)}.gl-plq>div{min-width:70px}.gl-plq b{font-size:1.25rem}}
-.game.pic.grl{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(26,13,5,.98) 0%,rgba(26,13,5,.92) 44%,rgba(26,13,5,.55) 56%,rgba(26,13,5,0) 68%),url("gridlock-card.jpg") center top/cover no-repeat}
+.game.pic.grl{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(26,13,5,.98) 0%,rgba(26,13,5,.92) 44%,rgba(26,13,5,.55) 56%,rgba(26,13,5,0) 68%),url("gridlock-card.webp") center top/cover no-repeat}
 /* ===== Suguru (Dec 2026): indigo wave lacquer, washi paper board, sumi ink borders, vermilion seal ===== */
 .sg-logo{font-family:"Shippori Mincho B1",Georgia,serif;font-weight:800;letter-spacing:.04em}
 .sg-wrap{--ind:#1b2244;--ind2:#232c56;--paper:#f5eddc;--sumi:#1f1b2d;--ver:#d9473a;--pen:#2a4a9e;
@@ -3659,7 +3659,7 @@ body.pa-max .pa-exit{display:block}
 @keyframes sgring2{50%{transform:translate(-50%,-50%) scale(1.12)}}
 .sg-paper{width:max(300px,min(540px,calc(100vw - 80px),calc(100vh - 300px)))}
 .sg-c .nt{color:#2f3f74}
-.game.pic.sgr{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(14,17,36,.98) 0%,rgba(14,17,36,.9) 44%,rgba(14,17,36,.5) 56%,rgba(14,17,36,0) 68%),url("suguru-card.jpg") center top/cover no-repeat}
+.game.pic.sgr{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(14,17,36,.98) 0%,rgba(14,17,36,.9) 44%,rgba(14,17,36,.5) 56%,rgba(14,17,36,0) 68%),url("suguru-card.webp") center top/cover no-repeat}
 .sg-c.hl::before{background:repeating-linear-gradient(45deg,rgba(201,128,0,.30) 0 4px,rgba(255,236,170,.35) 4px 9px);box-shadow:inset 0 0 0 3px #e09a10}
 .sg-c.hl.sel::before{box-shadow:inset 0 0 0 3px var(--ver)}
 .sg-c.hx::before{box-shadow:inset 0 0 0 3px #d6301f;background:rgba(214,48,31,.12)}
@@ -3782,7 +3782,7 @@ body.pa-max .pa-exit{display:block}
 .dt-btns[hidden]{display:none}
 .dt-cork.won .dt-closed span{animation:dtstamp .45s cubic-bezier(.3,1.5,.5,1) both,dtfade 1s 2.6s forwards}
 @keyframes dtfade{to{opacity:.28}}
-.game.pic.dtc{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(38,22,12,.98) 0%,rgba(38,22,12,.92) 44%,rgba(38,22,12,.55) 56%,rgba(38,22,12,0) 68%),url("detective-card.jpg") center top/cover no-repeat}
+.game.pic.dtc{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(38,22,12,.98) 0%,rgba(38,22,12,.92) 44%,rgba(38,22,12,.55) 56%,rgba(38,22,12,0) 68%),url("detective-card.webp") center top/cover no-repeat}
 /* Country Detective collections (Dec 2026) */
 .dt-top{align-items:flex-end}
 .dt-levels{flex-wrap:wrap;gap:5px}
@@ -3903,9 +3903,9 @@ body.pa-max .pa-exit{display:block}
 .spd-brag{margin-top:10px;padding:5px 6px 5px 12px;font-size:.8rem;box-shadow:4px 4px 0 #1b1f2a;border-color:#1b1f2a}
 
 /* ===== homepage cards: Quick Draw, Perfect Stop, Colour Gate, Stick Bridge, Zig Zag (Dec 2026) ===== */
-.game.pic.qdw{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(29,12,9,.98) 0%,rgba(29,12,9,.9) 44%,rgba(29,12,9,.5) 56%,rgba(29,12,9,0) 68%),url("quickdraw-card.jpg") center top/cover no-repeat}
-.game.pic.pst{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(7,6,26,.98) 0%,rgba(7,6,26,.9) 44%,rgba(7,6,26,.5) 56%,rgba(7,6,26,0) 68%),url("perfectstop-card.jpg") center top/cover no-repeat}
-.game.pic.cgt{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(15,13,28,.98) 0%,rgba(15,13,28,.9) 44%,rgba(15,13,28,.5) 56%,rgba(15,13,28,0) 68%),url("colourgate-card.jpg") center top/cover no-repeat}
+.game.pic.qdw{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(29,12,9,.98) 0%,rgba(29,12,9,.9) 44%,rgba(29,12,9,.5) 56%,rgba(29,12,9,0) 68%),url("quickdraw-card.webp") center top/cover no-repeat}
+.game.pic.pst{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(7,6,26,.98) 0%,rgba(7,6,26,.9) 44%,rgba(7,6,26,.5) 56%,rgba(7,6,26,0) 68%),url("perfectstop-card.webp") center top/cover no-repeat}
+.game.pic.cgt{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(15,13,28,.98) 0%,rgba(15,13,28,.9) 44%,rgba(15,13,28,.5) 56%,rgba(15,13,28,0) 68%),url("colourgate-card.webp") center top/cover no-repeat}
 .game.pic.stbr{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(26,15,32,.98) 0%,rgba(26,15,32,.9) 44%,rgba(26,15,32,.5) 56%,rgba(26,15,32,0) 68%),url("stickbridge-card.jpg") center top/cover no-repeat}
 .game.pic.zzg{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(5,6,26,.98) 0%,rgba(5,6,26,.9) 44%,rgba(5,6,26,.5) 56%,rgba(5,6,26,0) 68%),url("zigzag-card.jpg") center top/cover no-repeat}
 
@@ -4027,7 +4027,7 @@ main.home{position:relative}
 .mv-brag{grid-column:1/-1;margin:0}
 .gi-layout.stack .mv-reel{margin:0 auto}
 @media (max-width:760px){.mv-tickets{grid-template-columns:1fr}.mv-slots{grid-template-columns:1fr 1fr}.mv-top{flex-wrap:wrap}.mv-entry{grid-template-columns:1fr auto}.mv-entry label{display:none}.mv-result{grid-template-columns:1fr}.mv-big{font-size:2.6rem}}
-.game.pic.mvm{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(14,10,16,.98) 0%,rgba(14,10,16,.9) 44%,rgba(14,10,16,.5) 56%,rgba(14,10,16,0) 68%),url("movies-card.jpg") center top/cover no-repeat}
+.game.pic.mvm{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(14,10,16,.98) 0%,rgba(14,10,16,.9) 44%,rgba(14,10,16,.5) 56%,rgba(14,10,16,0) 68%),url("movies-card.webp") center top/cover no-repeat}
 
 /* ===== Homepage background: game pieces in the shade (js/homebg.js, Dec 2026) ===== */
 #homebg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
@@ -4062,7 +4062,7 @@ main.home{position:relative}
 @keyframes skyPulse{to{opacity:.45}}
 .sky-row{display:flex;gap:1.6em;justify-content:center;margin:1em 0 1.3em}
 .sky-row div{display:flex;flex-direction:column}.sky-row span{font-size:.68em;color:#9a8fd0;letter-spacing:.1em;text-transform:uppercase}.sky-row b{font-size:1.3em}
-.game.pic.sky{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(8,6,26,.97) 0%,rgba(8,6,26,.72) 30%,rgba(8,6,26,0) 55%),url("skyshield-card.png") center top/cover no-repeat}
+.game.pic.sky{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(8,6,26,.97) 0%,rgba(8,6,26,.72) 30%,rgba(8,6,26,0) 55%),url("skyshield-card.webp") center top/cover no-repeat}
 /* Chess vs Bots: 20 bots in four groups (Dec 2026) */
 .cv-grid{grid-template-columns:repeat(5,1fr);gap:10px}
 .cv-tier{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;margin:8px 0 -2px;font-family:"Cormorant Garamond",Georgia,serif;color:#f4e6c4;border-bottom:1px solid rgba(201,168,106,.45);padding-bottom:3px}
@@ -4131,7 +4131,7 @@ main.home{position:relative}
 .sog-big{font-family:"Cinzel",Georgia,serif;font-weight:900;-webkit-text-stroke:0;color:#efe6cf}
 .sog-new{font-family:"Cinzel",Georgia,serif;color:#ffd76a}
 .sog-row span{font-family:"IM Fell English",Georgia,serif;color:#8c826c}.sog-row b{font-family:"Cinzel",Georgia,serif;font-weight:700;font-size:1.15em;color:#efe6cf}
-.game.pic.sog{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(6,6,9,.97) 0%,rgba(6,6,9,.72) 30%,rgba(6,6,9,0) 55%),url("stickmanofgod-card.png") center top/cover no-repeat}
+.game.pic.sog{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(6,6,9,.97) 0%,rgba(6,6,9,.72) 30%,rgba(6,6,9,0) 55%),url("stickmanofgod-card.webp") center top/cover no-repeat}
 
 /* Aim Trainer Survival: the green crosshair is the real mouse cursor, so it follows the mouse with no delay (it used to be drawn on the canvas) */
 .aim-arena.aim-hide canvas{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg stroke-linecap='round'%3E%3Cpath d='M8 24h11M29 24h11M24 8v11M24 29v11' stroke='rgba(0,0,0,.7)' stroke-width='5'/%3E%3Cpath d='M8 24h11M29 24h11M24 8v11M24 29v11' stroke='%235eead4' stroke-width='2.2'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='2.8' fill='%230b1a24'/%3E%3Ccircle cx='24' cy='24' r='1.6' fill='%235eead4'/%3E%3C/svg%3E") 24 24,crosshair}
@@ -4190,7 +4190,7 @@ main.home{position:relative}
 .tgi-res span{font-size:.75em;color:#8d96c4;text-transform:uppercase}
 .tgi-rank{font-family:"Anton",Impact,sans-serif;font-size:1.6em;color:#fff;margin:.4em 0 0;letter-spacing:.03em}
 .tgi-new{color:#7df0b4;font-weight:700;margin:.2em 0}
-.game.pic.tgi{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(14,17,34,.97) 0%,rgba(14,17,34,.72) 30%,rgba(14,17,34,0) 55%),url("impossible-card.png") center top/cover no-repeat}
+.game.pic.tgi{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(14,17,34,.97) 0%,rgba(14,17,34,.72) 30%,rgba(14,17,34,0) 55%),url("impossible-card.webp") center top/cover no-repeat}
 /* MotoMania (retro kart racer) */
 .mo-body{background:#120c24}
 .mo-page{max-width:none;padding:12px 16px 30px}
@@ -4283,7 +4283,7 @@ main.home{position:relative}
 .nc-card .dc-brag{margin-top:12px}
 .nc-cbtns{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
 @media (max-width:700px){.nc-title{font-size:26px}.nc-form input{font-size:20px}}
-.game.pic.nca{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(18,19,23,.98) 0%,rgba(18,19,23,.9) 42%,rgba(18,19,23,.4) 56%,rgba(18,19,23,0) 66%),url("namecountry-card.png") center top/cover no-repeat}
+.game.pic.nca{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(18,19,23,.98) 0%,rgba(18,19,23,.9) 42%,rgba(18,19,23,.4) 56%,rgba(18,19,23,0) 66%),url("namecountry-card.webp") center top/cover no-repeat}
 .nc-slot{min-width:0;overflow:hidden}.nc-name{min-width:0;flex:1}
 .nc-grid{min-width:0}.nc-letter{min-width:0;overflow:hidden}
 .nc-card{width:min(540px,100%)}.nc-card .dc-brag{max-width:100%;width:auto}
@@ -4532,7 +4532,7 @@ h1.brand{display:flex;align-items:center;gap:18px;margin:0 0 14px;font-size:inhe
 .mo-award .mo-stars b{font-size:2.4cqw;color:rgba(255,255,255,.2)}
 .mo-award .mo-stars b.on{color:#ffd34a}
 .mo-credit{position:absolute;left:0;right:0;top:100%;margin:14px 0 0;line-height:1.35;font-size:12px;text-align:center;color:#9a92bc}
-.game.pic.moto{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(16,24,40,.97) 0%,rgba(16,24,40,.72) 30%,rgba(16,24,40,0) 55%),url("motomania-card.png") center top/cover no-repeat}
+.game.pic.moto{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(16,24,40,.97) 0%,rgba(16,24,40,.72) 30%,rgba(16,24,40,0) 55%),url("motomania-card.webp") center top/cover no-repeat}
 /* ---- Chrono Breach (chb-) ---- */
 .chb-body{background:#070b12}
 .chb-page{max-width:none;padding:12px 16px 30px}
@@ -4677,7 +4677,7 @@ h1.brand{display:flex;align-items:center;gap:18px;margin:0 0 14px;font-size:inhe
 .chb-med .medal{font-size:1.8rem;width:40px;text-align:center;color:#56606e}
 .chb-med h3{margin:0}
 .chb-med p{margin:0;font-size:.78rem;color:#8fc9dd}
-.game.pic.chb{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(8,16,28,.97) 0%,rgba(8,16,28,.85) 30%,rgba(8,16,28,0) 42%),url("chrono-card.png") center top/cover no-repeat}
+.game.pic.chb{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(8,16,28,.97) 0%,rgba(8,16,28,.85) 30%,rgba(8,16,28,0) 42%),url("chrono-card.webp") center top/cover no-repeat}
 /* Flags tests (world + US states): drop-down of names under the typing box, 15-or-all choice, End button, progress bar for long rounds */
 .fw-form{position:relative}
 .fw-ac{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:4;display:none;flex-direction:column;max-height:300px;overflow-y:auto;padding:5px;border-radius:14px;border:3px solid var(--ink);background:#f4faff;box-shadow:0 12px 26px rgba(0,0,0,.45)}
@@ -4722,7 +4722,7 @@ h1.brand{display:flex;align-items:center;gap:18px;margin:0 0 14px;font-size:inhe
 .sfq .fw-pflag img,.sfq .fw-review img{object-fit:contain}
 .sfq .fw-review img{background:rgba(255,255,255,.08)}
 .sfq .fw-pic{background:#13234d}
-.game.pic.sfq{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(14,27,64,.97) 0%,rgba(14,27,64,.78) 30%,rgba(14,27,64,0) 55%),url("stateflags-card.png") center top/cover no-repeat}
+.game.pic.sfq{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(14,27,64,.97) 0%,rgba(14,27,64,.78) 30%,rgba(14,27,64,0) 55%),url("stateflags-card.webp") center top/cover no-repeat}
 /* ===== Find the U.S. States (findstate.html, js/findstate.js): Find the Country's classes with an Americana look ===== */
 .usm .wm-stage{background:radial-gradient(circle,rgba(255,255,255,.1) 1.5px,transparent 2.3px) 0 0/30px 30px,linear-gradient(160deg,#20356d,#16285a 55%,#0e1b40);box-shadow:7px 7px 0 #e0485d,0 18px 40px rgba(0,0,0,.4)}
 .usm .wm-hud span{color:#ffb8c2}
@@ -4743,7 +4743,7 @@ h1.brand{display:flex;align-items:center;gap:18px;margin:0 0 14px;font-size:inhe
 .fu-len{font:inherit;font-size:16px;font-weight:800;padding:5px 16px;border-radius:99px;cursor:pointer;color:#1d3340;border:2px solid #cfd8d2;background:#f4f1e6}
 .fu-len:hover{border-color:#1d3340}.fu-len.on{color:#fff;background:#b22234;border-color:#b22234}
 .fu-plug{margin:12px 0 0;font-size:15px;color:#4d6470}.fu-plug a{color:#b22234;font-weight:800}
-.game.pic.fus{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(14,27,64,.97) 0%,rgba(14,27,64,.78) 30%,rgba(14,27,64,0) 55%),url("findstate-card.png") center top/cover no-repeat}
+.game.pic.fus{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(14,27,64,.97) 0%,rgba(14,27,64,.78) 30%,rgba(14,27,64,0) 55%),url("findstate-card.webp") center top/cover no-repeat}
 /* Capitals of the World Test: drop-down of capitals under the typing box, 15-or-all choice, End button, progress bar for long rounds */
 .cq-stage{overflow:visible}.cq-panel{border-radius:15px}
 .cq-ac{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:4;display:none;flex-direction:column;max-height:300px;overflow-y:auto;padding:5px;border-radius:12px;border:2.5px solid #1d2a4a;background:#fff;box-shadow:0 12px 26px rgba(29,42,74,.35)}
@@ -5032,7 +5032,7 @@ h1.brand{display:flex;align-items:center;gap:18px;margin:0 0 14px;font-size:inhe
 
 /* homepage cards: Pattern Matrix IQ Test, What Comes Next? */
 .game.pic.pxm,.game.pic.wnx{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(20,28,38,.98) 0%,rgba(20,28,38,.88) 38%,rgba(20,28,38,.35) 52%,rgba(20,28,38,0) 62%),var(--cardimg) center top/cover no-repeat}
-.game.pic.pxm{--cardimg:url("matrix-card.svg")}.game.pic.wnx{--cardimg:url("nextnum-card.png")}
+.game.pic.pxm{--cardimg:url("matrix-card.svg")}.game.pic.wnx{--cardimg:url("nextnum-card.webp")}
 
 /* Only Hit The Black Keys (ebonykeys.html): black-lacquer grand piano case, ivory lanes, ebony keys, gold trim */
 .ek-logo{margin:0;font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:clamp(24px,3.2vw,36px)}
@@ -5061,7 +5061,7 @@ h1.brand{display:flex;align-items:center;gap:18px;margin:0 0 14px;font-size:inhe
 .ek-go{font:inherit;font-weight:800;font-size:1.1rem;min-height:46px;padding:0 22px;border-radius:99px;border:2px solid #d8b25a;background:linear-gradient(180deg,#f0d27c,#c49a3e);color:#1b130b;cursor:pointer}
 .ek-go.ghost{background:transparent;color:#f0d27c}
 @media(prefers-reduced-motion:reduce){.ek-modes button{transition:none}}
-.game.pic.ekp{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(20,28,38,.98) 0%,rgba(20,28,38,.88) 38%,rgba(20,28,38,.35) 52%,rgba(20,28,38,0) 62%),url("ebonykeys-card.png") center top/cover no-repeat}
+.game.pic.ekp{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(20,28,38,.98) 0%,rgba(20,28,38,.88) 38%,rgba(20,28,38,.35) 52%,rgba(20,28,38,0) 62%),url("ebonykeys-card.webp") center top/cover no-repeat}
 
 /* Headbands (headbands.html): game-night party look, phone first. Purple stage, striped sweatband, chunky deck tiles; full-screen forehead view while playing */
 .hb-logo{margin:0;font-family:"Bowlby One",Impact,sans-serif;font-weight:400;letter-spacing:.02em;font-size:clamp(26px,5vw,38px);color:#ffd23f;text-shadow:3px 3px 0 #ff4f8b}
@@ -5138,7 +5138,7 @@ body.hb-on{overflow:hidden}
 @media (max-width:560px){.hb-page .bar{flex-wrap:nowrap;gap:8px;margin-bottom:12px}.hb-page .bar .btn{padding:6px 10px;font-size:.85rem}.hb-logo{font-size:24px}}
 @media (max-width:640px){#hblayout.stack>#hbside{grid-template-columns:1fr}}
 .hb-seg[hidden]{display:none}
-.game.pic.hbd{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(20,28,38,.98) 0%,rgba(20,28,38,.88) 38%,rgba(20,28,38,.35) 52%,rgba(20,28,38,0) 62%),url("headbands-card.png") center top/cover no-repeat}
+.game.pic.hbd{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(20,28,38,.98) 0%,rgba(20,28,38,.88) 38%,rgba(20,28,38,.35) 52%,rgba(20,28,38,0) 62%),url("headbands-card.webp") center top/cover no-repeat}
 /* Categories bar with 9 tiles (Trivia Games added Dec 2026): one row on wide screens, 3 x 3 below 980px */
 .cats-row{grid-template-columns:repeat(9,1fr);gap:10px}
 .cat{font-size:.88rem}
@@ -5220,7 +5220,7 @@ body.hb-on{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.np-bubble.pop,.np-chip.pop,.np-chip.wrong{animation:none}}
 .np-arrow{white-space:nowrap}
 @media (max-width:560px){.np-nav{gap:8px}.np-nav span{min-width:0;font-size:.8rem}.np-arrow{padding:0 12px;font-size:.92rem}}
-.game.pic.npl{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(20,28,38,.98) 0%,rgba(20,28,38,.88) 38%,rgba(20,28,38,.35) 52%,rgba(20,28,38,0) 62%),url("punchline-card.png") center top/cover no-repeat}
+.game.pic.npl{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(20,28,38,.98) 0%,rgba(20,28,38,.88) 38%,rgba(20,28,38,.35) 52%,rgba(20,28,38,0) 62%),url("punchline-card.webp") center top/cover no-repeat}
 
 /* Duck n' Dash (scribble.html, replaced Scribble Sprint Dec 2026): flat two-tone runner, black blocky stick man */
 .dd-logo{margin:0;font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:clamp(22px,3.6vw,34px);color:#ff9a5c;text-shadow:3px 3px 0 #141414;letter-spacing:.02em}
@@ -5255,7 +5255,7 @@ body.hb-on{overflow:hidden}
 .sj-logo{margin:0;font-family:"Titan One",Impact,sans-serif;font-weight:400;font-size:clamp(24px,3.6vw,36px);color:#ff5f7e;-webkit-text-stroke:1.5px #1b1230;text-shadow:3px 3px 0 #1b1230;letter-spacing:.02em}
 .sj-wrap{position:relative;margin:0 auto;line-height:0;border:4px solid #1b1230;border-radius:12px;overflow:hidden;box-shadow:0 0 0 3px #ff5f7e,8px 10px 0 3px #1b1230;user-select:none;-webkit-user-select:none;touch-action:none;background:#2a1650;cursor:pointer}
 .sj-wrap canvas{display:block}
-.game.pic.sjc{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(20,28,38,.98) 0%,rgba(20,28,38,.88) 38%,rgba(20,28,38,.35) 52%,rgba(20,28,38,0) 62%),url("sodajet-card.png") center top/cover no-repeat}
+.game.pic.sjc{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(20,28,38,.98) 0%,rgba(20,28,38,.88) 38%,rgba(20,28,38,.35) 52%,rgba(20,28,38,0) 62%),url("sodajet-card.webp") center top/cover no-repeat}
 
 /* Ballpark (bp-): more-or-less + guess the number, night stadium scoreboard */
 .bp-logo{margin:0;font-family:"Graduate",Georgia,serif;font-weight:400;font-size:clamp(24px,3.4vw,34px);color:#ffc24a;text-shadow:0 0 14px rgba(255,194,74,.45),2px 2px 0 #0b2a20;letter-spacing:.04em}
@@ -5373,5 +5373,5 @@ body.hb-on{overflow:hidden}
   .bp-pair{grid-template-columns:1fr;gap:8px}.bp-or{justify-self:center;width:44px;height:44px}
   .bp-card{min-height:0;padding:12px 10px}.bp-modes{grid-template-columns:1fr}.bp-hud{grid-template-columns:1fr auto auto}.bp-box{min-width:70px;padding:2px 8px}
 }
-.game.pic.bpk{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(20,28,38,.98) 0%,rgba(20,28,38,.88) 38%,rgba(20,28,38,.35) 52%,rgba(20,28,38,0) 62%),url("ballpark-card.png") center top/cover no-repeat}
+.game.pic.bpk{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(20,28,38,.98) 0%,rgba(20,28,38,.88) 38%,rgba(20,28,38,.35) 52%,rgba(20,28,38,0) 62%),url("ballpark-card.webp") center top/cover no-repeat}
 .bp-nums b.bp-val{font-size:clamp(26px,3.2vw,36px);color:#ffc24a}
