@@ -482,6 +482,44 @@ const CHARS3D = {
     }}
 };
 
+/* Kade Rivers from AI Overlord: Bio-Insurrection, in the black Resurrection Frame: glowing mint seams, a wraparound visor with a moving
+   scan line, a crest and two blades on his back */
+Object.assign(CHARS3D, {
+  kade: {arms: {col: '#1b1e27', hand: '#0d0f14', w: 1.05, shine: .7, rim: .35},
+    build(M){
+      const blk = ['#1b1e27', .8, 0, .35], drk = ['#0d0f14', .7, 0, .3], glow = ['#2effb4', .4, 1];
+      torso(M, (u, v, p) => { const x = Math.abs(p[0]), y = p[1]; if (Math.abs(y - 9.4 + x * .7) < .3 || (x < .28 && y < 8.6)) return glow; return y < 6.6 ? drk : blk; }, {p: 3, seg: 24, rings: 18, tex: 0});
+      for (const sd of [-1, 1]){
+        ell(M, [sd * 3.7, 11, -1.2], [1.7, 1.25, 1.8], (u, v, p) => p[1] > 10.95 && p[1] < 11.3 ? glow : blk, {p: 3, seg: 14, rings: 12, tex: 0});   // shoulder plates
+        tube(M, [[sd * 1.7, 10.6, -4.2], [sd * 3, 13.6, -6], [sd * 4.4, 17.4, -8.2]], v => 1 - v * .92, (u, v) => u > .4 && u < .6 ? glow : drk, {seg: 10, ar: .4, tex: 0}); }   // back blades
+      tube(M, [[0, 6, -4.7], [0, 8.6, -5.1], [0, 11, -4.7]], .45, glow, {seg: 6, tex: 0});   // the spine light
+      const c = [0, 14.7, -1], r = 4.1;
+      ell(M, c, [r * .96, r * 1.05, r * 1.04], (u, v, p) => { const x = p[0], y = p[1] - c[1], z = p[2] - c[2];
+        if (z < 0 && Math.abs(Math.abs(x) - 1.5) < .26 && y > -2.6) return glow; if (z < -1 && Math.abs(y + 2.7) < .28) return glow; return y < -1.9 ? drk : blk; }, {p: 2.5, seg: 34, rings: 26, tex: 0, shine: .8});
+      ell(M, [0, c[1] + .35, c[2] + .55], [r * .97, 1.35, r * .97], (u, v, p) => p[2] > c[2] + .6 ? ['#0e6a50', 1, .55, .6] : drk, {p: 2.6, seg: 28, rings: 8, tex: 0});   // wraparound visor
+      tube(M, [[0, 17.8, 2], [0, 19.5, -1.2], [0, 19.1, -5]], v => .75 - v * .5, (u, v) => glow, {seg: 8, ar: .35, tex: 0});   // crest
+      for (const sd of [-1, 1]) ell(M, [sd * 1.4, c[1] - 2.2, c[2] + 3.4], [.8, .7, .6], drk, {seg: 8, rings: 6, tex: 0});   // breather
+    },
+    live(M, t){ const x = Math.sin(t * 2.6) * .95, r = 4.1; ell(M, [Math.sin(x) * r * .98, 15.05, -.45 + Math.cos(x) * r * .98], [.5, 1.05, .35], ['#c8ffec', .5, 1], {seg: 8, rings: 5, tex: 0}); }},
+  /* Pickle Man: just a pickle. Warty, shiny, slightly bent, with a very calm face */
+  pickle: {arms: null,
+    build(M){
+      const H0 = 4.6, HH = 17.6, bend = v => Math.sin(v * PI) * -1.5, warts = [];
+      for (let i = 0; i < 74; i++) warts.push([(i * .618034) % 1, .07 + .86 * ((i * .754877) % 1), .8 + ((i * .37) % 1) * .5]);
+      const prof = v => 3.75 * Math.pow(Math.max(0, Math.sin(PI * clamp01(v))), .42) * (1 + .05 * Math.sin(v * 5));
+      const pos = (u, v, k) => { const a = u * TAU, r = prof(v) * (1 + .035 * Math.sin(a * 7)) + (k || 0); return [Math.cos(a) * r, H0 + v * HH, -2 + bend(v) + Math.sin(a) * r]; };
+      grid(M, 30, 32, (u, v) => { let k = 0; for (const [wu, wv, s] of warts){ let du = Math.abs(u - wu); du = Math.min(du, 1 - du) * 22; const dv = (v - wv) * 17, d = Math.hypot(du, dv); if (d < s) k = Math.max(k, .42 * (1 - (d / s) ** 2)); } return pos(u, v, k); },
+        (u, v) => { const s = Math.sin(u * TAU * 7); return v > .95 ? '#9db84a' : s > .72 ? '#8cbf3c' : s < -.5 ? '#3f7a1c' : '#5a9a26'; }, {shine: .85, tex: .09});
+      tube(M, [[0, H0 + HH - .2, -2], [.3, H0 + HH + 1, -2.1], [.9, H0 + HH + 1.7, -2.3]], v => .55 - v * .15, '#7a8a3a', {seg: 7});   // the stalk
+      for (const sd of [-1, 1]){ const v = .7, z = -2 + bend(v) + prof(v) * .93;
+        ell(M, [sd * 1.25, H0 + v * HH, z], [.72, .8, .5], '#fbfbf0', {seg: 12, rings: 8, tex: 0, shine: .8});
+        ell(M, [sd * 1.2, H0 + v * HH - .05, z + .42], [.36, .42, .16], '#12180c', {seg: 8, rings: 5, tex: 0});
+        tube(M, [[sd * .55, H0 + v * HH + .75, z + .3], [sd * 2, H0 + v * HH + .75, z - .1]], .32, '#3f7a1c', {seg: 6, tex: 0}); }   // heavy eyelids
+      { const v = .56, z = -2 + bend(v) + prof(v) + .05; tube(M, [[-1.2, H0 + v * HH, z - .25], [0, H0 + v * HH, z + .05], [1.2, H0 + v * HH, z - .25]], .17, '#1c3a0a', {seg: 6, tex: 0}); }
+    }}
+});
+function clamp01(v){ return Math.min(1, Math.max(0, v)); }
+
 /* ================= drawing: WebGL (or a plain canvas fallback) ================= */
 let GL = null, glCanvas = null, prog = null, loc = null;
 const GLS = 512;   // the WebGL canvas: every picture is drawn into its bottom-left corner, then copied out
