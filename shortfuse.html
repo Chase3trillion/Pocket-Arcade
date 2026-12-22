@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Short Fuse: free bomb maze battle game | ThinkLab Arcade</title>
+<meta name="description" content="Short Fuse is a free bomb maze game: drop bombs, set off chain explosions, grab power-ups and be the last one standing. Story mode with 30 stages and bosses, and battles for up to 8 fighters. Play in your browser, no download.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="fz-logo">Short Fuse</h1>
+    <div class="stats"><button class="btn" id="fzmusic">Music: on</button> <button class="btn" id="fzsound">Sound: on</button></div>
+  </div>
+  <section class="stage">
+    <div class="gi-layout" id="fzlayout">
+      <aside class="gi-side">
+        <details class="gi-box" style="--ac:#ffb42a">
+          <summary>How to play</summary>
+          <ul>
+            <li><b>Move</b> with the arrow keys or W A S D. <b>Space</b> drops a bomb. <b>X</b> or <b>E</b> is the action button.</li>
+            <li>Bombs blow up after about 2 seconds, in a cross. Get out of the way: your own bombs hurt you too!</li>
+            <li>Blast the <b>soft blocks</b> to find power-ups.</li>
+            <li><b>Battle:</b> be the last one standing. When HURRY UP! shows, blocks fall from the edges. Knocked out? Throw bombs from the <b>revenge cart</b>; hit someone and you're back in.</li>
+            <li><b>Story:</b> beat every monster and break the blue crystals, then find the exit hidden under a block. Every fifth stage is a boss.</li>
+            <li><b>2 players:</b> player 1 uses W A S D, Space and E. Player 2 uses the arrows, Enter and right Shift. Controllers work too, for up to 4 players in Battle.</li>
+            <li><b>P</b> pauses, <b>M</b> is sound, <b>N</b> is music.</li>
+          </ul>
+        </details>
+        <details class="gi-box" style="--ac:#5ac8ff">
+          <summary>Power-ups</summary>
+          <ul class="fz-pu" id="fzpu"></ul>
+        </details>
+        <details class="gi-box" style="--ac:#ff7ab0">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Before you drop a bomb, know where you will run. Round a corner is safest.</li>
+            <li>One bomb sets off another, so a row of bombs all goes at once.</li>
+            <li>Trap a rival between two bombs in a dead end.</li>
+            <li>Kick a bomb down a corridor for a surprise from far away.</li>
+            <li>Animals take one hit for you. So does a heart.</li>
+            <li>Got a skull? Touch somebody and it's their problem.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="fz-stage" id="fzstage">
+          <canvas id="fzcv" aria-label="Short Fuse game screen"></canvas>
+          <div class="fz-menu" id="fzmenu"></div>
+        </div>
+        <div class="fz-touch" id="fztouch"><div class="fz-pad">✛</div><button class="fz-tp">II</button><button class="fz-tb">ACT</button><button class="fz-ta">BOMB</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/shortfuse-art.js"></script>
+<script src="js/shortfuse.js"></script>
+<script>
+document.getElementById('fzpu').innerHTML = Object.keys(SFA.IT).map(function(k){ var c = SFA.item(k, 0).im, t = SFA.IT[k]; return '<li><img alt="" src="' + c.toDataURL() + '"><span><b>' + t[2] + '</b>: ' + t[3] + '</span></li>'; }).join('');
+</script>
+<script src="js/related.js"></script>
+</body>
+</html>
