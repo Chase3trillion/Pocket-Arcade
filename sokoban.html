@@ -8,7 +8,7 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Play Sokoban online for free | ThinkLab Arcade</title>
-<meta name="description" content="Play the classic Sokoban crate-pushing puzzle free in your browser. Walk the world map through 33 levels, from the classics to ice, holes, one-way tiles and gates.">
+<meta name="description" content="Play the classic Sokoban crate-pushing puzzle free in your browser. Walk the world map through 100 levels, from the classics to ice, holes, one-way tiles and gates.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,8 +17,8 @@
     <a class="btn" href="index.html">Back to games</a>
     <h1>Sokoban</h1>
     <div class="stats">
-      <span class="lvl-only">Level <strong id="sl">1/33</strong></span><span class="lvl-only">Time <strong id="stime">0:00</strong></span><span class="lvl-only">Moves <strong id="sm">0</strong></span><span class="lvl-only">Pushes <strong id="sp">0</strong></span>
-      <span class="map-only">Cleared <strong id="sdone">0/33</strong></span>
+      <span class="lvl-only">Level <strong id="sl">1/100</strong></span><span class="lvl-only">Time <strong id="stime">0:00</strong></span><span class="lvl-only">Moves <strong id="sm">0</strong></span><span class="lvl-only">Pushes <strong id="sp">0</strong></span>
+      <span class="map-only">Cleared <strong id="sdone">0/100</strong></span>
     </div>
   </div>
   <div class="stage">
@@ -27,7 +27,7 @@
       <div class="sk-ov sk-title" id="stitle">
         <p class="jp">倉庫番</p>
         <h2>SOKOBAN</h2>
-        <p class="sub">Push every crate home. 33 levels.</p>
+        <p class="sub">Push every crate home. 100 levels.</p>
         <button class="sk-play" id="splay">Play</button>
       </div>
       <div class="sk-ov sk-win" id="swin" hidden></div>
@@ -46,7 +46,7 @@
       <button class="r" data-d="right" aria-label="Right">▶</button>
     </div>
     <p class="hint lvl-only">Push every crate onto a red X. Arrow keys or WASD to move, R to restart, Esc for the map. You get one undo per try (Z): it takes back your last push.</p>
-    <p class="hint map-only">Walk the path with the arrow keys. Stand on a level and press Enter, or click it, to play. Clear a level to open the next one.</p>
+    <p class="hint map-only">Walk the path with the arrow keys. Stand on a level and press Enter, or click it, to play. Clear a level to open the next one. Mouse wheel to look around the map.</p>
   </div>
 </main>
 <script src="js/sokoban.js"></script>

@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>Sokoban level maker</title><body style="background:#111;color:#ddd;font:13px monospace"><pre id="out"></pre>
+<script src="srules.js"></script>
+<script>
+/* Makes levels in parallel. await is not needed: run make(perKind, ms, workers), look at R (results), saved as .preview/NAME.json after every level.
+   KINDS: which special tiles each kind of level has. Then moves(list) finds the fewest moves for each level. */
+const KINDS = {
+  classic: {W: 9, H: 9, boxes: 4, mech: {}}, classic3: {W: 10, H: 9, boxes: 3, mech: {}},
+  ice: {W: 10, H: 10, boxes: 3, mech: {ice: 7}}, ice4: {W: 10, H: 9, boxes: 4, mech: {ice: 5}},
+  holes: {W: 10, H: 9, boxes: 4, mech: {holes: 2}}, arrows: {W: 10, H: 10, boxes: 3, mech: {arrows: 5}}, arrows4: {W: 9, H: 9, boxes: 4, mech: {arrows: 4}},
+  gates: {W: 10, H: 10, boxes: 3, mech: {plates: 1, gates: 2}}, gates2: {W: 10, H: 10, boxes: 4, mech: {plates: 2, gates: 2}},
+  iceholes: {W: 10, H: 10, boxes: 3, mech: {ice: 5, holes: 1}}, icearrows: {W: 10, H: 10, boxes: 3, mech: {ice: 5, arrows: 3}},
+  icegates: {W: 10, H: 10, boxes: 3, mech: {ice: 4, plates: 1, gates: 2}}, holearrows: {W: 10, H: 10, boxes: 3, mech: {holes: 1, arrows: 4}},
+  holegates: {W: 10, H: 10, boxes: 4, mech: {holes: 1, plates: 1, gates: 1}}, arrowgates: {W: 10, H: 10, boxes: 3, mech: {arrows: 3, plates: 1, gates: 1}},
+  three: {W: 11, H: 10, boxes: 3, mech: {ice: 4, holes: 1, arrows: 3}}, all: {W: 11, H: 11, boxes: 4, mech: {ice: 4, holes: 1, arrows: 2, plates: 1, gates: 1}},
+};
+window.R = []; window.left = 0;
+function pool(jobs, workers, done){
+  left = jobs.length; let i = 0;
+  for (let w = 0; w < workers; w++){
+    const W = new Worker('sgen-worker.js'), next = () => i < jobs.length ? W.postMessage(jobs[i++]) : W.terminate();
+    W.onmessage = e => { left--; done(jobs.find(j => j.id === e.data.id), e.data.r); next(); }; next();
+  }
+}
+window.make = (per, ms, workers = 8, seed0 = 1, name = 'sok100', kinds = Object.keys(KINDS)) => {
+  const jobs = []; for (let s = 0; s < per; s++) for (const k of kinds) jobs.push({id: k + '-' + (seed0 + s), kind: k, spec: {...KINDS[k], target: [30, 130], cap: 4e4, floorW: .5, seed: (seed0 + s) * 7919 + k.length * 31 + k.charCodeAt(0), ms}});
+  pool(jobs, workers, (j, r) => { if (r && !r.err) R.push({id: j.id, kind: j.kind, ...r}); else console.log(j.id, r);
+    fetch('/__save?name=' + name + '.json', {method: 'POST', body: JSON.stringify(R)});
+    document.getElementById('out').textContent = left + ' left\n' + R.map(o => `${o.id} pushes ${o.pushes} moves ${o.moves} states ${o.states} jug ${o.jug} bad ${o.bad} tries ${o.n}`).join('\n'); });
+};
+window.M = {}; window.moves = (list, workers = 4, cap = 1.2e7) => pool(list.map((rows, i) => ({id: 'm' + i, i, rows, cap})), workers, (j, r) => { M[j.i] = r; });
+</script>

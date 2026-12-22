@@ -1,10 +1,10 @@
 
 const $ = id => document.getElementById(id);
 const U = 4, T = 16 * U;                             // one pixel is 4x4 screen pixels, one square is 16x16 pixels
-const cv = $('sk'), cx = cv.getContext('2d');
+const cv = $('sk'); let cx = cv.getContext('2d');
 const NL = LEVELS.length;
 /* fewest moves that can solve each level (found by exhaustive search in tools/mopt.html) */
-const MIN_MOVES = [2, 18, 50, 37, 55, 61, 77, 64, 65, 83, 90, 66, 107, 104, 152, 134, 104, 116, 86, 117, 102, 77, 116, 68, 84, 149, 119, 100, 86, 127, 95, 94, 89];
+const MIN_MOVES = [2, 18, 50, 37, 55, 61, 77, 64, 65, 83, 90, 66, 107, 104, 152, 134, 104, 116, 86, 117, 102, 77, 116, 68, 84, 149, 119, 100, 86, 127, 95, 94, 89, 101, 98, 73, 120, 85, 99, 94, 113, 91, 115, 95, 88, 69, 128, 92, 99, 114, 126, 125, 98, 111, 85, 120, 84, 119, 137, 125, 111, 148, 126, 133, 116, 95, 134, 115, 115, 89, 101, 127, 133, 104, 144, 130, 127, 119, 161, 144, 130, 117, 163, 148, 174, 132, 171, 152, 162, 157, 161, 153, 198, 179, 192, 167, 159, 207, 199, 170];
 
 /* ---------- saved progress ---------- */
 const load_ = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -14,7 +14,7 @@ if (done === null) done = Math.min(15, Math.max(0, +load_('sokobanLevel', 0) || 
 done = Math.min(NL, done);
 const best = load_('sokobanBest', {});
 
-/* ---------- colour schemes: each run of 7 levels has its own look (1-7, 8-14, 15-21, 22-28, 29-33) ---------- */
+/* ---------- colour schemes: each run of 7 levels has its own look (1-7, 8-14, ... 92-98, 99-100) ---------- */
 const WOOD = {edge: '#3d220a', hi: '#f0b865', lo: '#9a5f1c', mid: '#d58f36', knot: '#bd7a28', b: ['#f2c273', '#eab863', '#f5c97d'], gap: '#a86c20', grain: '#d49a45', shine: '#fbe0a6', brace: '#6a4012', nail: '#8a5216', bolt: '#2b2b32'};
 const DARKWOOD = {edge: '#1a0d04', hi: '#a87444', lo: '#3e220d', mid: '#7a4a22', knot: '#6a3e1c', b: ['#8f5d30', '#85552b', '#996737'], gap: '#40240e', grain: '#764a22', shine: '#bb8a56', brace: '#2c180a', nail: '#3a210d', bolt: '#141418'};
 const BASE = {mortar: '#6a1020', brick: '#c8364b', brickHi: '#f0909c', brickLo: '#9b2238', brickSpot: '#de5468',
@@ -28,6 +28,26 @@ const THEMES = {
       grass: '#4fae8a', grassHi: '#63c29d', grassLo: '#3f9474', tuftD: '#2f7a5e', tuftL: '#88ddb9', crate: DARKWOOD},
   4: {...BASE, mortar: '#0f0f14', brick: '#3b3b46', brickHi: '#7c7c8e', brickLo: '#25252d', brickSpot: '#e2672b',
       grass: '#8a8d84', grassHi: '#9c9f95', grassLo: '#777a71', tuftD: '#62655c', tuftL: '#b4b7ab'},
+  5: {...BASE, mortar: '#2a4a68', brick: '#7fb4dc', brickHi: '#e8f6ff', brickLo: '#5486b0', brickSpot: '#ffffff',              // frozen
+      grass: '#8193aa', grassHi: '#a9b8ca', grassLo: '#6c7e96', tuftD: '#5c6e86', tuftL: '#eef5fb', tree: 'snowpine'},
+  6: {...BASE, mortar: '#1c2a18', brick: '#5f7a48', brickHi: '#a5bf7c', brickLo: '#3f5530', brickSpot: '#8fd24a',              // jungle ruins
+      grass: '#a97c4c', grassHi: '#bb8f5d', grassLo: '#93683b', tuftD: '#3f7a2c', tuftL: '#6fbf45', tree: 'palm'},
+  7: {...BASE, mortar: '#5a2f16', brick: '#c0703a', brickHi: '#f0b27c', brickLo: '#8c4a20', brickSpot: '#dc9058',              // desert
+      grass: '#e6cf95', grassHi: '#f2dfae', grassLo: '#d2b878', tuftD: '#b99a58', tuftL: '#8fa04a', crate: DARKWOOD, tree: 'cactus'},
+  8: {...BASE, mortar: '#8c2f66', brick: '#f78fc0', brickHi: '#ffe0f0', brickLo: '#cf5f98', brickSpot: '#ffffff',              // candy land
+      grass: '#a5e3cf', grassHi: '#c2f0e1', grassLo: '#8ad0ba', tuftD: '#e88bb8', tuftL: '#ffffff', tree: 'lolly'},
+  9: {...BASE, mortar: '#0c2a38', brick: '#27a39a', brickHi: '#8ff0df', brickLo: '#176c6c', brickSpot: '#ffb37a',              // deep sea
+      grass: '#2f6690', grassHi: '#3d79a6', grassLo: '#26557a', tuftD: '#1d8a68', tuftL: '#48d39c', tree: 'coral'},
+  10: {...BASE, mortar: '#1a0830', brick: '#c22fb4', brickHi: '#ff9cf2', brickLo: '#7d1a80', brickSpot: '#48f0ff',             // neon night
+      grass: '#2c2958', grassHi: '#38346c', grassLo: '#232047', tuftD: '#1f8fa8', tuftL: '#48f0ff', tree: 'crystal'},
+  11: {...BASE, mortar: '#1f2145', brick: '#565b9c', brickHi: '#a9aee6', brickLo: '#3a3e73', brickSpot: '#ffc0d8',             // cherry blossom
+      grass: '#b3cc85', grassHi: '#c5da9b', grassLo: '#9fb971', tuftD: '#7f9c54', tuftL: '#ffc4da', tree: 'blossom'},
+  12: {...BASE, mortar: '#ff7a1c', brick: '#3a2a2c', brickHi: '#6e5254', brickLo: '#241719', brickSpot: '#ff5a1c',             // volcano
+      grass: '#7a6864', grassHi: '#8c7a75', grassLo: '#675651', tuftD: '#4d3f3c', tuftL: '#ffa24a', tree: 'burnt'},
+  13: {...BASE, mortar: '#5a3a08', brick: '#e0ac34', brickHi: '#fff0a8', brickLo: '#a87418', brickSpot: '#fff8d8',             // royal garden
+      grass: '#77589e', grassHi: '#886ab0', grassLo: '#66498b', tuftD: '#50376f', tuftL: '#c9a8f0', crate: DARKWOOD, tree: 'topiary'},
+  14: {...BASE, mortar: '#d9a520', brick: '#1c1f2c', brickHi: '#4c5270', brickLo: '#10121b', brickSpot: '#ffd23f',             // the castle
+      grass: '#46587c', grassHi: '#54678d', grassLo: '#3a4a6b', tuftD: '#2c3a57', tuftL: '#ffd23f', tree: 'goldcrystal'},
 };
 let TH = BASE;
 const themeOf = n => THEMES[Math.floor(n / 7)] || BASE;      // n counts from 0
@@ -96,7 +116,7 @@ function tick(){
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(() => {
     if (mode === 'level' && anim){ if (performance.now() - anim.t >= anim.dur) anim = null; draw(); if (anim) tick(); }
-    else if (mode === 'map' && (walk || pulse)){ mapStep(); drawMap(); if (walk || pulse) tick(); }
+    else if (mode === 'map' && (walk || pulse || camY !== camTo)){ mapStep(); drawMap(); if (walk || pulse || camY !== camTo) tick(); }
   });
 }
 
@@ -192,21 +212,69 @@ function rockPixels(cxu, cyu, rx, ry, seed, ox, oy){
   }
 }
 
-function pine(){
+function pine(c = ['#0a2615', '#14602d', '#25963f']){
   const layers = [[1, [2, 4, 6, 8]], [5, [4, 6, 8, 10]], [9, [6, 8, 10, 12]]];
-  P('#0a2615', 7, 12, 2, 4); P('#6b3f1d', 7, 13, 2, 2);               // trunk
+  P(c[0], 7, 12, 2, 4); P('#6b3f1d', 7, 13, 2, 2);                    // trunk
   layers.forEach(([y0, ws]) => ws.forEach((w, i) => {
     const y = y0 + i, x0 = 8 - w / 2;
-    P('#0a2615', x0 - 1, y, w + 2, 1);                                 // outline
-    P('#14602d', x0, y, w / 2, 1); P('#25963f', 8, y, w / 2, 1);       // shaded left, lit right
+    P(c[0], x0 - 1, y, w + 2, 1);                                      // outline
+    P(c[1], x0, y, w / 2, 1); P(c[2], 8, y, w / 2, 1);                 // shaded left, lit right
+    if (c[3] && i < 2) P(c[3], x0, y, w, 1);                           // snow on each layer
   }));
 }
+/* a round treetop: outline, shade, body, light */
+function ball(cxu, cyu, r, o, lo, mid, hi){
+  for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++){
+    const dx = i + .5 - cxu, dy = j + .5 - cyu, d = Math.hypot(dx, dy); if (d > r) continue;
+    const s = (dx * .5 + dy * .8) / r; P(d > r - 1.05 ? o : s > .35 ? lo : s < -.38 ? hi : mid, i, j);
+  }
+}
+function crystal(o, lo, mid, hi){
+  [[8, 1, 3, 14], [4, 7, 2, 8], [12, 6, 2, 9]].forEach(([x, y, w, h]) => { for (let j = 0; j < h; j++){ const k = Math.min(w, j + 1, h > 9 ? 9 : 9); P(o, x - k - 1, y + j, 2 * k + 2, 1); P(lo, x - k, y + j, k, 1); P(mid, x, y + j, k, 1); if (j > 1) P(hi, x, y + j, 1, 1); } });
+}
+const TREES = {
+  snowpine: () => pine(['#1b2f3f', '#2c5d5a', '#478a80', '#f4fbff']),
+  palm: () => {
+    [[8, 15], [8, 14], [8, 13], [7, 12], [7, 11], [7, 10], [7, 9], [8, 8], [8, 7]].forEach(([x, y]) => { P('#2b1a0a', x - 1, y, 4, 1); P(y % 2 ? '#a8763c' : '#8a5a2a', x, y, 2, 1); });
+    [[1, 5, 7, 1], [0, 6, 4, 2], [9, 5, 6, 1], [12, 6, 4, 2], [3, 2, 5, 2], [9, 2, 5, 2], [2, 3, 3, 1], [12, 3, 3, 1]].forEach(([x, y, w, h]) => P('#0c3315', x - (x > 0 ? 1 : 0), y - 1, w + 1, h + 2));
+    [[2, 5, 6, 1], [1, 6, 2, 1], [9, 5, 5, 1], [13, 6, 2, 1], [4, 2, 4, 1], [9, 2, 4, 1], [3, 3, 2, 1], [12, 3, 2, 1], [7, 4, 4, 2]].forEach(([x, y, w, h]) => P('#3fae3a', x, y, w, h));
+    P('#8ce25a', 9, 2, 3, 1); P('#8ce25a', 10, 5, 3, 1); P('#6b3a12', 7, 6, 1, 2); P('#6b3a12', 10, 6, 1, 1);
+  },
+  cactus: () => {
+    [[6, 2, 5, 14], [1, 5, 4, 6], [3, 8, 4, 4], [11, 4, 4, 6], [10, 7, 4, 4]].forEach(r => P('#12391c', ...r));
+    [[7, 3, 3, 13], [2, 6, 2, 4], [2, 9, 5, 2], [12, 5, 2, 4], [10, 8, 4, 2]].forEach(r => P('#3d9a4a', ...r));
+    P('#79d06c', 8, 3, 1, 12); P('#79d06c', 12, 5, 1, 3); P('#79d06c', 2, 6, 1, 3); P('#ff6fa8', 7, 2, 3, 1); P('#ffd0e2', 8, 1);
+  },
+  lolly: () => {
+    P('#7a2a55', 7, 9, 3, 7); P('#fff4fa', 8, 9, 1, 7);
+    ball(8.5, 5.5, 5.5, '#7a2a55', '#e8488f', '#ff7fb5', '#ffc4de');
+    [[8, 5], [9, 5], [9, 6], [8, 7], [7, 7], [6, 6], [6, 5], [6, 4], [7, 3], [8, 3], [9, 3], [10, 4], [11, 5], [11, 6]].forEach(([x, y]) => P('#ffffff', x, y));
+  },
+  coral: () => {
+    const b = [[7, 5, 3, 11], [3, 6, 2, 5], [3, 10, 5, 2], [12, 4, 2, 6], [9, 9, 5, 2], [5, 2, 2, 5], [6, 6, 2, 2], [10, 1, 2, 4], [9, 4, 2, 3]];
+    b.forEach(([x, y, w, h]) => P('#5a1838', x - 1, y - 1, w + 2, h + 1)); b.forEach(r => P('#ff7d6b', ...r)); b.forEach(([x, y, w]) => P('#ffc2a6', x, y, w, 1)); P('#d8504e', 7, 12, 1, 4);
+  },
+  crystal: () => crystal('#12082c', '#157f9c', '#2fd0e8', '#c8fbff'),
+  goldcrystal: () => crystal('#1b1405', '#a87418', '#ffc531', '#fff4bc'),
+  blossom: () => {
+    P('#2f1a14', 6, 9, 4, 7); P('#7a4a36', 7, 9, 2, 7); P('#2f1a14', 5, 15, 6, 1);
+    ball(4.5, 7, 4, '#8c3a62', '#e07aa8', '#ffa9cb', '#ffd8e8'); ball(11.5, 7, 4, '#8c3a62', '#e07aa8', '#ffa9cb', '#ffd8e8'); ball(8, 4.6, 4.6, '#8c3a62', '#ee8fb8', '#ffb9d6', '#fff0f6');
+    P('#ffa9cb', 2, 14); P('#ffd8e8', 13, 13); P('#ffa9cb', 12, 15);
+  },
+  burnt: () => {
+    [[7, 4, 2, 12], [4, 6, 1, 3], [4, 8, 4, 1], [11, 3, 1, 4], [8, 7, 4, 1], [6, 1, 1, 4], [9, 2, 1, 4], [2, 4, 1, 3], [2, 6, 3, 1], [13, 2, 1, 2]].forEach(([x, y, w, h]) => { P('#120b0b', x, y, w + 1, h + 1); P('#4a3836', x, y, w, h); });
+    P('#ff7a1c', 7, 13, 1, 2); P('#ffc04a', 8, 11); P('#ff7a1c', 4, 6); P('#ff7a1c', 11, 3); P('#ffc04a', 2, 4);
+  },
+  topiary: () => { P('#1c1230', 7, 12, 3, 4); P('#6b3f1d', 8, 12, 1, 3); P('#3a2408', 5, 14, 7, 2); P('#ffd23f', 6, 14, 5, 1);
+    ball(8.5, 9, 4.6, '#0f3320', '#1f7040', '#2f9a55', '#6fd488'); ball(8.5, 3.6, 3.4, '#0f3320', '#1f7040', '#2f9a55', '#6fd488'); P('#ffd23f', 8, 0, 1, 1); },
+};
+const tree = () => (TREES[TH.tree] || pine)();
 
 function outsideTile(x, y){
   at(x, y, () => {
     P('#17232d', 0, 0, 16, 16);
     for (let k = 0; k < 6; k++) P('#223341', Math.floor(hash(x, y, 30 + k) * 16), Math.floor(hash(x, y, 40 + k) * 16), 1, 1);
-    if (hash(x, y, 50) < .26){ pine(); return; }
+    if (hash(x, y, 50) < .26){ tree(); return; }
     const jx = (hash(x, y, 51) - .5) * 2, jy = (hash(x, y, 52) - .5) * 2;
     rockPixels(8 + jx, 9 + jy, 6.4 + hash(x, y, 53) * 1.2, 5.4 + hash(x, y, 54) * 1.4, 5, x * 16, y * 16);
     if (hash(x, y, 55) < .45) rockPixels(3 + hash(x, y, 56) * 2, 3, 2.6, 2.1, 6, x * 16 + 99, y * 16);
@@ -384,12 +452,12 @@ function draw(){
 }
 
 /* ---------- the world map ---------- */
-const MW = 25, MH = 15, NODES = [], RIVERS = [5, 10];
-const WIG = [[0, -1, -1, 0, 1, 1, 0, -1, -1, 0, 0], [0, 0, 1, 1, 0, -1, -1, 0, 1, 0, 0], [0, 0, 1, 1, 0, -1, -1, 0, 1, 1, 0]];   // the path winds up and down a little
-for (let k = 0; k < 11; k++) NODES.push([2 + 2 * k, 2 + WIG[0][k]]);
-for (let k = 0; k < 11; k++) NODES.push([22 - 2 * k, 7 + WIG[1][k]]);
-for (let k = 0; k < 11; k++) NODES.push([2 + 2 * k, 12 + WIG[2][k]]);
-const MT = Array.from({length: MH}, () => Array(MW).fill('g'));      // g grass, p path, n level, w water, b bridge, h hut, f flag
+const PER = 11, ROWS = Math.ceil(NL / PER), MW = 25, VH = 15, MH = ROWS * 5 + 1, NODES = [], RIVERS = [];   // VH = rows of squares on screen; the view scrolls down a longer map
+const WIG = [[0, -1, -1, 0, 1, 1, 0, -1, -1, 0, 0], [0, 0, 1, 1, 0, -1, -1, 0, 1, 0, 0], [0, 0, 1, 1, 0, -1, -1, 0, 1, 0, 0]];   // the path winds up and down a little
+for (let i = 0; i < NL - 1; i++){ const r = Math.floor(i / PER), k = i % PER; NODES.push([r % 2 ? 22 - 2 * k : 2 + 2 * k, 2 + 5 * r + WIG[r ? 1 + (r - 1) % 2 : 0][k]]); }
+NODES.push([14, MH - 2]);                                            // the last level stands alone in front of the castle
+for (let r = 1; r < ROWS; r++) RIVERS.push(r * 5);
+const MT = Array.from({length: MH}, () => Array(MW).fill('g'));      // g grass, p path, n level, w water, b bridge, h hut, c castle
 for (const y of RIVERS) for (let x = 0; x < MW; x++) MT[y][x] = 'w';
 const pathCell = (x, y) => MT[y][x] = MT[y][x] === 'w' ? 'b' : MT[y][x] === 'n' ? 'n' : 'p';
 const line = (ax, ay, bx, by) => { for (let x = Math.min(ax, bx); x <= Math.max(ax, bx); x++) for (let y = Math.min(ay, by); y <= Math.max(ay, by); y++) pathCell(x, y); };
@@ -398,10 +466,22 @@ const pathLink = ([ax, ay], [bx, by]) => {                            // across,
   const mx = (ax + bx) >> 1; line(ax, ay, mx, ay); line(mx, ay, mx, by); line(mx, by, bx, by);
 };
 pathLink([0, NODES[0][1]], NODES[0]);
-for (let i = 1; i < NL; i++) pathLink(NODES[i - 1], NODES[i]);
-pathLink(NODES[NL - 1], [24, NODES[NL - 1][1]]);
+for (let i = 1; i < NL - 1; i++) pathLink(NODES[i - 1], NODES[i]);
+{ const [ax, ay] = NODES[NL - 2], [bx, by] = NODES[NL - 1]; line(ax, ay, ax, by); line(bx, by, ax, by); line(7, by, bx, by); }
 NODES.forEach(([x, y]) => MT[y][x] = 'n');
-MT[NODES[0][1]][0] = 'h'; MT[NODES[NL - 1][1]][24] = 'f';
+MT[NODES[0][1]][0] = 'h';
+for (let y = MH - 5; y < MH - 2; y++) for (let x = 5; x < 9; x++) MT[y][x] = 'c';
+/* the ground has the colours of the nearest level (the first three rows stay green), with a ragged edge where two lands meet */
+const mapTheme = (x, y) => {
+  const r = Math.min(ROWS - 1, Math.floor(y / 5)); if (r < 3) return BASE; if (r === ROWS - 1) return themeOf(NL - 1);
+  const col = Math.max(0, Math.min(PER - 1, Math.round((x - 2) / 2 + (hash(Math.floor(x), y, 33) - .5) * 1.4)));
+  return themeOf(r * PER + (r % 2 ? PER - 1 - col : col));
+};
+/* the view: camY = top row on screen. It glides after the player; the mouse wheel looks around until you walk again */
+const camClamp = v => Math.max(0, Math.min(MH - VH, v));
+let camY = 0, camTo = 0;
+const camFollow = snap => { camTo = camClamp((walk ? walk.to[1] : mapAt[1]) - 7); if (snap) camY = camTo; };
+function look(rows){ const t = camClamp(camTo + rows); if (t === camTo) return false; camTo = t; tick(); return true; }
 const nodeAt = (x, y) => NODES.findIndex(n => n[0] === x && n[1] === y);
 const isLocked = i => i > done;
 const walkable = (x, y) => { if (x < 0 || y < 0 || x >= MW || y >= MH) return false; const c = MT[y][x]; if (c === 'n') return !isLocked(nodeAt(x, y)); return c === 'p' || c === 'b'; };
@@ -410,14 +490,14 @@ let mapAt = NODES[Math.min(done, NL - 1)].slice(), mapFace = 'down', mapSteps = 
 function toMap(){
   setMode('map'); TH = BASE; anim = null;
   $('swin').hidden = true; $('stip').hidden = true; $('stitle').hidden = true;
-  cv.width = MW * T; cv.height = MH * T; fit();
+  cv.width = MW * T; cv.height = VH * T; fit(); camFollow(true);
   ui(); drawMap(); if (pulse) tick();
 }
 function mapMove(d){
   if (walk) return;
-  mapFace = d;
+  mapFace = d; camFollow();
   const nx = mapAt[0] + SDIR[d][0], ny = mapAt[1] + SDIR[d][1];
-  if (!walkable(nx, ny)) return drawMap();
+  if (!walkable(nx, ny)){ drawMap(); return tick(); }
   walk = {from: mapAt.slice(), to: [nx, ny], d, t: performance.now()};
   tick();
 }
@@ -425,7 +505,9 @@ const WALK_MS = 95;
 function mapStep(){                                                      // walk along the path until the next level
   if (pulse && !pulse.t) pulse.t = performance.now();
   if (pulse && performance.now() - pulse.t > 1400) pulse = null;
+  camY = Math.abs(camTo - camY) < .01 ? camTo : camY + (camTo - camY) * .12;
   if (!walk || performance.now() - walk.t < WALK_MS) return;
+  camFollow();
   mapAt = walk.to; mapSteps++;
   if (MT[mapAt[1]][mapAt[0]] === 'n'){ walk = null; return; }
   const back = walk.from, opts = Object.keys(SDIR).filter(d => { const x = mapAt[0] + SDIR[d][0], y = mapAt[1] + SDIR[d][1]; return walkable(x, y) && !(x === back[0] && y === back[1]); });
@@ -471,11 +553,38 @@ function hut(x, y){
     P('#2a0d10', 1, 8, 14, 1); P('#ffd23f', 10, 11, 1, 1);
   });
 }
-function flag(x, y){
-  at(x, y, () => {
-    P('#2a2a33', 4, 1, 1, 14); P('#bfc6d6', 4, 1, 1, 1); P('#3a3a44', 2, 14, 5, 2);
-    P('#ffd23f', 5, 2, 8, 2); P('#ffd23f', 5, 4, 6, 2); P('#ffd23f', 5, 6, 4, 1); P('#fff0a0', 5, 2, 8, 1);
-  });
+function castle(){                                                       // 4 x 4 squares, left of the last level
+  cx.save(); cx.translate(5 * T, (MH - 6) * T + 2 * U);
+  const K = '#0f1018', G = '#5a6284', g = '#434a68', H = '#8f98c0', D = '#2c3148', Y = '#ffd23f', y = '#fff0a0', R = '#c8364b';
+  const tower = (x, top, w, h) => {
+    P(K, x - 1, top - 1, w + 2, h + 1); P(G, x, top, w, h); P(H, x, top, 2, h); P(D, x + w - 3, top, 3, h);
+    for (let k = 0; k < w; k += 4){ P(K, x + k - 1, top - 5, 4, 5); P(G, x + k, top - 4, 2, 4); P(H, x + k, top - 4, 2, 1); }
+    for (let j = 4; j < h - 2; j += 5) for (let i = 2 + (j % 2) * 3; i < w - 4; i += 6) P(g, x + i, top + j, 3, 1);
+  };
+  const flagOn = (x, t) => { P(K, x, t, 1, 10); P(R, x + 1, t, 6, 4); P('#ff6b7e', x + 1, t, 6, 1); P(Y, x, t - 1, 1, 1); };
+  tower(20, 14, 24, 48); tower(4, 26, 15, 36); tower(45, 26, 15, 36);
+  P(K, 14, 38, 36, 24); P(G, 15, 39, 34, 23); P(H, 15, 39, 34, 1); for (let k = 15; k < 48; k += 5){ P(K, k - 1, 34, 5, 5); P(G, k, 35, 3, 4); P(H, k, 35, 3, 1); }
+  for (let j = 43; j < 60; j += 5) for (let i = 17 + (j % 2) * 3; i < 46; i += 7) P(g, i, j, 4, 1);
+  P(K, 25, 45, 14, 17); P(K, 27, 43, 10, 2); P(Y, 26, 46, 12, 1); P('#7a4a22', 27, 47, 10, 15); P('#5a3414', 31, 47, 1, 15); P('#5a3414', 34, 47, 1, 15); P(Y, 33, 54, 1, 2);
+  for (const [x, t] of [[10, 34], [51, 34], [28, 22], [34, 22]]){ P(K, x - 1, t - 1, 4, 7); P(Y, x, t, 2, 5); P(y, x, t, 1, 2); }
+  flagOn(31, 0); flagOn(11, 12); flagOn(52, 12);
+  cx.restore();
+}
+/* the ground, trees, water and path never change, so each row of the map is painted once and kept */
+const ROWPIC = [];
+function mapRow(y){
+  if (ROWPIC[y]) return ROWPIC[y];
+  const c0 = document.createElement('canvas'), keep = cx, keepTH = TH; c0.width = MW * T; c0.height = T; cx = c0.getContext('2d'); cx.translate(0, -y * T);
+  for (let x = 0; x < MW; x++){
+    const c = MT[y][x]; TH = mapTheme(x, y);
+    if (c === 'w'){ water(x, y); continue; }
+    if (c === 'b'){ bridge(x, y); continue; }
+    grass(x, y); if (c === 'g') decor(x, y);
+    if (c === 'p' || c === 'n' || c === 'h') pathTile(x, y);
+    if (c === 'h') hut(x, y);
+  }
+  if (y >= MH - 6) castle();
+  cx = keep; TH = keepTH; return ROWPIC[y] = c0;
 }
 const NODE_RING = [3, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 3];
 function node(x, y, i){
@@ -488,7 +597,7 @@ function node(x, y, i){
     else { P('#c9ced6', 6, 5, 4, 1); P('#c9ced6', 5, 6, 1, 2); P('#c9ced6', 10, 6, 1, 2); P('#e0b13a', 5, 8, 6, 4); P('#8a6a10', 7, 9, 2, 2); }
   });
   if (!locked){
-    cx.font = '800 30px "Baloo 2", sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.font = (i > 98 ? '800 24px "Baloo 2", sans-serif' : '800 30px "Baloo 2", sans-serif'); cx.textAlign = 'center'; cx.textBaseline = 'middle';
     cx.lineWidth = 6; cx.strokeStyle = '#1b1620'; cx.fillStyle = '#ffffff';
     cx.strokeText(i + 1, x * T + T / 2, y * T + T / 2 + 2); cx.fillText(i + 1, x * T + T / 2, y * T + T / 2 + 2);
   }
@@ -497,7 +606,7 @@ function decor(x, y){
   const near = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => MT[y + dy] && 'pnbhf'.includes(MT[y + dy][x + dx]));
   if (near) { if (hash(x, y, 7) < .25) at(x, y, () => { const fx = 3 + Math.floor(hash(x, y, 8) * 9), fy = 3 + Math.floor(hash(x, y, 9) * 9), c = ['#ffd23f', '#ff6b8b', '#ffffff', '#c59bff'][Math.floor(hash(x, y, 6) * 4)]; P('#5d7a12', fx + 1, fy + 2, 1, 2); P(c, fx, fy + 1, 3, 1); P(c, fx + 1, fy, 1, 3); P('#ffb020', fx + 1, fy + 1); }); return; }
   const h = hash(x, y, 5);
-  if (h < .42) at(x, y, pine);
+  if (h < .42) at(x, y, tree);
   else if (h < .52) at(x, y, () => rockPixels(8, 10, 5.4, 4.2, 5, x * 16, y * 16));
 }
 function drawMap(){
@@ -505,17 +614,13 @@ function drawMap(){
   cx.imageSmoothingEnabled = false;
   const reach = new Set([mapAt.join()]), q = [mapAt];                   // what you can walk to right now
   for (let h = 0; h < q.length; h++) for (const d in SDIR){ const x = q[h][0] + SDIR[d][0], y = q[h][1] + SDIR[d][1]; if (walkable(x, y) && !reach.has(x + ',' + y)){ reach.add(x + ',' + y); q.push([x, y]); } }
-  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++){
-    const c = MT[y][x];
-    if (c === 'w'){ water(x, y); continue; }
-    if (c === 'b'){ bridge(x, y); }
-    else { grass(x, y); if (c === 'g') decor(x, y); }
-    if (c === 'p' || c === 'n' || c === 'h') pathTile(x, y);
-    if (c === 'h') hut(x, y);
-    if (c === 'f') flag(x, y);
-    if ((c === 'p' || c === 'b') && !reach.has(x + ',' + y) && !(c === 'p' && x <= 1 && y === 2)) at(x, y, () => P('rgba(15,25,10,.38)', 0, 0, 16, 16));
+  const y0 = Math.floor(camY), y1 = Math.min(MH - 1, y0 + VH), shown = y => y >= y0 - 1 && y <= y1 + 1;
+  cx.save(); cx.translate(0, -Math.round(camY * T));
+  for (let y = y0; y <= y1; y++){
+    cx.drawImage(mapRow(y), 0, y * T);
+    for (let x = 0; x < MW; x++) if ('pb'.includes(MT[y][x]) && !reach.has(x + ',' + y) && !(x <= 1 && y === 2)) at(x, y, () => P('rgba(15,25,10,.38)', 0, 0, 16, 16));   // not open yet
   }
-  NODES.forEach(([x, y], i) => node(x, y, i));
+  NODES.forEach(([x, y], i) => { if (shown(y)) node(x, y, i); });
   if (pulse && pulse.t){                                                 // a newly opened level rings out
     const f = Math.min(1, (performance.now() - pulse.t) / 1400), [x, y] = NODES[pulse.i];
     cx.strokeStyle = `rgba(255,210,63,${1 - f})`; cx.lineWidth = 8 * (1 - f) + 2;
@@ -524,6 +629,7 @@ function drawMap(){
   let px = mapAt[0], py = mapAt[1];
   if (walk){ const f = Math.min(1, (performance.now() - walk.t) / WALK_MS); px = walk.from[0] + (walk.to[0] - walk.from[0]) * f; py = walk.from[1] + (walk.to[1] - walk.from[1]) * f; }
   player(px, py - .38, mapFace, mapSteps + (walk && performance.now() - walk.t > WALK_MS / 2 ? 1 : 0));
+  cx.restore();
   // the level you're standing on, shown under the map
   const i = walk ? -1 : nodeAt(mapAt[0], mapAt[1]), b = best[i + 1];
   const html = i < 0 ? '&nbsp;' : `Level ${i + 1}` + (b ? ` <span>Best: ${fmt(b.time)}, ${b.moves} moves, ${b.pushes} pushes</span>` : '') + ' <em>Press Enter to play</em>';
@@ -548,19 +654,21 @@ $('sundo').onclick = undo; $('srestart').onclick = restart; $('smap').onclick = 
 $('splay').onclick = toMap;
 cv.addEventListener('click', e => {                                    // click a level on the map to play it
   if (mode !== 'map') return;
-  const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * MW), y = Math.floor((e.clientY - r.top) / r.height * MH);
+  const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * MW), y = Math.floor((e.clientY - r.top) / r.height * VH + camY);
   const i = nodeAt(x, y); if (i >= 0 && !isLocked(i)){ mapAt = [x, y]; walk = null; load(i); }
-  else if (i < 0 && nodeAt(mapAt[0], mapAt[1]) >= 0 && y * T > cv.height - 110 && mapAt[1] < 8) enterNode();
 });
+
+cv.addEventListener('wheel', e => { if (mode === 'map' && !walk && look(Math.sign(e.deltaY) * 3)) e.preventDefault(); }, {passive: false});   // look around the map
 
 let tx, ty;
 cv.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; });
 cv.addEventListener('touchend', e => {
   const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
   if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+  if (mode === 'map' && Math.abs(dy) > Math.abs(dx)) return void look(-dy / cv.clientHeight * VH);   // swipe up or down looks around the map
   move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
 });
 
 /* the opening screen sits over the map */
-setMode('title'); TH = BASE; cv.width = MW * T; cv.height = MH * T; fit(); ui(); drawMap();
+setMode('title'); TH = BASE; cv.width = MW * T; cv.height = VH * T; camFollow(true); fit(); ui(); drawMap();
 if (document.fonts) document.fonts.ready.then(() => { if (mode !== 'level') drawMap(); });
