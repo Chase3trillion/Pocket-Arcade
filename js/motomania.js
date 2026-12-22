@@ -173,6 +173,7 @@ function buildTrack(tr){
   }
   c.putImageData(imd, 0, 0);
   const id = imd.data, pix = new Uint32Array(id.buffer.slice(0));
+  for (let i = 0; i < pix.length; i++) if (surf[i] !== SURF.ROAD && surf[i] !== SURF.CURB) pix[i] = (pix[i] & 0xffffff | 0xfe000000) >>> 0;   // (the top byte says which fine texture belongs here: ff = road, fe = beside it)
   /* smaller copies for far-away rows (less shimmer) */
   const mip = [pix], mipM = [M];
   for (let k = 1; k <= 2; k++){ const m = M >> k, t = document.createElement('canvas'); t.width = t.height = m; const tc = t.getContext('2d'); tc.imageSmoothingQuality = 'high'; tc.drawImage(cc, 0, 0, m, m); mip.push(new Uint32Array(tc.getImageData(0, 0, m, m).data.buffer)); mipM.push(m); }
@@ -201,7 +202,15 @@ function nearest(x, y, from){
 const SKYW = 1024;
 const OUT = '#16141f';   // dark ink for text shadows and thin edges
 /* sky layers, painted pixel by pixel so they have real texture: shaded rocky mountains with snow, a forest line, soft clouds */
-function makeSky(TRACK){ return TRACK.makeSky ? TRACK.makeSky(baseSky) : baseSky(TRACK); }
+/* the horizon: a real 3D landscape where the track has one, and every painted backdrop given bulk and texture (js/motomania-scenery.js) */
+const SCN = window.MOTOSC; let DTL = null;
+function makeSky(TRACK){
+  const s = TRACK.makeSky ? TRACK.makeSky(baseSky) : baseSky(TRACK), L = SCN && SCN.LAND[TRACK.id]; DTL = L ? L.ground.map(SCN.detail) : null; if (!L) return s;
+  if (L.dropFar) s.far = null; if (L.dropNear) s.near = null;
+  if (L.terr) s.terr = SCN.terrain(L.terr);
+  for (const k of ['far', 'near']) if (s[k]) try { SCN.relief(s[k], {amt: L.rel}); } catch (e){}
+  return s;
+}
 function baseSky(TRACK){
   const SW = SKYW * R, LO = TEX.lo, GR = TEX.grain;
   const nz = (x, y) => LO[((y & 511) << 9) | (x & 511)], gz = (x, y) => GR[((y & 511) << 9) | (x & 511)];
@@ -279,7 +288,7 @@ function buildKart(body, trim, chId){   // returns (yaw, wheel, rotFront, rotBac
     // far-away karts are small: keep the last picture unless they turned a fair bit (saves drawing 3D models nobody can see in detail)
     if (opts.far && last && Math.abs(Math.atan2(Math.sin(yaw - last.y), Math.cos(yaw - last.y))) < .1 && last.air === !!opts.air && performance.now() - last.t < 250) return out;
     last = {y: yaw, air: !!opts.air, t: performance.now()};
-    const c = draw(yaw, wheel, rotF, rotB, opts);
+    const c = draw(yaw, wheel, rotF, rotB, opts);   // (opts.pose = how the driver sits: see poseKart)
     ko.clearRect(0, 0, KW * R, KH * R);
     if (!opts.air){   // a soft round shadow on the ground under it
       const sg = ko.createRadialGradient(KW / 2 * R, (KH - 8) * R, 0, KW / 2 * R, (KH - 8) * R, 13 * KS * R);
@@ -695,6 +704,7 @@ function bumps(){
       const side = (sx * -Math.sin(k.a) + sy * Math.cos(k.a));   // + = pushed toward its right
       k.spin = (k.spin || 0) + side * Math.min(1.6, imp / 90);
       k.bob = Math.max(k.bob || 0, Math.min(4, imp / 30));
+      if (imp > 48 && Math.abs(side) > .4){ k.mad = .9; k.madS = side > 0 ? -1 : 1; }   // (the driver shakes a fist at them)
       if (k.drift && Math.abs(side) > .6 && imp > 110){ k.drift = 0; k.charge = 0; }   // a hard side hit knocks you out of a drift
     }
     if (a.me || b.me){
@@ -755,7 +765,7 @@ function pickups(){
 function burst(x, y, n, cols, h){ for (let q = 0; q < n; q++) parts.push({x, y, h: h || 6, vx: (Math.random() - .5) * 160, vy: (Math.random() - .5) * 160, vh: 40 + Math.random() * 70, t: 0, life: .45, col: cols[q % cols.length], size: 1.8}); }
 /* use the item you hold; back = throw it behind you (hold ↓ while using) */
 function useItem(k, back){
-  const it = k.item; if (!it || k.roll) return; if (k.me) k.used = true;
+  const it = k.item; if (!it || k.roll) return; if (k.me) k.used = true; k.throwT = .4;
   const fx = Math.cos(k.a), fy = Math.sin(k.a), v = Math.hypot(k.vx, k.vy);
   const done = () => { if ((it === 'nitro3' || it === 'laser' || it === 'plasma') && k.itemN > 1) k.itemN--; else { k.item = null; k.itemN = 0; } };
   if (it === 'nitro' || it === 'nitro3'){ k.boost = Math.max(k.boost, 1.15); k.boostMax = k.boost; if (k.me){ sfx.boost(2); shake = Math.max(shake, 2); } }
@@ -842,7 +852,37 @@ function aiItems(k, dt){
 }
 const place = k => 1 + karts.filter(o => o !== k && (o.fin ? !k.fin || o.fin.t < k.fin.t : !k.fin && o.prog > k.prog)).length;
 
+/* what the driver's body does (looks only). Everything is on springs, so they swing, overshoot and settle like a person in a kart:
+   they lean into corners (hard in a drift), turn their head to where they're going or to a rival alongside, get thrown back by a boost and
+   forward by the brakes, bounce over bumps and landings, throw their arms up on jumps, flail when hit, shake a fist when bumped, and
+   celebrate (or slump) at the finish */
+function poseKart(k, dt){
+  const P = k.pose || (k.pose = {lean: 0, look: 0, nod: 0, steer: 0, up: [0, 0], wave: Math.random() * 6, roll: 0, heave: 0, v: {}, want: 0, wT: 0}), v = P.v;
+  const spring = (key, to, stiff, damp) => { v[key] = (v[key] || 0) + ((to - P[key]) * stiff - (v[key] || 0) * damp) * dt; P[key] += v[key] * dt; };
+  const sp = Math.hypot(k.vx, k.vy), sf = clamp(sp / T.top, 0, 1.4), wait = raceT < 0, t = race.t + (k.idx % 7);
+  const acc = k.pSp == null ? 0 : (sp - k.pSp) / Math.max(dt, 1e-4); k.pSp = sp; P.acc = lerp(P.acc || 0, clamp(acc / 400, -1.4, 1.4), Math.min(1, dt * 8));
+  let lean = k.drift ? k.drift * (.3 + .2 * clamp(k.steerV * k.drift, -1, 1)) : k.steerV * .24 * sf, nod = -.12 * P.acc - (k.boost > 0 ? .2 : 0), u0 = 0, u1 = 0;
+  let look = k.drift ? k.drift * .42 : k.steerV * .5;
+  /* a rival alongside: turn and look at them */
+  P.wT -= dt; if (P.wT < 0){ P.wT = .35; P.want = 0; let best = 62; const rx = -Math.sin(k.a), ry = Math.cos(k.a); for (const o of karts) if (o !== k){ const dx = o.x - k.x, dy = o.y - k.y, d = Math.hypot(dx, dy); if (d < best){ const s = dx * rx + dy * ry; if (Math.abs(s) > d * .55){ best = d; P.want = Math.sign(s) * .95; } } } }
+  if (P.want && !k.drift) look = P.want;
+  if (wait){ nod = Math.sin(t * 7) * .05 * (k.gasAt != null || !k.me ? 1 : .4); look = Math.sin(t * 1.3) * .5; lean = Math.sin(t * 1.9) * .06; }
+  if (k.mad > 0){ k.mad -= dt; if (k.madS > 0) u1 = .85; else u0 = .85; look = k.madS * 1.1; }   // bumped: a fist shaken at whoever did it
+  if (k.throwT > 0){ k.throwT -= dt; u1 = clamp(k.throwT * 4, 0, 1); }                              // throwing an item
+  if (k.air > 9 && !k.onRamp){ u0 = u1 = .95; nod -= .12; }                                       // in the air: whee!
+  if (k.spinT > 0){ u0 = u1 = 1; lean = Math.sin(race.t * 17) * .35; look = Math.sin(race.t * 13) * .7; }
+  if (k.fallT > 0) u0 = u1 = 1;
+  if (k.fin){ const good = place(k) <= 3; if (good){ u0 = u1 = .75 + .25 * Math.sin(t * 8); nod = -.12; lean = Math.sin(t * 4) * .16; } else { nod = .3 + Math.sin(t * 1.6) * .04; } }
+  P.wave += dt * (k.spinT > 0 ? 24 : 15);
+  spring('lean', clamp(lean, -.62, .62), 190, 17); spring('look', look, 120, 18); spring('nod', clamp(nod, -.4, .42), 150, 15);
+  P.steer = lerp(P.steer, clamp(k.drift ? k.steerV * .9 + k.drift * .35 : k.wheel * 2.4 + Math.sin(race.t * 31 + k.idx) * .03 * sf, -1.5, 1.5), Math.min(1, dt * 16));
+  P.up[0] = lerp(P.up[0], u0, Math.min(1, dt * 12)); P.up[1] = lerp(P.up[1], u1, Math.min(1, dt * 12));
+  spring('roll', -lean * .3, 170, 11);   // the kart body tips out of the corner on its springs
+  const air = (k.air || 0) + k.hop; if (P.air > 3 && air <= .5) v.heave = (v.heave || 0) - Math.min(26, 8 + P.air * .9); P.air = air;
+  const rough = k.surf !== SURF.ROAD && sp > 40 ? .5 : .12; spring('heave', wait && !(k.me && k.gasAt == null) ? Math.sin(race.t * 60) * .12 : (Math.random() - .5) * rough * sf * 3, 420, 16); P.heave = clamp(P.heave, -1.6, 1.8);
+}
 function step(dt){
+  for (const k of karts) poseKart(k, dt);
   const INP = PL.map(k => readInput(k.pl)), inp = INP[0] || {steer: 0, gas: 0, brake: 0, drift: false, item: false};
   race.t += dt;
   if (raceT < 0){                                                   // countdown: nobody moves; revving is fine
@@ -934,6 +974,7 @@ function view(b0, bh, dy){
   const hor = Math.round(T.hor), camH = T.camH, F = T.fov * (cam.fz || 1);
   const ca = cam.a, fx = Math.cos(ca), fy = Math.sin(ca), rx = -fy, ry = fx;
   const cx = K.x - fx * T.camBack, cy = K.y - fy * T.camBack, ch = camH + K.hop * .3;
+  camX = cx; camY = cy;
   /* floor */
   const gt = TK.gtile;
   const hR = hor * R, FR = F * R;
@@ -944,9 +985,21 @@ function view(b0, bh, dy){
     const sc = 1 / (1 << lvl), pix = TK.mip[lvl], M = TK.mipM[lvl];
     let wx = (cx + fx * z - rx * z * (RW / 2) / FR) * sc, wy = (cy + fy * z - ry * z * (RW / 2) / FR) * sc;
     const dx = rx * z / FR * sc, dy = ry * z / FR * sc;
+    if (lvl === 0 && DTL){   // close to the camera: blend between map pixels (no blocky edges) and lay the fine surface texture on top
+      const m = zr < .18 ? 0 : zr < .36 ? 1 : zr < .72 ? 2 : 3, dA = DTL[0][m], dB = DTL[1][m], ds = 4 >> m, dsf = m === 3 ? .5 : ds, msk = (512 >> m) - 1, sh = 9 - m, fine = zr < .8;
+      for (let x = 0; x < RW; x++, wx += dx, wy += dy){
+        const xi = wx | 0, yi = wy | 0; let r, g2, b, a;
+        if (xi >= 0 && yi >= 0 && xi < M - 1 && yi < M - 1){ const i = yi * M + xi, p = pix[i]; a = p >>> 24; r = p & 255; g2 = p >> 8 & 255; b = p >> 16 & 255;
+          if (fine){ const q = pix[i + 1], s = pix[i + M], t = pix[i + M + 1]; if (p !== q || p !== s || p !== t){ const u = wx - xi, v = wy - yi, w0 = (1 - u) * (1 - v), w1 = u * (1 - v), w2 = (1 - u) * v, w3 = u * v;
+            r = r * w0 + (q & 255) * w1 + (s & 255) * w2 + (t & 255) * w3; g2 = g2 * w0 + (q >> 8 & 255) * w1 + (s >> 8 & 255) * w2 + (t >> 8 & 255) * w3; b = b * w0 + (q >> 16 & 255) * w1 + (s >> 16 & 255) * w2 + (t >> 16 & 255) * w3; } } }
+        else { const p = gt[((wy & 511) << 9) | (wx & 511)]; a = 254; r = p & 255; g2 = p >> 8 & 255; b = p >> 16 & 255; }
+        const e = (a === 255 ? dA : dB)[(((wy * dsf) & msk) << sh) | ((wx * dsf) & msk)] / 128; r *= e; g2 *= e; b *= e;
+        buf[row + x] = 0xff000000 | (b > 255 ? 255 : b) << 16 | (g2 > 255 ? 255 : g2) << 8 | (r > 255 ? 255 : r); }
+      continue;
+    }
     for (let x = 0; x < RW; x++, wx += dx, wy += dy){
       const xi = wx | 0, yi = wy | 0;
-      buf[row + x] = (xi >= 0 && yi >= 0 && xi < M && yi < M) ? pix[yi * M + xi] : gt[(((wy / sc) & 511) << 9) | ((wx / sc) & 511)];
+      buf[row + x] = 0xff000000 | (xi >= 0 && yi >= 0 && xi < M && yi < M ? pix[yi * M + xi] : gt[(((wy / sc) & 511) << 9) | ((wx / sc) & 511)]);
     }
   }
   /* sky above the horizon */
@@ -961,6 +1014,7 @@ function view(b0, bh, dy){
   if (TRACK.skyBack) TRACK.skyBack(hor, ca, turn);
   if (sky.clouds) layer(sky.clouds, 1, Math.round(hor * .1));
   if (TRACK.skyMid) TRACK.skyMid(hor, ca, turn);
+  if (sky.terr) layer(sky.terr, 1, hor - 139 + 2);
   if (sky.far) layer(sky.far, 1, hor - 139 + 2);
   if (sky.near) layer(sky.near, 2, hor - 139 + 2);
   if (TRACK.skyFront) TRACK.skyFront(hor, ca, turn);
@@ -972,7 +1026,7 @@ function view(b0, bh, dy){
   const items = [];
   for (const p of parts){ const q = proj(p.x, p.y, p.h); if (q) items.push({z: q.z, d: () => { g.fillStyle = p.col; const s = Math.max(.5, p.size * q.s * .5); g.globalAlpha = (1 - p.t / p.life) * (p.smoke ? .55 : 1);
       g.fillRect(q.x - s / 2, q.y - s, s, s); g.globalAlpha = 1; }}); }
-  for (const o of DECOR){ const q = proj(o.x, o.y, 0); if (q && q.z < 3000 && q.x > -(o.wall ? 200 : 90) && q.x < W + (o.wall ? 200 : 90)) items.push({z: q.z, d: () => o.draw(q, proj, o)}); }
+  for (const o of DECOR){ const q = proj(o.x, o.y, 0); if (q && q.z < 3000 && q.x > -(o.wall ? 200 : 90) && q.x < W + (o.wall ? 200 : 90)) items.push({z: q.z, d: () => { inDecor = true; o.draw(q, proj, o); inDecor = false; }}); }
   drawWorldItems(items, proj);
   for (const k of karts){ const q = proj(k.x, k.y, k.hop + (k.bobH || 0) + (k.air || 0)); if (q && q.x > -60 && q.x < W + 60){
     if (k.air > 1){ const sq = proj(k.x, k.y, 0); if (sq) items.push({z: sq.z + .5, d: () => { g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(sq.x, sq.y, 13 * sq.s, 4 * sq.s, 0, 0, 7); g.fill(); }}); }
@@ -1112,7 +1166,7 @@ function drawBolts(proj){
 }
 function drawKart(k, q){
   let rel = k.a + k.slip + (k.spinA || 0) - cam.a; rel = ((rel / (Math.PI * 2)) % 1 + 1) % 1;
-  const im = k.spr(rel * Math.PI * 2, k.wheel, k.rotF || 0, k.rotB || 0, {air: k.air > 1 || k.fallT > 0, skid: k.drift && k.hop === 0, glow: k.boost > 0 ? .6 + .4 * Math.sin(race.t * 30) : 0, far: q.s / KS < .38 && !k.me});
+  const im = k.spr(rel * Math.PI * 2, k.wheel, k.rotF || 0, k.rotB || 0, {pose: k.pose, air: k.air > 1 || k.fallT > 0, skid: k.drift && k.hop === 0, glow: k.boost > 0 ? .6 + .4 * Math.sin(race.t * 30) : 0, far: q.s / KS < .38 && !k.me});
   const s = q.s / KS, w = KW * s, h = KH * s;
   const bob = k.boost > 0 || (k.surf !== SURF.ROAD && Math.abs(k.vx) + Math.abs(k.vy) > 40) ? (Math.random() < .5 ? 1 : 0) : 0;
   if (k.rocketT > 0){   // rocket ride: a big flame out the back and a hot glow
@@ -1185,6 +1239,7 @@ function makeDecor(){
     if (i % 27 === 0) for (const side of [-1, 1]){ const d = w / 2 + 158, x = p[0] + nx * d * side, y = p[1] + ny * d * side;
       out.push({x, y, draw: (q2, proj) => billboard(tyres, q2, proj, x, y, 16, 16, -1)}); }
   }
+  bigScenery(out);
   /* start gantry: two posts and a banner across the road */
   const p0 = L[0], p1 = L[1], a0 = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]), nx0 = -Math.sin(a0), ny0 = Math.cos(a0), half = w / 2 + 14;
   out.push({x: p0[0], y: p0[1], draw: q2 => {
@@ -1200,6 +1255,33 @@ function makeDecor(){
   return out;
 }
 
+/* the scenery with personality (models and texts in js/motomania-scenery.js): giants beside the road, arches over it, crowds that jump as you
+   come past, and signs. Nothing stands on or too near any piece of road; on floating tracks it all floats too. */
+function bigScenery(out){
+  const S = SCN && SCN.LAND[TRACK.id]; if (!S) return;
+  const L = TK.line, n = L.length, w = TRACK.w, edge = TK.void ? (TRACK.run || w + 90) / 2 + 12 : (TRACK.wallW || w + 300) / 2 + 12, used = [];
+  const free = (x, y, r) => x > 0 && y > 0 && x < TK.M && y < TK.M && nearest(x, y).d > edge + r * .6 && !used.some(u => Math.hypot(u[0] - x, u[1] - y) < u[2] + r);
+  const place = (i0, off, r, fn) => { for (let t = 0; t < 26; t++) for (const sd of t % 2 ? [-1, 1] : [1, -1]){ const i = (i0 + t * 9) % n, [x, y] = besideRoad(L, i, sd * (edge + off)); if (free(x, y, r)){ used.push([x, y, r, i]); fn(x, y, i, sd); return true; } } return false; };
+  const std = (pic, x, y, ww, hh, lift) => ({x, y, wall: 1, draw: (q, proj) => { if (q.x < -ww * q.s && q.z < 200) return; billboard(pic(), q, proj, x, y, ww, hh, lift == null ? -2 : lift); }});
+  BIG.length = 0; const keep = used.push.bind(used); used.push = u => { BIG.push(u); return keep(u); };
+  // crowds: by the start line and at two more places
+  for (const [f, k] of [[.012, 1], [.03, 1], [.36, 1], [.68, 1]]) place(Math.round(n * f), 42, 52, (x, y, i) => { const a = S.crowd[0], b = S.crowd[1], ph = i * .37; out.push(std(() => { const near = Math.hypot(K.x - x, K.y - y) < 900; return near && Math.sin(race.t * 9 + ph) > -.1 || race.cheer > 0 ? b() : a(); }, x, y, 136 * k, 136 * k * 72 / 94)); });
+  // giants
+  const G = S.giant, gs = 175 / G.h, gw = G.w * gs; for (const f of [.09, .3, .52, .74, .9]) place(Math.round(n * f), 26 + gw * .36, gw * .5, (x, y, i) => { const o = std(G, x, y, gw, 175); if (TRACK.id === 'sunshine'){ const d0 = o.draw; o.draw = (q, proj) => { d0(q, proj); sails(q, proj, x, y, gs); }; } out.push(o); });
+  // signs
+  const pics = S.signs.map(s => SCN.sign(s)); for (let j = 0; j < 9; j++) place(Math.round(n * (j + .55) / 9), 10, 30, (x, y, i) => { const a = roadAng(x, y) + Math.PI / 2, im = pics[j % pics.length], ca = Math.cos(a), sa = Math.sin(a);
+    out.push({x, y, wall: 1, draw: (q, proj) => { for (const e of [-22, 22]) cyl(proj, x + ca * e, y + sa * e, 1.6, 0, 20, '#6a4a30', '#8a6a48'); if (q.z < 1700) slab(proj, x, y, a, im, 62, 28.4, 3, 18); else billboard(im, q, proj, null, null, 62, 28.4, 18); }}); });
+  // arches: on straight bits, away from the start, the jumps and any crossing
+  let last = -1e9; const aw = SCN.ARCHW + 12, sc = (w + 34) / 196 * 1.02; let made = 0; for (let i = Math.round(n * .14); i < n * .93 && made < 3; i++){ if (i - last < n * .24) continue; if (Math.abs(RL.kap ? RL.kap[i] : 0) > .0006 || TK.nearX(L[i], 420) || TK.ramps.some(r => Math.abs(r - i) < 30)) continue;
+    const e = [-1, 1].map(s => besideRoad(L, i, s * (w / 2 + 24))); if (e.some(p => Math.abs(nearest(p[0], p[1]).i - i) > 8 && Math.abs(nearest(p[0], p[1]).i - i) < n - 8)) continue;
+    last = i; made++; const [x, y] = L[i]; used.push([x, y, 0, i, 'arch']); out.push({x, y, wall: 1, draw: (q, proj) => { if (q.z > 30) billboard(S.arch(), q, proj, null, null, aw * sc, 112 * sc, -2); }}); }
+}
+let SAIL = null; const BIG = [];   // (BIG = where they ended up, for the checks)
+function sails(q, proj, x, y, gs){   // the windmill's sails keep turning
+  if (!SAIL) SAIL = mkCv(80, 80, k => { k.translate(40, 40); for (let i = 0; i < 4; i++){ k.rotate(Math.PI / 2); k.fillStyle = '#7a5030'; k.fillRect(-1.2, 0, 2.4, 39); const gr = k.createLinearGradient(1, 0, 11, 0); gr.addColorStop(0, '#fff8ea'); gr.addColorStop(1, '#d8c4a8'); k.fillStyle = gr; k.fillRect(1.2, 8, 9.6, 30); k.strokeStyle = '#a07850'; k.lineWidth = .8; for (let j = 0; j < 6; j++){ k.beginPath(); k.moveTo(1, 8 + j * 6); k.lineTo(11, 8 + j * 6); k.stroke(); } k.fillStyle = 'rgba(224,70,60,.85)'; k.fillRect(1.2, 32, 9.6, 6); } k.fillStyle = '#5a3a20'; k.beginPath(); k.arc(0, 0, 3.4, 0, 7); k.fill(); }, 4);
+  const a = roadAng(x, y), d = Math.cos(a - Math.atan2(y - camY, x - camX)); if (d < .12) return; const f = [x - Math.cos(a) * 20 * gs, y - Math.sin(a) * 20 * gs], p = proj(f[0], f[1], 55 * gs); if (!p) return;
+  g.save(); g.translate(p.x, p.y); g.scale(d, 1); g.rotate(race.t * 1.1); const s = 74 * gs * p.s; g.drawImage(SAIL, -s / 2, -s / 2, s, s); g.restore();
+}
 /* ================= heads-up display ================= */
 function makeMini(){   // track map: see-through, light road with a thin dark edge (like a handheld racer's corner map)
   const S = 70, c = document.createElement('canvas'); c.width = c.height = S * R; const k = c.getContext('2d'), sc = (S - 12) / TK.M;
@@ -1575,8 +1657,16 @@ function shaded(im){   // a copy of a picture with its bottom darkened (the foot
 function fogSil(c){ const hz = TRACK.haze || '200,230,255'; if (c.fogFor !== hz){ const f = document.createElement('canvas'); f.width = c.sil.width; f.height = c.sil.height; const k = f.getContext('2d');
   k.drawImage(c.sil, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = `rgb(${hz})`; k.fillRect(0, 0, f.width, f.height); c.fog = f; c.fogFor = hz; } return c.fog; }
 /* a picture standing on the ground, with its shadow, shaded foot and distance haze */
+/* which side of a standing 3D model you are looking at. Models are built to face the way the road runs beside them; `turned` remembers that per spot */
+let inDecor = false; const turned = new Map();
+function sideOf(im, x, y){
+  const key = Math.round(x) * 8192 + Math.round(y); let a = turned.get(key); if (a === undefined) turned.set(key, a = im.spin === false ? 0 : roadAng(x, y));
+  return im.view(a - Math.atan2(y - camY, x - camX));
+}
+let camX = 0, camY = 0;
 function billboard(im, q, proj, x, y, w, h, lift, pixel){
   if (x != null) blobShadow(proj, x, y, w * .36, h);
+  if (inDecor && im.view && x != null && q.z < 1500) im = sideOf(im, x, y);
   const c = shaded(im), x0 = q.x - w / 2 * q.s, y0 = q.y - (h + (lift || 0)) * q.s, ww = w * q.s, hh = h * q.s;
   if (pixel) g.imageSmoothingEnabled = false;
   g.drawImage(c.im, x0, y0, ww, hh);
@@ -3102,7 +3192,7 @@ const TRACKS = CUPS.flatMap(c => c.tracks).map(id => [id, TNAME[id]]).map(([id, 
 });
 function loadTrack(i){
   trackIdx = (i + TRACKS.length) % TRACKS.length; store('moTrack', trackIdx); TRACK = TRACKS[trackIdx];
-  TK = null; TK = buildTrack(TRACK); RL = makeRL(); sky = makeSky(TRACK); DECOR = makeDecor(); mini = makeMini();
+  turned.clear(); TK = null; TK = buildTrack(TRACK); RL = makeRL(); sky = makeSky(TRACK); DECOR = makeDecor(); mini = makeMini();
   best = load('moBest2_' + TRACK.id, null);   // new longer layouts (Dec 2026): fresh keys
   restart();
 }
@@ -3336,5 +3426,5 @@ function menuTick(){
   padPrev = now;
 }
 show('title');
-window.MOTO = {HITS, DRIVERS, spr: spriteFor, audio: () => ({state: AC && AC.state, voices: eng && eng.voices.size, loaded: Object.keys(SNDB)}), K: () => K, shots: () => shots, boxes: () => boxes, useItem, give: (k, it) => { k.item = it; k.itemN = it === 'nitro3' ? 3 : 1; }, laps: () => ({n: Math.max(0, K.lapsDone), times: K.times.slice().reverse()}), karts: () => karts, race: () => race, raceT: () => raceT, get RL(){ return RL; }, get TK(){ return TK; }, get TRACK(){ return TRACK; }, get HZ(){ return HZ; }, loadTrack, TRACKS, place, setMode, KART: (y, w) => KART(y, w, 0, 0), keys, T, restart, step, render, set paused(v){ paused = v; }, begin, show, get menu(){ return menu; }, set ATT(v){ ATT = v; }, set NP(v){ NP = v; }, get PL(){ return PL; }};
+window.MOTO = {HITS, BIG, get cam(){ return cam; }, DRIVERS, spr: spriteFor, audio: () => ({state: AC && AC.state, voices: eng && eng.voices.size, loaded: Object.keys(SNDB)}), K: () => K, shots: () => shots, boxes: () => boxes, useItem, give: (k, it) => { k.item = it; k.itemN = it === 'nitro3' ? 3 : 1; }, laps: () => ({n: Math.max(0, K.lapsDone), times: K.times.slice().reverse()}), karts: () => karts, race: () => race, raceT: () => raceT, get RL(){ return RL; }, get TK(){ return TK; }, get TRACK(){ return TRACK; }, get HZ(){ return HZ; }, loadTrack, TRACKS, place, setMode, KART: (y, w) => KART(y, w, 0, 0), keys, T, restart, step, render, set paused(v){ paused = v; }, begin, show, get menu(){ return menu; }, set ATT(v){ ATT = v; }, set NP(v){ NP = v; }, get PL(){ return PL; }};
 })();

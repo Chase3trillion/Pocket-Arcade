@@ -155,9 +155,7 @@ function buildKartBody(M, body, trim, ch){
   for (let i = -1; i <= 1; i++) ell(M, [i * 1.6, 8.1, -9], [.6, .5, 1.3], ['#a8acb6', .8], {p: 4, seg: 8, rings: 6});
   ell(M, [0, 10.3, -10.7], [6.6, .38, 1.5], [trim, .6], {p: 5, seg: 14, rings: 6});   // rear wing
   for (const sd of [-1, 1]) ell(M, [sd * 6.6, 10.3, -10.7], [.3, 1.2, 1.6], [body, .6], {p: 4, seg: 8, rings: 6});
-  tube(M, [[0, 5.9, 6.2], [0, 8.6, 3.8]], .42, '#2a2a32', {seg: 6});   // steering column + wheel
-  torus(M, 2.1, .42, '#1e1e24', {xf: cmp(at([0, 9.1, 3.4], [0, .59, .81]), rX(PI / 2)), n: 18, seg: 6, shine: .3});
-  tube(M, [[-2.1, 9.1, 3.4], [2.1, 9.1, 3.4]], .25, '#1e1e24', {xf: p => p, seg: 5});
+  tube(M, [[0, 5.9, 6.2], [0, 8.9, 3.9]], .42, '#2a2a32', {seg: 6});   // steering column (the wheel is its own mesh, so it can turn)
   if (!(ch && ch.noSeat)){
     ell(M, [0, 5.4, -3.8], [3.6, .9, 2.6], '#2a2a34', {p: 4, seg: 12, rings: 6, shine: .2});   // seat
     ell(M, [0, 8.6, -6.1], [3.7, 3.6, .95], '#2a2a34', {p: 4, seg: 12, rings: 6, shine: .2, rot: rX(.22)});
@@ -166,13 +164,38 @@ function buildKartBody(M, body, trim, ch){
 
 /* ================= the drivers =================
    Each: build(M) = the parts that never move, arms = sleeve and hand, live(M, t) = moving bits rebuilt each frame (scarves, flies...) */
-const SH = [3.3, 10.8, -.6], EL = [3.9, 8.4, 1.4], HD = [1.9, 9.1, 3.3];
-function arms(M, a){
+/* The pose of a driver (motomania.js works it out from what the kart is doing, `poseKart`):
+   lean = body tipping sideways (+ right), look = head turning, nod = body tipping forward (+) or back (-), steer = how far the wheel is turned,
+   up = [left arm, right arm] raised 0..1, wave = the swing of raised arms, roll = kart body rolling on its springs, heave = body up/down */
+const POSE0 = {lean: 0, look: 0, nod: 0, steer: 0, up: [0, 0], wave: 0, roll: 0, heave: 0};
+const SH = [3.6, 10.7, -.8], WC = [0, 9.4, 3.7], WR = 2.9, WY = [0, .81, -.59];   // shoulder; steering wheel middle, radius and its own "up"
+const PIV = 6, sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/* bends a point of the driver's body for a pose (the same sums as the vertex shader) */
+function bendP(p, P, fix){
+  const w = fix ? sstep(-9.5, -6.8, p[2]) : 1, hd = sstep(11.2, 13, p[1]) * w, h = Math.min(1, Math.max(0, (p[1] - PIV) / 6)) * w;
+  let [x, y, z] = p; const l = P.look * hd, cl = Math.cos(l), sl = Math.sin(l), zz = z + 1; x = p[0] * cl + zz * sl; z = -p[0] * sl + zz * cl - 1;
+  const r = P.lean * h * (1 - .35 * hd), cr = Math.cos(r), sr = Math.sin(r); let yy = y - PIV; const x1 = x * cr + yy * sr; yy = yy * cr - x * sr;
+  const b = P.nod * h, cb = Math.cos(b), sb = Math.sin(b); const y2 = yy * cb - z * sb, z2 = z * cb + yy * sb;
+  return [x1, y2 + PIV, z2];
+}
+/* the arms are rebuilt for every picture: hands hold the rim and go round with the wheel, elbows stick out and pump */
+function arms(M, a, P){
+  P = P || POSE0; const sa = P.steer;
   for (const sd of [-1, 1]){
-    const s = [sd * SH[0], SH[1], SH[2]], e = [sd * EL[0], EL[1], EL[2]], h = [sd * HD[0], HD[1], HD[2]];
-    limb(M, s, e, h, a.w || .95, (a.w || .95) * .85, a.col, {seg: 8, shine: a.shine == null ? .3 : a.shine, rim: a.rim || 0});
-    ell(M, h, a.hr || 1.05, a.hand, {seg: 10, rings: 7, shine: .5, rim: a.rim || 0});
+    const s = bendP([sd * SH[0], SH[1], SH[2]], P), th = (sd > 0 ? .12 : PI - .12) - sa, i = sd > 0 ? 1 : 0, u = P.up[i];
+    const c = Math.cos(th) * WR, q = Math.sin(th) * WR; let h = [WC[0] + c, WC[1] + WY[1] * q, WC[2] + WY[2] * q];
+    if (u > 0){ const wv = Math.sin(P.wave + i * 1.7) * 1.6; h = mix(h, add(s, [sd * (3.4 + wv), 8.4 - Math.abs(wv) * .4, .6 + wv]), u); }
+    const m = mix(s, h, .5), e = add(m, [sd * (6.6 - u * 5), (1.1 + (h[1] - WC[1]) * 1.25) * (1 - u) - u * .6, -2.2 * (1 - u)]);   // (exaggerated on purpose, so you can see it from behind)
+    const w0 = a.w || .95; limb(M, s, e, h, w0 * 1.06, w0 * .85, a.col, {seg: 7, shine: a.shine == null ? .3 : a.shine, rim: a.rim || 0});
+    ell(M, h, (a.hr || 1.05) * 1.08, a.hand, {seg: 8, rings: 6, shine: .5, rim: a.rim || 0});
   }
+}
+function buildSteer(){   // the steering wheel round its own middle: a fat dark rim, three spokes and a bright stripe at the top so you see it turn
+  const M = new Mesh(), xf = at([0, 0, 0], [0, .59, .81]);
+  torus(M, WR, .46, (u, v) => Math.abs(v - .25) < .04 ? '#ffd23a' : '#24242c', {xf: cmp(xf, rX(PI / 2)), n: 24, seg: 6, shine: .35});
+  for (const t of [0, PI, -PI / 2]) tube(M, [[0, 0, 0], xf([Math.cos(t) * WR, Math.sin(t) * WR, 0])], .28, ['#a8acb6', .8], {seg: 5});
+  ell(M, [0, 0, 0], .85, '#34343e', {seg: 8, rings: 6, shine: .5});
+  return M;
 }
 const torso = (M, paint, o) => ell(M, [0, 8.4, -2], [3.6, 3.7, 2.9], paint, Object.assign({p: 2.4, seg: 16, rings: 10}, o));
 const SKIN = '#f2c49c';
@@ -327,7 +350,7 @@ const CHARS3D = {
       for (const sd of [-1, 1]) tube(M, [m, add(m, [sd * .45, -.1, .7])], .14, '#e02a3a', {seg: 4, tex: 0});
     }},
   /* Hangman: the chalk stick man from Hangman, a noose round his neck tied to a little gallows on the back of his blackboard-green kart */
-  hang: {arms: {col: '#f2f0e4', hand: '#f2f0e4', w: .42, hr: .55},
+  hang: {fixed: true, arms: {col: '#f2f0e4', hand: '#f2f0e4', w: .42, hr: .55},
     build(M){
       const chalk = ['#f2f0e4', .05];
       tube(M, [[0, 5.6, -2.6], [0, 8.5, -2.4], [0, 11.8, -2.1]], .48, chalk, {seg: 7, tex: .12});   // body
@@ -392,7 +415,7 @@ const CHARS3D = {
       tube(M, [[1.7, 8.4, .8], [1.7, 8.4, 1.9]], 1, ['#4a5238', .4], {seg: 10});
     }},
   /* Scrib Jiblet: a hobo: battered top hat with a patch, grey beard, red nose, patched coat, ragged red scarf, a polka-dot bindle on a stick */
-  scrib: {arms: {col: '#6a4a2e', hand: '#5a5a5a'},
+  scrib: {fixed: true, arms: {col: '#6a4a2e', hand: '#5a5a5a'},
     build(M){
       torso(M, (u, v, p) => { const q = [Math.floor(p[0] / 1.6), Math.floor(p[1] / 1.6), Math.floor(p[2] / 1.6)], h = hash(q); return h > .86 ? '#5a6a48' : h > .76 ? '#a8885a' : '#6a4a2e'; }, {shine: .1, tex: .14});
       torus(M, 2.5, 1.05, (u, v, p) => Math.floor(u * 6 + v * 5) % 2 ? '#b02a2a' : '#c83a34', {xf: T(0, 11.3, -1.8), n: 18, seg: 8, tex: .1});
@@ -531,13 +554,31 @@ function initGL(){
     if (!gl) return (GL = false);
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
     prog = gl.createProgram();
-    gl.attachShader(prog, sh(gl.VERTEX_SHADER, `attribute vec3 aP, aN, aC, aM; uniform mat4 uM; uniform mat3 uR; uniform vec4 uProj;
-      varying vec3 vN, vC, vM;
-      void main(){ vec4 v = uM * vec4(aP, 1.0); vN = uR * aN; vC = aC; vM = aM; gl_Position = vec4(v.x * uProj.x + uProj.z, v.y * uProj.y + uProj.w, v.z / 90.0, 1.0); }`));
-    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `precision mediump float; varying vec3 vN, vC, vM; uniform vec3 uGlow, uTint;
-      void main(){ vec3 n = normalize(vN); vec3 L = normalize(vec3(-0.5, 0.8, -0.5));
+    // uBend = lean, look, nod, fix (0 = not a body, 1 = bend all of it, 2 = leave what is fixed to the back of the kart alone)
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, `attribute vec3 aP, aN, aC, aM; uniform mat4 uM; uniform mat3 uR; uniform vec4 uProj, uBend; uniform float uDeep;
+      varying vec3 vN, vC, vM, vP;
+      void main(){ vec3 p = aP, n = aN;
+        if (uBend.w > 0.5){ float w = uBend.w > 1.5 ? smoothstep(-9.5, -6.8, p.z) : 1.0, hd = smoothstep(11.2, 13.0, p.y) * w, h = clamp((p.y - 6.0) / 6.0, 0.0, 1.0) * w;
+          float l = uBend.y * hd, c = cos(l), s = sin(l); p.z += 1.0; p.xz = vec2(p.x * c + p.z * s, -p.x * s + p.z * c); n.xz = vec2(n.x * c + n.z * s, -n.x * s + n.z * c); p.z -= 1.0;
+          float r = uBend.x * h * (1.0 - 0.35 * hd); c = cos(r); s = sin(r); p.y -= 6.0; p.xy = vec2(p.x * c + p.y * s, p.y * c - p.x * s); n.xy = vec2(n.x * c + n.y * s, n.y * c - n.x * s);
+          float b = uBend.z * h; c = cos(b); s = sin(b); p.yz = vec2(p.y * c - p.z * s, p.z * c + p.y * s); n.yz = vec2(n.y * c - n.z * s, n.z * c + n.y * s); p.y += 6.0; }
+        vec4 v = uM * vec4(p, 1.0); vN = uR * n; vC = aC; vM = aM; vP = aP; gl_Position = vec4(v.x * uProj.x + uProj.z, v.y * uProj.y + uProj.w, v.z / uDeep, 1.0); }`));
+    // uTex = how rough the surface looks (x = blotches and bumps, y = darker toward the ground, z = road dirt, w = noise scale)
+    const prec = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT).precision > 0 ? 'highp' : 'mediump';
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `precision ${prec} float; varying vec3 vN, vC, vM, vP; uniform vec3 uGlow, uTint; uniform vec4 uTex;
+      float hs(vec3 p){ p = fract(p * 0.3183099 + vec3(0.1, 0.17, 0.13)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+      float ns(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(mix(hs(i), hs(i + vec3(1,0,0)), f.x), mix(hs(i + vec3(0,1,0)), hs(i + vec3(1,1,0)), f.x), f.y), mix(mix(hs(i + vec3(0,0,1)), hs(i + vec3(1,0,1)), f.x), mix(hs(i + vec3(0,1,1)), hs(i + vec3(1,1,1)), f.x), f.y), f.z); }
+      float fb(vec3 p){ return ns(p) * 0.55 + ns(p * 2.3 + 7.1) * 0.3 + ns(p * 5.1 + 3.7) * 0.15; }
+      void main(){ vec3 n = normalize(vN), base = vC; float solid = uTex.x * (1.0 - vM.y);
+        if (solid > 0.01){ vec3 q = vP * uTex.w + 20.0; float a = fb(q), bx = fb(q + vec3(0.35, 0.0, 0.0)), by = fb(q + vec3(0.0, 0.35, 0.0)), fine = ns(q * 9.0);
+          n = normalize(n + vec3(a - bx, a - by, 0.0) * solid * 1.9); base *= 1.0 + solid * ((a - 0.5) * 1.15 + (fine - 0.5) * 0.42);
+          base = mix(base, base * vec3(1.1, 1.0, 0.82), solid * smoothstep(0.45, 0.75, ns(q * 0.6 + 40.0)) * 0.6);
+          float mud = uTex.z * smoothstep(5.5, 0.5, vP.y + (a - 0.5) * 5.0); base = mix(base, vec3(0.32, 0.25, 0.17), mud); }
+        vec3 L = normalize(vec3(-0.5, 0.8, -0.5));
         float d = dot(n, L), wrap = max((d + 0.45) / 1.45, 0.0), hemi = n.y * 0.5 + 0.5;
-        vec3 col = vC * (0.36 + 0.16 * hemi + 0.66 * wrap) * uTint;
+        vec3 col = base * (vec3(0.30, 0.32, 0.40) + 0.17 * hemi + 0.76 * wrap * vec3(1.05, 1.0, 0.91)) * uTint;
+        col *= 1.0 - uTex.y * (1.0 - smoothstep(-1.0, 9.0, vP.y)) * (1.0 - vM.y);
         vec3 H = normalize(L + vec3(0.0, 0.0, -1.0)); float sp = pow(max(dot(n, H), 0.0), 26.0) * vM.x * 0.75;
         float rim = pow(1.0 - clamp(-n.z, 0.0, 1.0), 3.0) * (0.16 + vM.z);
         col += vec3(sp) + rim * vec3(1.0, 0.95, 0.86) * (0.5 + 0.5 * hemi);
@@ -545,7 +586,7 @@ function initGL(){
         gl_FragColor = vec4(col, 1.0); }`));
     gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
     loc = {}; for (const a of ['aP', 'aN', 'aC', 'aM']) loc[a] = gl.getAttribLocation(prog, a);
-    for (const u of ['uM', 'uR', 'uProj', 'uGlow', 'uTint']) loc[u] = gl.getUniformLocation(prog, u);
+    for (const u of ['uM', 'uR', 'uProj', 'uGlow', 'uTint', 'uBend', 'uTex', 'uDeep']) loc[u] = gl.getUniformLocation(prog, u);
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
     GL = gl;
   } catch (e){ console.warn('MotoMania 3D: WebGL off,', e); GL = false; }
@@ -556,6 +597,7 @@ function upload(gl, M, dyn){ const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY
 const m4 = (r) => [r[0], r[3], r[6], 0, r[1], r[4], r[7], 0, r[2], r[5], r[8], 0, 0, 0, 0, 1];   // from a row-major 3x3
 function m4mul(a, b){ const o = new Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++){ let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
 const m4T = (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
+const m4Z = a => m4([Math.cos(a), Math.sin(a), 0, -Math.sin(a), Math.cos(a), 0, 0, 0, 1]);   // + = tipping to the right
 const m4X = a => m4([1, 0, 0, 0, Math.cos(a), -Math.sin(a), 0, Math.sin(a), Math.cos(a)]);
 const m4Y = a => m4([Math.cos(a), 0, Math.sin(a), 0, 1, 0, -Math.sin(a), 0, Math.cos(a)]);
 const m4S = (x, y, z) => [x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1];
@@ -569,63 +611,77 @@ function make(o){
   const proj = [2 * S / W, 2 * S / H, 0, 1 - 2 * base / H];
   return function kart(body, trim, chId){
     const ch = chId ? CHARS3D[chId] : null;
-    const M = new Mesh(); buildKartBody(M, body, trim, ch);
-    if (ch){ ch.build(M); if (ch.arms) arms(M, ch.arms); }
-    else { torso(M, '#2a5adf'); arms(M, {col: '#2a5adf', hand: '#f0c8a6'}); ell(M, [0, 14.2, -1], 4.3, ['#ffd34a', .7], {seg: 16, rings: 12});
-      ell(M, [0, 0, 0], [3, 1.6, .8], ['#1c2433', 1], {xf: at([0, 14.4, 2.6], [0, .1, 1]), seg: 14, rings: 8, tex: 0}); }
+    const M = new Mesh(), B = new Mesh(), SW = buildSteer(); buildKartBody(M, body, trim, ch);   // M = the kart, B = the driver's body, SW = steering wheel
+    const AR = ch ? ch.arms : {col: '#2a5adf', hand: '#f0c8a6'}, fix = !!(ch && ch.fixed);
+    if (ch) ch.build(B);
+    else { torso(B, '#2a5adf'); ell(B, [0, 14.2, -1], 4.3, ['#ffd34a', .7], {seg: 16, rings: 12});
+      ell(B, [0, 0, 0], [3, 1.6, .8], ['#1c2433', 1], {xf: at([0, 14.4, 2.6], [0, .1, 1]), seg: 14, rings: 8, tex: 0}); }
     const WF = buildWheel(2.6, 2.8, trim), WB = buildWheel(3.1, 3.5, trim);
     const out = document.createElement('canvas'); out.width = W; out.height = H; const k = out.getContext('2d');
     const gl = initGL();
-    let bufs = null, dynB = null;
-    const draws = (yaw, wheel, rotF, rotB, t) => {
+    let bufs = null;
+    const draws = (yaw, wheel, rotF, rotB, t, P) => {
       const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
       // view: turn by yaw about y, then tilt by the camera pitch (matches motomania's old projection)
       const V = m4([cy, 0, sy, -sy * sp, cp, cy * sp, -sy * cp, -sp, cy * cp]);
-      const list = [{mesh: 'static', m: V}];
+      const VB = m4mul(V, m4mul(m4T(0, 2 + P.heave, 0), m4mul(m4Z(P.roll), m4T(0, -2, 0))));   // the body rolls and bounces on its springs; the wheels stay on the ground
+      const lm = ch && !ch.arms ? 1.3 : 1, bend = [P.lean * lm, P.look, P.nod * lm, fix ? 2 : 1];
+      const list = [{mesh: 'static', m: VB}, {mesh: 'body', m: VB, bend}, {mesh: 'SW', m: m4mul(VB, m4mul(m4T(...WC), wheelTurn(P.steer)))}];
       for (const [wx, wz, r, ww, steers] of WHEELS){ const st = steers ? wheel : 0, rot = steers ? rotF : rotB, side = wx < 0 ? -1 : 1;
         list.push({mesh: steers ? 'WF' : 'WB', m: m4mul(V, m4mul(m4T(wx, r, wz), m4mul(m4Y(st), m4mul(m4X(rot), m4S(side, 1, 1)))))}); }
-      let live = null; if (ch && ch.live){ live = new Mesh(); ch.live(live, t); list.push({mesh: 'live', m: V}); }
-      return {list, live};
+      let live = null, arm = null; if (ch && ch.live){ live = new Mesh(); ch.live(live, t); list.push({mesh: 'live', m: VB, bend}); }
+      if (AR){ arm = new Mesh(); arms(arm, AR, P); list.push({mesh: 'arm', m: VB}); }
+      return {list, live, arm};
     };
     return (yaw, wheel, rotF, rotB, opts) => {
-      opts = opts || {}; const t = performance.now() / 1000, {list, live} = draws(yaw, wheel, rotF, rotB, t);
+      opts = opts || {}; const t = performance.now() / 1000, {list, live, arm} = draws(yaw, wheel, rotF, rotB, t, opts.pose || Object.assign({}, POSE0, {steer: wheel * 2.3}));
       const glow = opts.glow ? [.16 * opts.glow, .12 * opts.glow, .02 * opts.glow] : [0, 0, 0];
       k.clearRect(0, 0, W, H);
       if (gl){
-        if (!bufs) bufs = {static: upload(gl, M), WF: upload(gl, WF), WB: upload(gl, WB)};
-        if (live){ if (!dynB) dynB = {b: gl.createBuffer(), n: 0}; gl.bindBuffer(gl.ARRAY_BUFFER, dynB.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(live.d), gl.DYNAMIC_DRAW); dynB.n = live.count; bufs.live = dynB; }
-        glDraw(gl, W, H, proj, list, bufs, glow, opts.tint); k.drawImage(glCanvas, 0, GLS - H, W, H, 0, 0, W, H);
-      } else soft(k, list, {static: M, WF, WB, live}, proj, W, H, glow);
+        if (!bufs) bufs = {static: upload(gl, M), body: upload(gl, B), SW: upload(gl, SW), WF: upload(gl, WF), WB: upload(gl, WB)};
+        for (const [id, me] of [['live', live], ['arm', arm]]) if (me){ const D = bufs[id] || (bufs[id] = {b: gl.createBuffer(), n: 0}); gl.bindBuffer(gl.ARRAY_BUFFER, D.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(me.d), gl.DYNAMIC_DRAW); D.n = me.count; }
+        glDraw(gl, W, H, proj, list, bufs, glow, opts.tint, [.2, .1, .5, .62]); k.drawImage(glCanvas, 0, GLS - H, W, H, 0, 0, W, H);
+      } else soft(k, list, {static: M, body: B, SW, WF, WB, live, arm}, proj, W, H, glow);
       return out;
     };
   };
 }
-function glDraw(gl, W, H, proj, list, bufs, glow, tint){
+/* the steering wheel turning round its own axis (which points up and forward) */
+function wheelTurn(a){ const n = [0, .59, .81], c = Math.cos(a), s = Math.sin(a), C = 1 - c, [x, y, z] = n;
+  return m4([c + x * x * C, x * y * C + z * s, x * z * C - y * s, y * x * C - z * s, c + y * y * C, y * z * C + x * s, z * x * C + y * s, z * y * C - x * s, c + z * z * C]); }
+function glDraw(gl, W, H, proj, list, bufs, glow, tint, tex, deep){
   gl.viewport(0, 0, W, H); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(prog);
-  gl.uniform4fv(loc.uProj, proj); gl.uniform3fv(loc.uGlow, glow); gl.uniform3fv(loc.uTint, tint || [1, 1, 1]);
+  gl.uniform4fv(loc.uProj, proj); gl.uniform3fv(loc.uGlow, glow); gl.uniform3fv(loc.uTint, tint || [1, 1, 1]); gl.uniform4fv(loc.uTex, tex || [0, 0, 0, 1]); gl.uniform1f(loc.uDeep, deep || 90);
   for (const it of list){ const B = bufs[it.mesh]; if (!B || !B.n) continue;
     gl.bindBuffer(gl.ARRAY_BUFFER, B.b);
     ['aP', 'aN', 'aC', 'aM'].forEach((a, i) => { gl.enableVertexAttribArray(loc[a]); gl.vertexAttribPointer(loc[a], 3, gl.FLOAT, false, 48, i * 12); });
-    gl.uniformMatrix4fv(loc.uM, false, it.m); gl.uniformMatrix3fv(loc.uR, false, m3of(it.m)); gl.drawArrays(gl.TRIANGLES, 0, B.n); }
+    gl.uniform4fv(loc.uBend, it.bend || [0, 0, 0, 0]); gl.uniformMatrix4fv(loc.uM, false, it.m); gl.uniformMatrix3fv(loc.uR, false, m3of(it.m)); gl.drawArrays(gl.TRIANGLES, 0, B.n); }
 }
 /* a still picture of a model (scenery: trees, rocks...): w x h world units at s pixels per unit, ground at the bottom middle,
    seen from the side (yaw turns it, pitch tilts the view down a little) */
 function prop(build, o){
   o = o || {}; const s = o.s || 4, W = Math.min(GLS, Math.ceil(o.w * s)), H = Math.min(GLS, Math.ceil(o.h * s)), pitch = o.pitch == null ? .12 : o.pitch, yaw = o.yaw || 0;
   const M = new Mesh(); build(M);
-  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-  const V = m4([cy, 0, sy, -sy * sp, cp, cy * sp, -sy * cp, -sp, cy * cp]), proj = [2 * s / W, 2 * s / H, 0, -1 + 2 * (o.foot || 1.5) / H];
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const k = c.getContext('2d'), gl = initGL(), list = [{mesh: 'm', m: V}];
-  if (gl){ const b = upload(gl, M); glDraw(gl, W, H, proj, list, {m: b}, [0, 0, 0]); k.drawImage(glCanvas, 0, GLS - H, W, H, 0, 0, W, H); gl.deleteBuffer(b.b); }
-  else soft(k, list, {m: M}, proj, W, H, [0, 0, 0]);
+  const cp = Math.cos(pitch), sp = Math.sin(pitch), proj = [2 * s / W, 2 * s / H, 0, -1 + 2 * (o.foot || 1.5) / H];
+  const gl = initGL(), tex = o.tex == null ? .34 : o.tex, deep = Math.max(90, (o.w + o.h) * 1.5); let buf = null;
+  const shot = yw => { const cy = Math.cos(yw), sy = Math.sin(yw), V = m4([cy, 0, sy, -sy * sp, cp, cy * sp, -sy * cp, -sp, cy * cp]);
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const k = c.getContext('2d'), list = [{mesh: 'm', m: V}];
+    if (gl){ if (!buf) buf = upload(gl, M); glDraw(gl, W, H, proj, list, {m: buf}, [0, 0, 0], null, [tex, .25, 0, o.grain || .42], deep); k.drawImage(glCanvas, 0, GLS - H, W, H, 0, 0, W, H); }
+    else soft(k, list, {m: M}, proj, W, H, [0, 0, 0]);
+    return c; };
+  /* the picture, plus the same model seen from other sides: motomania.js asks for view(angle) as you drive past, so scenery turns like a solid thing.
+     Each side is drawn the first time it is needed. */
+  const c = shot(yaw), N = VIEWS, sides = new Array(N).fill(null); sides[0] = c;
+  c.view = a => { const i = ((Math.round(a / TAU * N) % N) + N) % N; return sides[i] || (sides[i] = shot(yaw + i / N * TAU)); };
   return c;
 }
+const VIEWS = 20;
 /* the canvas fallback: every triangle lit once and painted back to front */
 function soft(k, list, meshes, proj, W, H, glow){
   const tris = [], L = nrm([-.5, .8, -.5]);
   for (const it of list){ const Ms = meshes[it.mesh]; if (!Ms) continue; const d = Ms.d, m = it.m;
     for (let i = 0; i < d.length; i += 36){
-      const q = [0, 1, 2].map(j => apply(m, [d[i + j * 12], d[i + j * 12 + 1], d[i + j * 12 + 2]]));
+      const q = [0, 1, 2].map(j => { let p = [d[i + j * 12], d[i + j * 12 + 1], d[i + j * 12 + 2]]; if (it.bend) p = bendP(p, {lean: it.bend[0], look: it.bend[1], nod: it.bend[2]}, it.bend[3] > 1); return apply(m, p); });
       let n = [0, 0, 0]; for (let j = 0; j < 3; j++) n = add(n, [d[i + j * 12 + 3], d[i + j * 12 + 4], d[i + j * 12 + 5]]);
       n = nrm([m[0] * n[0] + m[4] * n[1] + m[8] * n[2], m[1] * n[0] + m[5] * n[1] + m[9] * n[2], m[2] * n[0] + m[6] * n[1] + m[10] * n[2]]);
       if (n[2] > .25) continue;
@@ -637,5 +693,5 @@ function soft(k, list, meshes, proj, W, H, glow){
   const sx = v => (v[0] * proj[0] + proj[2] + 1) / 2 * W, sy = v => (1 - (v[1] * proj[1] + proj[3])) / 2 * H;
   for (const t of tris){ k.fillStyle = k.strokeStyle = t.c; k.lineWidth = .6; k.beginPath(); k.moveTo(sx(t.q[0]), sy(t.q[0])); k.lineTo(sx(t.q[1]), sy(t.q[1])); k.lineTo(sx(t.q[2]), sy(t.q[2])); k.closePath(); k.fill(); k.stroke(); }
 }
-window.MOTO3D = {make, prop, CHARS: CHARS3D, Mesh, gl: () => !!GL, grid, ell, tube, lathe, torus, limb, bez, T, rX, rY, rZ, SC, cmp, at, hash, nrm, add, scl, sub};
+window.MOTO3D = {eye, make, prop, CHARS: CHARS3D, Mesh, gl: () => !!GL, grid, ell, tube, lathe, torus, limb, bez, T, rX, rY, rZ, SC, cmp, at, hash, nrm, add, scl, sub};
 })();
