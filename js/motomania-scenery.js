@@ -30,8 +30,8 @@ function detail(kind){
   let em = 60, fl = 46;   // how strongly slopes are lit, and how strongly height darkens / lightens
   if (kind === 'asphalt'){ oct(8, .5); oct(64, .35); dots(9000, 1.6, 4.2, .4); cracks(5, 90, .3, 2); em = 36; fl = 34; }
   else if (kind === 'stone'){ oct(8, .5); oct(32, .5); oct(128, .4); dots(500, 2, 7, -.35); cracks(9, 60, .3, 2); em = 44; fl = 40; }
-  else if (kind === 'grass'){ oct(16, .6); lines(15000, 7, 22, .75, Math.PI / 2, 1.3); dots(140, 3, 6, .7); fl = 58; }
-  else if (kind === 'sand'){ oct(8, .4); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) h[y * N + x] += .12 * Math.sin((y / N * 34 + .7 * Math.sin(x / N * TAU * 3) + .4 * Math.sin(x / N * TAU * 7)) * TAU); oct(256, .2); dots(260, 2, 5, .5); em = 36; fl = 34; }
+  else if (kind === 'grass'){ oct(16, .6); lines(15000, 7, 22, .5, Math.PI / 2, 1.3); dots(140, 3, 6, .5); em = 38; fl = 44; }
+  else if (kind === 'sand'){ oct(8, .4); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) h[y * N + x] += .12 * Math.sin((y / N * 34 + .7 * Math.sin(x / N * TAU * 3) + .4 * Math.sin(x / N * TAU * 7)) * TAU); oct(256, .12); dots(260, 2, 5, .4); em = 22; fl = 28; }
   else if (kind === 'wood'){ oct(6, .9, 90); oct(12, .6, 200); lines(1500, 40, 160, .25, 0, .06); dots(24, 5, 10, -.6); em = 34; fl = 30; }
   else if (kind === 'cloth'){ oct(8, .3); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) h[y * N + x] += ((x >> 2) + (y >> 2)) & 1 ? .22 : -.22; oct(256, .4); lines(5000, 3, 9, .4, 0, 6); em = 44; }
   else if (kind === 'metal'){ oct(6, .4); oct(256, .1); lines(1600, 30, 200, .14, .2, .3); for (let y = 32; y < N; y += 128) for (let x = 32; x < N; x += 128) for (let b = -7; b <= 7; b++) for (let a = -7; a <= 7; a++){ const d = Math.hypot(a, b) / 7; if (d < 1) h[W(x + a, y + b)] += 1.6 * Math.sqrt(1 - d * d); } }

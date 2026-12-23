@@ -203,7 +203,7 @@ const SKYW = 1024;
 const OUT = '#16141f';   // dark ink for text shadows and thin edges
 /* sky layers, painted pixel by pixel so they have real texture: shaded rocky mountains with snow, a forest line, soft clouds */
 /* the horizon: a real 3D landscape where the track has one, and every painted backdrop given bulk and texture (js/motomania-scenery.js) */
-const SCN = window.MOTOSC; let DTL = null;
+const SCN = window.MOTOSC; let DTL = null, LITE = false, slow = 6;
 function makeSky(TRACK){
   const s = TRACK.makeSky ? TRACK.makeSky(baseSky) : baseSky(TRACK), L = SCN && SCN.LAND[TRACK.id]; DTL = L ? L.ground.map(SCN.detail) : null; if (!L) return s;
   if (L.dropFar) s.far = null; if (L.dropNear) s.near = null;
@@ -962,6 +962,7 @@ const RW = W * R, RH = H * R, img = g.createImageData(RW, RH), buf = new Uint32A
    (from the sky just above the horizon down to just below the kart) of that player's own full view */
 const SPLIT_B0 = 64, SPLIT_H = H / 2;
 function render(){
+  if (window.MOTO3D) MOTO3D.TURNS.left = 2;
   if (PL.length === 2 && !ATT){
     const keepK = K, keepC = cam;
     PL.forEach((k, i) => { K = k; cam = k.cam; view(SPLIT_B0, SPLIT_H, i * SPLIT_H); });
@@ -970,6 +971,7 @@ function render(){
   } else view(0, H, 0);
   cv.style.transform = shake > .2 ? `translate(${(Math.random() - .5) * shake}px,${(Math.random() - .5) * shake}px)` : '';
 }
+let VOFF = 0;   // how far down the half being drawn sits (split screen); anything that changes the drawing transform must put this back
 function view(b0, bh, dy){
   const hor = Math.round(T.hor), camH = T.camH, F = T.fov * (cam.fz || 1);
   const ca = cam.a, fx = Math.cos(ca), fy = Math.sin(ca), rx = -fy, ry = fx;
@@ -987,14 +989,15 @@ function view(b0, bh, dy){
     const dx = rx * z / FR * sc, dy = ry * z / FR * sc;
     if (lvl === 0 && DTL){   // close to the camera: blend between map pixels (no blocky edges) and lay the fine surface texture on top
       const m = zr < .18 ? 0 : zr < .36 ? 1 : zr < .72 ? 2 : 3, dA = DTL[0][m], dB = DTL[1][m], ds = 4 >> m, dsf = m === 3 ? .5 : ds, msk = (512 >> m) - 1, sh = 9 - m, fine = zr < .8;
-      for (let x = 0; x < RW; x++, wx += dx, wy += dy){
+      const st = LITE ? 2 : 1, ddx = dx * st, ddy = dy * st;
+      for (let x = 0; x < RW; x += st, wx += ddx, wy += ddy){
         const xi = wx | 0, yi = wy | 0; let r, g2, b, a;
         if (xi >= 0 && yi >= 0 && xi < M - 1 && yi < M - 1){ const i = yi * M + xi, p = pix[i]; a = p >>> 24; r = p & 255; g2 = p >> 8 & 255; b = p >> 16 & 255;
           if (fine){ const q = pix[i + 1], s = pix[i + M], t = pix[i + M + 1]; if (p !== q || p !== s || p !== t){ const u = wx - xi, v = wy - yi, w0 = (1 - u) * (1 - v), w1 = u * (1 - v), w2 = (1 - u) * v, w3 = u * v;
             r = r * w0 + (q & 255) * w1 + (s & 255) * w2 + (t & 255) * w3; g2 = g2 * w0 + (q >> 8 & 255) * w1 + (s >> 8 & 255) * w2 + (t >> 8 & 255) * w3; b = b * w0 + (q >> 16 & 255) * w1 + (s >> 16 & 255) * w2 + (t >> 16 & 255) * w3; } } }
         else { const p = gt[((wy & 511) << 9) | (wx & 511)]; a = 254; r = p & 255; g2 = p >> 8 & 255; b = p >> 16 & 255; }
         const e = (a === 255 ? dA : dB)[(((wy * dsf) & msk) << sh) | ((wx * dsf) & msk)] / 128; r *= e; g2 *= e; b *= e;
-        buf[row + x] = 0xff000000 | (b > 255 ? 255 : b) << 16 | (g2 > 255 ? 255 : g2) << 8 | (r > 255 ? 255 : r); }
+        buf[row + x] = 0xff000000 | (b > 255 ? 255 : b) << 16 | (g2 > 255 ? 255 : g2) << 8 | (r > 255 ? 255 : r); if (LITE) buf[row + x + 1] = buf[row + x]; }
       continue;
     }
     for (let x = 0; x < RW; x++, wx += dx, wy += dy){
@@ -1005,7 +1008,7 @@ function view(b0, bh, dy){
   /* sky above the horizon */
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.putImageData(img, 0, (dy - b0) * R, 0, y0, RW, y1 - y0);
-  g.save(); g.setTransform(R, 0, 0, R, 0, (dy - b0) * R);   // everything else is drawn in 480x270 layout units
+  VOFF = (dy - b0) * R; g.save(); g.setTransform(R, 0, 0, R, 0, VOFF);   // everything else is drawn in 480x270 layout units
   if (bh < H){ g.beginPath(); g.rect(0, b0, W, bh); g.clip(); }
   const skyG = g.createLinearGradient(0, 0, 0, hor); skyG.addColorStop(0, TRACK.sky[0]); skyG.addColorStop(1, TRACK.sky[1]);
   g.fillStyle = skyG; g.fillRect(0, 0, W, hor + 1);
@@ -1266,11 +1269,12 @@ function bigScenery(out){
   BIG.length = 0; const keep = used.push.bind(used); used.push = u => { BIG.push(u); return keep(u); };
   // crowds: by the start line and at two more places
   for (const [f, k] of [[.012, 1], [.03, 1], [.36, 1], [.68, 1]]) place(Math.round(n * f), 42, 52, (x, y, i) => { const a = S.crowd[0], b = S.crowd[1], ph = i * .37; out.push(std(() => { const near = Math.hypot(K.x - x, K.y - y) < 900; return near && Math.sin(race.t * 9 + ph) > -.1 || race.cheer > 0 ? b() : a(); }, x, y, 136 * k, 136 * k * 72 / 94)); });
-  // giants
+  // giants (all the big models are built now, while the track loads, not when they first come into sight)
+  for (const f of [S.giant, S.arch, ...S.crowd]){ MOTO3D.TURNS.left = 2; const im = f(); im.view(.35); im.view(-.35); fogSil(shaded(im)); }
   const G = S.giant, gs = 175 / G.h, gw = G.w * gs; for (const f of [.09, .3, .52, .74, .9]) place(Math.round(n * f), 26 + gw * .36, gw * .5, (x, y, i) => { const o = std(G, x, y, gw, 175); if (TRACK.id === 'sunshine'){ const d0 = o.draw; o.draw = (q, proj) => { d0(q, proj); sails(q, proj, x, y, gs); }; } out.push(o); });
   // signs
-  const pics = S.signs.map(s => SCN.sign(s)); for (let j = 0; j < 9; j++) place(Math.round(n * (j + .55) / 9), 10, 30, (x, y, i) => { const a = roadAng(x, y) + Math.PI / 2, im = pics[j % pics.length], ca = Math.cos(a), sa = Math.sin(a);
-    out.push({x, y, wall: 1, draw: (q, proj) => { for (const e of [-22, 22]) cyl(proj, x + ca * e, y + sa * e, 1.6, 0, 20, '#6a4a30', '#8a6a48'); if (q.z < 1700) slab(proj, x, y, a, im, 62, 28.4, 3, 18); else billboard(im, q, proj, null, null, 62, 28.4, 18); }}); });
+  const pics = S.signs.map(s => SCN.sign(s)); for (let j = 0; j < 9; j++) place(Math.round(n * (j + .55) / 9), 34, 30, (x, y, i) => { const a = roadAng(x, y) + Math.PI / 2, im = pics[j % pics.length], ca = Math.cos(a), sa = Math.sin(a);
+    out.push({x, y, wall: 1, draw: (q, proj) => { for (const e of [-40, 40]) cyl(proj, x + ca * e, y + sa * e, 2.4, 0, 30, '#6a4a30', '#8a6a48'); if (q.z < 1700) slab(proj, x, y, a, im, 118, 54, 4, 26); else billboard(im, q, proj, null, null, 118, 54, 26); }}); });
   // arches: on straight bits, away from the start, the jumps and any crossing
   let last = -1e9; const aw = SCN.ARCHW + 12, sc = (w + 34) / 196 * 1.02; let made = 0; for (let i = Math.round(n * .14); i < n * .93 && made < 3; i++){ if (i - last < n * .24) continue; if (Math.abs(RL.kap ? RL.kap[i] : 0) > .0006 || TK.nearX(L[i], 420) || TK.ramps.some(r => Math.abs(r - i) < 30)) continue;
     const e = [-1, 1].map(s => besideRoad(L, i, s * (w / 2 + 24))); if (e.some(p => Math.abs(nearest(p[0], p[1]).i - i) > 8 && Math.abs(nearest(p[0], p[1]).i - i) < n - 8)) continue;
@@ -1415,62 +1419,77 @@ function results(){
 
 /* ================= sound =================
    Engines are real recordings (js/motomania-sounds.js, MOTO_SND: short loops cut from free recordings, credits in that file).
-   Every kart plays its own engine (each driver has an engine type: V8, sport bike, F1, two-stroke...), pitched up through the gears,
+   Every kart plays its own engine (each driver has a type: rally car, straight six or V8), a blend of loops recorded at different engine speeds, up through the gears,
    heard from where it is on the track (louder when close, left/right, a Doppler drop as it passes), so a race sounds like standing in the
    pack. Tyre squeal, gravel and wind are made with Web Audio; a crowd cheers near the start/finish line. */
 let AC = null, muted = load('moMute', false), eng = null, NB = null, SNDB = {};
-const ENGINE_OF = {HECTOR: 'kart', ACE: 'f1', KING: 'v8', COUPANYE: 'bike', 'FROG MAN': 'twin', SNAKE: 'kart', HANGMAN: 'twin', HAZMAT: 'f1', 'GAS MASK': 'v8',
-  'SCRIB JIBLET': 'twin', 'C-TERD': 'kart', 'SOKO-MAN': 'bike', STICKMAN: 'f1', KADE: 'bike', 'PICKLE MAN': 'twin'};
+/* each driver's engine and how it's tuned (1 = as recorded) */
+const ENGINE_OF = {HECTOR: ['rally', .94], ACE: ['six', 1.04], KING: ['v8', .9], COUPANYE: ['six', .96], 'FROG MAN': ['rally', 1.05], SNAKE: ['six', 1], HANGMAN: ['v8', .82], HAZMAT: ['rally', 1], 'GAS MASK': ['v8', .96],
+  'SCRIB JIBLET': ['v8', .86], 'C-TERD': ['v8', 1.02], 'SOKO-MAN': ['six', .92], STICKMAN: ['v8', .93], KADE: ['six', 1.06], 'PICKLE MAN': ['rally', .97]};
 function audioOn(){
   if (muted || AC) return;
   try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
-  const comp = AC.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 4;
+  const comp = AC.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3.5;
   const master = AC.createGain(); master.gain.value = .85; comp.connect(master).connect(AC.destination);
   NB = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = NB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const mk = (type, fr, q) => { const src = AC.createBufferSource(); src.buffer = NB; src.loop = true; const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.value = fr; fl.Q.value = q; const g2 = AC.createGain(); g2.gain.value = 0; src.connect(fl).connect(g2).connect(comp); src.start(); return {fl, g: g2}; };
   eng = {comp, sq: [mk('bandpass', 1300, 6), mk('bandpass', 1500, 6)], rb: mk('lowpass', 320, .7), wind: mk('bandpass', 900, .4), voices: new Map()};
-  // decode the engine recordings (they are inside the page as base64, so this works from a file too)
+  // unpack the engine loops (inside the page, so this works from a file too)
   const S = window.MOTO_SND || {};
-  for (const id in S){ if (!S[id].d) continue; const bin = atob(S[id].d), buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-    AC.decodeAudioData(buf.buffer, b => { SNDB[id] = b; }, () => {}); }
+  for (const id in S){ const e = S[id]; if (e.f) SNDB[id] = e.d.map(s => unpack(AC, s));
+    else if (e.d){ const bin = atob(e.d), buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i); AC.decodeAudioData(buf.buffer, b => { SNDB[id] = b; }, () => {}); } }
 }
-function voiceFor(k){   // one looping engine per kart: source -> lowpass -> gain -> pan
+function unpack(ac, s){ const bin = atob(s), n = bin.length, b = ac.createBuffer(1, n, 22050), o = b.getChannelData(0); for (let i = 0; i < n; i++){ const y = bin.charCodeAt(i) / 127.5 - 1; o[i] = Math.sign(y) * (Math.pow(256, Math.abs(y)) - 1) / 255; } return b; }
+/* which loops play at engine speed f: the two recorded nearest to it, blended, so none is ever sped up or slowed down much */
+function mixAt(F, f, out){
+  const n = F.length; out.fill(0); if (f <= F[0]){ out[0] = 1; return out; } if (f >= F[n - 1]){ out[n - 1] = 1; return out; }
+  let i = 0; while (f > F[i + 1]) i++; const w = clamp((Math.log(f / F[i]) / Math.log(F[i + 1] / F[i]) - .15) / .7, 0, 1); out[i] = Math.cos(w * Math.PI / 2); out[i + 1] = Math.sin(w * Math.PI / 2); return out;
+}
+function makeVoice(ac, S, bufs, dest){   // all the loops of one engine -> tone -> body -> volume -> left/right
+  const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 4000; const body = ac.createBiquadFilter(); body.type = 'lowshelf'; body.frequency.value = 190; body.gain.value = 5;
+  const gn = ac.createGain(); gn.gain.value = 0; const pan = ac.createStereoPanner ? ac.createStereoPanner() : null; fl.connect(body).connect(gn); if (pan) gn.connect(pan).connect(dest); else gn.connect(dest);
+  const L = bufs.map(b => { const src = ac.createBufferSource(), g2 = ac.createGain(); src.buffer = b; src.loop = true; g2.gain.value = 0; src.connect(g2).connect(fl); src.start(0, Math.random() * b.duration); return {src, g: g2}; });
+  return {L, fl, gn, pan, S, w: new Float32Array(L.length), gear: 0, shiftT: -9, f: S.idle, blip: 0};
+}
+function voiceFor(k){
   let v = eng.voices.get(k); if (v) return v;
-  const type = ENGINE_OF[k.look[0]] || 'kart', S = (window.MOTO_SND || {})[type], buf = S && SNDB[S.use || type]; if (!buf) return null;
-  const src = AC.createBufferSource(); src.buffer = buf; src.loop = true; src.playbackRate.value = S.lo;
-  const fl = AC.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 4000; const gn = AC.createGain(); gn.gain.value = 0;
-  const pan = AC.createStereoPanner ? AC.createStereoPanner() : null;
-  src.connect(fl).connect(gn); if (pan){ gn.connect(pan).connect(eng.comp); } else gn.connect(eng.comp);
-  src.start(0, Math.random() * buf.duration);
-  v = {src, fl, gn, pan, S, gear: 0, shiftT: -9, rpm: 0}; eng.voices.set(k, v); return v;
+  const [type, tune] = ENGINE_OF[k.look[0]] || ['rally', 1], S = (window.MOTO_SND || {})[type], bufs = SNDB[type]; if (!bufs) return null;
+  v = makeVoice(AC, S, bufs, eng.comp); v.tune = tune; v.ph = Math.random() * 9; eng.voices.set(k, v); return v;
 }
-function dropVoices(){ if (!eng) return; for (const v of eng.voices.values()){ try { v.src.stop(); } catch (e) {} v.gn.disconnect(); } eng.voices.clear(); }
-const GEARS = [0, .26, .5, .74, .98, 1.7];
-/* every frame: each kart's engine pitch from its speed and gear, volume and left/right from where it is compared to the nearest player */
+function stopVoice(v){ for (const l of v.L){ try { l.src.stop(); } catch (e) {} } v.gn.disconnect(); }
+function dropVoices(){ if (!eng) return; for (const v of eng.voices.values()) stopVoice(v); eng.voices.clear(); }
+/* gears by share of top speed. In each gear the revs climb from about two thirds to the top, then the change drops them again */
+const GEARS = [0, .2, .38, .58, .8, 1.45];
+function revs(v, r, gas, t){   // engine speed the kart is asking for (Hz)
+  const S = v.S; if (r > GEARS[v.gear + 1] + .01 && v.gear < 4){ v.gear++; v.shiftT = t; } else if (v.gear > 0 && r < GEARS[v.gear] - .05){ v.gear--; v.blip = .16; }
+  const g0 = GEARS[v.gear], u = clamp((r - g0) / (GEARS[v.gear + 1] - g0), 0, 1), lo = v.gear ? S.hi * (.64 + v.gear * .02) : S.idle * 1.15;
+  return lo + (S.hi - lo) * Math.pow(u, .85) * (gas ? 1 : .94);
+}
+/* every frame: each kart's engine speed from its road speed and gear, how hard it's working, and where it is compared to the nearest player */
 function engine(){
   if (!eng || !AC) return; const t = AC.currentTime, on = !(muted || paused || (menu && menu !== 'title' && menu !== 'mode' && menu !== 'class' && menu !== 'driver' && menu !== 'cup' && menu !== 'track' && menu !== 'standings' && menu !== 'podium'));
-  const ears = PL.length && !ATT ? PL : [K], demo = ATT ? .35 : 1;
+  const ears = PL.length && !ATT ? PL : [K], demo = ATT ? .35 : 1, dt = Math.min(.1, Math.max(.001, t - (eng.t || t))); eng.t = t;
   for (const v of eng.voices.values()) v.seen = false;
   for (const k of karts){
-    const v = voiceFor(k); if (!v) continue; v.seen = true;
-    const sp = Math.hypot(k.vx, k.vy), r = sp / T.top, gas = k.me ? (k.inGas == null ? 1 : k.inGas) : 1;
-    // gears: the pitch climbs, dips at each change, climbs again
-    if (r > GEARS[v.gear + 1] && v.gear < 4){ v.gear++; v.shiftT = t; } else if (v.gear > 0 && r < GEARS[v.gear] - .05) v.gear--;
-    const g0 = GEARS[v.gear], g1 = GEARS[v.gear + 1], rpmT = raceT < 0 && k.me ? (k.gasAt !== null ? .55 + .15 * Math.sin(t * 22) : .05) : clamp((r - g0) / (g1 - g0), 0, 1) * .8 + v.gear * .05 + (k.boost > 0 ? .12 : 0);
-    v.rpm += (rpmT - v.rpm) * (t - v.shiftT < .1 ? .5 : .2);
+    const v = voiceFor(k); if (!v) continue; v.seen = true; const S = v.S;
+    const sp = Math.hypot(k.vx, k.vy), r = sp / T.top, gas = k.me && !ATT ? !!(k.inGas == null ? 1 : k.inGas) : 1;
+    let f = revs(v, r, gas, t);
+    if (raceT < 0) f = k.me && k.gasAt === null ? S.idle * (1 + .02 * Math.sin(t * 5)) : S.idle + (S.hi * .72 - S.idle) * (.35 + .65 * Math.abs(Math.sin(t * 2.6 + v.ph)) ** 3);   // on the grid: revving in bursts
+    else { if (k.boost > 0) f *= 1.05; if (k.drift) f *= 1.03 + .02 * Math.sin(t * 7 + v.ph); if (k.air > 4) f *= 1.09; if (k.spinT > 0) f = S.idle * 1.4; f *= 1 + v.blip + .007 * Math.sin(t * 1.7 + v.ph) + .005 * Math.sin(t * 4.3 + v.ph * 2); }
+    v.blip *= Math.exp(-dt * 7); v.f += (Math.min(f, S.hi * 1.1) - v.f) * (1 - Math.exp(-dt * (f > v.f ? (raceT < 0 ? 9 : 7) : 13)));
     // where it is: the nearest player hears it
     let ear = ears[0], dmin = 1e9; for (const e of ears){ const d = Math.hypot(k.x - e.x, k.y - e.y); if (d < dmin){ dmin = d; ear = e; } }
     const own = ears.includes(k), ca = (ear.cam || cam).a, dx = k.x - ear.x, dy = k.y - ear.y, side = own ? 0 : clamp((dx * -Math.sin(ca) + dy * Math.cos(ca)) / Math.max(60, dmin), -1, 1);
-    // Doppler: coming closer = higher, going away = lower (a little exaggerated, like a pass-by at a real race)
-    const rv = own || dmin < 1 ? 0 : ((k.vx - ear.vx) * dx + (k.vy - ear.vy) * dy) / dmin, dop = clamp(1 - rv / 2600, .8, 1.22);
-    const rate = (v.S.lo + (v.S.hi - v.S.lo) * clamp(v.rpm, 0, 1.1)) * dop;
-    v.src.playbackRate.setTargetAtTime(rate, t, .04);
-    const far = own ? 1 : 1 / (1 + (dmin / 140) ** 2), vol = on ? (own ? (gas ? .5 : .3) / Math.sqrt(ears.length) : .55 * far) * v.S.vol * demo : 0;
-    v.gn.gain.setTargetAtTime(dmin > 2500 && !own ? 0 : vol, t, .05);
-    v.fl.frequency.setTargetAtTime(own ? (gas ? 6000 : 1800) : 1200 + 5000 * far, t, .08);
+    // Doppler: coming closer = a touch higher, going away = lower, like a pass-by at a real race
+    const rv = own || dmin < 1 ? 0 : ((k.vx - ear.vx) * dx + (k.vy - ear.vy) * dy) / dmin, dop = clamp(1 - rv / 3600, .88, 1.12);
+    mixAt(S.f, v.f * v.tune, v.w); v.L.forEach((l, i) => { l.g.gain.setTargetAtTime(v.w[i], t, .03); if (v.w[i] > 0) l.src.playbackRate.setTargetAtTime(clamp(v.f * v.tune / S.f[i] * dop, .55, 1.32), t, .02); });
+    const cut = t - v.shiftT < .09 ? .35 : 1, work = gas ? 1 : .5, up = .75 + .25 * v.f / S.hi;   // the gear change lets go of the power for a moment
+    const far = own ? 1 : 1 / (1 + (dmin / 130) ** 2), vol = on ? (own ? .62 * work * cut / Math.sqrt(ears.length) : .5 * far) * up * S.vol * demo : 0;
+    v.gn.gain.setTargetAtTime(dmin > 2500 && !own ? 0 : vol, t, cut < 1 ? .012 : .045);
+    v.fl.frequency.setTargetAtTime(own ? (gas ? 5200 : 1300) : 700 + 4300 * far, t, .07);
     if (v.pan) v.pan.pan.setTargetAtTime(side * .8, t, .05);
   }
-  for (const [k, v] of eng.voices) if (!v.seen){ try { v.src.stop(); } catch (e) {} v.gn.disconnect(); eng.voices.delete(k); }
+  for (const [k, v] of eng.voices) if (!v.seen){ stopVoice(v); eng.voices.delete(k); }
   // tyres squeal with a little wobble while the players drift, gravel rumbles off-road, the wind grows with speed
   const P = ATT ? [] : PL;
   eng.sq.forEach((sq, i) => { const k = P[i], dr = on && k && k.drift && k.hop === 0; sq.g.gain.setTargetAtTime(dr ? .012 / Math.sqrt(P.length) : 0, t, dr ? .1 : .05);
@@ -1574,7 +1593,8 @@ function frame(now){
   if (document.hidden) dt = 0;
   if (!paused){ acc += dt; while (acc >= 1 / 120){ step(1 / 120); acc -= 1 / 120; } }
   else engine();
-  render(); menuTick(dt);
+  const t0 = performance.now(); render(); slow += ((performance.now() - t0) - slow) * .02; if (!LITE && slow > 15.5) LITE = true;   // a slower computer: draw the road a little coarser from now on
+  menuTick(dt);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -1601,8 +1621,8 @@ const pano = (px, turn, k) => { let x = ((px - turn * SKYW * (k || 1)) % SKYW + 
 /* a picture drawn onto a screen parallelogram: top-left a, top-right b, bottom-left c */
 function warp(im, a, b, c, smooth){
   g.imageSmoothingEnabled = !!smooth;
-  g.setTransform(R * (b.x - a.x) / im.width, R * (b.y - a.y) / im.width, R * (c.x - a.x) / im.height, R * (c.y - a.y) / im.height, R * a.x, R * a.y); g.drawImage(im, 0, 0);
-  g.setTransform(R, 0, 0, R, 0, 0); g.imageSmoothingEnabled = true;
+  g.setTransform(R * (b.x - a.x) / im.width, R * (b.y - a.y) / im.width, R * (c.x - a.x) / im.height, R * (c.y - a.y) / im.height, R * a.x, R * a.y + VOFF); g.drawImage(im, 0, 0);
+  g.setTransform(R, 0, 0, R, 0, VOFF); g.imageSmoothingEnabled = true;
 }
 const polyQ = (pts, fill) => { g.fillStyle = fill; g.beginPath(); g.moveTo(pts[0].x, pts[0].y); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i].x, pts[i].y); g.closePath(); g.fill(); };
 const area2 = p => { let s = 0; for (let i = 0; i < p.length; i++){ const a = p[i], b = p[(i + 1) % p.length]; s += a.x * b.y - b.x * a.y; } return s; };
@@ -3192,7 +3212,7 @@ const TRACKS = CUPS.flatMap(c => c.tracks).map(id => [id, TNAME[id]]).map(([id, 
 });
 function loadTrack(i){
   trackIdx = (i + TRACKS.length) % TRACKS.length; store('moTrack', trackIdx); TRACK = TRACKS[trackIdx];
-  turned.clear(); TK = null; TK = buildTrack(TRACK); RL = makeRL(); sky = makeSky(TRACK); DECOR = makeDecor(); mini = makeMini();
+  turned.clear(); if (window.MOTO3D) MOTO3D.TURNS.free(); TK = null; TK = buildTrack(TRACK); RL = makeRL(); sky = makeSky(TRACK); DECOR = makeDecor(); mini = makeMini();
   best = load('moBest2_' + TRACK.id, null);   // new longer layouts (Dec 2026): fresh keys
   restart();
 }
@@ -3426,5 +3446,5 @@ function menuTick(){
   padPrev = now;
 }
 show('title');
-window.MOTO = {HITS, BIG, get cam(){ return cam; }, DRIVERS, spr: spriteFor, audio: () => ({state: AC && AC.state, voices: eng && eng.voices.size, loaded: Object.keys(SNDB)}), K: () => K, shots: () => shots, boxes: () => boxes, useItem, give: (k, it) => { k.item = it; k.itemN = it === 'nitro3' ? 3 : 1; }, laps: () => ({n: Math.max(0, K.lapsDone), times: K.times.slice().reverse()}), karts: () => karts, race: () => race, raceT: () => raceT, get RL(){ return RL; }, get TK(){ return TK; }, get TRACK(){ return TRACK; }, get HZ(){ return HZ; }, loadTrack, TRACKS, place, setMode, KART: (y, w) => KART(y, w, 0, 0), keys, T, restart, step, render, set paused(v){ paused = v; }, begin, show, get menu(){ return menu; }, set ATT(v){ ATT = v; }, set NP(v){ NP = v; }, get PL(){ return PL; }};
+window.MOTO = {HITS, BIG, set LITE(v){ LITE = v; }, get LITE(){ return LITE; }, snd: {mixAt, makeVoice, revs, unpack, eng: () => eng}, get cam(){ return cam; }, DRIVERS, spr: spriteFor, audio: () => ({state: AC && AC.state, voices: eng && eng.voices.size, loaded: Object.keys(SNDB)}), K: () => K, shots: () => shots, boxes: () => boxes, useItem, give: (k, it) => { k.item = it; k.itemN = it === 'nitro3' ? 3 : 1; }, laps: () => ({n: Math.max(0, K.lapsDone), times: K.times.slice().reverse()}), karts: () => karts, race: () => race, raceT: () => raceT, get RL(){ return RL; }, get TK(){ return TK; }, get TRACK(){ return TRACK; }, get HZ(){ return HZ; }, loadTrack, TRACKS, place, setMode, KART: (y, w) => KART(y, w, 0, 0), keys, T, restart, step, render, set paused(v){ paused = v; }, begin, show, get menu(){ return menu; }, set ATT(v){ ATT = v; }, set NP(v){ NP = v; }, get PL(){ return PL; }};
 })();

@@ -625,7 +625,7 @@ function make(o){
       // view: turn by yaw about y, then tilt by the camera pitch (matches motomania's old projection)
       const V = m4([cy, 0, sy, -sy * sp, cp, cy * sp, -sy * cp, -sp, cy * cp]);
       const VB = m4mul(V, m4mul(m4T(0, 2 + P.heave, 0), m4mul(m4Z(P.roll), m4T(0, -2, 0))));   // the body rolls and bounces on its springs; the wheels stay on the ground
-      const lm = ch && !ch.arms ? 1.3 : 1, bend = [P.lean * lm, P.look, P.nod * lm, fix ? 2 : 1];
+      const lm = ch && !ch.arms ? 1.3 : 1, bend = [P.lean * lm, P.look * (lm > 1 ? .45 : 1), P.nod * lm, fix ? 2 : 1];
       const list = [{mesh: 'static', m: VB}, {mesh: 'body', m: VB, bend}, {mesh: 'SW', m: m4mul(VB, m4mul(m4T(...WC), wheelTurn(P.steer)))}];
       for (const [wx, wz, r, ww, steers] of WHEELS){ const st = steers ? wheel : 0, rot = steers ? rotF : rotB, side = wx < 0 ? -1 : 1;
         list.push({mesh: steers ? 'WF' : 'WB', m: m4mul(V, m4mul(m4T(wx, r, wz), m4mul(m4Y(st), m4mul(m4X(rot), m4S(side, 1, 1)))))}); }
@@ -672,10 +672,14 @@ function prop(build, o){
   /* the picture, plus the same model seen from other sides: motomania.js asks for view(angle) as you drive past, so scenery turns like a solid thing.
      Each side is drawn the first time it is needed. */
   const c = shot(yaw), N = VIEWS, sides = new Array(N).fill(null); sides[0] = c;
-  c.view = a => { const i = ((Math.round(a / TAU * N) % N) + N) % N; return sides[i] || (sides[i] = shot(yaw + i / N * TAU)); };
+  c.view = a => { const i = ((Math.round(a / TAU * N) % N) + N) % N; if (sides[i]) return sides[i];
+    if (TURNS.left > 0){ TURNS.left--; if (!TURNS.used.has(c)) TURNS.used.set(c, sides); return (sides[i] = shot(yaw + i / N * TAU)); }
+    for (let d = 1; d <= N / 2; d++){ const s2 = sides[(i + d) % N] || sides[(i + N - d) % N]; if (s2) return s2; } return c; };   // not drawn yet: show the nearest side that is, for a frame or two
   return c;
 }
-const VIEWS = 20;
+/* how many new sides may still be drawn this frame (so nothing ever stutters), and which models have sides to throw away when the track changes */
+const TURNS = {left: 1e9, used: new Map(), free(){ for (const s of TURNS.used.values()) s.fill(null, 1); TURNS.used.clear(); }};
+const VIEWS = 18;
 /* the canvas fallback: every triangle lit once and painted back to front */
 function soft(k, list, meshes, proj, W, H, glow){
   const tris = [], L = nrm([-.5, .8, -.5]);
@@ -693,5 +697,5 @@ function soft(k, list, meshes, proj, W, H, glow){
   const sx = v => (v[0] * proj[0] + proj[2] + 1) / 2 * W, sy = v => (1 - (v[1] * proj[1] + proj[3])) / 2 * H;
   for (const t of tris){ k.fillStyle = k.strokeStyle = t.c; k.lineWidth = .6; k.beginPath(); k.moveTo(sx(t.q[0]), sy(t.q[0])); k.lineTo(sx(t.q[1]), sy(t.q[1])); k.lineTo(sx(t.q[2]), sy(t.q[2])); k.closePath(); k.fill(); k.stroke(); }
 }
-window.MOTO3D = {eye, make, prop, CHARS: CHARS3D, Mesh, gl: () => !!GL, grid, ell, tube, lathe, torus, limb, bez, T, rX, rY, rZ, SC, cmp, at, hash, nrm, add, scl, sub};
+window.MOTO3D = {TURNS, eye, make, prop, CHARS: CHARS3D, Mesh, gl: () => !!GL, grid, ell, tube, lathe, torus, limb, bez, T, rX, rY, rZ, SC, cmp, at, hash, nrm, add, scl, sub};
 })();
