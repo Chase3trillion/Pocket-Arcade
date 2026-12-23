@@ -5556,3 +5556,13 @@ body.hb-on{overflow:hidden}
 .vih-screen.vih-fill{position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;border-radius:0;box-shadow:none}
 .vih-screen.vih-fill canvas{aspect-ratio:auto}
 html:has(.vih-fill){overflow:hidden}
+.vih-ord{position:absolute;right:1.8em;top:3em;font-size:1em;color:#f4ead2;text-align:right;max-width:22em}
+.vih-ord b{display:block;font:400 1.05em Rye,serif;color:#f6dc8c}.vih-ord em{font-style:normal;color:#8fdc78;margin-left:.4em}
+.vih-rl{position:absolute;left:50%;top:50%;width:9em;height:.55em;margin:3.2em 0 0 -4.5em;background:rgba(12,6,2,.65);border:1px solid #f4ead2;opacity:0}
+.vih-rl u{position:absolute;left:50%;width:18%;top:0;bottom:0;background:#8fdc78}.vih-rl i{position:absolute;top:-.3em;bottom:-.3em;width:3px;margin-left:-1px;background:#fff}
+.vih-rl.bad u{background:#c8261a}
+.vih-tip{position:absolute;left:0;right:0;top:76%;text-align:center;font-size:1.25em;color:#ffe9a8;opacity:0;transition:opacity .4s}
+.vih-x::after{content:"";position:absolute;left:-1.5px;top:-1.5px;width:3px;height:3px;border-radius:50%;background:#fff8e4;box-shadow:0 0 2px #000}
+.vih-x.on i,.vih-x.on::after{background:#ff5a40}.vih-x.onh i,.vih-x.onh::after{background:#ffd23a}
+.vih-x.dot i{opacity:0}.vih-x.hot i{box-shadow:0 0 2px #000,0 0 .5em #ff8a20}
+.vih-opt input[type=checkbox]{width:auto}

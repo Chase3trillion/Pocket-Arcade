@@ -10,13 +10,13 @@ const R = (a, b) => a + rnd() * (b - a), pick = a => a[Math.floor(rnd() * a.leng
 /* ---------- shared light: one little picture of the hospital's light, read by every material ---------- */
 const U = {
   uGrid: {value: null}, uGB: {value: new T.Vector4(GX, GZ, 1 / (NX * CS), 1 / (NZ * CS))},
-  uLamp: {value: 0}, uDay: {value: 1}, uRed: {value: 0},
+  uLamp: {value: 0}, uDay: {value: 1}, uRed: {value: 0}, uEye: {value: .5},
   uDP: {value: [0, 1, 2, 3, 4, 5].map(() => new T.Vector4(0, -99, 0, 1))}, uDC: {value: [0, 1, 2, 3, 4, 5].map(() => new T.Vector3())},
   uFP: {value: new T.Vector3()}, uFD: {value: new T.Vector3(0, 0, -1)}, uFI: {value: 0},
 };
 function mat(o, gun){
   o = Object.assign({fog: true}, o);
-  const m = new T.MeshLambertMaterial(o);
+  const oo = Object.assign({}, o); delete oo.skin; const m = new T.MeshLambertMaterial(oo);
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
     if (gun) s.uniforms.uGL = VH.gunLight;
@@ -29,21 +29,25 @@ function mat(o, gun){
         vWP = (modelMatrix * wpp).xyz; vWN = inverseTransformDirection(transformedNormal, viewMatrix);`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
         varying vec3 vWP; varying vec3 vWN;
-        uniform sampler2D uGrid; uniform vec4 uGB; uniform float uLamp, uDay, uRed, uFI; uniform vec4 uDP[6]; uniform vec3 uDC[6]; uniform vec3 uFP, uFD;
+        uniform sampler2D uGrid; uniform vec4 uGB; uniform float uLamp, uDay, uRed, uFI, uEye; uniform vec4 uDP[6]; uniform vec3 uDC[6]; uniform vec3 uFP, uFD;
         ${gun ? 'uniform vec3 uGL;' : ''}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { vec3 wn = normalize(vWN); vec3 L;
-          ${gun ? `L = uGL * (.72 + .38 * dot(normalize(vNormal), normalize(vec3(-.4, .8, .45))));` : `
+          ${gun ? `vec3 gn = normalize(vNormal), hv = normalize(vec3(-.4, .8, .45) + normalize(vViewPosition)); L = uGL * (.62 + .5 * dot(gn, normalize(vec3(-.4, .8, .45)))); reflectedLight.indirectDiffuse += uGL * pow(max(0., dot(gn, hv)), 34.) * .22;` : `
           vec4 gr = texture2D(uGrid, (vWP.xz + wn.xz * .34 - uGB.xy) * uGB.zw);
-          float day = gr.r * 2. * uDay, lamp = gr.g * 2.;
+          float day = gr.r * 2., lamp = gr.g * 2.; day *= (.34 + .92 * day) * uDay; lamp *= .55 + .6 * lamp;
           L = vec3(.80, .89, 1.0) * day * 1.12 + vec3(1.0, .80, .52) * lamp * uLamp * .95 + vec3(1., .1, .05) * (lamp + .15) * uRed;
-          L += vec3(.06, .062, .07);
+          L += vec3(.034, .037, .046);
           L *= mix(.55, 1., gr.b) * (.78 + .22 * dot(wn, normalize(vec3(.35, .8, .5))));
           for (int i = 0; i < 6; i++){ vec3 d = uDP[i].xyz - vWP; float q = max(0., 1. - length(d) / uDP[i].w); L += uDC[i] * q * q * (.45 + .55 * max(0., dot(wn, normalize(d)))); }
-          if (uFI > 0.){ vec3 d = vWP - uFP; float r = length(d); d /= r; float c = smoothstep(.86, .97, dot(d, uFD)); L += vec3(1., .95, .8) * uFI * c * (.35 + .65 * max(0., dot(wn, -d))) * 7. / (3. + r * r * .22) ; }`}
+          if (uFI > 0.){ vec3 d = vWP - uFP; float r = length(d); d /= r; float c = smoothstep(.86, .97, dot(d, uFD)); L += vec3(1., .95, .8) * uFI * c * (.35 + .65 * max(0., dot(wn, -d))) * 7. / (3. + r * r * .22) ; }
+          #ifdef USE_SKINNING_F
+            L = L * 1.12 + .02; if (vColor.r > 2.3) L += vec3(uEye);
+          #endif`}
           reflectedLight.indirectDiffuse += L * diffuseColor.rgb; }`);
   };
-  m.customProgramCacheKey = () => gun ? 'vhg' : 'vhw';
+  if (o.skin){ m.defines = {USE_SKINNING_F: 1}; }
+  m.customProgramCacheKey = () => gun ? 'vhg' : o.skin ? 'vhs' : 'vhw';
   return m;
 }
 
@@ -208,7 +212,7 @@ function bakeLight(){
   for (let k = 0; k < NX * NZ; k++){ d[k * 4] = px[k * 3] * 127; d[k * 4 + 1] = px[k * 3 + 1] * 127; d[k * 4 + 2] = px[k * 3 + 2] * 255; d[k * 4 + 3] = 255; }
   const t = new T.DataTexture(d, NX, NZ, T.RGBAFormat); t.magFilter = t.minFilter = T.LinearFilter; t.needsUpdate = true; U.uGrid.value = t; VH.lightPx = px;
 }
-VH.lightAt = (x, z, out) => { const i = Math.max(0, Math.min(NX - 1, Math.floor((x - GX) / CS))), j = Math.max(0, Math.min(NZ - 1, Math.floor((z - GZ) / CS))), k = (j * NX + i) * 3, p = VH.lightPx, a = p[k] * U.uDay.value, b = p[k + 1] * U.uLamp.value; return out.set(.8 * a + 1 * b + .05, .89 * a + .8 * b + .055, a + .52 * b + .06); };
+VH.lightAt = (x, z, out) => { const i = Math.max(0, Math.min(NX - 1, Math.floor((x - GX) / CS))), j = Math.max(0, Math.min(NZ - 1, Math.floor((z - GZ) / CS))), k = (j * NX + i) * 3, p = VH.lightPx, a = p[k] * (.34 + .92 * p[k]) * U.uDay.value, b = p[k + 1] * U.uLamp.value; return out.set(.8 * a + 1 * b + .05, .89 * a + .8 * b + .055, a + .52 * b + .06); };
 
 /* ---------- signs ---------- */
 const SIGNS = [];
@@ -268,7 +272,7 @@ function furnish(B, S){
   desk(22.6, 30.6, 4.6, .8); desk(20.7, 29.2, .8, 2); desk(24.5, 29.2, .8, 2); B.box('metal', 23.4, 1.25, 30.6, .42, .34, .34, 0xd8cfae); B.box('metal', 23.4, 1.26, 30.42, .34, .24, .02, 0x24382c); B.box('cloth', 21.6, 1.08, 30.6, .3, .03, .4, 0xffffff, .3); B.cyl('metal', 22.3, 1.1, 30.7, .06, .08, .06, 8, 0xe0b040);
   for (const z of [30.2, 33.6]) for (let i = 0; i < 6; i++){ if (i === 3) continue; F.chair(B, 30.2 + i * .8, z, 0); } solid(31, 30.15, 2.3, .6, .8); solid(33.8, 30.15, 1.5, .6, .8); solid(31, 33.55, 2.3, .6, .8); solid(33.8, 33.55, 1.5, .6, .8);
   F.table(B, 32.2, 31.9, 1.6, .8, .45); B.box('cloth', 32, .47, 31.9, .3, .03, .4, 0xd04030, .4); B.box('cloth', 32.5, .47, 31.8, .3, .03, .4, 0x3060a0, -.3);
-  for (const [x, z] of [[19, 34.5], [35.6, 28.2], [28.2, 33]]){ B.box('wood', x, H / 2, z, .5, H, .5, 0xa87a4c); B.box('wood', x, .2, z, .62, .4, .62, 0x6e4c2c); solid(x, z, .5, .5, H); }
+  for (const [x, z] of [[19, 34.5], [35.6, 28.2], [29.4, 27.6]]){ B.box('wood', x, H / 2, z, .5, H, .5, 0xa87a4c); B.box('wood', x, .2, z, .62, .4, .62, 0x6e4c2c); solid(x, z, .5, .5, H); }
   F.pine(B, 16, 28.6, 2.9); solid(16, 28.6, .9, .9, 2.6); for (let i = 0; i < 22; i++){ const a = i * 2.4, k = i / 22, r = .72 * (1 - k * .8); B.ball('cloth', 16 + Math.cos(a) * r, .75 + k * 1.9, 28.6 + Math.sin(a) * r, .06, pick([0xe02a20, 0xf0c030, 0x2f7fd0, 0xe02a20]), 1, 1, 1, 6); } B.box('cloth', 16, 2.98, 28.6, .16, .3, .06, 0xffc7a8); // the tree topper is an IV bag
   for (const [x, z, c] of [[15.2, 29.5, 0x2f8f50], [16.7, 29.6, 0xc03a30], [15.9, 29.9, 0x3a6ac0]]){ B.box('cloth', x, .17, z, .38, .34, .34, c, rnd()); B.box('cloth', x, .18, z, .39, .35, .07, 0xf2d060, rnd() * .1); }
   F.plant(B, 25, 37.2); F.plant(B, 29.2, 37.2); F.cabinet(B, 38.9, 33.6, 1, 2.2, 1.05, 0xb88858); // gift kiosk
@@ -356,9 +360,9 @@ function outside(B, scene){
   for (let i = 0; i < 60; i++){ const s = i % 4, k = R(.02, .98), l = R(.12, .6), x = s === 0 || s === 1 ? 19 + k * 16 : s === 2 ? 19.2 : 34.8, z = s === 0 ? 13.2 : s === 1 ? 24.8 : 13 + k * 12; B.cyl('ice', x, H + .02 - l / 2, z, .045, .004, l, 5, 0xeaf7ff); }
   for (const [x, z, w, d] of [[26, -.3, 53, .7], [26, 38.3, 53, .7], [-.3, 19, .7, 38], [52.3, 19, .7, 38]]){ B.box('wood', x, H + .12, z, w, .22, d, 0x7a5836); B.box('snow', x, H + .34, z, w + .1, .26, d + .1); }
   // sky
-  const sg = new T.SphereGeometry(180, 24, 14), sm = new T.ShaderMaterial({side: T.BackSide, depthWrite: false, fog: false, uniforms: {sun: {value: SUN}}, vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: `varying vec3 d; uniform vec3 sun; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); } float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
-      void main(){ vec3 v = normalize(d); float y = max(0., v.y); vec3 c = mix(vec3(.80, .90, 1.), vec3(.22, .50, .90), pow(y, .55)); vec2 p = v.xz / (y + .12) * 1.6; float f = n(p) * .55 + n(p * 2.1) * .3 + n(p * 4.3) * .15; c = mix(c, vec3(1.), smoothstep(.56, .8, f) * smoothstep(.03, .25, y) * .85); float s = max(0., dot(v, sun)); c += vec3(1., .9, .7) * (pow(s, 900.) * 6. + pow(s, 24.) * .35); gl_FragColor = vec4(pow(c, vec3(2.2)), 1.);
+  const sg = new T.SphereGeometry(180, 24, 14), sm = new T.ShaderMaterial({side: T.BackSide, depthWrite: false, fog: false, uniforms: VH.skyU = {sun: {value: SUN}, wo: {value: 0}, k: {value: 1}}, vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `varying vec3 d; uniform vec3 sun; uniform float wo, k; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); } float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+      void main(){ vec3 v = normalize(d); float y = max(0., v.y); vec3 c = mix(vec3(.80, .90, 1.), vec3(.22, .50, .90), pow(y, .55)); vec2 p = v.xz / (y + .12) * 1.6; float f = n(p) * .55 + n(p * 2.1) * .3 + n(p * 4.3) * .15; c = mix(c, vec3(1.), smoothstep(.56, .8, f) * smoothstep(.03, .25, y) * .85); float s = max(0., dot(v, sun)); c += vec3(1., .9, .7) * (pow(s, 900.) * 6. + pow(s, 24.) * .35); c = mix(c, vec3(.40, .46, .53), wo); gl_FragColor = vec4(pow(c, vec3(2.2)) * k, 1.);
         #include <colorspace_fragment>
       }`});
   sm.toneMapped = false; const sky = new T.Mesh(sg, sm); sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky); VH.sky = sky;
@@ -393,12 +397,12 @@ VH.buildMap = scene => {
   B.build(scene, {cast: true, still: true}); roof.build(scene, {cast: true, still: true});
   const O = new Bucket(); outside(O, scene); O.build(scene, {still: true}); bakeLight(); nav.rebuild(); signs(); for (const s of SIGNS) scene.add(s);
   // glass panes
-  const gm = new T.MeshBasicMaterial({color: 0xcfe8ff, transparent: true, opacity: .13, side: T.DoubleSide, depthWrite: false}); const gg = []; for (const [p, w, h, ax] of VH.glass){ const m = new T.Mesh(new T.PlaneGeometry(w, h), gm); m.position.set(...p); if (ax === 'z') m.rotation.y = Math.PI / 2; m.matrixAutoUpdate = false; m.updateMatrix(); scene.add(m); }
+  const gm = new T.MeshBasicMaterial({color: 0xcfe8ff, transparent: true, opacity: .06, side: T.DoubleSide, depthWrite: false}); const gg = []; for (const [p, w, h, ax] of VH.glass){ const m = new T.Mesh(new T.PlaneGeometry(w, h), gm); m.position.set(...p); if (ax === 'z') m.rotation.y = Math.PI / 2; m.matrixAutoUpdate = false; m.updateMatrix(); scene.add(m); }
   // lamp bulbs
   const bm = VH.bulbMat = new T.MeshBasicMaterial({color: 0x4a463c}), bi = new T.InstancedMesh(new T.SphereGeometry(.13, 8, 6), bm, G.bulbs.length); G.bulbs.forEach((p, i) => bi.setMatrixAt(i, new T.Matrix4().makeTranslation(...p))); bi.computeBoundingSphere(); scene.add(bi);
   // sunbeams through the windows
   const sp = [], sa = []; for (const s of VH.shafts){ const n = s.ax === 'x' ? new T.Vector3(0, 0, s.dir) : new T.Vector3(s.dir, 0, 0); if (n.dot(SUN) > -.2) continue; const L = -1 / SUN.y; for (const o of [.12, .5, .88]){ const pos = k => s.ax === 'x' ? [s.c - s.w / 2 + s.w * k, s.at] : [s.at, s.c - s.w / 2 + s.w * k]; const [x, z] = pos(o); const a = [x, s.y1, z], b = [x, s.y0, z], ta = s.y1 / SUN.y, tb = s.y0 / SUN.y, c = [x - SUN.x * tb, 0, z - SUN.z * tb], d = [x - SUN.x * ta, 0, z - SUN.z * ta]; for (const [v, al] of [[a, 1], [b, 1], [c, .25], [a, 1], [c, .25], [d, .1]]){ sp.push(...v); sa.push(al, al, al); } } for (const y of [s.y0 + .15, (s.y0 + s.y1) / 2, s.y1 - .1]){ const t = y / SUN.y, p0 = s.ax === 'x' ? [s.c - s.w / 2, s.at] : [s.at, s.c - s.w / 2], p1 = s.ax === 'x' ? [s.c + s.w / 2, s.at] : [s.at, s.c + s.w / 2]; const a = [p0[0], y, p0[1]], b = [p1[0], y, p1[1]], c = [p1[0] - SUN.x * t, 0, p1[1] - SUN.z * t], d = [p0[0] - SUN.x * t, 0, p0[1] - SUN.z * t]; for (const [v, al] of [[a, 1], [b, 1], [c, .15], [a, 1], [c, .15], [d, .15]]){ sp.push(...v); sa.push(al, al, al); } } }
-  const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(sp, 3)); sg.setAttribute('color', new T.Float32BufferAttribute(sa, 3)); const sm = new T.Mesh(sg, new T.MeshBasicMaterial({color: 0xfff0cc, vertexColors: true, transparent: true, opacity: .045, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false})); scene.add(sm);
+  const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(sp, 3)); sg.setAttribute('color', new T.Float32BufferAttribute(sa, 3)); const sm = new T.Mesh(sg, VH.beamMat = new T.MeshBasicMaterial({color: 0xfff0cc, vertexColors: true, transparent: true, opacity: .045, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false})); scene.add(sm);
   // sun
   const sun = new T.DirectionalLight(0xfff0d2, 4.6); sun.position.set(26, 0, 19).addScaledVector(SUN, 60); sun.target.position.set(26, 0, 19); sun.castShadow = true; const sc = sun.shadow.camera; sc.left = -36; sc.right = 36; sc.top = 27; sc.bottom = -27; sc.near = 10; sc.far = 110; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true; scene.add(sun, sun.target); VH.sun = sun;
   scene.fog = new T.Fog(0xcfe2f5, 34, 118);
