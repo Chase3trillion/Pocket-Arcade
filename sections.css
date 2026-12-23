@@ -54,16 +54,6 @@ body[data-sec=word]{--bg:#efe6d2;--panel:#f8f1e1;--ink:#1d1a15;--mute:#5f574a;--
 [data-sec=word] .game h2{font-size:1.65rem;line-height:1.05;margin-bottom:6px}[data-sec=word] .shelf .game b{border-radius:0;background:#f8f1e1;color:#1d1a15;font-family:var(--sf);font-weight:400}
 [data-sec=word] .cat{border-radius:0;border:1px solid #1d1a15;box-shadow:none}[data-sec=word] .cat.on{background:#1d1a15;color:#f8f1e1;transform:none}[data-sec=word] .cat em{background:#1d1a1518}[data-sec=word] .cat.on em{background:#fff3}
 
-/* Geography: postcards on a sea chart. */
-body[data-sec=geo]{--bg:#a9dbe4;--panel:#f7fbfa;--ink:#123a4a;--mute:#38606d;--line:#7fbcc8;--yellow:#e2483d;--sf:"Pacifico","Brush Script MT",cursive;background:radial-gradient(circle at 12% 34%,#0000 0 98px,#12607a22 99px 101px,#0000 102px 158px,#12607a1c 159px 161px,#0000 162px 224px,#12607a16 225px 227px,#0000 228px),radial-gradient(circle at 90% 70%,#0000 0 128px,#12607a22 129px 131px,#0000 132px 196px,#12607a1c 197px 199px,#0000 200px 268px,#12607a16 269px 271px,#0000 272px),linear-gradient(90deg,#fff5 1px,#0000 1px) 0 0/140px,linear-gradient(#fff5 1px,#0000 1px) 0 0/100% 140px,#a9dbe4;background-attachment:fixed}
-[data-sec=geo] .sechead{padding:4px 0 6px}[data-sec=geo] .sechead h2{font-family:var(--sf);line-height:1.35;color:#d8392f}[data-sec=geo] .sechead p{margin-top:0;color:#123a4a}
-[data-sec=geo] .sechead::after{content:"";position:absolute;right:0;top:0;width:220px;height:120px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 120' fill='none' stroke='%23123a4a' stroke-width='3'%3E%3Ccircle cx='66' cy='60' r='46'/%3E%3Ccircle cx='66' cy='60' r='34' stroke-width='2'/%3E%3Cpath d='M110 38q12-9 24 0t24 0 24 0 24 0M112 60q12-9 24 0t24 0 24 0 24 0M110 82q12-9 24 0t24 0 24 0 24 0'/%3E%3Cpath d='m44 66 48-18-12 17-10 1-6 13-5-11z' fill='%23123a4a' stroke='none'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.55;transform:rotate(-7deg)}
-[data-sec=geo] .shelf{gap:34px 30px}
-[data-sec=geo] .shelf .game{border:11px solid #fff;border-image:repeating-linear-gradient(135deg,#fff 0 11px,#d8392f 11px 22px,#fff 22px 33px,#24629c 33px 44px) 11;border-radius:0;box-shadow:inset 0 0 0 5px #fff,0 10px 18px #0b3a4a59}
-[data-sec=geo] .shelf .game:nth-of-type(3n+1){rotate:-1.6deg}[data-sec=geo] .shelf .game:nth-of-type(3n){rotate:1.4deg}
-[data-sec=geo] .shelf .game:hover{transform:translateY(-8px);rotate:0deg;box-shadow:inset 0 0 0 5px #fff,0 22px 28px #0b3a4a66}
-[data-sec=geo] .game h2{font-family:"Jost",system-ui,sans-serif;font-weight:700}[data-sec=geo] .shelf .game b{border-radius:3px;background:#d8392f;color:#fff}
-[data-sec=geo] .cat{border-radius:6px;border-color:#fff;box-shadow:0 4px 9px #0b3a4a40}[data-sec=geo] .cat.on{transform:none}[data-sec=geo] .cat em{background:#123a4a18}
 
 /* Trivia: the game show. */
 body[data-sec=trivia]{--bg:#34105c;--panel:#4b1a80;--ink:#fff;--mute:#dcc6f5;--line:#7a3fb8;--yellow:#ffd23f;--sf:"Bungee",Impact,sans-serif;background:radial-gradient(ellipse 60% 70% at 50% 0,#ff8ad855,#0000 70%),repeating-conic-gradient(from 0deg at 50% -8%,#ffffff0d 0 6deg,#0000 6deg 12deg),#34105c;background-attachment:fixed}
@@ -87,32 +77,20 @@ body[data-sec=arcade]::before{content:"";position:fixed;z-index:-2;left:-60%;rig
 [data-sec=arcade] .game h2{font-size:1rem;line-height:1.45;margin-bottom:8px;text-shadow:2px 2px 0 #000}[data-sec=arcade] .shelf .game b{position:relative;border-radius:0;font:400 .78rem/1 var(--sf);padding:10px 14px 8px;box-shadow:inset -3px -3px 0 #0005,inset 3px 3px 0 #fff6}
 [data-sec=arcade] .cat{border-radius:4px;border:2px solid var(--k);box-shadow:none}[data-sec=arcade] .cat:hover{box-shadow:0 0 18px var(--k)}[data-sec=arcade] .cat.on{transform:none;box-shadow:0 0 24px var(--k)}
 
-/* Just for fun lol: a loud comic page, everything crooked. */
-body[data-sec=fun]{--bg:#ffd93b;--panel:#fff;--ink:#231a2e;--mute:#5c4a10;--line:#e0b200;--yellow:#ff4f7b;--sf:"Chewy","Comic Sans MS",cursive;background:radial-gradient(#ff9d2e 22%,#0000 24%) 0 0/34px 34px,radial-gradient(#ff9d2e 22%,#0000 24%) 17px 17px/34px 34px,#ffd93b}
-[data-sec=fun] .sechead{text-align:center;padding:8px 0 10px}[data-sec=fun] .sechead h2{display:inline-block;font-family:var(--sf);font-size:clamp(3rem,10vw,6rem);color:#ff3f74;-webkit-text-stroke:10px #fff;paint-order:stroke fill;filter:drop-shadow(5px 6px 0 #231a2e);rotate:-3deg}[data-sec=fun] .sechead p{width:max-content;max-width:100%;margin:12px auto 0;padding:3px 18px;background:#231a2e;color:#fff;rotate:1deg;font-family:var(--sf);font-size:1.25rem}
-[data-sec=fun] .lead,[data-sec=fun] .cats-h{background:#ffd93b;width:max-content;max-width:100%;padding:0 8px;border-radius:6px;color:#231a2e}
-[data-sec=fun] .shelf{gap:36px 30px}
-[data-sec=fun] .shelf .game{border:5px solid #231a2e;border-radius:26px 90px 22px 70px/70px 22px 80px 24px;box-shadow:8px 9px 0 #231a2e}
-[data-sec=fun] .shelf .game:nth-of-type(4n+1){rotate:-2.4deg}[data-sec=fun] .shelf .game:nth-of-type(4n+2){rotate:1.7deg}[data-sec=fun] .shelf .game:nth-of-type(4n+3){rotate:-1deg}[data-sec=fun] .shelf .game:nth-of-type(4n){rotate:2.6deg}
-[data-sec=fun] .shelf .game:hover{transform:scale(1.03);animation:secwob .45s ease-in-out infinite alternate}@keyframes secwob{from{rotate:-2.5deg}to{rotate:2.5deg}}
-[data-sec=fun] .shelf .game .txt{padding:14px 22px 24px}[data-sec=fun] .game h2{font-size:1.8rem;line-height:1.05}[data-sec=fun] .shelf .game b{background:#ff4f7b;color:#fff;border:3px solid #231a2e;font-family:var(--sf);font-weight:400;font-size:1.2rem;rotate:-4deg}
-[data-sec=fun] .cat{border-radius:20px 12px 22px 14px}[data-sec=fun] .cat em{background:#231a2e1a}
 
 /* logo and search on the light pages */
 :is([data-sec=mind],[data-sec=word],[data-sec=geo],[data-sec=fun]) .brand-think{color:var(--ink)}
 :is([data-sec=mind],[data-sec=word],[data-sec=geo],[data-sec=fun]) .brand-think b{background-image:linear-gradient(100deg,#078a76,#1769b5)}
 :is([data-sec=mind],[data-sec=word],[data-sec=geo],[data-sec=fun]) .find input::-webkit-search-cancel-button{filter:none}
-:is([data-sec=geo],[data-sec=fun],[data-sec=puzzle]) .hb-layer.far{opacity:.3}:is([data-sec=geo],[data-sec=fun],[data-sec=puzzle]) .hb-layer.near{opacity:.42}
-:is([data-sec=geo],[data-sec=fun],[data-sec=puzzle],[data-sec=arcade]) .hb-layer i{filter:none}
+:is([data-sec=fun],[data-sec=puzzle]) .hb-layer.far{opacity:.3}:is([data-sec=fun],[data-sec=puzzle]) .hb-layer.near{opacity:.42}
+:is([data-sec=fun],[data-sec=puzzle],[data-sec=arcade]) .hb-layer i{filter:none}
 [data-sec=word] #homebg{opacity:.45}[data-sec=word] .hb-layer i{filter:grayscale(1)}
-@media (max-width:760px){[data-sec=mind] .sechead::after,[data-sec=geo] .sechead::after,[data-sec=puzzle] .shelf .game::before,[data-sec=word] .shelf .game::before{display:none}[data-sec=trivia] .sechead{padding:22px 16px 18px;margin-inline:4px}}
+@media (max-width:760px){[data-sec=mind] .sechead::after,[data-sec=puzzle] .shelf .game::before,[data-sec=word] .shelf .game::before{display:none}[data-sec=trivia] .sechead{padding:22px 16px 18px;margin-inline:4px}}
 @media (prefers-reduced-motion:reduce){.sechead,.sechead *,.sechead::before,[data-sec] .shelf .game{animation:none!important}}
 
 /* fixes after looking at every section */
 body[data-sec=mind] .cat.on{color:#fff}body[data-sec=mind] .cat.on em{background:#fff3}
 body[data-sec=word] .cat.on{color:#f8f1e1}
-body[data-sec=geo] .game h2{font-family:"Jost",system-ui,sans-serif;font-weight:700}
-[data-sec=geo] .sechead p{margin-top:10px}
 body[data-sec=arcade] .shelf .game h2{font-size:.84rem;line-height:1.5}
 [data-sec=arcade] .hb-layer.far{opacity:.2}[data-sec=arcade] .hb-layer.near{opacity:.28}
 /* jigsaw knobs: a neck and a round head that reach the next piece */
@@ -120,3 +98,26 @@ body[data-sec=arcade] .shelf .game h2{font-size:.84rem;line-height:1.5}
 [data-sec=puzzle] .shelf .game::before{width:36px;height:44px;right:-37px;background:radial-gradient(circle at 19px 22px,var(--c) 16.5px,#0000 17px),linear-gradient(var(--c),var(--c)) 0 50%/12px 20px no-repeat}
 [data-sec=puzzle] .shelf .game::after{width:44px;height:36px;bottom:-37px;margin-left:-22px;background:radial-gradient(circle at 22px 19px,var(--c) 16.5px,#0000 17px),linear-gradient(var(--c),var(--c)) 50% 0/20px 12px no-repeat}
 [data-sec=puzzle] .shelf{gap:38px 38px}
+
+/* Geography: an old atlas. The map picture is drawn by tools/atlasbg.js. Owner: cards straight, no airmail border, nothing moves on hover. */
+body[data-sec=geo]{--bg:#e4d2a6;--panel:#f3e7c8;--ink:#3b2712;--mute:#66492a;--line:#a98a57;--yellow:#9c3a26;--sf:"IM Fell English SC","IM Fell English",Georgia,serif;background:#e4d2a6 url("img/atlas-bg.webp") center/cover fixed no-repeat}
+[data-sec=geo] #homebg{display:none}
+body[data-sec=geo] .sechead{text-align:center;padding:24px 30px 22px;background:#f3e7c8;border:1px solid #3b2712;outline:5px solid #3b2712;outline-offset:4px;margin:12px 0 38px;box-shadow:inset 0 0 0 5px #f3e7c8,inset 0 0 0 6px #3b2712,inset 0 0 60px #b8894a55}
+[data-sec=geo] .sechead h2{font-family:var(--sf);letter-spacing:.02em}[data-sec=geo] .sechead p{font-family:"IM Fell English",Georgia,serif;font-style:italic;font-size:1.25rem;color:#66492a}
+[data-sec=geo] .lead,[data-sec=geo] .cats-h{width:max-content;max-width:100%;background:#f3e7c8d9;padding:1px 10px;color:#3b2712}
+[data-sec=geo] .shelf{gap:34px 30px}
+[data-sec=geo] .shelf .game{border:2px solid #3b2712;border-radius:0;box-shadow:0 0 0 7px #f3e7c8,0 0 0 9px #3b2712;transition:box-shadow .15s}
+[data-sec=geo] .shelf .game::before{content:"";position:absolute;inset:0;background:#c99a5240;mix-blend-mode:multiply;pointer-events:none}
+[data-sec=geo] .shelf .game:hover{transform:none;box-shadow:0 0 0 7px #f3e7c8,0 0 0 11px #9c3a26}
+body[data-sec=geo] .game h2{font-size:1.7rem;line-height:1.05;margin-bottom:6px}[data-sec=geo] .shelf .game b{border-radius:0;background:#f3e7c8;color:#3b2712;font-family:var(--sf);font-weight:400;border:1px solid #3b2712}
+[data-sec=geo] .cat{border-radius:0;border:1px solid #3b2712;box-shadow:inset 0 0 0 3px #f3e7c8,inset 0 0 0 4px #a98a57}[data-sec=geo] .cat:hover{transform:none;box-shadow:inset 0 0 0 3px #f3e7c8,inset 0 0 0 4px #9c3a26}body[data-sec=geo] .cat.on{background:#9c3a26;color:#fbf1d9;transform:none;box-shadow:inset 0 0 0 3px #9c3a26,inset 0 0 0 4px #f3e7c8}[data-sec=geo] .cat em{background:#3b271218}[data-sec=geo] .cat.on em{background:#fff3}
+
+/* Just for fun lol: bright and simple. Owner: not goofy, cards square and straight. */
+body[data-sec=fun]{--bg:#ffd23f;--panel:#fff;--ink:#1d1b26;--mute:#4d4322;--line:#e0b200;--yellow:#ff4f7b;--sf:"Fredoka",system-ui,sans-serif;--sw:600;background:#ffd23f}
+[data-sec=fun] .sechead h2{font-family:var(--sf);font-weight:700;letter-spacing:-.01em}[data-sec=fun] .sechead p{color:#4d4322;font-weight:700}
+[data-sec=fun] .shelf .game{border:3px solid #1d1b26;border-radius:0;box-shadow:7px 7px 0 #1d1b26}
+[data-sec=fun] .shelf .game:hover{transform:translate(3px,3px);box-shadow:4px 4px 0 #1d1b26}
+[data-sec=fun] .shelf .game b{border-radius:0;background:#ff4f7b;color:#1d1b26;font-family:var(--sf);font-weight:700}
+[data-sec=fun] .cat{border-radius:0}[data-sec=fun] .cat em{background:#1d1b261a}
+[data-sec=fun] .hb-layer.far{opacity:.2}[data-sec=fun] .hb-layer.near{opacity:.26}
+@media (max-width:760px){[data-sec=geo] .sechead{padding:18px 14px 16px}[data-sec=geo] .sechead,[data-sec=geo] .shelf{margin-inline:0}}
