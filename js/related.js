@@ -9,7 +9,7 @@ var GAMES = {
   'sokoban':       ['Sokoban', 'sokoban-card.png', '#c59bff', ['bloxorium', 'gridlock', 'sliding', 'pipes']],
   'bloxorium':     ['Bloxorium', 'bloxorium-card.webp', '#5eead4', ['sokoban', 'gridlock', 'minotaur', 'sliding']],
   'pacific':       ['1945', 'pacific-card.webp', '#ffc93a', ['motomania', 'skyshield', 'marauders', 'asteroidz']],
-  'skyshield':     ['Skyshield', 'skyshield-card.webp', '#5ff3ff', ['pacific', 'chrono', 'stickmanofgod', 'asteroidz']],
+  'skyshield':     ['Skyshield', 'skyshield-card.webp', '#5ff3ff', ['pacific', 'chrono', 'stickmanofgod', 'visitinghours']],
   'terd':          ['Crappy Terd', 'terd-card.webp', '#c98a52', ['colourgate', 'scribble', 'sodajet', 'chase']],
   'coreball':      ['Coreball', 'coreball-card.png', '#f2f7f5', ['perfectstop', 'colourgate', 'impossible', 'zigzag']],
   'bricks':        ['Brick Blitz', 'bricks-card.webp', '#3ec7ff', ['rally', 'marauders', 'asteroidz', 'bombit']],
@@ -74,7 +74,7 @@ var GAMES = {
   'scribble':      ['Duck n\' Dash', 'duckndash-card.png', '#ff9a5c', ['chase', 'zigzag', 'terd', 'sodajet']],
   'chase':         ['Chase n\' Race', 'chase-card.png', '#5fd4c4', ['scribble', 'impossible', 'terd', 'zigzag']],
   'sodajet':       ['Soda Jet', 'sodajet-card.webp', '#ff5f7e', ['scribble', 'terd', 'pacific', 'chase']],
-  'stickmanofgod':    ['Stickman of God', 'stickmanofgod-card.webp', '#d0342c', ['chrono', 'pacific', 'scribble', 'skyshield']],
+  'stickmanofgod':    ['Stickman of God', 'stickmanofgod-card.webp', '#d0342c', ['chrono', 'visitinghours', 'scribble', 'skyshield']],
   'vault':         ['Vault Cracker', 'vault-card.webp', '#e3b84c', ['wordless', 'battle-brigade', 'minesweeper', 'suguru']],
   'movie-quizzes': ['Movie Quizzes', 'movie-quizzes-card.webp', '#f3bd3a', ['movies', 'music-quizzes', 'history-quizzes', 'classictrivia']],
   'history-quizzes': ['History Quizzes', 'history-quizzes-card.webp', '#d9b15c', ['geography-quizzes', 'movie-quizzes', 'classictrivia', 'ballpark']],
@@ -87,8 +87,9 @@ var GAMES = {
   'ballpark':      ['Ballpark', 'ballpark-card.webp', '#ffc24a', ['classictrivia', 'geotrivia', 'science-quizzes', 'nextnum']],
   'impossible':    ['This. Game. Is. Impossible.', 'impossible-card.webp', '#ffb000', ['coreball', 'terd', 'colourgate', 'chase']],
   'motomania':     ['MotoMania', 'motomania-card.webp', '#ffb21f', ['bombit', 'rally', 'pacific', 'asteroidz']],
+  'visitinghours': ['Visiting Hours', 'visitinghours-card.webp', '#ff5a3c', ['stickmanofgod', 'chrono', 'skyshield', 'bombit']],
   'bombit':     ['Bomb-it', 'bombit-card.webp', '#ffd23a', ['motomania', 'minotaur', 'bricks', 'battle-brigade']],
-  'chrono':        ['AI Overlord', 'chrono-card.webp', '#38e8ff', ['stickmanofgod', 'pacific', 'skyshield', 'asteroidz']]
+  'chrono':        ['AI Overlord', 'chrono-card.webp', '#38e8ff', ['stickmanofgod', 'visitinghours', 'skyshield', 'asteroidz']]
 };
 var page = decodeURIComponent(location.pathname.split('/').pop() || '').replace(/\.html$/, '');
 var me = GAMES[page], main = document.querySelector('main');

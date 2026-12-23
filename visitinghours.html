@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visiting Hours: first-person zombie shooter in a snowed-in hospital | ThinkLab Arcade</title>
+<meta name="description" content="Visiting Hours: a first-person zombie survival shooter in your browser. Hold a snowed-in country hospital against round after round of zombie patients, with silly weapons, power-ups and bosses.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Special+Elite&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="vih-body">
+<main class="vih-page">
+  <div class="vih-bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="vih-h1">Visiting Hours</h1>
+    <div class="vih-btns"><button class="btn" id="vihfull">Full screen</button><button class="btn" id="vihsound" title="Sound on/off (M)">Sound: on</button></div>
+  </div>
+  <div class="vih-wrap">
+    <div class="vih-screen" id="vihscreen">
+      <canvas id="vihcv"></canvas>
+      <div class="vih-hud" id="vihhud" hidden></div>
+      <div class="vih-menu" id="vihmenu"></div>
+    </div>
+    <aside class="gi-side vih-side" style="--ac:#d8452e">
+      <details class="gi-box" open>
+        <summary>How to play</summary>
+        <ul>
+          <li>Survive as many <b>rounds</b> as you can. Every round has more zombies, and they get tougher and faster.</li>
+          <li><b>W A S D</b> move, <b>mouse</b> looks, <b>click</b> shoots, <b>right-click</b> aims, <b>R</b> reloads.</li>
+          <li>Hold <b>Shift</b> to sprint (watch the green bar), <b>Space</b> jumps. You can jump over benches and beds; zombies have to go around.</li>
+          <li><b>G</b> throws a fruitcake, <b>T</b> throws a Get Well Teddy, <b>V</b> hits with your bedpan, <b>F</b> shoves everything back.</li>
+          <li><b>1 2</b>, <b>Q</b> or the mouse wheel switch guns.</li>
+          <li>Hits and kills give you <b>money</b>. Hold <b>E</b> to buy guns off the wall, clear blocked doorways, use vending machines or open the Lost &amp; Found box.</li>
+          <li>Hold <b>E</b> at a broken window to nail the <b>planks</b> back up.</li>
+          <li>Turn on the <b>power</b> in the boiler room to run the vending machines and the MRI, which upgrades your gun.</li>
+          <li>Stay out of reach for a few seconds and you heal. A boss arrives every 5th round.</li>
+          <li><b>Esc</b> pauses, <b>M</b> sound.</li>
+        </ul>
+      </details>
+      <details class="gi-box">
+        <summary>Strategy tips</summary>
+        <ul>
+          <li>Aim for the head: far more damage and more money.</li>
+          <li>Never stop in a corner. Open two doorways of a room so there is always a way round.</li>
+          <li>Lead the crowd in a big circle, let them bunch up behind you, then turn and throw a fruitcake.</li>
+          <li>In round 1, a few shots and then the bedpan earns the most money.</li>
+          <li>Reload while running away, not while they are in your face.</li>
+          <li>Red oxygen tanks explode. Shoot them when the zombies are beside them and you are not.</li>
+          <li>Gurney Gary only goes in straight lines. Step sideways.</li>
+          <li>Wet floors and ice are slippery for them as well.</li>
+          <li>Jug of Gravy first. It nearly doubles how much you can take.</li>
+        </ul>
+      </details>
+    </aside>
+  </div>
+</main>
+<script src="js/three.min.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/visitinghours-map.js?v=1"></script>
+<script src="js/visitinghours-art.js?v=1"></script>
+<script src="js/visitinghours-sound.js?v=1"></script>
+<script src="js/visitinghours.js?v=1"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
