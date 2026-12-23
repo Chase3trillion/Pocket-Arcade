@@ -81,19 +81,39 @@ const fromUci = (st, u) => legal(st).find(m => uci(m) === u);
 const isMate = st => inCheck(st, st.w) && legal(st).length === 0;
 
 /* ================= puzzles ================= */
-/* CHESS_PUZZLES: lines of "FEN,moves,rating" (Lichess puzzle format: the first move is the opponent's) */
-const PZ = (window.CHESS_PUZZLES || '').trim().split('\n').map(l => { const [fen, moves, rating] = l.split(','); return {fen, moves: moves.split(' '), rating: +rating}; }).filter(p => p.fen).sort((a, b) => a.rating - b.rating);
+/* Puzzles live in js/chess-pz/NNNN.js, one file per 50 rating points, loaded only when a run gets near that rating (made by tools/lichess/build.js).
+   Each line is "FEN,moves,rating" (Lichess format: the first move is the opponent's). A player's seen puzzles are kept in localStorage chessSeen,
+   so none comes back until every puzzle of that strength has been played. */
+const B0 = 400, B1 = 2850, BSTEP = 50, BANDS = {}, WAIT = {};
+const bandOf = r => Math.max(B0, Math.min(B1, Math.floor(r / BSTEP) * BSTEP));
+window.CHESS_PZ = (b, txt) => { BANDS[b] = txt.trim().split('\n').map(l => { const [fen, moves, rating] = l.split(','); return {fen, moves: moves.split(' '), rating: +rating}; }); };
+function loadBand(b){
+  if (BANDS[b]) return Promise.resolve(true);
+  return WAIT[b] = WAIT[b] || new Promise(done => { const s = document.createElement('script'); s.src = 'js/chess-pz/' + String(b).padStart(4, '0') + '.js?v=1'; s.onload = () => done(!!BANDS[b]); s.onerror = () => { delete WAIT[b]; s.remove(); done(false); }; document.head.appendChild(s); });
+}
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+let SEEN = {}; try { SEEN = JSON.parse(localStorage.getItem('chessSeen')) || {}; } catch (e) {}
+const wasSeen = (b, i) => !!(B64.indexOf((SEEN[b] || '')[Math.floor(i / 6)] || 'A') >> (i % 6) & 1);
+function setSeen(b, i){
+  const s = (SEEN[b] || '').split(''), k = Math.floor(i / 6); while (s.length <= k) s.push('A');
+  s[k] = B64[B64.indexOf(s[k]) | 1 << (i % 6)]; SEEN[b] = s.join(''); try { localStorage.setItem('chessSeen', JSON.stringify(SEEN)); } catch (e) {}
+}
 const MODES = {
   apoc: {name: 'Apocalypse Mode', lives: 3, time: 0, start: 500, step: 60},
   race: {name: 'Puzzle Race', lives: 5, time: 213, start: 500, step: 45}
 };
 function pickPuzzle(target, used){
-  let lo = 0, hi = PZ.length; while (lo < hi){ const mid = (lo + hi) >> 1; if (PZ[mid].rating < target) lo = mid + 1; else hi = mid; }
-  const near = []; for (let d = 0; near.length < 10 && d < PZ.length; d++){ for (const j of [lo - 1 - d, lo + d]) if (j >= 0 && j < PZ.length && !used.has(j) && !near.includes(j)) near.push(j); }
-  if (!near.length) return null;
-  near.sort((a, b) => Math.abs(PZ[a].rating - target) - Math.abs(PZ[b].rating - target));
-  const j = near[Math.floor(Math.random() * Math.min(4, near.length))]; used.add(j); return PZ[j];
+  let b = bandOf(target);
+  if (!BANDS[b]) b = Object.keys(BANDS).map(Number).sort((x, y) => Math.abs(x - b) - Math.abs(y - b))[0];   // could not load (offline): the nearest strength we have
+  if (b === undefined) return null;
+  const L = BANDS[b]; let free = []; for (let i = 0; i < L.length; i++) if (!wasSeen(b, i)) free.push(i);
+  if (!free.length){ SEEN[b] = ''; free = L.map((_, i) => i).filter(i => !used.has(b + ':' + i)); }              // played every one: start this strength over
+  if (!free.length) return null;
+  const i = free[Math.floor(Math.random() * free.length)]; used.add(b + ':' + i); setSeen(b, i); return L[i];
 }
+/* fetch the strengths the next few puzzles will need */
+function loadAhead(M, solved, n){ for (let k = 1; k <= n; k++) loadBand(bandOf(M.start + M.step * (solved + k))); }
+loadBand(500);
 
 /* ================= sound ================= */
 let muted = localStorage.getItem('chessMute') === '1', AC = null;
@@ -222,16 +242,18 @@ function drawStrikes(){
   for (let i = 0; i < M.lives; i++) h += `<span class="cz-x${i < G.miss ? ' on' : ''}">✕</span>`;
   $('czstrikes').innerHTML = h;
 }
-function nextPuzzle(){
-  const M = MODES[mode];
-  pz = pickPuzzle(M.start + M.step * G.solved, G.used);
-  if (!pz){ gameOver('You solved them all!'); return; }
+async function nextPuzzle(){
+  const M = MODES[mode], run = G, target = M.start + M.step * G.solved; busy = true;
+  if (!BANDS[bandOf(target)]){ $('czmsg').textContent = 'Setting up the board…'; const t = performance.now(); await loadBand(bandOf(target)); if (G !== run || !mode) return; if (M.time) G.end += performance.now() - t; }   // waiting never costs race time
+  loadAhead(M, G.solved, 3);
+  pz = pickPuzzle(target, G.used);
+  if (!pz){ $('czmsg').textContent = 'The puzzles could not be loaded. Check your connection, then try again.'; clearInterval(timer); return; }
   pos = parseFEN(pz.fen); step = 0; sel = -1;
   flip = pos.w;                                        // the opponent moves first, so you play the other colour
   clearSolved(); layoutSquares(); drawPosition(pos); mark('last', []); mark('chk', []); showDots([]);
   setPuzzleInfo();
   $('czmsg').textContent = ''; busy = true;
-  setTimeout(() => { if (!mode) return; opponentMove(); }, 500);
+  setTimeout(() => { if (!mode || G !== run) return; opponentMove(); }, 500);
 }
 function doMove(m){
   const r = play(pos, m); animateMove(m, r.fx, r.st); pos = r.st;
@@ -247,7 +269,7 @@ function opponentMove(){
 function playerMove(m){
   busy = true; sel = -1; showDots([]); mark('sel', []);
   const want = pz.moves[step], u = uci(m), after = play(pos, m).st;
-  const right = u === want || (isMate(after));          // any checkmate also solves it
+  const right = u === want || (isMate(after));          // every puzzle has one answer (tools/lichess/check.js); a mate would still count
   doMove(m);
   if (right){
     step++;
@@ -255,28 +277,28 @@ function playerMove(m){
     opponentMove();                                    // right move: the computer answers straight away (owner asked)
   } else missed(m, want);
 }
-function solved(sq){
+function solved(sq){ const run = G;
   G.solved++; G.topRating = Math.max(G.topRating, pz.rating); G.streak++; G.hist.push(1); setStats(); drawRun();
   $('czscore').textContent = G.solved; $('czscore').parentNode.classList.remove('bump'); void $('czscore').offsetWidth; $('czscore').parentNode.classList.add('bump');
   solvedMark(sq); sfx.good(); $('czmsg').innerHTML = '<b class="cz-good">Correct!</b>';
-  setTimeout(() => { if (mode) nextPuzzle(); }, 450); // short pause, then the next puzzle (owner asked for quicker)
+  setTimeout(() => { if (mode && G === run) nextPuzzle(); }, 450); // short pause, then the next puzzle (owner asked for quicker)
 }
-function missed(m, want){
+function missed(m, want){ const run = G;
   G.miss++; G.streak = 0; G.hist.push(0); setStats(); drawRun(); drawStrikes(); sfx.bad(); flash(m.to, 'bad');
   board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake');
   $('czmsg').innerHTML = '<b class="cz-bad">Not the right move.</b>';
   const back = pos;
   setTimeout(() => {                                   // take the wrong move back and show the right one
-    if (!mode) return;
+    if (!mode || G !== run) return;
     const prev = parseFEN(pz.fen); let st = prev;
     for (let k = 0; k < step; k++){ st = play(st, fromUci(st, pz.moves[k])).st; }
     pos = st; drawPosition(pos); mark('last', []); mark('chk', inCheck(pos, pos.w) ? [kingSq(pos.b, pos.w)] : []);
     const good = fromUci(pos, want);
     setTimeout(() => {
-      if (!mode) return;
+      if (!mode || G !== run) return;
       if (good){ doMove(good); flash(good.to, 'show'); $('czmsg').innerHTML = 'The answer was <b>' + sqName(good.from) + ' → ' + sqName(good.to) + '</b>'; }
       if (G.miss >= MODES[mode].lives) setTimeout(() => gameOver(mode === 'apoc' ? 'The end of the world' : 'Too many misses'), 1300);
-      else setTimeout(() => { if (mode) nextPuzzle(); }, 1700);
+      else setTimeout(() => { if (mode && G === run) nextPuzzle(); }, 1700);
     }, 350);
   }, 750);
 }
@@ -356,5 +378,5 @@ function size(){                                       // board as big as the sc
   info.style.zoom = z; info.style.height = all ? '' : 'auto'; info.style.minHeight = all ? '' : (s * 1.056 / z) + 'px';
 }window.addEventListener('resize', size);
 setSound(); size(); showMenu();
-window.CZ = {parseFEN, drawPosition, legal, play, uci, fromUci, isMate, PZ, get state(){ return {mode, G, pos, pz, step, busy}; }, begin, playerMove};
+window.CZ = {parseFEN, drawPosition, legal, play, uci, fromUci, isMate, BANDS, loadBand, pickPuzzle, MODES, get state(){ return {mode, G, pos, pz, step, busy}; }, begin, playerMove};
 })();

@@ -1,0 +1,3 @@
+# Copies the bands made by build.js (.preview/chess-pz-NNNN.js) into js/chess-pz/, dropping any position that turns up twice. Run from the repo root: bash tools/lichess/pack.sh ..
+mkdir -p js/chess-pz
+perl -e 'my (%s, $all, $dup); for my $f (@ARGV){ open F, "<", $f; my @o; while (<F>){ s/\r//; if (/^(\S+) [wb] \S+ \S+,/){ if ($s{$1}++){ $dup++; next } $all++ } push @o, $_ } close F; my $n = grep { /^\S+ [wb] / } @o; $o[0] =~ s/^\/\* \d+/\/* $n/; my ($b) = $f =~ /(\d{4})\.js$/; open O, ">:raw", "js/chess-pz/$b.js"; print O @o; close O } print scalar(@ARGV), " bands, $all puzzles, $dup repeated positions dropped\n"' "$1"/chess-pz-[0-9]*.js
