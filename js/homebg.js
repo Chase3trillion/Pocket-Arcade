@@ -64,6 +64,7 @@ function build(){
   var docH = Math.max(document.documentElement.scrollHeight, innerHeight), W = innerWidth;
   if (Math.abs(docH - built) < 200 && layers.length) return; built = docH;
   bg.innerHTML = ''; layers = [];
+  var use = window.HB_ONLY || names; if (!use.length) return;   // a category can ask for its own pieces only (index.html, SEC)
   var k = 0;
   LAYERS.forEach(function(L, li){
     var d = document.createElement('div'); d.className = 'hb-layer ' + L.cls;
@@ -72,10 +73,10 @@ function build(){
     var put = function(a, s, x, y, rot, flip){ html += '<i style="left:' + x.toFixed(0) + 'px;top:' + y.toFixed(0) + 'px;width:' + s.toFixed(0) + 'px;height:' + (s * a[2] / a[1]).toFixed(0) + 'px;background-image:' + url(a) + ';transform:rotate(' + rot.toFixed(1) + 'deg)' + (flip ? ' scaleX(-1)' : '') + '"></i>'; };
     // where the cards are: big pieces go in the margins beside them so they peek out instead of hiding
     var m = document.querySelector('main.home') || document.body, mr = m.getBoundingClientRect(), gl = Math.max(0, mr.left), gr = Math.min(W, mr.right), side = 0;
-    if (li){ var hs = Math.min(640, Math.max(380, gl * 1.5)); put(ART.snake, hs, Math.max(12, gl - hs * .9), 470, 4, 1); }   // the hero snake, top left
+    if (li && use === names){ var hs = Math.min(640, Math.max(380, gl * 1.5)); put(ART.snake, hs, Math.max(12, gl - hs * .9), 470, 4, 1); }   // the hero snake, top left
     for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++){
       if (L.skip && (r + c) % 2) continue;      // near layer: every other cell, far layer fills the rest
-      var a = ART[names[k++ % names.length]], s = a[3] * L.scale * (.85 + rnd() * .3);
+      var a = ART[use[k++ % use.length]], s = a[3] * L.scale * (.85 + rnd() * .3);
       var x = c * cw + rnd() * (cw - s * .6), y = r * ch + rnd() * (ch * .6);
       if (s > 300 && gr - gl < W - 200){ x = (side++ % 2) ? gr - s * .3 + rnd() * 40 : gl - s * .7 - rnd() * 40; }
       put(a, s, x, y, s > 300 ? rnd() * 12 - 6 : rnd() * 30 - 15);

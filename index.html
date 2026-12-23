@@ -9,8 +9,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ThinkLab Arcade: free games you can play in your browser</title>
 <meta name="description" content="Play free browser games like Snake, Sokoban, Sudoku, Bloxorium and a typing speed test. No download or sign-up needed.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Press+Start+2P&family=IBM+Plex+Mono:wght@600&family=Marcellus&family=Fredoka:wght@600;700&family=Abril+Fatface&family=Pacifico&family=Jost:wght@700&family=Bungee&family=Chewy&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="sections.css">
 </head>
 <body>
 <div id="homebg" aria-hidden="true"></div>
@@ -44,6 +45,8 @@
     </div>
   </nav>
 
+  <header class="sechead" id="sechead"><h2></h2><p></p></header>
+
   <div class="shelf">
     <!-- To add a new game: copy one of these cards, change the colour, emoji, text and link. -->
     <a class="game pic moto" style="--c:#ffb21f" href="motomania.html" data-cat="arcade fun">
@@ -53,7 +56,7 @@
       <div class="txt"><h2>Bomb-it</h2><ul><li>Drop bombs, set off chain explosions</li><li>30 story stages, 6 big bosses</li><li>Battles for up to 8 fighters</li></ul><b>Play</b></div>
     </a>
     <a class="game pic chb" style="--c:#38e8ff" href="chrono.html" data-cat="arcade">
-      <div class="txt"><h2>AI Overlord: Bio&#8209;Insurrection</h2><p>The movies warned us about this... we ignored them</p><b>Play</b></div>
+      <div class="txt"><h2>AI Overlord: <span style="white-space:nowrap">Bio-Insurrection</span></h2><p>The movies warned us about this... we ignored them</p><b>Play</b></div>
     </a>
     <a class="game pic snk" style="--c:var(--mint)" href="snake.html" data-cat="arcade">
       <div class="txt"><h2>Snake</h2><ul><li>Follow the dots.</li><li>Eat big to get big.</li><li>Don't bite yourself, there's no antidote.</li></ul><b>Play</b></div>
@@ -340,11 +343,28 @@
     if (!shelf) return; shelf.classList.toggle('trivia', on); heads.forEach(function(h){ h.hidden = !on; });
     if (on){ shelf.insertBefore(heads[0], shelf.firstChild); shelf.insertBefore(heads[1], shelf.querySelector('a[href="classictrivia.html"]')); }
   }
+  /* Every category has its own look: sections.css, switched on by data-sec on the body. The background pieces (js/homebg.js) match too. */
+  var SEC = {
+    mind: ['Mind/IQ games', 'Quick tests for your memory, focus and speed.', []],
+    strategy: ['Strategy Games', 'Think three moves ahead.', ['pawn', 'king', 'othello', 'discs', 'mine', 'sudoku']],
+    puzzle: ['Puzzle Games', 'Every piece fits somewhere.', ['tpiece', 'lpiece', 'crate', 'slide', 'keyblock', 'obelisk', 'pipe']],
+    word: ['Word Games', 'Spell it, guess it, unscramble it.', ['wordle', 'cross', 'keys', 'gallows']],
+    geo: ['Geography Games', 'Countries, capitals, flags and maps.', ['globe', 'flag']],
+    trivia: ['Trivia Quizzes + Games', 'How much do you actually know?', ['question', 'reel', 'globe', 'question', 'stopwatch']],
+    arcade: ['Arcade Games', 'Quick hands. High scores.', ['invader', 'invader2', 'plane', 'rock', 'bricks', 'paddles', 'coreball', 'gem']],
+    fun: ['Just for fun lol', 'No brain needed.', ['tp', 'hat', 'cards', 'target', 'discs', 'stopwatch', 'zig']]
+  }, head = document.getElementById('sechead');
+  function look(f){
+    var s = SEC[f], b = document.body; if ((b.dataset.sec || '') === (s ? f : '')) return;
+    if (s){ b.dataset.sec = f; head.children[0].textContent = s[0]; head.children[1].textContent = s[1]; head.style.animation = 'none'; void head.offsetWidth; head.style.animation = ''; } else delete b.dataset.sec;
+    window.HB_ONLY = s ? s[2] : null; if (window.HB) HB.build();
+  }
   function show(f, anim){
     if (!btns.some(function(b){ return b.dataset.f === f; })) f = 'all';
     btns.forEach(function(b){ var on = b.dataset.f === f; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     if (shelf) arrange(f);
     headings(f === 'trivia');
+    look(f);
     var n = 0;
     cards.forEach(function(c){
       var keep = f === 'all' || (' ' + c.dataset.cat + ' ').indexOf(' ' + f + ' ') >= 0;
@@ -376,6 +396,7 @@
     btns.forEach(function(b){ b.classList.toggle('on', b.dataset.f === 'all'); });
     if (shelf) arrange('all');
     headings(false);
+    look('all');
     var hits = cards.filter(function(c){ return words.every(function(w){ return c._text.indexOf(w) >= 0; }); });
     // games whose name matches come first
     hits.sort(function(a, b){ return (b._name.indexOf(words[0]) >= 0) - (a._name.indexOf(words[0]) >= 0); });

@@ -1,0 +1,122 @@
+/* A look of its own for each homepage category (owner asked Dec 2026). index.html sets data-sec on <body>; "all" keeps the normal look. */
+.sechead{display:none}
+body[data-sec] .sechead{display:block;position:relative;margin:0 0 30px;animation:secin .4s cubic-bezier(.2,.9,.3,1)}
+.sechead h2{margin:0;font-weight:400;line-height:1.02;font-size:clamp(2.3rem,6.6vw,4rem);text-wrap:balance}.sechead p{margin:8px 0 0;font-size:1.12rem}
+@keyframes secin{from{opacity:0;transform:translateY(10px)}}
+body[data-sec] #homebg::after{display:none}
+body[data-sec] .shelf .game{position:relative}body[data-sec] .shelf .game.pic{color:#f4f8f7;--mute:#dde7ea}
+body[data-sec] .cat.on{color:#101820}
+body[data-sec] .shelf-h{font-family:var(--sf);font-weight:400}
+body[data-sec] .game h2{font-family:var(--sf);font-weight:var(--sw,400)}
+
+/* Mind / IQ: the test room. White, ruled, numbered. */
+body[data-sec=mind]{--bg:#f4f6f7;--panel:#fff;--ink:#1b2530;--mute:#566472;--line:#c9d2d9;--yellow:#7a4bd0;--sf:"IBM Plex Mono",ui-monospace,monospace;--sw:600;background:linear-gradient(#1b25300d 1px,transparent 1px) 0 0/100% 28px,linear-gradient(90deg,#1b25300d 1px,transparent 1px) 0 0/28px 100%,#f4f6f7}
+[data-sec=mind] #homebg{display:none}
+[data-sec=mind] .sechead{border:2px solid #1b2530;background:#fff;padding:20px 24px 18px}
+[data-sec=mind] .sechead h2{font-family:var(--sf);font-weight:600;font-size:clamp(1.7rem,4.8vw,2.9rem);letter-spacing:-.04em}[data-sec=mind] .sechead p{font-family:var(--sf);font-size:1rem;color:#566472}
+[data-sec=mind] .sechead::after{content:"";position:absolute;right:24px;top:50%;width:150px;height:56px;margin-top:-28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 56'%3E%3Cpath d='M0 30h38l7-9 8 9h10l7-26 12 48 9-31 6 9h53' fill='none' stroke='%237a4bd0' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+[data-sec=mind] .shelf{counter-reset:t;gap:40px 22px}
+[data-sec=mind] .shelf .game{counter-increment:t;overflow:visible;border:2px solid #1b2530;border-radius:0;box-shadow:none;transition:transform .15s,box-shadow .15s}
+[data-sec=mind] .shelf .game::before{content:"Test " counter(t,decimal-leading-zero);position:absolute;left:-2px;bottom:100%;font:600 .86rem/1.7 var(--sf);color:#1b2530}
+[data-sec=mind] .shelf .game[hidden]{counter-increment:none}
+[data-sec=mind] .shelf .game:hover{transform:none;box-shadow:0 0 0 4px #7a4bd0}
+[data-sec=mind] .game h2{font-size:1.22rem;letter-spacing:-.03em}[data-sec=mind] .shelf .game b{border-radius:0;background:#fff;color:#1b2530;font-family:var(--sf)}
+[data-sec=mind] .cat{border-radius:0;border-width:2px;box-shadow:none}[data-sec=mind] .cat.on{color:#fff;background:#7a4bd0;transform:none;box-shadow:none}[data-sec=mind] .cat em{background:#1b253014}
+
+/* Strategy: the club table. Walnut, brass, a chessboard edge. */
+body[data-sec=strategy]{--bg:#2b1a10;--panel:#3b2415;--ink:#f3e3c3;--mute:#c9ac82;--line:#6d4a2b;--yellow:#d8a94a;--sf:"Marcellus",Georgia,serif;background:repeating-linear-gradient(91deg,#0000 0 9px,#0000001f 10px 11px,#0000 13px 31px,#ffffff06 32px 34px),linear-gradient(#3a2314,#21130b);background-attachment:fixed}
+[data-sec=strategy] .sechead{padding:30px 26px 58px;text-align:center;background:conic-gradient(#e9d3a8 25%,#7a4a28 0 50%,#e9d3a8 0 75%,#7a4a28 0) 0 100%/56px 56px repeat-x,#1f4a35;border:9px solid #55331b;outline:2px solid #d8a94a;outline-offset:-10px;box-shadow:0 16px 30px #0008}
+[data-sec=strategy] .sechead{padding-bottom:78px}[data-sec=strategy] .sechead h2{font-family:var(--sf);color:#f3dca6}[data-sec=strategy] .sechead p{color:#cfe0d2}
+[data-sec=strategy] .shelf .game{border:7px solid #6a4123;border-radius:3px;box-shadow:0 0 0 2px #d8a94a,0 14px 24px #0009}
+[data-sec=strategy] .shelf .game::before{content:"";position:absolute;inset:7px;border:1px solid #f1d08a99;pointer-events:none}
+[data-sec=strategy] .shelf .game:hover{transform:translateY(-6px);box-shadow:0 0 0 3px #ffd877,0 22px 30px #000b}
+[data-sec=strategy] .shelf .game b{border-radius:2px;background:linear-gradient(#f0cf83,#b98631);color:#2b1a10;font-family:var(--sf)}
+[data-sec=strategy] .cat{border-radius:3px;border:2px solid #b98a3c;box-shadow:none}[data-sec=strategy] .cat.on{background:#d8a94a;transform:none}
+
+/* Puzzle: loose jigsaw pieces. */
+body[data-sec=puzzle]{--bg:#1c6fb8;--panel:#155692;--ink:#fff;--mute:#d3e8fb;--line:#4c97d6;--yellow:#ffd23f;--sf:"Fredoka",system-ui,sans-serif;--sw:600;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='%23ffffff' stroke-opacity='.17' stroke-width='2.5'%3E%3Cpath d='M0 80h28c8 0 8-6 5-11a13 13 0 1 1 14 0c-3 5-3 11 5 11h56c8 0 8 6 5 11a13 13 0 1 0 14 0c-3-5-3-11 5-11h28M80 0v28c0 8 6 8 11 5a13 13 0 1 1 0 14c-5-3-11-3-11 5v56c0 8-6 8-11 5a13 13 0 1 0 0 14c5-3 11-3 11 5v28M0 0h160M0 0v160'/%3E%3C/svg%3E") 0 0/160px,#1c6fb8}
+[data-sec=puzzle] .sechead h2{font-family:var(--sf);font-weight:700;text-shadow:0 5px 0 #0d4377}[data-sec=puzzle] .sechead p{color:#e2f0fd}
+[data-sec=puzzle] .shelf{gap:30px 34px;padding-right:4px}
+[data-sec=puzzle] .shelf .game{overflow:visible;border:0;border-radius:16px;box-shadow:0 0 0 5px var(--c),0 12px 0 4px #0b3a6799}
+[data-sec=puzzle] .shelf .game::before{content:"";position:absolute;z-index:1;top:92px;right:-31px;width:46px;height:46px;border-radius:50%;background:var(--c);box-shadow:-12px 0 0 -9px var(--c)}
+[data-sec=puzzle] .shelf .game::after{content:"";position:absolute;z-index:1;bottom:-28px;left:50%;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:var(--c)}
+[data-sec=puzzle] .shelf .game:hover{z-index:2;transform:translate(5px,-6px) rotate(2deg);box-shadow:0 0 0 5px var(--c),0 20px 0 2px #0b3a6799}
+[data-sec=puzzle] .cat{border-radius:18px}
+
+/* Word: the morning paper. */
+body[data-sec=word]{--bg:#efe6d2;--panel:#f8f1e1;--ink:#1d1a15;--mute:#5f574a;--line:#b8ab92;--yellow:#b3261e;--sf:"Abril Fatface",Georgia,serif;background:radial-gradient(#1d1a1512 1px,#0000 1.3px) 0 0/5px 5px,#efe6d2}
+[data-sec=word] .sechead{text-align:center;border-top:6px double #1d1a15;border-bottom:2px solid #1d1a15;padding:14px 0 10px}
+[data-sec=word] .sechead h2{font-family:var(--sf);font-size:clamp(3rem,10vw,6.4rem);line-height:.95;letter-spacing:-.02em}[data-sec=word] .sechead p{border-top:1px solid #1d1a15;margin-top:12px;padding-top:7px;font-family:Georgia,serif;font-style:italic;color:#3d372d}
+[data-sec=word] .shelf{gap:30px 29px}
+[data-sec=word] .shelf .game{overflow:visible;border:1px solid #1d1a15;border-radius:0;box-shadow:none}
+[data-sec=word] .shelf .game::before{content:"";position:absolute;right:-16px;top:0;bottom:0;border-right:1px solid #1d1a1566}
+[data-sec=word] .shelf .game:hover{transform:none;outline:4px solid #b3261e;outline-offset:3px}
+[data-sec=word] .game h2{font-size:1.65rem;line-height:1.05;margin-bottom:6px}[data-sec=word] .shelf .game b{border-radius:0;background:#f8f1e1;color:#1d1a15;font-family:var(--sf);font-weight:400}
+[data-sec=word] .cat{border-radius:0;border:1px solid #1d1a15;box-shadow:none}[data-sec=word] .cat.on{background:#1d1a15;color:#f8f1e1;transform:none}[data-sec=word] .cat em{background:#1d1a1518}[data-sec=word] .cat.on em{background:#fff3}
+
+/* Geography: postcards on a sea chart. */
+body[data-sec=geo]{--bg:#a9dbe4;--panel:#f7fbfa;--ink:#123a4a;--mute:#38606d;--line:#7fbcc8;--yellow:#e2483d;--sf:"Pacifico","Brush Script MT",cursive;background:radial-gradient(circle at 12% 34%,#0000 0 98px,#12607a22 99px 101px,#0000 102px 158px,#12607a1c 159px 161px,#0000 162px 224px,#12607a16 225px 227px,#0000 228px),radial-gradient(circle at 90% 70%,#0000 0 128px,#12607a22 129px 131px,#0000 132px 196px,#12607a1c 197px 199px,#0000 200px 268px,#12607a16 269px 271px,#0000 272px),linear-gradient(90deg,#fff5 1px,#0000 1px) 0 0/140px,linear-gradient(#fff5 1px,#0000 1px) 0 0/100% 140px,#a9dbe4;background-attachment:fixed}
+[data-sec=geo] .sechead{padding:4px 0 6px}[data-sec=geo] .sechead h2{font-family:var(--sf);line-height:1.35;color:#d8392f}[data-sec=geo] .sechead p{margin-top:0;color:#123a4a}
+[data-sec=geo] .sechead::after{content:"";position:absolute;right:0;top:0;width:220px;height:120px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 120' fill='none' stroke='%23123a4a' stroke-width='3'%3E%3Ccircle cx='66' cy='60' r='46'/%3E%3Ccircle cx='66' cy='60' r='34' stroke-width='2'/%3E%3Cpath d='M110 38q12-9 24 0t24 0 24 0 24 0M112 60q12-9 24 0t24 0 24 0 24 0M110 82q12-9 24 0t24 0 24 0 24 0'/%3E%3Cpath d='m44 66 48-18-12 17-10 1-6 13-5-11z' fill='%23123a4a' stroke='none'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.55;transform:rotate(-7deg)}
+[data-sec=geo] .shelf{gap:34px 30px}
+[data-sec=geo] .shelf .game{border:11px solid #fff;border-image:repeating-linear-gradient(135deg,#fff 0 11px,#d8392f 11px 22px,#fff 22px 33px,#24629c 33px 44px) 11;border-radius:0;box-shadow:inset 0 0 0 5px #fff,0 10px 18px #0b3a4a59}
+[data-sec=geo] .shelf .game:nth-of-type(3n+1){rotate:-1.6deg}[data-sec=geo] .shelf .game:nth-of-type(3n){rotate:1.4deg}
+[data-sec=geo] .shelf .game:hover{transform:translateY(-8px);rotate:0deg;box-shadow:inset 0 0 0 5px #fff,0 22px 28px #0b3a4a66}
+[data-sec=geo] .game h2{font-family:"Jost",system-ui,sans-serif;font-weight:700}[data-sec=geo] .shelf .game b{border-radius:3px;background:#d8392f;color:#fff}
+[data-sec=geo] .cat{border-radius:6px;border-color:#fff;box-shadow:0 4px 9px #0b3a4a40}[data-sec=geo] .cat.on{transform:none}[data-sec=geo] .cat em{background:#123a4a18}
+
+/* Trivia: the game show. */
+body[data-sec=trivia]{--bg:#34105c;--panel:#4b1a80;--ink:#fff;--mute:#dcc6f5;--line:#7a3fb8;--yellow:#ffd23f;--sf:"Bungee",Impact,sans-serif;background:radial-gradient(ellipse 60% 70% at 50% 0,#ff8ad855,#0000 70%),repeating-conic-gradient(from 0deg at 50% -8%,#ffffff0d 0 6deg,#0000 6deg 12deg),#34105c;background-attachment:fixed}
+[data-sec=trivia] .sechead{text-align:center;padding:30px 40px 26px;background:#d6246e;border-radius:18px;border:13px solid #210840;box-shadow:0 0 50px #ff5fb066}
+[data-sec=trivia] .sechead::before{content:"";position:absolute;inset:-11px;border:8px dotted #ffe58a;border-radius:16px;filter:drop-shadow(0 0 5px #ffb52e);animation:secbulb 1s steps(2) infinite;pointer-events:none}@keyframes secbulb{50%{border-color:#ffb52e;opacity:.7}}
+[data-sec=trivia] .sechead h2{font-family:var(--sf);font-size:clamp(1.7rem,5.4vw,3.2rem);color:#fff;text-shadow:0 5px 0 #7a0b3d}[data-sec=trivia] .sechead p{color:#ffe9f4}
+[data-sec=trivia] .shelf .game{border:5px solid #ffd23f;border-radius:20px;box-shadow:0 0 0 5px #210840,0 0 26px #ffb52e55}
+[data-sec=trivia] .shelf .game:hover{transform:scale(1.035);box-shadow:0 0 0 5px #210840,0 0 46px #ffcf5cbb}
+[data-sec=trivia] .game h2{font-size:1.2rem;line-height:1.1;margin-bottom:6px}[data-sec=trivia] .shelf .game b{background:#ffd23f;font-family:var(--sf);font-weight:400;box-shadow:0 4px 0 #a86f00}
+[data-sec=trivia] .shelf-h{color:#ffd23f}
+
+/* Arcade: lights off, coin in. */
+body[data-sec=arcade]{--bg:#05030f;--panel:#0d0a20;--ink:#eafff0;--mute:#93b8a4;--line:#2b2450;--yellow:#2bff60;--sf:"Press Start 2P",monospace;background:#05030f}
+body[data-sec=arcade]::before{content:"";position:fixed;z-index:-2;left:-60%;right:-60%;bottom:0;height:46vh;background:linear-gradient(#05030f,#0000 55%),repeating-linear-gradient(90deg,#ff2fa4 0 2px,#0000 2px 74px),repeating-linear-gradient(#ff2fa4 0 2px,#0000 2px 58px);transform:perspective(300px) rotateX(58deg);transform-origin:50% 100%;opacity:.5}
+[data-sec=arcade] .sechead{padding:10px 0 4px}
+[data-sec=arcade] .sechead h2{font-family:var(--sf);font-size:clamp(1.5rem,5vw,2.9rem);line-height:1.25;color:#2bff60;text-shadow:4px 4px 0 #0a6a2a,0 0 26px #2bff6099}
+[data-sec=arcade] .sechead p{font-family:var(--sf);font-size:.78rem;line-height:1.8;color:#ffe14d;margin-top:12px;animation:secblink 1.4s steps(1) infinite}@keyframes secblink{70%{opacity:.35}}
+[data-sec=arcade] .shelf .game{border:3px solid var(--c);border-radius:6px;box-shadow:0 0 0 5px #05030f,0 0 0 7px #ffffff26,0 0 26px -2px var(--c)}
+[data-sec=arcade] .shelf .game::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#00000047 2px 4px);pointer-events:none}
+[data-sec=arcade] .shelf .game:hover{transform:translateY(-5px);box-shadow:0 0 0 5px #05030f,0 0 0 7px #fff9,0 0 54px 4px var(--c)}
+[data-sec=arcade] .game h2{font-size:1rem;line-height:1.45;margin-bottom:8px;text-shadow:2px 2px 0 #000}[data-sec=arcade] .shelf .game b{position:relative;border-radius:0;font:400 .78rem/1 var(--sf);padding:10px 14px 8px;box-shadow:inset -3px -3px 0 #0005,inset 3px 3px 0 #fff6}
+[data-sec=arcade] .cat{border-radius:4px;border:2px solid var(--k);box-shadow:none}[data-sec=arcade] .cat:hover{box-shadow:0 0 18px var(--k)}[data-sec=arcade] .cat.on{transform:none;box-shadow:0 0 24px var(--k)}
+
+/* Just for fun lol: a loud comic page, everything crooked. */
+body[data-sec=fun]{--bg:#ffd93b;--panel:#fff;--ink:#231a2e;--mute:#5c4a10;--line:#e0b200;--yellow:#ff4f7b;--sf:"Chewy","Comic Sans MS",cursive;background:radial-gradient(#ff9d2e 22%,#0000 24%) 0 0/34px 34px,radial-gradient(#ff9d2e 22%,#0000 24%) 17px 17px/34px 34px,#ffd93b}
+[data-sec=fun] .sechead{text-align:center;padding:8px 0 10px}[data-sec=fun] .sechead h2{display:inline-block;font-family:var(--sf);font-size:clamp(3rem,10vw,6rem);color:#ff3f74;-webkit-text-stroke:10px #fff;paint-order:stroke fill;filter:drop-shadow(5px 6px 0 #231a2e);rotate:-3deg}[data-sec=fun] .sechead p{width:max-content;max-width:100%;margin:12px auto 0;padding:3px 18px;background:#231a2e;color:#fff;rotate:1deg;font-family:var(--sf);font-size:1.25rem}
+[data-sec=fun] .lead,[data-sec=fun] .cats-h{background:#ffd93b;width:max-content;max-width:100%;padding:0 8px;border-radius:6px;color:#231a2e}
+[data-sec=fun] .shelf{gap:36px 30px}
+[data-sec=fun] .shelf .game{border:5px solid #231a2e;border-radius:26px 90px 22px 70px/70px 22px 80px 24px;box-shadow:8px 9px 0 #231a2e}
+[data-sec=fun] .shelf .game:nth-of-type(4n+1){rotate:-2.4deg}[data-sec=fun] .shelf .game:nth-of-type(4n+2){rotate:1.7deg}[data-sec=fun] .shelf .game:nth-of-type(4n+3){rotate:-1deg}[data-sec=fun] .shelf .game:nth-of-type(4n){rotate:2.6deg}
+[data-sec=fun] .shelf .game:hover{transform:scale(1.03);animation:secwob .45s ease-in-out infinite alternate}@keyframes secwob{from{rotate:-2.5deg}to{rotate:2.5deg}}
+[data-sec=fun] .shelf .game .txt{padding:14px 22px 24px}[data-sec=fun] .game h2{font-size:1.8rem;line-height:1.05}[data-sec=fun] .shelf .game b{background:#ff4f7b;color:#fff;border:3px solid #231a2e;font-family:var(--sf);font-weight:400;font-size:1.2rem;rotate:-4deg}
+[data-sec=fun] .cat{border-radius:20px 12px 22px 14px}[data-sec=fun] .cat em{background:#231a2e1a}
+
+/* logo and search on the light pages */
+:is([data-sec=mind],[data-sec=word],[data-sec=geo],[data-sec=fun]) .brand-think{color:var(--ink)}
+:is([data-sec=mind],[data-sec=word],[data-sec=geo],[data-sec=fun]) .brand-think b{background-image:linear-gradient(100deg,#078a76,#1769b5)}
+:is([data-sec=mind],[data-sec=word],[data-sec=geo],[data-sec=fun]) .find input::-webkit-search-cancel-button{filter:none}
+:is([data-sec=geo],[data-sec=fun],[data-sec=puzzle]) .hb-layer.far{opacity:.3}:is([data-sec=geo],[data-sec=fun],[data-sec=puzzle]) .hb-layer.near{opacity:.42}
+:is([data-sec=geo],[data-sec=fun],[data-sec=puzzle],[data-sec=arcade]) .hb-layer i{filter:none}
+[data-sec=word] #homebg{opacity:.45}[data-sec=word] .hb-layer i{filter:grayscale(1)}
+@media (max-width:760px){[data-sec=mind] .sechead::after,[data-sec=geo] .sechead::after,[data-sec=puzzle] .shelf .game::before,[data-sec=word] .shelf .game::before{display:none}[data-sec=trivia] .sechead{padding:22px 16px 18px;margin-inline:4px}}
+@media (prefers-reduced-motion:reduce){.sechead,.sechead *,.sechead::before,[data-sec] .shelf .game{animation:none!important}}
+
+/* fixes after looking at every section */
+body[data-sec=mind] .cat.on{color:#fff}body[data-sec=mind] .cat.on em{background:#fff3}
+body[data-sec=word] .cat.on{color:#f8f1e1}
+body[data-sec=geo] .game h2{font-family:"Jost",system-ui,sans-serif;font-weight:700}
+[data-sec=geo] .sechead p{margin-top:10px}
+body[data-sec=arcade] .shelf .game h2{font-size:.84rem;line-height:1.5}
+[data-sec=arcade] .hb-layer.far{opacity:.2}[data-sec=arcade] .hb-layer.near{opacity:.28}
+/* jigsaw knobs: a neck and a round head that reach the next piece */
+[data-sec=puzzle] .shelf .game::before,[data-sec=puzzle] .shelf .game::after{border-radius:0;box-shadow:none}
+[data-sec=puzzle] .shelf .game::before{width:36px;height:44px;right:-37px;background:radial-gradient(circle at 19px 22px,var(--c) 16.5px,#0000 17px),linear-gradient(var(--c),var(--c)) 0 50%/12px 20px no-repeat}
+[data-sec=puzzle] .shelf .game::after{width:44px;height:36px;bottom:-37px;margin-left:-22px;background:radial-gradient(circle at 22px 19px,var(--c) 16.5px,#0000 17px),linear-gradient(var(--c),var(--c)) 50% 0/20px 12px no-repeat}
+[data-sec=puzzle] .shelf{gap:38px 38px}
