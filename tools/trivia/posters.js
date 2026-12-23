@@ -1,0 +1,19 @@
+/* Paints the titles off the poster pictures (smooth fill from the edges of each marked area + a little grain) and crops names off scenes. Saves tvp-*.webp again in .preview.
+   Areas are in units of a 296 x 440 poster: 4 numbers = box, more = polygon. */
+window.POST = (() => {
+const M = {jaws: [[75,65,222,112],[125,353,168,368]], kong: [[3,398,130,350,292,324,297,400,130,404,20,440]], oz: [[5,20,292,80],[5,80,148,142]], creature: [[60,26,250,12,278,75,275,127,25,177,15,120,58,90]], mummy: [[4,285,160,345]], dracula: [[18,262,270,356]], frank: [[15,20,280,84]], kane: [[98,222,278,160,286,270,150,314,140,277,100,277]], klaatu: [[15,118,128,312]], forbidden: [[18,38,282,84]], godzilla: [[163,212,250,268]], hot: [[8,146,82,262]], wss: [[65,195,205,412],[178,106,270,127]], tiffany: [[102,299,262,362]], sunset: [[35,224,142,258,130,302,26,264],[165,280,291,322,286,358,164,317]], birds: [[78,288,276,333]], singin: [[26,110,260,196]], wonderful: [[8,293,120,283,285,203,291,252,130,332,10,352]], rear: [[20,157,272,187]], times: [[145,279,295,369]], snow: [[38,323,260,378]], worlds: [[56,58,105,23,192,23,196,88,257,130,260,216,28,216,33,130]], sting: [[84,317,206,338]], cleo: [[96,374,194,399]], roman: [[56,300,110,246,287,260,287,342,58,347]], shrink: [[18,283,277,380]], rebel: [[26,235,133,294]], seven: [[20,327,277,373],[22,50,275,105]]};
+const CROP = {'sc-gwtw': [0,0,1,.62], 'sc-gwtw2': [0,0,1,.6], 'sc-benhur': [0,0,1,.7], 'sc-northwest2': [0,0,1,.68], 'sc-metropolis': [.04,.26,.92,.62], 'sc-giant': [.42,.05,.58,.95]};
+const load = id => new Promise((r, j) => { const m = new Image(); m.onload = () => r(m); m.onerror = j; m.src = '/.preview/tvp-' + id + '.webp?' + Math.random(); });
+const put = (c, n) => new Promise(q => c.toBlob(q, 'image/webp', .78)).then(b => fetch('/__save?name=tvp-' + n + '.webp', {method: 'POST', body: b}));
+async function one(k){ const m = await load('po-' + k), W = m.width, H = m.height, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(m, 0, 0);
+  const mc = document.createElement('canvas'); mc.width = W; mc.height = H; const h = mc.getContext('2d'); h.fillStyle = '#fff'; for (const a of M[k]){ const P = a.length === 4 ? [a[0], a[1], a[2], a[1], a[2], a[3], a[0], a[3]] : a; h.beginPath(); for (let i = 0; i < P.length; i += 2) h.lineTo(P[i] / 296 * W, P[i + 1] / 440 * H); h.fill(); }
+  const mk = h.getImageData(0, 0, W, H).data, I = g.getImageData(0, 0, W, H), D = I.data, idx = []; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (mk[(y * W + x) * 4 + 3] > 100) idx.push(y * W + x);
+  const inn = new Uint8Array(W * H); idx.forEach(i => inn[i] = 1);
+  for (let ch = 0; ch < 3; ch++){ const F = new Float32Array(W * H); for (let i = 0; i < W * H; i++) F[i] = D[i * 4 + ch];
+    /* start: mix of the nearest edge colours left/right and up/down */
+    for (const i of idx){ let l = i, r = i, u = i, d = i; while (inn[l]) l--; while (inn[r]) r++; while (inn[u]) u -= W; while (inn[d]) d += W; const a = 1 / (i - l), b = 1 / (r - i), e = W / (i - u), f = W / (d - i); F[i] = (F[l] * a + F[r] * b + F[u] * e + F[d] * f) / (a + b + e + f); }
+    for (let t = 0; t < 260; t++) for (const i of idx) F[i] += 1.7 * ((F[i - 1] + F[i + 1] + F[i - W] + F[i + W]) / 4 - F[i]);
+    for (const i of idx) D[i * 4 + ch] = F[i]; }
+  for (const i of idx){ const n = (Math.random() - .5) * 14; D[i * 4] += n; D[i * 4 + 1] += n; D[i * 4 + 2] += n; } g.putImageData(I, 0, 0); await put(c, 'pt-' + k); return [k, W, H]; }
+async function crops(){ for (const id in CROP){ const m = await load(id), [x, y, w, h] = CROP[id], c = document.createElement('canvas'); c.width = m.width * w; c.height = m.height * h; c.getContext('2d').drawImage(m, -m.width * x, -m.height * y); await put(c, id.replace('sc-', 'sd-')); } }
+return {M, one, crops}; })();

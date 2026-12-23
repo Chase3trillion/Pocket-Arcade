@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geography Quizzes: Countries, States, Capitals and Maps | ThinkLab Arcade</title>
+<meta name="description" content="Free geography quizzes: name every country, find the US states with no outlines, match capitals, landmarks, rivers and country shapes.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Jost:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="quiz.css">
+</head>
+<body class="tq-geography">
+<main class="tqw">
+  <div class="bar"><a class="btn" href="index.html#trivia">Back to games</a><h1>Trivia Quizzes + Games</h1><div class="stats"><button class="btn" id="tqsound">Sound: on</button></div></div>
+  <nav class="tq-nav" id="tqnav" aria-label="Quiz subjects"></nav>
+  <div id="tq"></div>
+  <details class="gi-box tq-help" style="--ac:#ffcf4a">
+    <summary>How to play</summary>
+    <ul>
+      <li>Pick any quiz. <b>Classic</b> lets you finish every question. <b>One Miss</b> ends the moment you get one wrong.</li>
+      <li>Medals: <b>bronze</b> for 60%, <b>silver</b> for 80%, <b>gold</b> for a perfect score. A gold ring around the medal means you did it on One Miss.</li>
+      <li>Type-them-all quizzes take your answer as soon as it's right. Small things like accents, "the" and full stops don't matter.</li>
+      <li>In-order quizzes: click the first one, then the next, and so on. You have three lives.</li>
+      <li><b>Daily Ten</b> is the same ten questions for everyone today. <b>The Gauntlet</b> mixes every quiz on the page until you miss three.</li>
+      <li>Keys: number keys pick an answer, Enter goes on, Esc stops. Turn the timer off on the start card if you'd rather take your time.</li>
+    </ul>
+  </details>
+  <p class="tq-cred" id="tqcred"></p>
+</main>
+<script>
+window.TQ_PAGE = {id: 'geography', title: 'Geography Quizzes: Countries, States, Capitals and Maps | ThinkLab Arcade', kicker: 'Bon voyage', head: 'Geography Quizzes', sub: 'Countries, capitals, maps with no borders and a lot of places you will mix up.', more: [['flags','Flags of the World Test','15 flags or all 195'],['stateflags','US State Flags Test','All 50 state flags'],['capitals','Capitals of the World Test','Guess or type the capital'],['findcountry','Find the Country Test','Click it on the world map'],['findstate','Find the U.S. States','With each state\'s flag'],['geotrivia','World Geography Trivia','Fill a passport with stamps'],['detective','Country Detective','Logic puzzles on a case board'],['namecountry','Name A Country','Letter by letter, A to Z']]};
+</script>
+<script src="js/daily.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/flags-data.js"></script>
+<script src="js/capitals-data.js"></script>
+<script src="js/detective-data.js"></script>
+<script src="js/detective-states.js"></script>
+<script src="js/us-map.js"></script>
+<script src="js/world-map.js"></script>
+<script src="js/tq-geography.js"></script>
+<script>TQ.go(); document.getElementById('tqcred').innerHTML = TQ_CREDS + ' <a href="quiz-credits.html">Picture credits</a>';</script>
+<script src="js/related.js"></script>
+</body>
+</html>

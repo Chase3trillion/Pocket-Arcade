@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Science Quizzes: Elements, Space, Animals and the Body | ThinkLab Arcade</title>
+<meta name="description" content="Free science quizzes: name all 118 elements, put the planets in order, weird animals by picture, bones, phobias, and science fact or myth.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="quiz.css">
+</head>
+<body class="tq-science">
+<main class="tqw">
+  <div class="bar"><a class="btn" href="index.html#trivia">Back to games</a><h1>Trivia Quizzes + Games</h1><div class="stats"><button class="btn" id="tqsound">Sound: on</button></div></div>
+  <nav class="tq-nav" id="tqnav" aria-label="Quiz subjects"></nav>
+  <div id="tq"></div>
+  <details class="gi-box tq-help" style="--ac:#ffcf4a">
+    <summary>How to play</summary>
+    <ul>
+      <li>Pick any quiz. <b>Classic</b> lets you finish every question. <b>One Miss</b> ends the moment you get one wrong.</li>
+      <li>Medals: <b>bronze</b> for 60%, <b>silver</b> for 80%, <b>gold</b> for a perfect score. A gold ring around the medal means you did it on One Miss.</li>
+      <li>Type-them-all quizzes take your answer as soon as it's right. Small things like accents, "the" and full stops don't matter.</li>
+      <li>In-order quizzes: click the first one, then the next, and so on. You have three lives.</li>
+      <li><b>Daily Ten</b> is the same ten questions for everyone today. <b>The Gauntlet</b> mixes every quiz on the page until you miss three.</li>
+      <li>Keys: number keys pick an answer, Enter goes on, Esc stops. Turn the timer off on the start card if you'd rather take your time.</li>
+    </ul>
+  </details>
+  <p class="tq-cred" id="tqcred"></p>
+</main>
+<script>
+window.TQ_PAGE = {id: 'science', title: 'Science Quizzes: Elements, Space, Animals and the Body | ThinkLab Arcade', kicker: 'Lab is open', head: 'Science Quizzes', sub: 'Elements, planets, bones, strange animals and a few things you believed until today.', more: [['mathtest','The Mental Math Test','Sums against the clock'],['ballpark','Ballpark','Animal speeds, space sizes: guess the number'],['classictrivia','Classic Trivia','Science is one of the six subjects']]};
+</script>
+<script src="js/daily.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/tq-science.js"></script>
+<script>TQ.go(); document.getElementById('tqcred').innerHTML = TQ_CREDS + ' <a href="quiz-credits.html">Picture credits</a>';</script>
+<script src="js/related.js"></script>
+</body>
+</html>

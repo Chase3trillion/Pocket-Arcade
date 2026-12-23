@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Movie Quizzes: Oscars, Quotes, Scenes and Posters | ThinkLab Arcade</title>
+<meta name="description" content="Free movie quizzes: pick the Oscar winner from the real nominees for every decade, guess the movie from a scene, a poster or a quote, put Marvel and Pixar films in order, and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="quiz.css">
+</head>
+<body class="tq-movies">
+<main class="tqw">
+  <div class="bar"><a class="btn" href="index.html#trivia">Back to games</a><h1>Trivia Quizzes + Games</h1><div class="stats"><button class="btn" id="tqsound">Sound: on</button></div></div>
+  <nav class="tq-nav" id="tqnav" aria-label="Quiz subjects"></nav>
+  <div id="tq"></div>
+  <details class="gi-box tq-help" style="--ac:#ffcf4a">
+    <summary>How to play</summary>
+    <ul>
+      <li>Pick any quiz. <b>Classic</b> lets you finish every question. <b>One Miss</b> ends the moment you get one wrong.</li>
+      <li>Medals: <b>bronze</b> for 60%, <b>silver</b> for 80%, <b>gold</b> for a perfect score. A gold ring around the medal means you did it on One Miss.</li>
+      <li>Type-them-all quizzes take your answer as soon as it's right. Small things like accents, "the" and full stops don't matter.</li>
+      <li>In-order quizzes: click the first one, then the next, and so on. You have three lives.</li>
+      <li><b>Daily Ten</b> is the same ten questions for everyone today. <b>The Gauntlet</b> mixes every quiz on the page until you miss three.</li>
+      <li>Keys: number keys pick an answer, Enter goes on, Esc stops. Turn the timer off on the start card if you'd rather take your time.</li>
+    </ul>
+  </details>
+  <p class="tq-cred" id="tqcred"></p>
+</main>
+<script>
+window.TQ_PAGE = {id: 'movies', title: 'Movie Quizzes: Oscars, Quotes, Scenes and Posters | ThinkLab Arcade', kicker: 'Now showing', head: 'Movie Quizzes', sub: 'Every Oscar race since 1929, plus scenes, posters, quotes and plots.', more: [['movies','Movie Marathon','Name every Pixar, Marvel or Bond film against the clock'],['ballpark','Ballpark','Movie lengths and other numbers: closest wins'],['classictrivia','Classic Trivia','Spin the wheel, answer six subjects']]};
+</script>
+<script src="js/daily.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/trivia-oscars.js"></script>
+<script src="js/movies-data.js"></script>
+<script src="js/tq-posters.js"></script>
+<script src="js/tq-movies.js"></script>
+<script>TQ.go(); document.getElementById('tqcred').innerHTML = TQ_CREDS + ' <a href="quiz-credits.html">Picture credits</a>';</script>
+<script src="js/related.js"></script>
+</body>
+</html>

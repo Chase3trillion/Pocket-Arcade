@@ -5457,3 +5457,13 @@ body.hb-on{overflow:hidden}
 .fz-pad{width:140px;height:140px;font-size:70px;display:grid;place-items:center;color:#a89aff}
 .fz-ta{width:92px;height:92px;background:#e0303a!important}.fz-tb{width:70px;height:70px}.fz-tp{width:44px;height:44px;font-size:10px!important}
 .game.pic.fuse{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(24,14,60,.97) 0%,rgba(24,14,60,.76) 30%,rgba(24,14,60,0) 55%),url("bombit-card.webp") center top/cover no-repeat}
+
+/* Trivia Quizzes + Games: the six subject cards and the headings inside that category */
+.shelf-h{grid-column:1/-1;margin:6px 0 -8px;font-size:1.7rem}.shelf-h[hidden]{display:none}
+.game.pic.tqz{min-height:400px;image-rendering:auto;background-position:center top!important;background-size:cover!important}
+.game.pic.tqz-movie{background:linear-gradient(to top,rgba(22,5,8,.97) 0%,rgba(22,5,8,.8) 30%,rgba(22,5,8,0) 55%),url("movie-quizzes-card.webp")}
+.game.pic.tqz-history{background:linear-gradient(to top,rgba(10,26,21,.98) 0%,rgba(10,26,21,.84) 30%,rgba(10,26,21,0) 55%),url("history-quizzes-card.webp")}
+.game.pic.tqz-geography{background:linear-gradient(to top,rgba(5,36,46,.98) 0%,rgba(5,36,46,.84) 30%,rgba(5,36,46,0) 55%),url("geography-quizzes-card.webp")}
+.game.pic.tqz-music{background:linear-gradient(to top,rgba(24,8,38,.98) 0%,rgba(24,8,38,.84) 30%,rgba(24,8,38,0) 55%),url("music-quizzes-card.webp")}
+.game.pic.tqz-sports{background:linear-gradient(to top,rgba(40,20,4,.98) 0%,rgba(40,20,4,.84) 30%,rgba(40,20,4,0) 55%),url("sports-quizzes-card.webp")}
+.game.pic.tqz-science{background:linear-gradient(to top,rgba(6,34,29,.98) 0%,rgba(6,34,29,.86) 32%,rgba(6,34,29,0) 57%),url("science-quizzes-card.webp")}
