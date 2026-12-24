@@ -8,32 +8,60 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Play Boggle online for free | ThinkLab Arcade</title>
-<meta name="description" content="Play a free Boggle-style word game in your browser. Find as many words as you can by connecting neighbouring letters before the three minutes run out.">
+<meta name="description" content="Play a free Boggle-style word game in your browser. Find as many words as you can by connecting neighbouring letters before time runs out, on a 4x4, 5x5, 6x6 or 7x7 board.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main class="wide">
+<main class="wide bg-page">
   <div class="bar">
     <a class="btn" href="index.html">Back to games</a>
     <h1>Boggle</h1>
     <div class="stats"><span>Time <strong id="bt">3:00</strong></span><span>Score <strong id="bs">0</strong></span><span>Best <strong id="bb">0</strong></span></div>
   </div>
 
-  <div class="bgmain">
-    <div class="bgleft">
+  <div class="gi-layout">
+    <aside class="gi-side">
+      <details class="gi-box" open>
+        <summary>How to play</summary>
+        <ul>
+          <li><b>Drag</b> across neighbouring letters (sideways, up, down and diagonally) to spell a word, or <b>type</b> it and press <b>Enter</b>.</li>
+          <li>Each square can be used once per word. <b>Qu</b> counts as two letters.</li>
+          <li><b>Standard</b> 4×4: 3 minutes, words of 3 letters or more.</li>
+          <li><b>Big</b> 5×5: 3 minutes. <b>Super</b> 6×6: 4 minutes. <b>Mega</b> 7×7: 5 minutes. On these, words need 4 letters or more.</li>
+          <li><b>Points:</b> 3 or 4 letters 1, 5 letters 2, 6 letters 3, 7 letters 5, 8 or more 11. On Super and Mega, words of 9 or more letters score 2 points a letter.</li>
+          <li>When the round is over, click any word to see where it was.</li>
+        </ul>
+      </details>
+      <details class="gi-box">
+        <summary>Strategy tips</summary>
+        <ul>
+          <li>Found a word? Try it with <b>S</b>, <b>ED</b>, <b>ER</b> or <b>ING</b> on the end.</li>
+          <li>Try words backwards: <b>TEN</b> is also <b>NET</b>.</li>
+          <li>Press <b>Turn board</b> when you get stuck. New words jump out from another side.</li>
+          <li>Longer words are worth far more, so spend the last minute on those.</li>
+          <li>On the big boards, work through one corner at a time instead of staring at all of it.</li>
+        </ul>
+      </details>
+    </aside>
+    <div class="bgleft gi-main">
+      <div class="bgsizes" id="bsizes" role="group" aria-label="Board size">
+        <button data-n="4"><b>Standard</b>4×4</button><button data-n="5"><b>Big</b>5×5</button><button data-n="6"><b>Super</b>6×6</button><button data-n="7"><b>Mega</b>7×7</button>
+      </div>
       <div id="bcur" class="bgcur" aria-live="polite">&nbsp;</div>
       <div id="bgboard" class="bgboard" aria-label="Letter grid">
         <svg id="bgline" class="bgline" viewBox="0 0 4 4" aria-hidden="true"><polyline id="bgpoly" points=""/></svg>
         <div id="bgtiles" class="bgtiles"></div>
-        <div id="bgcover" class="bgcover"><p>Find as many words as you can in three minutes.</p><button class="btn go" id="bstart">Start</button></div>
+        <div id="bgcover" class="bgcover"><p></p><button class="btn go" id="bstart">Start</button></div>
       </div>
       <div class="bgbtns">
         <button class="btn" id="bclear">Clear</button>
         <button class="btn go" id="bsubmit">Enter word</button>
         <button class="btn" id="bend" hidden>End round</button>
+        <button class="btn" id="bturn">Turn board</button>
+        <button class="btn go" id="bagain" hidden>Play again</button>
         <button class="btn" id="bnew">New board</button>
       </div>
-      <p class="hint">Drag across neighbouring letters (sideways, up, down and diagonally) to spell a word, or just type it and press Enter. Each square can be used once per word. Words need 3 or more letters.</p>
+      <p class="hint" id="brule"></p>
     </div>
 
     <aside class="bgright">
@@ -43,13 +71,9 @@
     </aside>
   </div>
 
-  <section class="info">
-    <h2>How scoring works</h2>
-    <p>3 and 4 letter words score 1 point, 5 letters 2, 6 letters 3, 7 letters 5, and 8 or more letters 11. Longer words are worth much more, so keep an eye out for them. The Qu square counts as two letters.</p>
-  </section>
 </main>
 <script src="js/boggle-words.js"></script>
-<script src="js/boggle.js"></script>
+<script src="js/boggle.js?v=2"></script>
 <script src="js/related.js"></script>
 </body>
 </html>

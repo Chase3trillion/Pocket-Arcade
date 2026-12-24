@@ -5566,3 +5566,31 @@ html:has(.vih-fill){overflow:hidden}
 .vih-x.on i,.vih-x.on::after{background:#ff5a40}.vih-x.onh i,.vih-x.onh::after{background:#ffd23a}
 .vih-x.dot i{opacity:0}.vih-x.hot i{box-shadow:0 0 2px #000,0 0 .5em #ff8a20}
 .vih-opt input[type=checkbox]{width:auto}
+
+/* boggle: board sizes 4x4 to 7x7 (--n), turn board, see words on the board after the round */
+.bg-page{--n:4}
+.bg-page .gi-layout{margin-left:calc(50% - 50vw)}
+.bg-page .bgleft{width:min(calc(100vw - 32px),calc(360px + var(--n)*36px),max(400px,calc(100vh - 330px)))}
+.bg-page .bgboard{container-type:inline-size;padding:calc(48px/var(--n))}
+.bg-page .bgtiles{grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);gap:calc(40px/var(--n))}
+.bg-page .bgt{font-size:calc(43cqw/var(--n));border-radius:calc(56px/var(--n));min-width:0;min-height:0;line-height:1}
+.bg-page .bgline{inset:calc(48px/var(--n));width:calc(100% - 96px/var(--n));height:calc(100% - 96px/var(--n))}
+.bgtiles.turn{animation:bgturn .3s ease-out}
+@keyframes bgturn{from{transform:rotate(-90deg) scale(.9)}}
+.bgsizes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.bgsizes button{display:flex;flex-direction:column;align-items:center;padding:6px 4px;border:3px solid var(--ink);border-radius:12px;background:var(--panel);color:var(--mute);font:600 1rem/1.25 "Baloo 2",sans-serif;cursor:pointer}
+.bgsizes b{color:var(--ink);font-size:1.1rem}
+.bgsizes button:hover:not(:disabled){background:#24506f}
+.bgsizes button[aria-pressed=true]{background:var(--mint);color:#0b1924}
+.bgsizes button[aria-pressed=true] b{color:#0b1924}
+.bgsizes button:disabled{cursor:default}
+.bgsizes button:disabled:not([aria-pressed=true]){opacity:.4}
+.bg-page .bgright{grid-column:3;grid-row:1;justify-self:start;width:270px}
+.bg-page .bgright button{background:none;border:0;padding:0 2px;margin:0;font:inherit;color:inherit;text-align:left}
+.bg-page .bgres .miss{max-height:300px;overflow:auto}
+.bg-page .bgres .miss button{cursor:pointer;margin-right:8px}
+.bg-page .bgres .miss button:hover,.bg-page .bgres .miss button:focus-visible{color:var(--yellow);text-decoration:underline}
+@media (max-width:1180px){
+  .bg-page .gi-layout{display:flex;flex-direction:column;align-items:center;gap:20px}
+  .bg-page .bgleft{order:1}.bg-page .bgright{order:2;width:min(calc(100vw - 32px),560px)}.bg-page .gi-side{order:3;width:min(calc(100vw - 32px),560px)}
+}

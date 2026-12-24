@@ -1,5 +1,12 @@
 const $ = id => document.getElementById(id);
-const ROUND = 180;                                   // seconds
+// board sizes: seconds on the clock, shortest word that counts, and whether very long words score 2 points a letter
+const SIZES = {
+  4: {name: 'Standard', secs: 180, min: 3},
+  5: {name: 'Big',      secs: 180, min: 4},
+  6: {name: 'Super',    secs: 240, min: 4, long: true},
+  7: {name: 'Mega',     secs: 300, min: 4, long: true}
+};
+const clock = s => `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`;
 const DICE = ['AAEEGN','ABBJOO','ACHOPS','AFFKPS','AOOTTW','CIMOTU','DEILRX','DELRVY','DISTTY','EEGHNW','EEINSU','EHRTVW','EIOSST','ELRTTY','HIMNQU','HLNNRZ'];
 
 /* ---------- word list ---------- */
@@ -13,67 +20,86 @@ const WORDS = [];
   }
 })();
 const WORDSET = new Set(WORDS);
-function hasPrefix(p){                                // binary search in the sorted list
-  let lo = 0, hi = WORDS.length;
+// where the words starting with p begin in the sorted list, looking from `lo` on (-1 = no word starts with it)
+function prefixAt(p, lo){
+  let hi = WORDS.length;
   while (lo < hi){ const m = (lo + hi) >> 1; if (WORDS[m] < p) lo = m + 1; else hi = m; }
-  return lo < WORDS.length && WORDS[lo].startsWith(p);
+  return lo < WORDS.length && WORDS[lo].startsWith(p) ? lo : -1;
 }
 
 /* ---------- board ---------- */
-let letters = [], found = [], score = 0, best = 0, state = 'idle', path = [], typed = '', endAt = 0, timer = null, drag = false, allWords = null;
-try { best = +localStorage.getItem('boggleBest') || 0 } catch (e) {}
-$('bb').textContent = best;
+let N = 4, letters = [], found = [], score = 0, best = 0, endedAt = 0, bests = {}, state = 'idle', path = [], typed = '', endAt = 0, timer = null, drag = false, allWords = null;
+try {                                                // the 4x4 best keeps its old key, so nobody loses it
+  bests = JSON.parse(localStorage.getItem('boggleBests') || '{}') || {}; bests[4] = +localStorage.getItem('boggleBest') || 0;
+  const n = +localStorage.getItem('boggleSize'); if (SIZES[n]) N = n;
+} catch (e) {}
 
 const tilesEl = $('bgtiles'), tileEls = [];
-for (let i = 0; i < 16; i++){ const d = document.createElement('div'); d.className = 'bgt'; tilesEl.appendChild(d); tileEls.push(d); }
+function buildBoard(){
+  tilesEl.innerHTML = ''; tileEls.length = 0;
+  for (let i = 0; i < N * N; i++){ const d = document.createElement('div'); d.className = 'bgt'; tilesEl.appendChild(d); tileEls.push(d); }
+  document.querySelector('.bg-page').style.setProperty('--n', N);
+  $('bgline').setAttribute('viewBox', `0 0 ${N} ${N}`);
+  best = bests[N] || 0; $('bb').textContent = best; $('bt').textContent = clock(SIZES[N].secs);
+  document.querySelectorAll('#bsizes button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === N));
+  $('brule').textContent = `Words need ${SIZES[N].min} or more letters on this board.`;
+}
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function dice(){                                     // bigger boards roll extra sets of the same dice, so the letter mix stays right
+  let d = []; while (d.length < N * N) d = d.concat(shuffle(DICE.slice()));
+  return shuffle(d.slice(0, N * N));
+}
+const FEWEST = {4: 60, 5: 90, 6: 180, 7: 300};       // re-roll boards with hardly any words on them
 function rollBoard(){
-  letters = shuffle(DICE.slice()).map(d => { const c = d[Math.random() * 6 | 0]; return c === 'Q' ? 'qu' : c.toLowerCase(); });
-  allWords = null; drawTiles();
+  for (let t = 0; t < 12; t++){ roll(); allWords = solve(); if (allWords.size >= FEWEST[N]) break; }
+  drawTiles();
+}
+function roll(){
+  letters = dice().map(d => { const c = d[Math.random() * 6 | 0]; return c === 'Q' ? 'qu' : c.toLowerCase(); });
 }
 function drawTiles(){ tileEls.forEach((t, i) => { t.textContent = letters[i] === 'qu' ? 'Qu' : letters[i].toUpperCase(); }); }
-const nbr = (a, b) => a !== b && Math.abs((a >> 2) - (b >> 2)) <= 1 && Math.abs((a & 3) - (b & 3)) <= 1;
+const nbr = (a, b) => a !== b && Math.abs((a / N | 0) - (b / N | 0)) <= 1 && Math.abs(a % N - b % N) <= 1;
 
 function wordOf(p){ return p.map(i => letters[i]).join(''); }
 function showPath(){
   tileEls.forEach((t, i) => t.classList.toggle('on', path.includes(i)));
   tileEls.forEach((t, i) => t.classList.toggle('head', path.length && path[path.length - 1] === i));
-  $('bgpoly').setAttribute('points', path.map(i => `${(i & 3) + .5},${(i >> 2) + .5}`).join(' '));
+  $('bgpoly').setAttribute('points', path.map(i => `${i % N + .5},${(i / N | 0) + .5}`).join(' '));
   const w = path.length ? wordOf(path) : typed;
   $('bcur').textContent = w ? w.toUpperCase() : ' ';
-  $('bcur').className = 'bgcur' + (w.length >= 3 && WORDSET.has(w) ? (found.includes(w) ? ' dup' : ' ok') : '');
+  $('bcur').className = 'bgcur' + (w.length >= SIZES[N].min && WORDSET.has(w) ? (found.includes(w) ? ' dup' : ' ok') : '');
 }
 
 /* ---------- finding every word on the board ---------- */
 function solve(){
   const res = new Set();
-  const seen = new Array(16).fill(false);
-  function go(i, w){
-    w += letters[i]; if (!hasPrefix(w)) return;
-    if (w.length >= 3 && WORDSET.has(w)) res.add(w);
+  const seen = new Array(N * N).fill(false), min = SIZES[N].min, near = letters.map((_, i) => letters.map((_, j) => j).filter(j => nbr(i, j)));
+  function go(i, w, at){
+    w += letters[i]; at = prefixAt(w, at); if (at < 0) return;
+    if (w.length >= min && WORDS[at] === w) res.add(w);
     seen[i] = true;
-    for (let j = 0; j < 16; j++) if (!seen[j] && nbr(i, j)) go(j, w);
+    for (const j of near[i]) if (!seen[j]) go(j, w, at);
     seen[i] = false;
   }
-  for (let i = 0; i < 16; i++) go(i, '');
+  for (let i = 0; i < N * N; i++) go(i, '', 0);
   return res;
 }
 // first path that spells `str` (used when typing on the keyboard)
 function findPath(str){
-  const used = new Array(16).fill(false), p = [];
+  const used = new Array(N * N).fill(false), p = [];
   function go(i, pos){
     const t = letters[i];
     let len;
     if (str.startsWith(t, pos)) len = t.length; else if (t === 'qu' && pos === str.length - 1 && str[pos] === 'q') len = 1; else return false;
     used[i] = true; p.push(i);
     if (pos + len >= str.length) return true;
-    for (let j = 0; j < 16; j++) if (!used[j] && nbr(i, j) && go(j, pos + len)) return true;
+    for (let j = 0; j < N * N; j++) if (!used[j] && nbr(i, j) && go(j, pos + len)) return true;
     used[i] = false; p.pop(); return false;
   }
-  for (let i = 0; i < 16; i++) if (go(i, 0)) return p;
+  for (let i = 0; i < N * N; i++) if (go(i, 0)) return p;
   return null;
 }
-const pts = n => n < 3 ? 0 : n <= 4 ? 1 : n === 5 ? 2 : n === 6 ? 3 : n === 7 ? 5 : 11;
+const pts = n => n < 3 ? 0 : n <= 4 ? 1 : n === 5 ? 2 : n === 6 ? 3 : n === 7 ? 5 : n > 8 && SIZES[N].long ? n * 2 : 11;
 
 /* ---------- playing ---------- */
 function toast(msg, good){
@@ -85,7 +111,7 @@ function submit(){
   const w = path.length ? wordOf(path) : typed;
   path = []; typed = ''; showPath();
   if (!w) return;
-  if (w.length < 3) toast('Too short', false);
+  if (w.length < SIZES[N].min) toast(SIZES[N].min + ' letters or more', false);
   else if (found.includes(w)) toast('Already found', false);
   else if (!WORDSET.has(w)) toast('Not in the word list', false);
   else {
@@ -95,41 +121,61 @@ function submit(){
 }
 function renderFound(){
   $('bcount').textContent = found.length;
-  $('bwords').innerHTML = found.map(w => `<li><span>${w}</span><b>${pts(w.length)}</b></li>`).join('');
+  $('bwords').innerHTML = found.map(w => `<li><button data-w="${w}">${w}</button><b>${pts(w.length)}</b></li>`).join('');
 }
 
 function start(){
   found = []; score = 0; path = []; typed = ''; $('bs').textContent = 0; renderFound();
-  $('bres').hidden = true; $('bgcover').hidden = true; $('bend').hidden = false; $('bnew').disabled = false;
-  state = 'play'; endAt = Date.now() + ROUND * 1000; tick(); clearInterval(timer); timer = setInterval(tick, 200);
-  tileEls.forEach((t, i) => { t.style.animationDelay = (i * 25) + 'ms'; t.classList.remove('deal'); void t.offsetWidth; t.classList.add('deal'); });
+  $('bres').hidden = true; $('bgcover').hidden = true; $('bend').hidden = false; $('bnew').hidden = true; $('bagain').hidden = true; $('bsubmit').hidden = $('bclear').hidden = false;
+  document.querySelectorAll('#bsizes button').forEach(b => b.disabled = true);
+  state = 'play'; endAt = Date.now() + SIZES[N].secs * 1000; tick(); clearInterval(timer); timer = setInterval(tick, 200);
+  tileEls.forEach((t, i) => { t.style.animationDelay = (i * 400 / (N * N)) + 'ms'; t.classList.remove('deal'); void t.offsetWidth; t.classList.add('deal'); });
   showPath();
 }
 function tick(){
   const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
-  $('bt').textContent = `${left / 60 | 0}:${String(left % 60).padStart(2, '0')}`;
+  $('bt').textContent = clock(left);
   $('bt').classList.toggle('low', left <= 15);
   if (left <= 0) finish();
 }
 function finish(){
   if (state !== 'play') return;
   clearInterval(timer); state = 'end'; path = []; typed = ''; showPath(); drag = false;
-  $('bend').hidden = true; $('bt').classList.remove('low');
-  allWords = solve();
+  $('bend').hidden = $('bsubmit').hidden = $('bclear').hidden = true; $('bnew').hidden = $('bagain').hidden = false; $('bt').classList.remove('low');
+  endedAt = Date.now(); document.querySelectorAll('#bsizes button').forEach(b => b.disabled = false);
   let max = 0; allWords.forEach(w => max += pts(w.length));
-  let msg = `<h3>Time's up!</h3><p>You found <b>${found.length}</b> of <b>${allWords.size}</b> words and scored <b>${score}</b> out of a possible <b>${max}</b>.</p>`;
-  if (score > best){ best = score; $('bb').textContent = best; msg += '<p class="newbest">New best score!</p>'; try { localStorage.setItem('boggleBest', best) } catch (e) {} }
+  let msg = `<h3>${Date.now() >= endAt ? "Time's up!" : 'Round over'}</h3><p>You found <b>${found.length}</b> of <b>${allWords.size}</b> words and scored <b>${score}</b> out of a possible <b>${max}</b>.</p>`;
+  if (score > best){ best = score; $('bb').textContent = best; msg += '<p class="newbest">New best score!</p>'; bests[N] = best; try { localStorage.setItem('boggleBest', bests[4]); localStorage.setItem('boggleBests', JSON.stringify(bests)) } catch (e) {} }
   const missed = [...allWords].filter(w => !found.includes(w)).sort((a, b) => b.length - a.length || (a < b ? -1 : 1));
-  if (missed.length) msg += `<p class="mt">Words you missed</p><p class="miss">${missed.slice(0, 60).join(' &middot; ')}${missed.length > 60 ? ` &middot; and ${missed.length - 60} more` : ''}</p>`;
+  if (missed.length) msg += `<p class="mt">Words you missed <small>(click one to see it on the board)</small></p><p class="miss">${missed.slice(0, 60).map(w => `<button data-w="${w}">${w}</button>`).join(' ')}${missed.length > 60 ? ` and ${missed.length - 60} more` : ''}</p>`;
   $('bres').innerHTML = msg; $('bres').hidden = false;
-  $('bgcover').hidden = false; $('bgcover').querySelector('p').textContent = 'Round over. Ready for another?'; $('bstart').textContent = 'Play again';
 }
 function newBoard(){
   if (state === 'play') return;
-  rollBoard(); $('bgcover').hidden = false; $('bgcover').querySelector('p').textContent = 'A new board is ready.'; $('bstart').textContent = 'Start';
-  $('bres').hidden = true; state = 'idle'; path = []; typed = ''; showPath();
+  buildBoard(); rollBoard(); $('bgcover').hidden = false; cover();
+  $('bres').hidden = $('bagain').hidden = $('bsubmit').hidden = $('bclear').hidden = true; $('bnew').hidden = false; found = []; score = 0; $('bs').textContent = 0; renderFound(); state = 'idle'; path = []; typed = ''; showPath();
 }
-$('bstart').onclick = () => { if (state === 'end') rollBoard(); start(); };
+const cover = () => { $('bgcover').querySelector('p').textContent = `${SIZES[N].name} board, ${N} by ${N}. Find as many words as you can in ${['three', 'four', 'five'][SIZES[N].secs / 60 - 3]} minutes.`; };
+function again(){ rollBoard(); start(); }
+document.querySelectorAll('#bsizes button').forEach(b => b.onclick = () => {
+  if (state === 'play' || (+b.dataset.n === N && state === 'idle')) return;
+  N = +b.dataset.n; try { localStorage.setItem('boggleSize', N) } catch (e) {}
+  newBoard(); b.blur();
+});
+// quarter turn: same letters and neighbours, seen from another side
+$('bturn').onclick = () => {
+  const from = i => (N - 1 - i % N) * N + (i / N | 0);      // which old square lands on square i
+  const old = letters, to = []; letters = old.map((_, i) => { to[from(i)] = i; return old[from(i)]; });
+  path = path.map(i => to[i]); drawTiles(); showPath(); $('bturn').blur();
+  tilesEl.classList.remove('turn'); void tilesEl.offsetWidth; tilesEl.classList.add('turn');
+};
+// after the round, click any word to see where it was
+document.querySelector('.bgright').addEventListener('click', e => {
+  const b = e.target.closest('[data-w]'); if (!b || state !== 'end') return;
+  path = findPath(b.dataset.w) || []; showPath();
+});
+$('bagain').onclick = again;
+$('bstart').onclick = start;
 $('bnew').onclick = newBoard;
 $('bend').onclick = finish;
 $('bsubmit').onclick = submit;
@@ -138,11 +184,11 @@ $('bclear').onclick = () => { path = []; typed = ''; showPath(); };
 /* ---------- dragging across tiles ---------- */
 const boardEl = $('bgboard');
 function cellAt(x, y){
-  const r = tilesEl.getBoundingClientRect(), cw = r.width / 4, ch = r.height / 4;
+  const r = tilesEl.getBoundingClientRect(), cw = r.width / N, ch = r.height / N;
   const c = Math.floor((x - r.left) / cw), rw = Math.floor((y - r.top) / ch);
-  if (c < 0 || c > 3 || rw < 0 || rw > 3) return -1;
+  if (c < 0 || c >= N || rw < 0 || rw >= N) return -1;
   const dx = (x - r.left) - (c + .5) * cw, dy = (y - r.top) - (rw + .5) * ch;
-  return Math.hypot(dx, dy) < cw * .42 ? rw * 4 + c : -1;      // only count a touch near the middle of a square, so diagonal moves don't slip
+  return Math.hypot(dx, dy) < cw * .42 ? rw * N + c : -1;      // only count a touch near the middle of a square, so diagonal moves don't slip
 }
 function dragTo(i){
   if (i < 0) return;
@@ -163,7 +209,7 @@ boardEl.addEventListener('pointerup', endDrag); boardEl.addEventListener('pointe
 /* ---------- keyboard ---------- */
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (state !== 'play'){ if (e.key === 'Enter' && !e.target.closest('button')){ if (state === 'end') rollBoard(); start(); } return; }
+  if (state !== 'play'){ if (e.key === 'Enter' && !e.target.closest('button')){ if (state === 'idle') start(); else if (Date.now() - endedAt > 1500) again(); } return; }
   if (/^[a-zA-Z]$/.test(e.key)){
     const t = typed + e.key.toLowerCase(), p = findPath(t);
     if (p){ typed = t; path = p; showPath(); } else { const c = $('bcur'); c.classList.add('shake'); setTimeout(() => c.classList.remove('shake'), 250); }
@@ -172,4 +218,4 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Escape'){ typed = ''; path = []; showPath(); }
 });
 
-rollBoard(); showPath();
+newBoard();
