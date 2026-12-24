@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wordsmith: a word tile board game against 12 computer opponents | ThinkLab Arcade</title>
+<meta name="description" content="Play Wordsmith free in your browser: build crossing words with letter tiles, land on the bonus squares and beat 12 computer opponents, from Babblekin up to the Wordsmith.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="wordsmith.css">
+</head>
+<body>
+<main class="wide wwr-page">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <div class="cw-tops">
+      <div class="cw-top"><button class="btn" data-pop>How to play</button>
+        <div class="cw-pop"><h2>How to play</h2>
+          <ul>
+            <li>Take turns with the computer making words on the board with your seven letter tiles. Words read across or down, like a crossword.</li>
+            <li>The first word covers the star. After that, every word must join on to tiles already there, and every new word you make must be real.</li>
+            <li><b>Drag</b> tiles onto the board. Or click a square and <b>type</b>: click it again to switch between across and down. <b>Enter</b> plays the word, <b>Esc</b> takes your tiles back.</li>
+            <li>Each letter is worth the small number on its tile. Add them all up, for every new word you made.</li>
+            <li>Coloured squares count once, when you first cover them: <b>2L</b> and <b>3L</b> multiply the letter, <b>2W</b> and <b>3W</b> multiply the whole word. The star is a 2W.</li>
+            <li>Using all seven tiles in one turn gives <b>50 extra points</b>.</li>
+            <li>A blank tile can be any letter, but scores nothing.</li>
+            <li>A word that isn't in the dictionary doesn't cost you anything. Just try another.</li>
+            <li>Stuck? <b>Swap</b> some tiles for new ones. That uses up your turn.</li>
+            <li>The game ends when the bag is empty and someone has used all their tiles. They also get the points on the tiles the other player has left, and the other player loses them.</li>
+          </ul>
+        </div></div>
+      <div class="cw-top"><button class="btn" data-pop>Tips</button>
+        <div class="cw-pop"><h2>Strategy tips</h2>
+          <ul>
+            <li>Look for places to lay a word <b>alongside</b> another one. You score for every little word you make, which is why the two-letter words below are so useful.</li>
+            <li>Adding an <b>S</b> to a word already on the board scores that whole word again.</li>
+            <li>Save the blank and an S for a big play, not for 10 points.</li>
+            <li>Keep a mix of vowels and consonants for your next turn.</li>
+            <li>Put J, Q, X and Z on 2L or 3L squares.</li>
+            <li>Don't open up a 3W square for the other player unless it's worth it.</li>
+          </ul>
+          <h2>Two-letter words</h2><p class="wwr-twos" id="wwtwos"></p>
+        </div></div>
+      <div class="cw-top"><button class="btn" data-pop>Options</button>
+        <div class="cw-pop cw-opts"><h2>Options</h2>
+          <label><input type="checkbox" id="wwosound"><span>Sound</span></label>
+          <label><input type="checkbox" id="wwotalk"><span>Opponents talk</span></label>
+          <label><input type="checkbox" id="wwofast"><span>Fast opponents<small>They don't stop to think as long.</small></span></label>
+        </div></div>
+    </div>
+  </div>
+  <section class="stage">
+    <div class="wwr-shop" id="wwshop">
+      <div class="wwr-menu" id="wwmenu">
+        <h1 class="wwr-title">Wordsmith</h1>
+        <p class="wwr-sub">Choose an opponent. The volumes grow harder from left to right.</p>
+        <button class="wwr-resume" id="wwresume" hidden></button>
+        <div class="wwr-foes" id="wwfoes"></div>
+        <div class="wwr-entry" id="wwentry"></div>
+      </div>
+      <div class="wwr-game" id="wwgame" hidden>
+        <aside class="wwr-side">
+          <div class="wwr-card" id="wwfoe"></div>
+          <div class="wwr-say" id="wwsay"></div>
+          <div class="wwr-log"><h2>Words so far</h2><ol id="wwlog"></ol></div>
+        </aside>
+        <div class="wwr-mid">
+          <div class="wwr-board" id="wwboard"></div>
+          <div class="wwr-bench"><button class="wwr-round" id="wwshuf" title="Mix up your tiles (Space)" aria-label="Mix up your tiles">⇄</button><div class="wwr-rack" id="wwrack"></div><button class="wwr-play" id="wwplay">Play</button></div>
+        </div>
+        <aside class="wwr-side">
+          <div class="wwr-card you" id="wwyou"></div>
+          <div class="wwr-bag" id="wwbag"></div>
+          <div class="wwr-btns"><button id="wwback">Take back</button><button id="wwhint">Hint</button><button id="wwswap">Swap</button><button id="wwpass">Pass</button><button id="wwquit" class="wide">Change opponent</button></div>
+          <details class="wwr-left" open><summary>Tiles still to come</summary><div id="wwunseen"></div></details>
+        </aside>
+      </div>
+      <div class="wwr-toast" id="wwtoast" role="status"></div>
+      <div class="wwr-over" id="wwover"></div>
+    </div>
+  </section>
+</main>
+<script src="js/wordsmith-words.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/wordsmith-ai.js"></script>
+<script src="js/wordsmith.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
