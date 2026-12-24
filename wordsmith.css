@@ -142,3 +142,9 @@ main.wide.wwr-page{max-width:none;padding-top:20px}
   .wwr-pick div{grid-template-columns:repeat(6,42px)}.wwr-poster{padding:22px 18px}.wwr-page .wwr-poster h2{font-size:30px}
   .wwr-vs{gap:12px}.wwr-vs>div:not(.wwr-face){min-width:0}.wwr-vs b{font-size:38px}.wwr-vs .wwr-face{width:66px}
 }
+/* small laptop windows: slimmer side panels and rack, so all three columns fit */
+@media (min-width:1001px) and (max-width:1180px){
+  .wwr-game{grid-template-columns:minmax(165px,1fr) auto minmax(165px,1fr);gap:14px}
+  .wwr-bench{gap:10px}.wwr-s{--sq:44px;width:44px;height:44px}
+  .wwr-card{padding:9px 10px;column-gap:9px}.wwr-card>b{font-size:15.5px}
+}
