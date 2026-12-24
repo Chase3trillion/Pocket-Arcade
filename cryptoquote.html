@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cryptoquote: crack the secret code to read a famous quote | ThinkLab Arcade</title>
+<meta name="description" content="Play Cryptoquote free in your browser: every letter of a famous quote has been swapped for another. Crack the code on four levels, with a new daily message in each.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Oswald:wght@500;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide cy-page">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <div class="cw-tops">
+      <div class="cw-top"><button class="btn" data-pop>How to play</button>
+        <div class="cw-pop"><h2>How to play</h2>
+          <ul>
+            <li>A famous quote has been put into code: every letter was swapped for a different one. If <b>Q</b> stands for <b>E</b>, then every Q in the message is an E. No letter ever stands for itself.</li>
+            <li>Click a letter and type what you think it really is. It fills in everywhere that code letter appears.</li>
+            <li><b>Backspace</b> rubs a letter out. The <b>arrow keys</b> move, and <b>Tab</b> jumps to the next empty letter.</li>
+            <li>Red letters mean you've used the same answer for two code letters. One of them must be wrong.</li>
+            <li>The lamps at the bottom show which answers you've used. You can click them instead of typing.</li>
+          </ul>
+          <h2>The four levels</h2>
+          <ul>
+            <li><b>Apprentice</b>: relaxed. Four letters are filled in for you, and you can see who said it.</li>
+            <li><b>Codebreaker</b>: a step up. One letter to start with, and the name is in code too.</li>
+            <li><b>Spymaster</b>: tricky. Shorter messages, no letters given, no name.</li>
+            <li><b>Enigma</b>: very hard. The spaces and punctuation are gone too. Your spies know just one word in the message.</li>
+          </ul>
+          <p>Every level has a new daily message, the same for everyone. Crack any of the four to keep your streak.</p>
+        </div></div>
+      <div class="cw-top"><button class="btn" data-pop>Tips</button>
+        <div class="cw-pop"><h2>Strategy tips</h2>
+          <ul>
+            <li>A word with one letter is almost always <b>A</b> or <b>I</b>.</li>
+            <li>The commonest three-letter word is <b>THE</b>, then <b>AND</b>.</li>
+            <li>After an apostrophe, one letter is usually <b>S</b> or <b>T</b>.</li>
+            <li>The letters used most in English are <b>E T A O I N S</b>. Look at the letter counts: the tallest bar is often E.</li>
+            <li>Double letters are often <b>LL, EE, SS, OO</b> or <b>TT</b>.</li>
+            <li>Two-letter words: <b>OF, TO, IN, IT, IS, BE</b>. Look for pairs that turn each other round, like <b>NO</b> and <b>ON</b>.</li>
+            <li>On <b>Enigma</b>, slide the known word along the message until its pattern of repeated letters fits.</li>
+          </ul>
+        </div></div>
+      <div class="cw-top"><button class="btn" data-pop>Options</button>
+        <div class="cw-pop cw-opts"><h2>Options</h2>
+          <label><input type="checkbox" id="cyocount"><span>Show letter counts<small>The little bars under the message.</small></span></label>
+          <label><input type="checkbox" id="cyoclock"><span>Show the clock</span></label>
+          <label><input type="checkbox" id="cyosound"><span>Sound</span></label>
+        </div></div>
+    </div>
+  </div>
+  <section class="stage">
+    <div class="cy-box" id="cybox">
+      <div class="cy-top">
+        <h1 class="cy-name">Cryptoquote</h1>
+        <div class="cy-lvs" id="cylvs" role="group" aria-label="Level"></div>
+      </div>
+      <div class="cy-tools">
+        <div class="cy-pick" role="group" aria-label="Message">
+          <button data-m="daily">Today's message</button><button data-m="free">New message</button><button id="cynew" hidden>↻ Another</button>
+        </div>
+        <span class="cy-time" id="cytime">0:00</span>
+        <div class="cy-acts"><button id="cyundo" title="Undo (Ctrl+Z)">Undo</button><button id="cyhint" title="Decode the chosen letter">Hint</button><button id="cycheck">Check</button><button id="cyclear">Clear</button></div>
+      </div>
+      <div class="cy-paper" id="cypaper">
+        <p class="cy-head"><span id="cyno"></span><span id="cycrib"></span></p>
+        <div class="cy-msg" id="cymsg" aria-label="Coded message"></div>
+        <p class="cy-by" id="cyby"></p>
+        <div class="cy-counts" id="cycounts" aria-label="Letter counts"></div>
+        <div class="cy-toast" id="cytoast" role="status"></div>
+      </div>
+      <div class="cy-lamps" id="cylamps" aria-label="Letters"></div>
+      <div class="cy-panel" id="cypanel"></div>
+    </div>
+  </section>
+</main>
+<script src="js/cryptoquote-quotes.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/cryptoquote.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
