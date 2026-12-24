@@ -8,7 +8,7 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crossword: free daily crossword puzzle | ThinkLab Arcade</title>
-<meta name="description" content="Play a free crossword in your browser: four editions from plain clues to rare words, a new daily puzzle in each, past dailies, and endless new puzzles in three sizes.">
+<meta name="description" content="Play a free crossword in your browser: four levels from plain clues to rare words, a new daily puzzle in each, past dailies, and endless new puzzles in three sizes.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Libre+Franklin:wght@400;600;800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -26,21 +26,21 @@
             <li><b>Pencil</b> (or the <b>.</b> key) writes in light grey, for letters you're not sure of.</li>
             <li><b>Check</b> shows wrong letters in red. <b>Reveal</b> fills in a letter, a word or the whole puzzle.</li>
           </ul>
-          <h2>The four editions</h2>
+          <h2>The four levels</h2>
           <ul>
-            <li><b>Morning</b>: everyday words with plain clues.</li>
-            <li><b>Afternoon</b>: places, science, history and food.</li>
-            <li><b>Evening</b>: wordplay. The clue is often a joke or means two things at once.</li>
-            <li><b>Midnight</b>: rare words, for people who read dictionaries.</li>
+            <li><b>Standard</b>: relaxed. Words everyone knows, and the clue says just what it means.</li>
+            <li><b>The Reader</b>: a step up. You need some general knowledge: places, history, science, nature and food.</li>
+            <li><b>The Wordsmith</b>: tricky. The words are ordinary but the clues are puns and jokes, or mean two things at once.</li>
+            <li><b>The Word Wizard</b>: very hard. Rare and learned words, with clues from literature, myth and history.</li>
           </ul>
-          <p>Every edition has a new daily puzzle, the same for everyone. Solve any of the four to keep your streak.</p>
+          <p>Every level has a new daily puzzle, the same for everyone. Solve any of the four to keep your streak.</p>
         </div></div>
       <div class="cw-top"><button class="btn" data-pop>Tips</button>
         <div class="cw-pop"><h2>Strategy tips</h2>
           <ul>
             <li>Start with the clues you're sure of. Every letter you write helps with the crossing words.</li>
             <li>Short answers (3 or 4 letters) are usually the quickest to get.</li>
-            <li>In the <b>Evening</b> edition, ask what else a word could mean. A "bank" can hold money or a river.</li>
+            <li>In <b>The Wordsmith</b>, ask what else a word could mean. A "bank" can hold money or a river.</li>
             <li>Stuck? Skip it and come back. Crossing letters often make it obvious.</li>
             <li>Try <b>Check</b> before <b>Reveal</b>: it tells you what's wrong without giving it away, and your best time still counts.</li>
           </ul>
@@ -62,11 +62,11 @@
               <h1 class="cw-name">The Pocket Crossword</h1>
               <p class="cw-dateline" id="cwdate"></p>
             </div>
-            <div class="cw-eds" id="cweds" role="group" aria-label="Edition">
-              <button data-ed="morning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h20M7 18a5 5 0 0 1 10 0M12 4v5M9.5 6.5 12 4l2.5 2.500M4.5 11l1.5 1.200M19.5 11 18 12.200M7 21.500h10"/></svg><span><b>Morning</b><small>Everyday words, plain clues</small></span></button>
-              <button data-ed="afternoon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.5 12H22M5 5l1.7 1.700M17.300 17.300 19 19M19 5l-1.7 1.700M6.7 17.300 5 19"/></svg><span><b>Afternoon</b><small>A bit of general knowledge</small></span></button>
-              <button data-ed="evening"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h20M7 18a5 5 0 0 1 10 0M12 9V4M9.5 6.5 12 9l2.5-2.500M4.5 11l1.5 1.200M19.5 11 18 12.200M7 21.500h10"/></svg><span><b>Evening</b><small>Puns and double meanings</small></span></button>
-              <button data-ed="midnight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.500A8.5 8.5 0 1 1 9.5 4.500a7 7 0 0 0 10 10zM17 3.500v4M15 5.500h4"/></svg><span><b>Midnight</b><small>Rare words, learned clues</small></span></button>
+            <div class="cw-eds" id="cweds" role="group" aria-label="Level">
+              <button data-ed="morning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19zM13.5 7l3.5 3.5"/></svg><span><b>Standard</b><small><em>Relaxed.</em> Everyday words with straightforward clues.</small></span></button>
+              <button data-ed="afternoon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 6.5 4.5 3 5v13.5c3.5-.5 7 0 9 1.5 2-1.5 5.5-2 9-1.5V5c-3.5-.5-7 0-9 1.5zM12 6.5V20"/></svg><span><b>The Reader</b><small><em>A step up.</em> General knowledge: places, history, science.</small></span></button>
+              <button data-ed="evening"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h14c-.5 3-3 4.5-6 4.5V15l3 4H7l3-4v-3.5C6 11.5 4 10 3 7.5h4zM9 3.5h7"/></svg><span><b>The Wordsmith</b><small><em>Tricky.</em> Puns, jokes and clues with two meanings.</small></span></button>
+              <button data-ed="midnight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19.5c5 1.5 13 1.5 18 0M6 18.5 11.5 4l5-1-1.5 3.5 3.5 12M12 9.5v3M10.5 11h3M14.5 14v2M13.5 15h2"/></svg><span><b>The Word Wizard</b><small><em>Very hard.</em> Rare words that stump most people.</small></span></button>
             </div>
             <div class="cw-tools">
               <div class="cw-pick" id="cwpick" role="group" aria-label="Puzzle">
@@ -105,7 +105,7 @@
 <script src="js/crossword-clues.js"></script>
 <script src="js/crossword-clues2.js"></script>
 <script src="js/daily.js"></script>
-<script src="js/crossword.js?v=2"></script>
+<script src="js/crossword.js?v=3"></script>
 <script src="js/related.js"></script>
 </body>
 </html>

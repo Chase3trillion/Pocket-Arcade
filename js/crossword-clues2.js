@@ -1,5 +1,5 @@
-// Clue banks for the three harder Crossword editions, written by hand. One "word:clue" per line (3 to 10 letters).
-// The Morning Edition uses CW_BANK in crossword-clues.js. The order of the lines decides the daily puzzles: only add lines when it's fine for those to change.
+// Clue banks for the three harder Crossword levels: The Reader (CW_AFTERNOON), The Wordsmith (CW_EVENING), The Word Wizard (CW_MIDNIGHT), written by hand. One "word:clue" per line (3 to 10 letters).
+// Standard uses CW_BANK in crossword-clues.js. The order of the lines decides the daily puzzles: only add lines when it's fine for those to change.
 const CW_AFTERNOON = `
 abacus:Counting frame with sliding beads
 abbey:Where monks or nuns live

@@ -5704,3 +5704,8 @@ html:has(.vih-fill){overflow:hidden}
   .cw-page .cw-list ol{overflow:visible}
   .cw-page .cw-list li{background:none!important;border:0;padding:2px 0;font-size:12px}
 }
+.cw-eds small em{font-style:normal;font-weight:800;color:var(--ed)}
+.cw-eds button[aria-pressed=true] small em{color:#f7d64a}
+.cw-eds button{align-items:flex-start;justify-content:flex-start;padding:9px 12px}
+.cw-eds svg{margin-top:1px}
+.cw-eds small em{display:block}

@@ -1,13 +1,13 @@
-/* Crossword: puzzles built from hand-written clue banks. Four editions (Morning, Afternoon, Evening, Midnight: the difficulty levels),
+/* Crossword: puzzles built from hand-written clue banks. Four levels (Standard, The Reader, The Wordsmith, The Word Wizard; in the code and in saved games they are morning, afternoon, evening, midnight),
    each with a daily puzzle (same for everyone), past dailies, and endless new puzzles in 3 sizes. */
 (() => {
 const $ = id => document.getElementById(id);
 const bankOf = text => text.trim().split('\n').map(l => { const i = l.indexOf(':'); return [l.slice(0, i).trim(), l.slice(i + 1).trim()]; }).filter(([w]) => /^[a-z]{3,10}$/.test(w));
 const ED = {
-  morning:   {name: 'Morning',   blurb: 'Everyday words, plain clues', bank: bankOf(CW_BANK)},
-  afternoon: {name: 'Afternoon', blurb: 'A bit of general knowledge', bank: bankOf(CW_AFTERNOON)},
-  evening:   {name: 'Evening',   blurb: 'Puns and double meanings', bank: bankOf(CW_EVENING)},
-  midnight:  {name: 'Midnight',  blurb: 'Rare words, learned clues', bank: bankOf(CW_MIDNIGHT)}
+  morning:   {name: 'Standard', bank: bankOf(CW_BANK)},
+  afternoon: {name: 'The Reader', bank: bankOf(CW_AFTERNOON)},
+  evening:   {name: 'The Wordsmith', bank: bankOf(CW_EVENING)},
+  midnight:  {name: 'The Word Wizard', bank: bankOf(CW_MIDNIGHT)}
 };
 const EDS = Object.keys(ED);
 EDS.forEach(k => { ED[k].clue = Object.fromEntries(ED[k].bank); ED[k].words = ED[k].bank.map(b => b[0]); });
@@ -175,7 +175,7 @@ function build(){
   gEl.innerHTML = h;
   const li = d => puz.entries.map((e, i) => e.d === d ? `<li data-e="${i}"><b>${e.num}</b><span>${e.clue} <i>(${e.w.length})</i></span></li>` : '').join('');
   $('cwacross').innerHTML = li('a'); $('cwdown').innerHTML = li('d');
-  $('cwdate').textContent = ED[ed].name + ' Edition · ' + (mode === 'free'
+  $('cwdate').textContent = ED[ed].name + ' · ' + (mode === 'free'
     ? `${SIZES[size].label} puzzle · ${puz.entries.length} clues`
     : dateOf(day).toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}) + ' · Daily No. ' + day);
   const today = dayNo();
@@ -308,7 +308,7 @@ function showWin(fresh, newBest, revealedAll){
   const what = mode === 'free' ? SIZES[size].label : 'Daily No. ' + day;
   const next = mode === 'daily' && EDS.find(k => (days[k] || {})[day] === undefined && k !== ed);
   p.innerHTML = `<div class="cw-card">
-    <p class="cw-kicker">${E} Edition · ${what}</p>
+    <p class="cw-kicker">${E} · ${what}</p>
     <p class="cw-rt">${allRev ? 'Puzzle revealed' : 'Solved!'}</p>
     <p class="cw-rs">${allRev ? 'Here are all the answers. Try a new one?' : `You finished in <b>${fmt(elapsed)}</b>${helped ? ` with ${helped} revealed ${helped === 1 ? 'letter' : 'letters'}.` : ', with nothing revealed!'}`}</p>
     <ul class="cw-nums">
@@ -317,10 +317,10 @@ function showWin(fresh, newBest, revealedAll){
     </ul>
     <div class="dc-brag" id="cwbrag" hidden></div>
     <div class="cw-cbtns">
-      <button class="btn cw-go" id="cwagain">${next ? 'Try the ' + ED[next].name + ' Edition' : 'New puzzle'}</button>
+      <button class="btn cw-go" id="cwagain">${next ? 'Try ' + ED[next].name : 'New puzzle'}</button>
       <button class="btn cw-alt" id="cwlook">See the grid</button>
     </div></div>`;
-  if (!allRev && window.PA) PA.brag($('cwbrag'), `I solved the ${E} Edition crossword (${what}) in ${fmt(elapsed)}${helped ? '' : ', nothing revealed'}.`, 'crossword.html');
+  if (!allRev && window.PA) PA.brag($('cwbrag'), `I solved ${ed === 'morning' ? 'the ' : ''}${E} crossword (${what}) in ${fmt(elapsed)}${helped ? '' : ', nothing revealed'}.`, 'crossword.html');
   p.classList.add('on');
   $('cwagain').onclick = () => next ? choose('daily', {ed: next}) : choose('free', {fresh: true});
   $('cwlook').onclick = closePanel;
@@ -340,7 +340,7 @@ function showCal(){
   }
   const p = $('cwpanel');
   p.innerHTML = `<div class="cw-card cw-cal">
-    <p class="cw-kicker">${ED[ed].name} Edition</p><p class="cw-rt">Past dailies</p>
+    <p class="cw-kicker">${ED[ed].name}</p><p class="cw-rt">Past dailies</p>
     <div class="cw-calh"><button id="cwcp" aria-label="Month before" ${n1 <= 1 ? 'disabled' : ''}>◀</button><b>${first.toLocaleDateString('en-GB', {month: 'long', year: 'numeric', timeZone: 'UTC'})}</b><button id="cwcn" aria-label="Next month" ${n1 + len > today ? 'disabled' : ''}>▶</button></div>
     <div class="cw-calg">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<i>${x}</i>`).join('')}${h}</div>
     <p class="cw-next">✓ solved &nbsp; • started</p>
