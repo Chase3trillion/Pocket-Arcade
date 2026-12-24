@@ -1,17 +1,33 @@
-/* Crossword: puzzles built from a hand-written clue bank. Daily puzzle (same for everyone) or new puzzles in 3 sizes. */
+/* Crossword: puzzles built from hand-written clue banks. Four editions (Morning, Afternoon, Evening, Midnight: the difficulty levels),
+   each with a daily puzzle (same for everyone), past dailies, and endless new puzzles in 3 sizes. */
 (() => {
 const $ = id => document.getElementById(id);
-const BANK = CW_BANK.trim().split('\n').map(l => { const i = l.indexOf(':'); return [l.slice(0, i).trim(), l.slice(i + 1).trim()]; }).filter(([w]) => /^[a-z]{3,10}$/.test(w));
-const CLUE = Object.fromEntries(BANK), WORDS = BANK.map(b => b[0]);
+const bankOf = text => text.trim().split('\n').map(l => { const i = l.indexOf(':'); return [l.slice(0, i).trim(), l.slice(i + 1).trim()]; }).filter(([w]) => /^[a-z]{3,10}$/.test(w));
+const ED = {
+  morning:   {name: 'Morning',   blurb: 'Everyday words, plain clues', bank: bankOf(CW_BANK)},
+  afternoon: {name: 'Afternoon', blurb: 'A bit of general knowledge', bank: bankOf(CW_AFTERNOON)},
+  evening:   {name: 'Evening',   blurb: 'Puns and double meanings', bank: bankOf(CW_EVENING)},
+  midnight:  {name: 'Midnight',  blurb: 'Rare words, learned clues', bank: bankOf(CW_MIDNIGHT)}
+};
+const EDS = Object.keys(ED);
+EDS.forEach(k => { ED[k].clue = Object.fromEntries(ED[k].bank); ED[k].words = ED[k].bank.map(b => b[0]); });
 const SIZES = {mini: {n: 9, max: 9, label: 'Mini'}, reg: {n: 16, max: 13, label: 'Regular'}, big: {n: 26, max: 16, label: 'Big'}};
 const key = (r, c) => r + ',' + c;
 
 /* ---------- saved ---------- */
 let muted = localStorage.getItem('cwMute') === '1';
-let mode = localStorage.getItem('cwMode') === 'free' ? 'free' : 'daily';
-let size = SIZES[localStorage.getItem('cwSize')] ? localStorage.getItem('cwSize') : 'reg';
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } };
+const put_ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let ed = ED[localStorage.getItem('cwEd')] ? localStorage.getItem('cwEd') : 'morning';
+let mode = localStorage.getItem('cwMode') === 'free' ? 'free' : 'daily'; // 'past' = an earlier daily, picked from the calendar
+let size = SIZES[localStorage.getItem('cwSize')] ? localStorage.getItem('cwSize') : 'reg';
 let best = load('cwBest', {}), daily = load('cwDailyStats', {streak: 0, max: 0, solved: 0, last: 0});
+let days = load('cwDays', {});   // {edition: {day number: seconds, or -1 when letters were revealed}}
+let recent = load('cwRecent', {}); // {edition: words used lately}, so new puzzles don't repeat them
+const opt = Object.assign({auto: false, clock: true}, load('cwOpt', {}));
+let pencil = false, paused = false;
+// games saved before there were editions
+{ const g = load('cwGameFree', null); if (g){ if (g.size) put_('cwGameFree_morning_' + g.size, g); localStorage.removeItem('cwGameFree'); } }
 
 /* ---------- sound ---------- */
 let AC = null;
@@ -31,14 +47,11 @@ const SND = {
   reveal(){ tone(740, .18, 'triangle', .03); },
   win(){ [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .35, 'sine', .05, i * .1)); }
 };
-function setSound(){ $('cwsound').textContent = 'Sound: ' + (muted ? 'off' : 'on'); }
-$('cwsound').addEventListener('click', () => { muted = !muted; localStorage.setItem('cwMute', muted ? '1' : '0'); setSound(); $('cwsound').blur(); });
-setSound();
 
 /* ---------- puzzle generator ---------- */
 function mulberry(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function generate(sizeKey, seed){
-  const {n, max} = SIZES[sizeKey], R = mulberry(seed);
+function generate(sizeKey, seed, edition){
+  const {n, max} = SIZES[sizeKey], R = mulberry(seed), {words: WORDS, clue: CLUE} = ED[edition || 'morning'];
   let best = null, bestQ = -1e9;
   for (let at = 0; at < 70; at++){
     const pool = WORDS.filter(w => w.length <= max);
@@ -110,25 +123,46 @@ function generate(sizeKey, seed){
 }
 
 /* ---------- game state ---------- */
-let puz = null, fill = {}, marks = {}, cur = null, dir = 'a', elapsed = 0, done = false, helped = 0, seed = 0, lastT = 0, fullWarned = false;
-const dayNo = () => { const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 1)) / 864e5) + 1; };
-const dailySeed = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
-const gameKey = () => mode === 'daily' ? 'cwGameDaily' : 'cwGameFree';
-const pSize = () => mode === 'daily' ? 'reg' : size;
+let puz = null, fill = {}, marks = {}, soft = {}, cur = null, dir = 'a', elapsed = 0, done = false, helped = 0, seed = 0, lastT = 0, fullWarned = false, day = 0;
+const DAY1 = Date.UTC(2026, 11, 1);
+const dayNo = () => { const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - DAY1) / 864e5) + 1; };
+const dateOf = n => new Date(DAY1 + (n - 1) * 864e5); // read it with the UTC getters
+const seedOf = n => { const d = dateOf(n); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); };
+const sfx = e => e === 'morning' ? '' : '_' + e;
+const gameKey = () => mode === 'daily' ? 'cwGameDaily' + sfx(ed) : mode === 'past' ? 'cwGamePast_' + ed + '_' + day : 'cwGameFree_' + ed + '_' + size;
+const pSize = () => mode === 'free' ? size : 'reg';
+const bestKey = () => (ed === 'morning' ? '' : ed + '-') + pSize();
 
-function save(){ localStorage.setItem(gameKey(), JSON.stringify({seed, size: pSize(), fill, marks, elapsed: Math.round(elapsed), done, helped})); }
-function open(fresh){
-  let g = load(gameKey(), null);
-  if (mode === 'daily'){ seed = dailySeed(); if (!g || g.seed !== seed) g = null; }
-  else if (fresh || !g || g.size !== size){ seed = Math.floor(Math.random() * 1e9); g = null; }
-  else seed = g.seed;
-  puz = generate(pSize(), seed);
-  fill = g ? g.fill || {} : {}; marks = g ? g.marks || {} : {}; elapsed = g ? g.elapsed || 0 : 0; done = g ? !!g.done : false; helped = g ? g.helped || 0 : 0;
-  fullWarned = false; $('cwpanel').classList.remove('on');
-  const e0 = puz.entries[0]; dir = e0.d; cur = firstEmpty(0) || e0.cells[0];
-  build(); paint(); size_(); save();
-  if (done) setTimeout(() => showWin(false), 300);
+function save(){ put_(gameKey(), {seed, size: pSize(), fill, marks, soft, elapsed: Math.round(elapsed), done, helped}); }
+function freshSeed(){ // of a few candidates, the one with the fewest words you've just had
+  const had = new Set(recent[ed] || []); let pick = 0, least = 1e9;
+  for (let i = 0; i < 3 && least > 0; i++){
+    const s = Math.floor(Math.random() * 1e9), p = generate(size, s, ed), n = p.entries.filter(e => had.has(e.w)).length;
+    if (n < least){ least = n; pick = s; }
+  }
+  return pick;
 }
+function open(fresh){
+  if (mode === 'daily') day = dayNo();
+  let g = load(gameKey(), null);
+  if (mode !== 'free'){ seed = seedOf(day); if (!g || g.seed !== seed) g = null; }
+  else if (fresh || !g || g.size !== size){ seed = freshSeed(); g = null; }
+  else seed = g.seed;
+  puz = generate(pSize(), seed, ed);
+  if (mode === 'free' && !g){ recent[ed] = puz.entries.map(e => e.w).concat(recent[ed] || []).slice(0, 110); put_('cwRecent', recent); }
+  fill = g ? g.fill || {} : {}; marks = g ? g.marks || {} : {}; soft = g ? g.soft || {} : {}; elapsed = g ? g.elapsed || 0 : 0; done = g ? !!g.done : false; helped = g ? g.helped || 0 : 0;
+  fullWarned = false; pause(false); closePanel(); closePops();
+  const e0 = puz.entries[0]; dir = e0.d; cur = firstEmpty(0) || e0.cells[0];
+  build(); paint(); size_(); if (g || mode !== 'past') save();
+  clearTimeout(open.t); if (done) open.t = setTimeout(() => showWin(false), 300);
+}
+function choose(m, o){ // m = 'daily' | 'free' | 'past'
+  mode = m; if (o && o.ed) ed = o.ed; if (o && o.size) size = o.size; if (o && o.day) day = o.day;
+  if (mode !== 'past') localStorage.setItem('cwMode', mode);
+  localStorage.setItem('cwEd', ed); localStorage.setItem('cwSize', size);
+  open(!!(o && o.fresh)); focusKbd();
+}
+const started = () => !done && Object.keys(fill).some(k => marks[k] !== 'rev');
 
 /* ---------- drawing ---------- */
 function build(){
@@ -139,15 +173,19 @@ function build(){
     h += cell ? `<div class="cw-cell" data-k="${k}">${cell.num ? `<span class="n">${cell.num}</span>` : ''}<span class="l"></span></div>` : '<div class="cw-void"></div>';
   }
   gEl.innerHTML = h;
-  const li = d => puz.entries.map((e, i) => e.d === d ? `<li data-e="${i}"><b>${e.num}</b><span>${e.clue}</span></li>` : '').join('');
+  const li = d => puz.entries.map((e, i) => e.d === d ? `<li data-e="${i}"><b>${e.num}</b><span>${e.clue} <i>(${e.w.length})</i></span></li>` : '').join('');
   $('cwacross').innerHTML = li('a'); $('cwdown').innerHTML = li('d');
-  const dl = new Date();
-  $('cwdate').textContent = mode === 'daily'
-    ? dl.toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}) + ' · Daily puzzle No. ' + dayNo()
-    : `${SIZES[size].label} puzzle · ${puz.entries.length} clues · No. ${String(seed).slice(-5)}`;
-  document.querySelectorAll('#cwmode button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
-  document.querySelectorAll('#cwsize button').forEach(b => b.classList.toggle('on', b.dataset.s === size));
-  $('cwwrap').classList.toggle('daily', mode === 'daily');
+  $('cwdate').textContent = ED[ed].name + ' Edition · ' + (mode === 'free'
+    ? `${SIZES[size].label} puzzle · ${puz.entries.length} clues`
+    : dateOf(day).toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}) + ' · Daily No. ' + day);
+  const today = dayNo();
+  document.querySelectorAll('#cweds button').forEach(b => {
+    const k = b.dataset.ed, ok = (days[k] || {})[today] !== undefined;
+    b.setAttribute('aria-pressed', k === ed); b.classList.toggle('did', ok); b.title = ok ? "You've solved today's " + ED[k].name + ' puzzle' : '';
+  });
+  document.querySelectorAll('#cwpick [data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode && (mode !== 'free' || b.dataset.s === size)));
+  $('cwnew').hidden = mode !== 'free'; sure($('cwnew'), false);
+  $('cwwrap').dataset.ed = ed;
 }
 const entryAt = (k, d) => { const c = puz.cells[k]; return c ? c[d] : undefined; };
 function curEntry(){ let e = entryAt(cur, dir); if (e === undefined){ dir = dir === 'a' ? 'd' : 'a'; e = entryAt(cur, dir); } return e; }
@@ -157,14 +195,14 @@ function paint(){
   $('cwgrid').querySelectorAll('.cw-cell').forEach(el => {
     const k = el.dataset.k;
     el.querySelector('.l').textContent = (fill[k] || '').toUpperCase();
-    el.className = 'cw-cell' + (k === cur ? ' sel' : inWord.has(k) ? ' word' : '') + (marks[k] ? ' ' + marks[k] : '') + (done ? ' solved' : '');
+    el.className = 'cw-cell' + (k === cur ? ' sel' : inWord.has(k) ? ' word' : '') + (marks[k] ? ' ' + marks[k] : soft[k] ? ' soft' : '') + (done ? ' solved' : '');
   });
   document.querySelectorAll('.cw-list li').forEach(li => {
     const i = +li.dataset.e, en = puz.entries[i];
     li.className = (i === ei ? 'cur' : i === other ? 'cross' : '') + (en.cells.every(k => fill[k]) ? ' full' : '');
   });
   $('cwbarnum').textContent = e.num + (e.d === 'a' ? 'A' : 'D');
-  $('cwbartext').textContent = e.clue;
+  $('cwbartext').innerHTML = `${e.clue} <i>(${e.w.length})</i>`;
   const li = document.querySelector(`.cw-list li[data-e="${ei}"]`); if (li) scrollInto(li);
   const lo = other !== undefined && document.querySelector(`.cw-list li[data-e="${other}"]`); if (lo) scrollInto(lo);
 }
@@ -179,9 +217,11 @@ function nextEntry(step){
   for (let s = 1; s <= n; s++){ const j = ((ei + step * s) % n + n) % n; if (firstEmpty(j) || s === n){ goEntry(j, true); return; } }
 }
 function typeLetter(L){
-  if (done || !cur) return;
+  if (done || paused || !cur) return;
   if (marks[cur] === 'rev'){ advance(); paint(); return; }
   fill[cur] = L; if (marks[cur] === 'bad') delete marks[cur];
+  if (pencil) soft[cur] = 1; else delete soft[cur];
+  if (opt.auto && !pencil && L !== puz.cells[cur].ans) marks[cur] = 'bad';
   SND.key();
   const el = $('cwgrid').querySelector(`[data-k="${cur}"]`); if (el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
   const ei = curEntry();
@@ -198,7 +238,7 @@ function advance(){
   if (Object.keys(puz.cells).some(k => !fill[k])) nextEntry(1);
 }
 function backspace(){
-  if (done) return;
+  if (done || paused) return;
   if (fill[cur] && marks[cur] !== 'rev'){ delete fill[cur]; delete marks[cur]; }
   else {
     const cells = puz.entries[curEntry()].cells, i = cells.indexOf(cur);
@@ -225,6 +265,7 @@ function focusKbd(){ try { $('cwkbd').focus({preventScroll: true}); } catch (e) 
 /* ---------- check and reveal ---------- */
 function targets(scope){ return scope === 'cell' ? [cur] : scope === 'word' ? puz.entries[curEntry()].cells : Object.keys(puz.cells); }
 function check(scope){
+  if (paused || done) return;
   let bad = 0, empty = 0;
   targets(scope).forEach(k => { if (!fill[k]) empty++; else if (fill[k] !== puz.cells[k].ans){ marks[k] = 'bad'; bad++; } });
   if (bad){ SND.bad(); toast(bad === 1 ? '1 letter is wrong' : bad + ' letters are wrong'); }
@@ -232,9 +273,9 @@ function check(scope){
   paint(); save();
 }
 function reveal(scope){
-  if (done) return;
+  if (done || paused) return;
   let n = 0;
-  targets(scope).forEach(k => { if (fill[k] !== puz.cells[k].ans || marks[k] === 'bad'){ fill[k] = puz.cells[k].ans; marks[k] = 'rev'; n++; } });
+  targets(scope).forEach(k => { if (fill[k] !== puz.cells[k].ans || marks[k] === 'bad'){ fill[k] = puz.cells[k].ans; marks[k] = 'rev'; delete soft[k]; n++; } });
   if (n){ helped += n; SND.reveal(); }
   paint(); save(); checkWin(scope === 'all');
 }
@@ -244,49 +285,109 @@ function checkWin(revealedAll){
   const ks = Object.keys(puz.cells);
   if (!ks.every(k => fill[k])){ fullWarned = false; return; }
   if (!ks.every(k => fill[k] === puz.cells[k].ans)){ if (!fullWarned){ fullWarned = true; toast('Almost! Something isn’t quite right.', 2400); SND.bad(); } return; }
-  done = true; save();
-  const sk = pSize();
+  done = true; soft = {}; save();
+  const sk = bestKey();
   let newBest = false;
-  if (!helped){ if (best[sk] == null || elapsed < best[sk]){ best[sk] = Math.round(elapsed); newBest = true; localStorage.setItem('cwBest', JSON.stringify(best)); } }
-  if (mode === 'daily' && !revealedAll){
-    const dn = dayNo();
-    if (daily.last !== dn){ daily.streak = daily.last === dn - 1 ? daily.streak + 1 : 1; daily.max = Math.max(daily.max, daily.streak); daily.solved++; daily.last = dn; localStorage.setItem('cwDailyStats', JSON.stringify(daily)); }
+  if (!helped && !opt.auto){ if (best[sk] == null || elapsed < best[sk]){ best[sk] = Math.round(elapsed); newBest = true; put_('cwBest', best); } }
+  if (mode !== 'free' && !revealedAll){
+    const d = days[ed] || (days[ed] = {}), v = helped ? -1 : Math.round(elapsed);
+    if (d[day] === undefined || (d[day] < 0 && v >= 0)) d[day] = v;
+    put_('cwDays', days);
+    if (mode === 'daily' && daily.last !== day){ daily.streak = daily.last === day - 1 ? daily.streak + 1 : 1; daily.max = Math.max(daily.max, daily.streak); daily.solved++; daily.last = day; put_('cwDailyStats', daily); }
   }
-  paint();
+  build(); paint();
   $('cwgrid').querySelectorAll('.cw-cell').forEach(el => { const [r, c] = el.dataset.k.split(',').map(Number); el.style.animationDelay = (r + c) * 45 + 'ms'; el.classList.add('wave'); });
   if (!revealedAll) SND.win();
-  setTimeout(() => showWin(true, newBest, revealedAll), 1100 + (puz.rows + puz.cols) * 45);
+  clearTimeout(open.t); open.t = setTimeout(() => showWin(true, newBest, revealedAll), 1100 + (puz.rows + puz.cols) * 45);
 }
 const fmt = s => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function closePanel(){ $('cwpanel').classList.remove('on'); }
 function showWin(fresh, newBest, revealedAll){
-  const p = $('cwpanel'), sk = pSize();
+  const p = $('cwpanel'), sk = bestKey(), E = ED[ed].name;
   const allRev = revealedAll || Object.keys(puz.cells).every(k => marks[k] === 'rev');
+  const what = mode === 'free' ? SIZES[size].label : 'Daily No. ' + day;
+  const next = mode === 'daily' && EDS.find(k => (days[k] || {})[day] === undefined && k !== ed);
   p.innerHTML = `<div class="cw-card">
-    <p class="cw-kicker">${mode === 'daily' ? 'Daily puzzle No. ' + dayNo() : SIZES[sk].label + ' puzzle'}</p>
+    <p class="cw-kicker">${E} Edition · ${what}</p>
     <p class="cw-rt">${allRev ? 'Puzzle revealed' : 'Solved!'}</p>
-    <p class="cw-rs">${allRev ? 'Here are all the answers. Try a new one?' : `You finished in <b>${fmt(elapsed)}</b>${helped ? ` with ${helped} revealed ${helped === 1 ? 'letter' : 'letters'}.` : ', with no help at all!'}`}</p>
+    <p class="cw-rs">${allRev ? 'Here are all the answers. Try a new one?' : `You finished in <b>${fmt(elapsed)}</b>${helped ? ` with ${helped} revealed ${helped === 1 ? 'letter' : 'letters'}.` : ', with nothing revealed!'}`}</p>
     <ul class="cw-nums">
-      <li><b>${best[sk] != null ? fmt(best[sk]) : '–'}</b><span>Best ${SIZES[sk].label} time${newBest ? ' ★' : ''}</span></li>
-      ${mode === 'daily' ? `<li><b>${daily.streak}</b><span>Daily streak</span></li><li><b>${daily.solved}</b><span>Dailies solved</span></li>` : ''}
+      <li><b>${best[sk] != null ? fmt(best[sk]) : '–'}</b><span>Best time${newBest ? ' ★' : ''}</span></li>
+      ${mode === 'daily' ? `<li><b>${daily.streak}</b><span>Day streak</span></li><li><b>${daily.solved}</b><span>Days solved</span></li>` : ''}
     </ul>
-    ${mode === 'daily' ? '<p class="cw-next">A new daily puzzle arrives at midnight.</p>' : ''}
+    <div class="dc-brag" id="cwbrag" hidden></div>
     <div class="cw-cbtns">
-      <button class="btn cw-go" id="cwagain">${mode === 'daily' ? 'Play a new puzzle' : 'New puzzle'}</button>
+      <button class="btn cw-go" id="cwagain">${next ? 'Try the ' + ED[next].name + ' Edition' : 'New puzzle'}</button>
       <button class="btn cw-alt" id="cwlook">See the grid</button>
     </div></div>`;
+  if (!allRev && window.PA) PA.brag($('cwbrag'), `I solved the ${E} Edition crossword (${what}) in ${fmt(elapsed)}${helped ? '' : ', nothing revealed'}.`, 'crossword.html');
   p.classList.add('on');
-  $('cwagain').onclick = () => { if (mode === 'daily'){ mode = 'free'; localStorage.setItem('cwMode', mode); } open(true); };
-  $('cwlook').onclick = () => p.classList.remove('on');
+  $('cwagain').onclick = () => next ? choose('daily', {ed: next}) : choose('free', {fresh: true});
+  $('cwlook').onclick = closePanel;
 }
+
+/* ---------- past dailies: a calendar ---------- */
+let calM = null;
+function showCal(){
+  const today = dayNo(), t = dateOf(today);
+  if (!calM) calM = [t.getUTCFullYear(), t.getUTCMonth()];
+  const [y, m] = calM, first = new Date(Date.UTC(y, m, 1)), lead = (first.getUTCDay() + 6) % 7, len = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), d = days[ed] || {};
+  const n1 = Math.round((first - DAY1) / 864e5) + 1;
+  let h = '<span></span>'.repeat(lead);
+  for (let i = 0; i < len; i++){
+    const n = n1 + i, v = d[n], g = v === undefined && n < today && load('cwGamePast_' + ed + '_' + n, null);
+    h += `<button data-day="${n}" ${n < 1 || n > today ? 'disabled' : ''} class="${n === today ? 'today ' : ''}${v !== undefined ? 'did' : g ? 'part' : ''}" title="${v > 0 ? 'Solved in ' + fmt(v) : v < 0 ? 'Solved with help' : ''}">${i + 1}</button>`;
+  }
+  const p = $('cwpanel');
+  p.innerHTML = `<div class="cw-card cw-cal">
+    <p class="cw-kicker">${ED[ed].name} Edition</p><p class="cw-rt">Past dailies</p>
+    <div class="cw-calh"><button id="cwcp" aria-label="Month before" ${n1 <= 1 ? 'disabled' : ''}>◀</button><b>${first.toLocaleDateString('en-GB', {month: 'long', year: 'numeric', timeZone: 'UTC'})}</b><button id="cwcn" aria-label="Next month" ${n1 + len > today ? 'disabled' : ''}>▶</button></div>
+    <div class="cw-calg">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<i>${x}</i>`).join('')}${h}</div>
+    <p class="cw-next">✓ solved &nbsp; • started</p>
+    <div class="cw-cbtns"><button class="btn cw-alt" id="cwcx">Close</button></div></div>`;
+  p.classList.add('on');
+  const go = s => { const q = new Date(Date.UTC(y, m + s, 1)); calM = [q.getUTCFullYear(), q.getUTCMonth()]; showCal(); };
+  $('cwcp').onclick = () => go(-1); $('cwcn').onclick = () => go(1); $('cwcx').onclick = closePanel;
+  p.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { const n = +b.dataset.day; if (n === today) choose('daily'); else choose('past', {day: n}); });
+}
+
+/* ---------- pause, pencil, options ---------- */
+function pause(on){
+  if (on && (done || !puz)) return;
+  paused = on; $('cwwrap').classList.toggle('paused', on);
+  $('cwpause').textContent = on ? '▶' : '❚❚'; $('cwpause').setAttribute('aria-label', on ? 'Carry on' : 'Pause'); $('cwpause').title = on ? 'Carry on' : 'Pause';
+}
+function setPencil(on){ pencil = on; $('cwpencil').setAttribute('aria-pressed', on); }
+function setOpts(){
+  $('cwoauto').checked = opt.auto; $('cwoclock').checked = opt.clock; $('cwosound').checked = !muted;
+  $('cwtime').style.visibility = opt.clock ? '' : 'hidden';
+}
+function sure(b, on, text){ if (!b.dataset.t) b.dataset.t = b.textContent; b.classList.toggle('sure', on); b.textContent = on ? text : b.dataset.t; }
+function closePops(but){ document.querySelectorAll('.cw-menu,.cw-top').forEach(x => { if (x !== but) x.classList.remove('open'); }); sure($('cwclear'), false); }
+$('cwpause').addEventListener('click', () => { pause(!paused); focusKbd(); });
+$('cwresume').addEventListener('click', () => { pause(false); focusKbd(); });
+$('cwpencil').addEventListener('click', () => { setPencil(!pencil); focusKbd(); });
+$('cwoauto').addEventListener('change', e => { opt.auto = e.target.checked; put_('cwOpt', opt); if (opt.auto && !done){ Object.keys(fill).forEach(k => { if (!soft[k] && fill[k] !== puz.cells[k].ans) marks[k] = 'bad'; }); paint(); save(); } });
+$('cwoclock').addEventListener('change', e => { opt.clock = e.target.checked; put_('cwOpt', opt); setOpts(); });
+$('cwosound').addEventListener('change', e => { muted = !e.target.checked; localStorage.setItem('cwMute', muted ? '1' : '0'); });
+$('cwprint').addEventListener('click', () => { closePops(); window.print(); });
+$('cwclear').addEventListener('click', e => {
+  const b = $('cwclear'); e.stopPropagation();
+  if (!b.classList.contains('sure')){ sure(b, true, 'Click again to clear it'); return; }
+  fill = {}; marks = {}; soft = {}; elapsed = 0; helped = 0; done = false; pause(false); closePanel(); closePops(); goEntry(0); save(); focusKbd();
+});
+setOpts();
 
 /* ---------- input ---------- */
 $('cwgrid').addEventListener('mousedown', e => { const c = e.target.closest('.cw-cell'); if (c){ e.preventDefault(); clickCell(c.dataset.k); } });
 document.querySelectorAll('.cw-list ol').forEach(ol => ol.addEventListener('click', e => { const li = e.target.closest('li'); if (li){ goEntry(+li.dataset.e, true); focusKbd(); } }));
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || !puz) return;
-  if (e.target.closest && (e.target.closest('summary') || (e.target.tagName === 'INPUT' && e.target.id !== 'cwkbd'))) return;
-  if ($('cwpanel').classList.contains('on')){ if (e.key === 'Enter'){ e.preventDefault(); $('cwagain').click(); } else if (e.key === 'Escape') $('cwpanel').classList.remove('on'); return; }
+  if (e.key === 'Escape' && document.querySelector('.cw-menu.open,.cw-top.open')){ closePops(); return; }
+  if (e.target.closest && (e.target.closest('button,a,label') && /^( |Enter|Tab)$/.test(e.key) || (e.target.tagName === 'INPUT' && e.target.id !== 'cwkbd'))) return;
+  if ($('cwpanel').classList.contains('on')){ if (e.key === 'Enter' && $('cwagain')){ e.preventDefault(); $('cwagain').click(); } else if (e.key === 'Escape') closePanel(); return; }
   const k = e.key;
+  if (paused){ if (k === 'Enter' || k === ' ' || k === 'Escape'){ e.preventDefault(); pause(false); } return; }
   if (/^[a-zA-Z]$/.test(k)){ e.preventDefault(); typeLetter(k.toLowerCase()); }
   else if (k === 'Backspace'){ e.preventDefault(); backspace(); }
   else if (k === 'Delete'){ e.preventDefault(); if (marks[cur] !== 'rev' && !done){ delete fill[cur]; delete marks[cur]; paint(); save(); } }
@@ -295,25 +396,36 @@ document.addEventListener('keydown', e => {
   else if (k === 'ArrowUp'){ e.preventDefault(); arrow(-1, 0); }
   else if (k === 'ArrowDown'){ e.preventDefault(); arrow(1, 0); }
   else if (k === 'Tab' || k === 'Enter'){ e.preventDefault(); nextEntry(e.shiftKey ? -1 : 1); }
+  else if (k === '.'){ e.preventDefault(); setPencil(!pencil); }
   else if (k === ' '){ e.preventDefault(); clickCell(cur); }
 });
 $('cwkbd').addEventListener('input', e => { const v = e.target.value.toLowerCase().replace(/[^a-z]/g, ''); for (const ch of v) typeLetter(ch); e.target.value = ''; });
-document.querySelectorAll('.cw-tbtn[data-menu]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const m = b.parentElement; const was = m.classList.contains('open'); document.querySelectorAll('.cw-menu').forEach(x => x.classList.remove('open')); if (!was) m.classList.add('open'); }));
-document.addEventListener('click', () => document.querySelectorAll('.cw-menu').forEach(x => x.classList.remove('open')));
+document.querySelectorAll('[data-menu],[data-pop]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const m = b.parentElement, was = m.classList.contains('open'); closePops(); if (!was) m.classList.add('open'); }));
+document.querySelectorAll('.cw-pop').forEach(p => p.addEventListener('click', e => e.stopPropagation()));
+document.addEventListener('click', () => closePops());
 document.querySelectorAll('.cw-drop button').forEach(b => b.addEventListener('click', () => {
   const [act, scope] = b.dataset.a.split('-');
-  document.querySelectorAll('.cw-menu').forEach(x => x.classList.remove('open'));
+  closePops();
   if (act === 'check') check(scope); else reveal(scope);
   focusKbd();
 }));
-document.querySelectorAll('#cwmode button').forEach(b => b.addEventListener('click', () => { b.blur(); if (b.dataset.m === mode) return; mode = b.dataset.m; localStorage.setItem('cwMode', mode); open(false); }));
-document.querySelectorAll('#cwsize button').forEach(b => b.addEventListener('click', () => { b.blur(); if (b.dataset.s === size) return; size = b.dataset.s; localStorage.setItem('cwSize', size); open(true); }));
-$('cwnew').addEventListener('click', () => { $('cwnew').blur(); if (mode === 'daily'){ mode = 'free'; localStorage.setItem('cwMode', mode); } open(true); });
+document.querySelectorAll('#cweds button').forEach(b => b.addEventListener('click', () => { if (b.dataset.ed !== ed) choose(mode === 'past' ? 'daily' : mode, {ed: b.dataset.ed}); else focusKbd(); }));
+document.querySelectorAll('#cwpick [data-m]').forEach(b => b.addEventListener('click', () => {
+  const m = b.dataset.m;
+  if (m === 'past') showCal();
+  else if (m === mode && (m !== 'free' || b.dataset.s === size)) focusKbd();
+  else choose(m, {size: b.dataset.s || size});
+}));
+$('cwnew').addEventListener('click', () => {
+  const b = $('cwnew');
+  if (started() && !b.classList.contains('sure')){ sure(b, true, 'Drop this one?'); clearTimeout(b.t); b.t = setTimeout(() => sure(b, false), 2500); return; }
+  choose('free', {fresh: true});
+});
 
 /* ---------- clock (pauses while the tab is hidden) ---------- */
 function loop(now){
   const dt = Math.min(.5, (now - lastT) / 1000); lastT = now;
-  if (puz && !done && !document.hidden && !$('cwpanel').classList.contains('on')){
+  if (puz && !done && !paused && !document.hidden && !$('cwpanel').classList.contains('on')){
     const b = Math.floor(elapsed); elapsed += dt;
     if (Math.floor(elapsed) !== b){ $('cwtime').textContent = fmt(elapsed); if (Math.floor(elapsed) % 5 === 0) save(); }
   } else $('cwtime').textContent = fmt(elapsed);
@@ -323,20 +435,18 @@ function loop(now){
 /* ---------- layout ---------- */
 function size_(){
   const vw = document.documentElement.clientWidth, vh = window.innerHeight;
-  const w = Math.min(960, vw - 24);
-  $('cwwrap').style.width = w + 'px';
-  const stack = (vw - w) / 2 < 278;
-  $('cwlayout').classList.toggle('stack', stack);
-  $('cwside').style.width = stack ? Math.min(Math.max(w, 300), 640) + 'px' : '';
-  const narrow = w < 780; $('cwwrap').classList.toggle('narrow', narrow);
+  const w = Math.min(1040, vw - 24), narrow = w < 800;
+  $('cwwrap').style.width = w + 'px'; $('cwwrap').style.marginLeft = `calc(50% - ${w / 2}px)`; $('cwwrap').classList.toggle('narrow', narrow);
   if (!puz) return;
-  const gw = narrow ? w - 40 : w - 48 - 24 - 320, gh = Math.max(300, vh - 300);
-  const cs = Math.max(24, Math.min(52, Math.floor(Math.min(gw / puz.cols, (narrow ? 700 : gh) / puz.rows))));
+  const top = $('cwgrid').getBoundingClientRect().top + window.scrollY;
+  const gw = narrow ? w - 40 : w - 48 - 24 - 340, gh = Math.max(300, vh - top - 44);
+  const cs = Math.max(narrow ? 18 : 28, Math.min(52, Math.floor(Math.min(gw / puz.cols, (narrow ? 700 : gh) / puz.rows))));
   $('cwgrid').style.setProperty('--cs', cs + 'px');
-  document.querySelector('.cw-right').style.height = narrow ? '' : Math.max(320, cs * puz.rows + 56) + 'px';
+  document.querySelector('.cw-right').style.height = narrow ? '' : Math.max(340, cs * puz.rows + 56) + 'px';
 }
 window.addEventListener('resize', size_);
 size_(); open(false);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(size_);
 lastT = performance.now(); requestAnimationFrame(loop);
-window.CW = {get state(){ return {puz, fill, cur, dir, done, helped, elapsed, mode, size, seed}; }, typeLetter, reveal, check, open, generate, nextEntry};
+window.CW = {get state(){ return {puz, fill, cur, dir, done, helped, elapsed, mode, size, seed}; }, typeLetter, reveal, check, open, choose, generate, nextEntry, ED, showCal};
 })();

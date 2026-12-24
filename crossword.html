@@ -8,59 +8,81 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crossword: free daily crossword puzzle | ThinkLab Arcade</title>
-<meta name="description" content="Play a free crossword in your browser: a new daily puzzle for everyone, plus endless new puzzles in three sizes. Check and reveal when you're stuck.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Libre+Franklin:wght@400;600;800&family=Libre+Baskerville:ital@0;1&display=swap">
+<meta name="description" content="Play a free crossword in your browser: four editions from plain clues to rare words, a new daily puzzle in each, past dailies, and endless new puzzles in three sizes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Libre+Franklin:wght@400;600;800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main class="wide">
+<main class="wide cw-page">
   <div class="bar">
     <a class="btn" href="index.html">Back to games</a>
-    <h1 class="cw-logo">Crossword</h1>
-    <div class="stats"><button class="btn" id="cwsound">Sound: on</button></div>
+    <div class="cw-tops">
+      <div class="cw-top"><button class="btn" data-pop>How to play</button>
+        <div class="cw-pop"><h2>How to play</h2>
+          <ul>
+            <li>Read a clue and type the answer into the grid. Each answer goes <b>Across</b> or <b>Down</b> from its number. The number in brackets is how many letters it has.</li>
+            <li>Click a square to choose it. Click it again (or press <b>Space</b>) to switch between Across and Down.</li>
+            <li><b>Tab</b> or <b>Enter</b> goes to the next clue, <b>Shift+Tab</b> to the one before. Arrow keys move around.</li>
+            <li><b>Pencil</b> (or the <b>.</b> key) writes in light grey, for letters you're not sure of.</li>
+            <li><b>Check</b> shows wrong letters in red. <b>Reveal</b> fills in a letter, a word or the whole puzzle.</li>
+          </ul>
+          <h2>The four editions</h2>
+          <ul>
+            <li><b>Morning</b>: everyday words with plain clues.</li>
+            <li><b>Afternoon</b>: places, science, history and food.</li>
+            <li><b>Evening</b>: wordplay. The clue is often a joke or means two things at once.</li>
+            <li><b>Midnight</b>: rare words, for people who read dictionaries.</li>
+          </ul>
+          <p>Every edition has a new daily puzzle, the same for everyone. Solve any of the four to keep your streak.</p>
+        </div></div>
+      <div class="cw-top"><button class="btn" data-pop>Tips</button>
+        <div class="cw-pop"><h2>Strategy tips</h2>
+          <ul>
+            <li>Start with the clues you're sure of. Every letter you write helps with the crossing words.</li>
+            <li>Short answers (3 or 4 letters) are usually the quickest to get.</li>
+            <li>In the <b>Evening</b> edition, ask what else a word could mean. A "bank" can hold money or a river.</li>
+            <li>Stuck? Skip it and come back. Crossing letters often make it obvious.</li>
+            <li>Try <b>Check</b> before <b>Reveal</b>: it tells you what's wrong without giving it away, and your best time still counts.</li>
+          </ul>
+        </div></div>
+      <div class="cw-top"><button class="btn" data-pop>Options</button>
+        <div class="cw-pop cw-opts"><h2>Options</h2>
+          <label><input type="checkbox" id="cwoauto"><span>Check as I type<small>Wrong letters turn red at once. Best times don't count.</small></span></label>
+          <label><input type="checkbox" id="cwoclock"><span>Show the clock</span></label>
+          <label><input type="checkbox" id="cwosound"><span>Sound</span></label>
+          <div class="cw-optb"><button class="cw-tbtn" id="cwprint">Print this puzzle</button><button class="cw-tbtn" id="cwclear">Start this puzzle over</button></div>
+        </div></div>
+    </div>
   </div>
 
   <section class="stage">
-    <div class="gi-layout" id="cwlayout">
-      <aside class="gi-side" id="cwside">
-        <details class="gi-box">
-          <summary>How to play</summary>
-          <ul>
-            <li>Read a clue and type the answer into the grid. Each answer goes <b>Across</b> (left to right) or <b>Down</b> (top to bottom), starting at its number.</li>
-            <li>Click a square to choose it. Click it again (or press <b>Space</b>) to switch between Across and Down.</li>
-            <li>Click a clue in the lists to jump to it. <b>Tab</b> or <b>Enter</b> goes to the next clue, <b>Shift+Tab</b> to the one before.</li>
-            <li>Arrow keys move around; <b>Backspace</b> deletes.</li>
-            <li><b>Check</b> shows wrong letters in red. <b>Reveal</b> fills in a letter, a word or the whole puzzle.</li>
-            <li><b>Daily</b> is the same puzzle for everyone today. <b>New puzzle</b> makes a fresh one in the size you pick.</li>
-          </ul>
-        </details>
-        <details class="gi-box">
-          <summary>Strategy tips</summary>
-          <ul>
-            <li>Start with the clues you're sure of. Every letter you write helps with the crossing words.</li>
-            <li>Count the squares: the length of the answer is a big hint.</li>
-            <li>Short answers (3 or 4 letters) are usually the quickest to get.</li>
-            <li>Stuck? Skip it and come back. Crossing letters often make it obvious.</li>
-            <li>Try <b>Check word</b> before <b>Reveal</b>: it tells you what's wrong without giving it away.</li>
-          </ul>
-        </details>
-      </aside>
-      <div class="gi-main">
         <div class="cw-wrap" id="cwwrap">
           <div class="cw-paper">
             <div class="cw-mast">
-              <p class="cw-name">The Pocket Crossword</p>
+              <h1 class="cw-name">The Pocket Crossword</h1>
               <p class="cw-dateline" id="cwdate"></p>
             </div>
+            <div class="cw-eds" id="cweds" role="group" aria-label="Edition">
+              <button data-ed="morning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h20M7 18a5 5 0 0 1 10 0M12 4v5M9.5 6.5 12 4l2.5 2.500M4.5 11l1.5 1.200M19.5 11 18 12.200M7 21.500h10"/></svg><span><b>Morning</b><small>Everyday words, plain clues</small></span></button>
+              <button data-ed="afternoon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.5 12H22M5 5l1.7 1.700M17.300 17.300 19 19M19 5l-1.7 1.700M6.7 17.300 5 19"/></svg><span><b>Afternoon</b><small>A bit of general knowledge</small></span></button>
+              <button data-ed="evening"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h20M7 18a5 5 0 0 1 10 0M12 9V4M9.5 6.5 12 9l2.5-2.500M4.5 11l1.5 1.200M19.5 11 18 12.200M7 21.500h10"/></svg><span><b>Evening</b><small>Puns and double meanings</small></span></button>
+              <button data-ed="midnight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.500A8.5 8.5 0 1 1 9.5 4.500a7 7 0 0 0 10 10zM17 3.500v4M15 5.500h4"/></svg><span><b>Midnight</b><small>Rare words, learned clues</small></span></button>
+            </div>
             <div class="cw-tools">
-              <div class="cw-seg" id="cwmode"><button data-m="daily">Daily</button><button data-m="free">New puzzle</button></div>
-              <div class="cw-seg cw-size" id="cwsize"><button data-s="mini">Mini</button><button data-s="reg">Regular</button><button data-s="big">Big</button></div>
-              <div class="cw-time" id="cwtime">0:00</div>
-              <div class="cw-menu"><button class="cw-tbtn" data-menu="check">Check ▾</button>
-                <div class="cw-drop" id="cwcheck"><button data-a="check-cell">Letter</button><button data-a="check-word">Word</button><button data-a="check-all">Puzzle</button></div></div>
-              <div class="cw-menu"><button class="cw-tbtn" data-menu="reveal">Reveal ▾</button>
-                <div class="cw-drop" id="cwreveal"><button data-a="reveal-cell">Letter</button><button data-a="reveal-word">Word</button><button data-a="reveal-all">Puzzle</button></div></div>
-              <button class="cw-tbtn" id="cwnew">New ↻</button>
+              <div class="cw-pick" id="cwpick" role="group" aria-label="Puzzle">
+                <button data-m="daily">Today's puzzle</button><button data-m="past">Past dailies</button>
+                <span class="cw-or">New:</span>
+                <button data-m="free" data-s="mini">Mini</button><button data-m="free" data-s="reg">Regular</button><button data-m="free" data-s="big">Big</button>
+                <button id="cwnew" class="cw-another" hidden>↻ Another</button>
+              </div>
+              <div class="cw-play">
+                <span class="cw-clock"><span class="cw-time" id="cwtime">0:00</span><button id="cwpause" aria-label="Pause" title="Pause">❚❚</button></span>
+                <button class="cw-tbtn" id="cwpencil" aria-pressed="false" title="Write in pencil (.)">Pencil</button>
+                <div class="cw-menu"><button class="cw-tbtn" data-menu="check">Check ▾</button>
+                  <div class="cw-drop" id="cwcheck"><button data-a="check-cell">Letter</button><button data-a="check-word">Word</button><button data-a="check-all">Puzzle</button></div></div>
+                <div class="cw-menu"><button class="cw-tbtn" data-menu="reveal">Reveal ▾</button>
+                  <div class="cw-drop" id="cwreveal"><button data-a="reveal-cell">Letter</button><button data-a="reveal-word">Word</button><button data-a="reveal-all">Puzzle</button></div></div>
+              </div>
             </div>
             <div class="cw-body">
               <div class="cw-left">
@@ -72,17 +94,18 @@
                 <div class="cw-list"><p class="cw-lh">Down</p><ol id="cwdown"></ol></div>
               </div>
             </div>
+            <div class="cw-paused"><p>Paused</p><button class="btn cw-go" id="cwresume">Carry on</button></div>
             <div class="cw-toast" id="cwtoast"></div>
             <div class="cw-panel" id="cwpanel"></div>
             <input class="cw-kbd" id="cwkbd" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Type letters">
           </div>
         </div>
-      </div>
-    </div>
   </section>
 </main>
 <script src="js/crossword-clues.js"></script>
-<script src="js/crossword.js"></script>
+<script src="js/crossword-clues2.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/crossword.js?v=2"></script>
 <script src="js/related.js"></script>
 </body>
 </html>
