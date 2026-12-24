@@ -1,10 +1,10 @@
 const $ = id => document.getElementById(id);
 // board sizes: seconds on the clock, shortest word that counts, and whether very long words score 2 points a letter
 const SIZES = {
-  4: {name: 'Standard', secs: 180, min: 3},
-  5: {name: 'Big',      secs: 180, min: 4},
-  6: {name: 'Super',    secs: 240, min: 4, long: true},
-  7: {name: 'Mega',     secs: 300, min: 4, long: true}
+  4: {name: 'Standard', secs: 240, min: 2},
+  5: {name: 'Big',      secs: 300, min: 2},
+  6: {name: 'Super',    secs: 360, min: 2, long: true},
+  7: {name: 'Mega',     secs: 480, min: 2, long: true}
 };
 const clock = s => `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`;
 const DICE = ['AAEEGN','ABBJOO','ACHOPS','AFFKPS','AOOTTW','CIMOTU','DEILRX','DELRVY','DISTTY','EEGHNW','EEINSU','EHRTVW','EIOSST','ELRTTY','HIMNQU','HLNNRZ'];
@@ -19,6 +19,8 @@ const WORDS = [];
     prev = prev.slice(0, keep) + s.slice(i, j); WORDS.push(prev); i = j;
   }
 })();
+// two-letter words aren't in the big list, so they are added here (owner: 2 and 3 letter words count on every board size)
+WORDS.push(...('aa ab ad ae ag ah ai al am an ar as at aw ax ay ba be bi bo by da de do ed ef eh el em en er es ew ex fa fe gi go ha he hi ho id if in is it jo ka ki la li lo ma me mi mu my na ne no nu od oe of oh oi ok om on op or os ow ox oy pa pe pi po qi re si so ta te ti to uh um un up us ut we wo xi xu ya ye yo za').split(' ')); WORDS.sort();
 const WORDSET = new Set(WORDS);
 // where the words starting with p begin in the sorted list, looking from `lo` on (-1 = no word starts with it)
 function prefixAt(p, lo){
@@ -42,7 +44,7 @@ function buildBoard(){
   $('bgline').setAttribute('viewBox', `0 0 ${N} ${N}`);
   best = bests[N] || 0; $('bb').textContent = best; $('bt').textContent = clock(SIZES[N].secs);
   document.querySelectorAll('#bsizes button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === N));
-  $('brule').textContent = `Words need ${SIZES[N].min} or more letters on this board.`;
+  $('brule').textContent = `Words of ${SIZES[N].min} letters or more count.`;
 }
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function dice(){                                     // bigger boards roll extra sets of the same dice, so the letter mix stays right
@@ -51,7 +53,7 @@ function dice(){                                     // bigger boards roll extra
 }
 const FEWEST = {4: 60, 5: 90, 6: 180, 7: 300};       // re-roll boards with hardly any words on them
 function rollBoard(){
-  for (let t = 0; t < 12; t++){ roll(); allWords = solve(); if (allWords.size >= FEWEST[N]) break; }
+  for (let t = 0; t < 12; t++){ roll(); allWords = solve(); if ([...allWords].filter(w => w.length > (N === 4 ? 2 : 3)).length >= FEWEST[N]) break; }
   drawTiles();
 }
 function roll(){
@@ -99,7 +101,7 @@ function findPath(str){
   for (let i = 0; i < N * N; i++) if (go(i, 0)) return p;
   return null;
 }
-const pts = n => n < 3 ? 0 : n <= 4 ? 1 : n === 5 ? 2 : n === 6 ? 3 : n === 7 ? 5 : n > 8 && SIZES[N].long ? n * 2 : 11;
+const pts = n => n < 2 ? 0 : n <= 4 ? 1 : n === 5 ? 2 : n === 6 ? 3 : n === 7 ? 5 : n > 8 && SIZES[N].long ? n * 2 : 11;
 
 /* ---------- playing ---------- */
 function toast(msg, good){
@@ -155,7 +157,7 @@ function newBoard(){
   buildBoard(); rollBoard(); $('bgcover').hidden = false; cover();
   $('bres').hidden = $('bagain').hidden = $('bsubmit').hidden = $('bclear').hidden = true; $('bnew').hidden = false; found = []; score = 0; $('bs').textContent = 0; renderFound(); state = 'idle'; path = []; typed = ''; showPath();
 }
-const cover = () => { $('bgcover').querySelector('p').textContent = `${SIZES[N].name} board, ${N} by ${N}. Find as many words as you can in ${['three', 'four', 'five'][SIZES[N].secs / 60 - 3]} minutes.`; };
+const cover = () => { $('bgcover').querySelector('p').textContent = `${SIZES[N].name} board, ${N} by ${N}. Find as many words as you can in ${['four', 'five', 'six', 'seven', 'eight'][SIZES[N].secs / 60 - 4]} minutes.`; };
 function again(){ rollBoard(); start(); }
 document.querySelectorAll('#bsizes button').forEach(b => b.onclick = () => {
   if (state === 'play' || (+b.dataset.n === N && state === 'idle')) return;

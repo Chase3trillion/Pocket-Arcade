@@ -5570,7 +5570,7 @@ html:has(.vih-fill){overflow:hidden}
 /* boggle: board sizes 4x4 to 7x7 (--n), turn board, see words on the board after the round */
 .bg-page{--n:4}
 .bg-page .gi-layout{margin-left:calc(50% - 50vw)}
-.bg-page .bgleft{width:min(calc(100vw - 32px),calc(360px + var(--n)*36px),max(400px,calc(100vh - 330px)))}
+.bg-page .bgleft{width:min(calc(100vw - 32px),calc(440px + var(--n)*36px),max(400px,calc(100vh - 248px)))}
 .bg-page .bgboard{container-type:inline-size;padding:calc(48px/var(--n))}
 .bg-page .bgtiles{grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);gap:calc(40px/var(--n))}
 .bg-page .bgt{font-size:calc(43cqw/var(--n));border-radius:calc(56px/var(--n));min-width:0;min-height:0;line-height:1}
@@ -5805,3 +5805,11 @@ html:has(.vih-fill){overflow:hidden}
 }
 .game.pic.cyq{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(20,21,22,.97) 0%,rgba(20,21,22,.8) 32%,rgba(20,21,22,0) 58%),url("cryptoquote-card.webp") center top/cover no-repeat}
 @media (max-height:820px) and (min-width:901px){.cy-box{padding:10px 20px 12px}.cy-page .cy-name{font-size:20px;padding:9px 15px 9px 18px}.cy-lvs button{padding:5px 8px}.cy-tools{margin:8px 0}.cy-paper{min-height:215px;padding:9px 24px 8px}.cy-head{margin-bottom:6px}.cy-msg{--u:calc(var(--z)*27px);row-gap:calc(var(--z)*6px)}.cy-by{margin:4px 0}.cy-lamps{margin-top:9px;gap:5px}.cy-lamps button{width:37px;height:37px;font-size:17px}}
+/* boggle: bigger board (owner, Dec 2026), less empty space around it so it still fits on one screen */
+@media (min-width:900px){
+  .bg-page{padding-top:16px}
+  .bg-page .bar{margin-bottom:10px}
+  .bg-page .bgleft{gap:8px}
+  .bg-page .bgcur{min-height:0;height:42px;line-height:42px}
+  .bg-page .bgsizes button{padding:3px 4px}
+}
