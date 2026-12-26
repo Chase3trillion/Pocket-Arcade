@@ -2665,15 +2665,27 @@ function hud(){
   // toasts
   toasts.forEach((t, i) => { const a = Math.min(1, t.t * 6, (t.life - t.t) * 3); g.globalAlpha = a; g.font = '900 20px Orbitron, sans-serif'; const tw = g.measureText(t.txt).width; g.fillStyle = 'rgba(8,26,38,.8)'; g.beginPath(); g.roundRect(W / 2 - tw / 2 - 16, 79 + i * 32, tw + 32, 29, 8); g.fill(); g.fillStyle = t.col; g.fillText(t.txt, W / 2, 101 + i * 32); });
   g.globalAlpha = 1; g.textAlign = 'left';
-  // crosshair
-  if (state === 'play' && !P.dead){ const mx = mouse.x, my = mouse.y, sp = 6 + P.recoil * 1.5 + (gn.id === 'scatter' ? 8 : 0);
-    const cross = () => { g.beginPath(); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { g.moveTo(mx + a * sp, my + b * sp); g.lineTo(mx + a * (sp + 7), my + b * (sp + 7)); }); g.stroke(); };
-    g.strokeStyle = '#0b2433'; g.lineWidth = 4.5; cross(); g.strokeStyle = hitMark > 0 ? '#ffffff' : gn.col; g.lineWidth = 2; cross();
-    g.fillStyle = '#0b2433'; g.fillRect(mx - 2, my - 2, 4, 4); g.fillStyle = gn.col; g.fillRect(mx - 1, my - 1, 2, 2);
-    if (P.reloadT > 0){ g.lineWidth = 6; g.strokeStyle = '#0b2433'; g.beginPath(); g.arc(mx, my, 21, 0, TAU); g.stroke(); g.lineWidth = 3; g.strokeStyle = '#ffb13a'; g.beginPath(); g.arc(mx, my, 21, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - P.reloadT / gn.reload)); g.stroke(); }
-    else { const m = P.mags[P.gun]; if (m <= Math.ceil(gn.mag * .2)){ const tx = m ? m + ' LEFT' : 'RELOAD  [' + reloadKey() + ']', bg = P.dryT > 0 ? '#e02c3a' : 'rgba(8,26,38,.85)'; g.font = '700 12px "Chakra Petch", sans-serif'; g.textAlign = 'center'; const tw = g.measureText(tx).width; g.fillStyle = bg; g.beginPath(); g.roundRect(mx - tw / 2 - 8, my + 19, tw + 16, 19, 6); g.fill(); g.fillStyle = m ? '#ffd36a' : '#ffffff'; g.fillText(tx, mx, my + 33); g.textAlign = 'left'; } }
-    if (hitMark > 0){ g.lineWidth = 2.5; g.strokeStyle = '#e02c3a'; g.beginPath(); [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(([a, b]) => { g.moveTo(mx + a * 5, my + b * 5); g.lineTo(mx + a * 11, my + b * 11); }); g.stroke(); } }
+  // the aim symbol itself is the real mouse pointer (aimCursor); only the ammo warning is drawn here, over the player's head so nothing trails the mouse
+  if (state === 'play' && !P.dead && P.reloadT <= 0){ const m = P.mags[P.gun]; if (m <= Math.ceil(gn.mag * .2)){ const mx = P.x - cam.x, my = P.y - cam.y - P.h - 62;
+    const tx = m ? m + ' LEFT' : 'RELOAD  [' + reloadKey() + ']', bg = P.dryT > 0 ? '#e02c3a' : 'rgba(8,26,38,.85)'; g.font = '700 12px "Chakra Petch", sans-serif'; g.textAlign = 'center'; const tw = g.measureText(tx).width; g.fillStyle = bg; g.beginPath(); g.roundRect(mx - tw / 2 - 8, my + 19, tw + 16, 19, 6); g.fill(); g.fillStyle = m ? '#ffd36a' : '#ffffff'; g.fillText(tx, mx, my + 33); g.textAlign = 'left'; } }
 }
+/* Aim symbol = a real mouse cursor picture (owner asked, Dec 2026: no lag at all between mouse and aim symbol). The computer moves it by itself, however busy the game is.
+   Kept at 32x32: browsers swap bigger cursors for the arrow near the window edge. Pictures are made and loaded ahead per gun so changes never flicker. */
+const CURS = {}; let curNow = '';
+function curPic(col, wide, kind){ const key = col + wide + kind; if (CURS[key]) return CURS[key].css;
+  const r = kind[0] === 'r', a = r ? 3 : wide ? 9 : 5, b = r ? 8 : wide ? 15 : 13, main = kind === 'hit' ? '#ffffff' : kind === 'dry' ? '#ff4a55' : col;
+  const d = `M${16 + a} 16H${16 + b}M${16 - a} 16H${16 - b}M16 ${16 + a}V${16 + b}M16 ${16 - a}V${16 - b}`, L = (p, c, w) => `<path d='${p}' fill='none' stroke='${c}' stroke-width='${w}'/>`;
+  let s = L(d, '#0b2433', 4.5) + L(d, main, 2) + `<rect x='14' y='14' width='4' height='4' fill='#0b2433'/><rect x='15' y='15' width='2' height='2' fill='${main}'/>`;
+  if (kind === 'hit') s += L('M20 20L25 25M12 20L7 25M20 12L25 7M12 12L7 7', '#e02c3a', 2.5);
+  if (r){ const f = +kind.slice(1) / 12, t = f * TAU; s += `<circle cx='16' cy='16' r='12.5' fill='none' stroke='#0b2433' stroke-width='5'/>`;
+    if (f > 0) s += L(`M16 3.5A12.5 12.5 0 ${f > .5 ? 1 : 0} 1 ${(16 + 12.5 * Math.sin(t)).toFixed(2)} ${(16 - 12.5 * Math.cos(t)).toFixed(2)}`, '#ffb13a', 3); }
+  const url = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'>${s}</svg>`), img = new Image(); img.src = url;
+  CURS[key] = {img, css: `url("${url}") 16 16, crosshair`}; return CURS[key].css; }
+function aimCursor(){ let c = '';
+  if (state === 'play' && P && !P.dead){ const gn = P.gs[P.gun], w = gn.id === 'scatter' ? 1 : 0;
+    if (!CURS[gn.col + w + 'on']){ ['on', 'hit', 'dry'].forEach(k => curPic(gn.col, w, k)); for (let i = 0; i < 12; i++) curPic(gn.col, w, 'r' + i); }
+    c = curPic(gn.col, w, P.reloadT > 0 ? 'r' + clamp(Math.floor((1 - P.reloadT / gn.reload) * 12), 0, 11) : hitMark > 0 ? 'hit' : P.mags[P.gun] ? 'on' : 'dry'); }
+  if (c !== curNow){ curNow = c; cv.style.cursor = c; } }
 
 /* ------------------------------------------------------------------ story scenes ------------------------------------------------------------------ */
 // Stage 5 (owner asked, Dec 2026): short scenes between sectors, before each boss and at the end. Each panel = a picture painted in code (slow push-in, film grain,
@@ -2835,6 +2847,7 @@ let last = performance.now(), acc = 0;
 function frame(now){
   requestAnimationFrame(frame);
   let dt = Math.min(.1, (now - last) / 1000); last = now;
+  aimCursor();
   try {
     if (state === 'play' && hitStop > 0){ hitStop -= dt; render(); return; }
     if (state === 'play'){ acc += dt; let n = 0; while (acc >= STEP && n < 12){ update(); acc -= STEP; n++; } if (n >= 12) acc = 0; }
