@@ -37,15 +37,17 @@ function fmt(v, cat, noUnit){
     if (v >= 1e9) s = +(v / 1e9).toFixed(2) + ' billion';
     else if (v >= 1e6) s = +(v / 1e6).toFixed(v < 1e7 ? 1 : 0) + ' million';
     else s = num(v);
-    return noUnit ? s : s + ' people';
+    return noUnit ? s : s + " " + cat.unit;
   }
   const u = cat.unit;
   return noUnit || !u ? num(v) : num(v) + ' ' + u;
 }
 const MULT = {k: 1e3, thousand: 1e3, m: 1e6, mil: 1e6, million: 1e6, mn: 1e6, b: 1e9, bn: 1e9, billion: 1e9, t: 1e12, trillion: 1e12};
 function parse(s, cat){
-  s = s.toLowerCase().replace(/,/g, '').replace(/\s+/g, ' ').trim();
-  const units = [cat.unit, 'km²', 'km2', 'km/h', 'kmh', 'kcal', 'calories', 'cal', 'people', 'years old', 'years', 'minutes', 'mins', 'min', 'kg', 'km', 'm', 'metres', 'meters']
+  s = s.toLowerCase().replace(/[,$"“”]/g, "").replace(/\s+/g, ' ').trim();
+  let km = 1; if (cat.unit === "m" && /\d ?(km|kilomet(re|er)s?)$/.test(s)) km = 1000;   // "50 km" or "20 cm" for something asked in metres
+  if (cat.unit === "m" && /\d ?(cm|centimet(re|er)s?)$/.test(s)) km = .01;
+  const units = [cat.unit, "kilometres", "kilometers", "centimetres", "centimeters", "cm", "°c", "degrees celsius", "degrees", "°", "celsius", cat.fmt === "c" ? "c" : "", "dollars", "usd", "days", "episodes", "goals", "points", "home runs", 'km²', 'km2', 'km/h', 'kmh', 'kcal', 'calories', 'cal', 'people', 'years old', 'years', 'minutes', 'mins', 'min', 'kg', 'km', 'm', 'metres', 'meters']
     .filter(Boolean).map(x => x.toLowerCase()).sort((a, b) => b.length - a.length);
   for (const u of units){
     if (u === 'm' && cat.unit !== 'm') continue;   // a lone "m" means million unless the answer is in metres
@@ -55,7 +57,7 @@ function parse(s, cat){
   if (!m) return NaN;
   let v = parseFloat(m[1]);
   if (m[2]){ if (!(m[2] in MULT)) return NaN; v *= MULT[m[2]]; }
-  return v;
+  return v * km;
 }
 
 /* ---------- scoring a guess ---------- */
@@ -63,8 +65,9 @@ function rate(g, a, cat){
   let pts, off, word;
   if (cat.how === 'year'){
     off = Math.abs(g - a);
-    pts = Math.round(200 * Math.max(0, 1 - off / 50));
-    word = off === 0 ? 'Bullseye!' : off <= 3 ? 'So close!' : off <= 10 ? 'Nice one!' : off <= 25 ? 'In the ballpark' : off <= 50 ? 'Way off' : 'Not even close';
+    const Y = cat.yrs || 50, y = off * 50 / Y;   // newer subjects (video games, movies) are marked on fewer years
+    pts = Math.round(200 * Math.max(0, 1 - off / Y));
+    word = off === 0 ? "Bullseye!" : y <= 3 || off === 1 ? "So close!" : y <= 10 ? "Nice one!" : y <= 25 ? "In the ballpark" : y <= 50 ? "Way off" : "Not even close";
     return {pts, word, offTxt: off === 0 ? 'spot on' : off + (off === 1 ? ' year' : ' years') + ' off', bull: off === 0};
   }
   const r = Math.abs(Math.log(g / a)), pct = Math.abs(g - a) / a;
@@ -85,12 +88,12 @@ function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ cons
 // tier 0 = easy (very different), 1 = medium, 2 = close calls
 function gapOf(cat, a, b){ return cat.how === 'year' ? Math.abs(a.v - b.v) : Math.max(a.v, b.v) / Math.min(a.v, b.v); }
 function band(cat, tier){
-  if (cat.how === 'year') return [[60, 1e9], [15, 80], [cat.min, 25]][tier];
+  if (cat.how === "year"){ const [e, m] = cat.yr || [60, 15]; return [[e, 1e9], [m, e * 1.33], [cat.min, m * 1.67]][tier]; }
   return [[2.4, 1e9], [1.55, 3], [cat.min, 1.75]][tier];
 }
 function pair(cat, tier, used){
   const free = cat.items.filter(i => !used.has(i));
-  for (let t = tier; t >= 0; t--){
+  for (const t of [2, 1, 0].filter(t => t <= tier).concat([1, 2].filter(t => t > tier))){
     const [lo, hi] = band(cat, t), opts = [];
     for (let i = 0; i < free.length; i++) for (let j = i + 1; j < free.length; j++){
       const g = gapOf(cat, free[i], free[j]);
@@ -100,14 +103,29 @@ function pair(cat, tier, used){
   }
   return null;
 }
-function buildGame(){
-  const cats = shuffle(CATS).slice(0, 5), qs = [];
+/* facts and categories asked lately are kept back until a category runs low, so games do not repeat (not in the Daily, which must be the same for everyone) */
+const SEEN = LS.get("bpSeen", {});
+function fresh(cat){
+  const s = new Set(SEEN[cat.id] || []), used = new Set(cat.items.filter(i => s.has(i.name)));
+  if (cat.items.length - used.size < 10){ delete SEEN[cat.id]; used.clear(); }
+  return used;
+}
+function remember(cat, its){ SEEN[cat.id] = (SEEN[cat.id] || []).concat(its.map(i => i.name)); LS.set("bpSeen", SEEN); }
+function buildGame(daily){
+  const last = daily ? [] : LS.get("bpLast", []), qs = [];
+  const cats = shuffle(CATS.filter(c => !last.includes(c.id))).slice(0, 5);
+  if (!daily) LS.set("bpLast", last.concat(cats.map(c => c.id)).slice(-15));
   cats.forEach((cat, ci) => {
-    const used = new Set();
+    let used = daily ? new Set() : fresh(cat), mine = [];
     const t1 = ci < 2 ? 0 : 1, t2 = ci < 2 ? 1 : 2;
-    for (const t of [t1, t2]){ const p = pair(cat, t, used); p.forEach(x => used.add(x)); qs.push({type: 'cmp', cat, a: p[0], b: p[1]}); }
-    const left = cat.items.filter(i => !used.has(i));
-    qs.push({type: 'est', cat, item: pick(left)});
+    for (const t of [t1, t2]){
+      let p = pair(cat, t, used);
+      if (!p){ used = new Set(mine); p = pair(cat, t, used); }
+      p.forEach(x => { used.add(x); mine.push(x); }); qs.push({type: "cmp", cat, a: p[0], b: p[1]});
+    }
+    const item = pick(cat.items.filter(i => !used.has(i)));
+    mine.push(item); qs.push({type: "est", cat, item});
+    if (!daily) remember(cat, mine);
   });
   return qs;
 }
@@ -116,11 +134,10 @@ function streakQ(n){
   let cat;
   do cat = pick(CATS); while (G.lastCat === cat.id);
   G.lastCat = cat.id;
-  const used = G.seen[cat.id] || (G.seen[cat.id] = new Set());
-  if (cat.items.length - used.size < 6) used.clear();
-  const p = pair(cat, tier, used);
-  used.add(p[0]); used.add(p[1]);
-  return {type: 'cmp', cat, a: p[0], b: p[1]};
+  let used = fresh(cat), p = pair(cat, tier, used);
+  if (!p){ delete SEEN[cat.id]; p = pair(cat, tier, new Set()); }
+  remember(cat, p);
+  return {type: "cmp", cat, a: p[0], b: p[1]};
 }
 
 /* ---------- sound ---------- */
@@ -193,7 +210,7 @@ function menu(){
 function start(mode){
   G.mode = mode; G.i = 0; G.score = 0; G.log = []; G.streak = 0; G.seen = {}; G.lastCat = null;
   rnd = mode === 'daily' ? PA.rng(PA.seed('ballpark')) : Math.random;
-  if (mode !== 'streak') G.qs = buildGame();
+  if (mode !== 'streak') G.qs = buildGame(mode === "daily");
   rnd = Math.random;
   ask();
 }
@@ -243,7 +260,7 @@ function choose(side){
       G.score += pts; G.log.push({q, ok, pts}); bump(G.score);
       msg = ok ? '<b class="ok">Right! +100</b>' : '<b class="no">Not this time</b>';
     }
-    const diff = cat.how === 'year' ? Math.abs(q.a.v - q.b.v) + ' years apart' : (Math.max(q.a.v, q.b.v) / Math.min(q.a.v, q.b.v) >= 2 ? +(Math.max(q.a.v, q.b.v) / Math.min(q.a.v, q.b.v)).toFixed(1) + '× as much' : Math.round((Math.max(q.a.v, q.b.v) / Math.min(q.a.v, q.b.v) - 1) * 100) + '% more');
+    const diff = cat.how === 'year' ? Math.abs(q.a.v - q.b.v) + " years apart" : cat.fmt === "c" ? num(Math.abs(q.a.v - q.b.v)) + " degrees apart" : cat.id === "atom" ? Math.abs(q.a.v - q.b.v) + " apart" : (Math.max(q.a.v, q.b.v) / Math.min(q.a.v, q.b.v) >= 2 ? +(Math.max(q.a.v, q.b.v) / Math.min(q.a.v, q.b.v)).toFixed(1) + '× as much' : Math.round((Math.max(q.a.v, q.b.v) / Math.min(q.a.v, q.b.v) - 1) * 100) + '% more');
     const done = G.mode === 'streak' && !ok;
     $('bpfoot').innerHTML = `<p class="bp-msg">${msg} <small>(${diff})</small></p><button class="bp-next" id="bpnext">${done ? 'See result' : nextLabel()} ▶</button>`;
     $('bpnext').addEventListener('click', next);
@@ -257,8 +274,9 @@ const nextLabel = () => G.mode === 'streak' ? 'Next' : G.i === 14 ? 'Final score
 function showEst(){
   G.phase = 'est';
   const q = G.q, it = q.item, cat = q.cat;
-  const text = it.q || cat.est.replace('{n}', it.name);
-  const unit = cat.fmt === 'year' ? 'year' : cat.fmt === 'big' ? 'people' : cat.unit;
+  const TITLES = {film: 1, filmyr: 1, songyr: 1, bookyr: 1, gameyr: 1, tv: 1, money: 1, born: 1, age: 1};   // names that keep their capital The
+  const text = it.q || cat.est.replace("{n}", TITLES[cat.id] ? it.name : it.name.replace(/^(A|An|The) /, w => w.toLowerCase()));
+  const unit = cat.fmt === 'year' ? 'year' : cat.unit;
   board.innerHTML = hud() + `<h2 class="bp-q">Take a guess</h2>
     <div class="bp-est">
       <div class="bp-emo">${it.e || cat.icon}</div>
@@ -376,7 +394,7 @@ function countUp(el, it, cat, ms){
     const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
     let x = from + (v - from) * e;
     if (k < 1 && (cat.fmt !== 'year')) x = v < 10 ? +x.toFixed(v < 1 ? 2 : 1) : Math.round(x);
-    el.innerHTML = `<span>${esc(fmt(k < 1 ? x : v, cat, true))}</span>${cat.fmt === 'year' || !cat.unit && cat.fmt !== 'big' ? '' : `<small>${esc(cat.fmt === 'big' ? 'people' : cat.unit)}</small>`}`;
+    el.innerHTML = `<span>${esc(fmt(k < 1 ? x : v, cat, true))}</span>${cat.fmt === 'year' || !cat.unit && cat.fmt !== 'big' ? '' : `<small>${esc(cat.unit)}</small>`}`;
     if (k < 1 && now - lastTick > 70){ lastTick = now; SFX.tick(); }
     if (k < 1) requestAnimationFrame(f);
   };
