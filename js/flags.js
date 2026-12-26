@@ -233,6 +233,7 @@ function choose(k){
   answer(hit);
 }
 $('fwchoices').addEventListener('click', e => { const b = e.target.closest('.fw-ch'); if (b) choose(+b.dataset.k); });
+let TYP = null;
 function guess(){
   if (!G || G.done) return;
   if (G.wait){ next(); return; }
@@ -242,6 +243,9 @@ function guess(){
   if (!hit){   // only one name starts with what was typed: take it
     const m = acMatches(norm(v)).filter(c => c.keys.some(k => k.startsWith(norm(v))));
     if (m.length === 1) hit = m[0];
+  }
+  if (!hit){   // a misspelling that is clearly one name counts (js/typo.js)
+    TYP = TYP || TYPO.make(C.map(c => c.keys)); const r = TYP.find(v); if (r.i >= 0) hit = C[r.i];
   }
   if (!hit){
     const s = suggest(v); shake(); SND.nope();

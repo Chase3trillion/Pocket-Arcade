@@ -27,7 +27,7 @@ cat > "$1.html" <<H
     <ul>
       <li>Pick any quiz. <b>Classic</b> lets you finish every question. <b>One Miss</b> ends the moment you get one wrong.</li>
       <li>Medals: <b>bronze</b> for 60%, <b>silver</b> for 80%, <b>gold</b> for a perfect score. A gold ring around the medal means you did it on One Miss.</li>
-      <li>Type-them-all quizzes take your answer as soon as it's right. Small things like accents, "the" and full stops don't matter.</li>
+      <li>Type-them-all quizzes take your answer as soon as it's right. Spelling and punctuation do not have to be perfect: a small misspelling counts once you stop typing.</li>
       <li>In-order quizzes: click the first one, then the next, and so on. You have three lives.</li>
       <li><b>Daily Ten</b> is the same ten questions for everyone today. <b>The Gauntlet</b> mixes every quiz on the page until you miss three.</li>
       <li>Keys: number keys pick an answer, Enter goes on, Esc stops. Turn the timer off on the start card if you'd rather take your time.</li>
@@ -39,7 +39,8 @@ cat > "$1.html" <<H
 window.TQ_PAGE = {id: '$2', title: '$3 | ThinkLab Arcade', kicker: '$6', head: '$7', sub: '$8', more: $9};
 </script>
 <script src="js/daily.js"></script>
-<script src="js/quiz.js"></script>
+<script src="js/typo.js"></script>
+<script src="js/quiz.js?v=2"></script>
 ${10}
 <script>TQ.go(); document.getElementById('tqcred').innerHTML = TQ_CREDS + ' <a href="quiz-credits.html">Picture credits</a>';</script>
 <script src="js/related.js"></script>

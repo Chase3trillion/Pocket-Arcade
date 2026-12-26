@@ -20,7 +20,7 @@ window.TQ = (() => {
     if (q.kind === 'pairs' && L) q.pairs = L.map(({p, note}) => ({q: p[0], a: p[1], note}));
     if (q.kind === 'order' && L) q.items = L.map(({p}) => ({t: p[0], v: +p[1], l: p[2] === undefined ? p[1] : p[2]}));
     if (q.kind === 'sort' && L) q.items = L.map(({p, note}) => ({t: p[0], b: +p[1], note}));
-    if (q.kind === 'list' && L) q.items = L.map(({p}) => { const n = p[p.length - 1].split(';'); return {l: p.length > 1 ? p[0] : '', t: n[0], k: n.map(norm)}; });
+    if (q.kind === 'list' && L) q.items = L.map(({p}) => { const n = p[p.length - 1].split(';'); return {l: p.length > 1 ? p[0] : '', t: n[0], k: n.map(norm), s: n}; });
     q.n = q.n || (q.kind === 'order' ? Math.min(10, q.items.length) : q.kind === 'sort' ? Math.min(20, q.items.length) : q.kind === 'list' ? q.items.length : q.kind === 'mc' ? (q.qs ? Math.min(15, q.qs.length) : 10) : q.kind === 'pairs' ? Math.min(15, q.pairs.length) : 0);
   }
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/&/g, ' and ').replace(/[^a-z0-9 ]+/g, '').replace(/^(the|a|an) /, '').replace(/\bsaint\b/g, 'st').replace(/\s+/g, '').trim();
@@ -141,8 +141,14 @@ window.TQ = (() => {
     $('#tqst').innerHTML = `<div class="tq-entry"><input id="tqin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(q.ph || 'Start typing')}" aria-label="Your answer"><button type="button" id="tqgive">Give up</button></div><div class="tq-note" id="tqnote"></div><ul class="tq-slots ${L.length > 60 ? 'tiny' : ''} ${q.cls || ''}">${L.map(x => `<li>${x.l ? `<i>${esc(x.l)}</i>` : ''}<b></b></li>`).join('')}</ul>`;
     const I = $('#tqin'), li = [...document.querySelectorAll('.tq-slots li')]; let hold = 0; I.focus();
     const take = v => { const h = []; L.forEach((x, i) => { if (!x.got && x.k.includes(v)) h.push(i); }); if (!h.length) return false; const pickd = q.multi ? h : [h[0]]; pickd.forEach(i => { L[i].got = 1; R.s++; li[i].className = 'in'; li[i].querySelector('b').textContent = L[i].t; }); li[pickd[0]].scrollIntoView({block: 'nearest', behavior: 'smooth'}); R.streak++; sfx.ok(); I.value = ''; $('#tqnote').textContent = ''; pips(); if (R.s >= R.N) finish(); return true; };
-    I.oninput = () => { clearTimeout(hold); const v = norm(I.value); if (!v || R.over) return; if (!L.some(x => !x.got && x.k.includes(v))) return; if (L.some(x => !x.got && x.k.some(k => k !== v && k.startsWith(v)) && !x.k.includes(v))) hold = setTimeout(() => { if (norm(I.value) === v) take(v); }, 800); else take(v); };
-    I.onkeydown = e => { if (e.key === 'Enter'){ const v = norm(I.value); if (!v || take(v)) return; const g = L.find(x => x.got && x.k.includes(v)); $('#tqnote').textContent = g ? `You already have ${g.t}.` : 'Not on the list.'; I.classList.remove('shake'); void I.offsetWidth; I.classList.add('shake'); I.select(); } };
+    /* misspellings count too (js/typo.js); names from the other lists on the page are never taken as a typo */
+    const mine = new Set(L.flatMap(x => x.k)), avoid = Object.values(Q).filter(o => o.kind === "list" && o.id !== q.id).flatMap(o => o.items.flatMap(x => x.s.filter((_, i) => !mine.has(x.k[i]))));
+    const T = TYPO.make(L.map(x => x.s), {avoid}), near = () => { const v = norm(I.value), i = L.findIndex(x => !x.got && x.k.includes(v)); if (i >= 0) return {i, why: "exact", auto: true, v}; const r = T.find(I.value, i => !!L[i].got); if (r.i >= 0 && r.why !== "have") r.v = L[r.i].k[0]; return r; };
+    const claim = r => { if (r.why === "exact") return take(r.v); const x = L[r.i], keep = x.k[0]; return take(q.multi ? keep : (x.k.push("#" + r.i), "#" + r.i)); };
+    I.oninput = () => { clearTimeout(hold); const v = norm(I.value); if (!v || R.over) return; const r = near(); if (r.i < 0 || r.why === "have") return;
+      if (r.why === "exact" && !L.some(x => !x.got && x.k.some(k => k !== v && k.startsWith(v)) && !x.k.includes(v))) return claim(r);
+      hold = setTimeout(() => { if (norm(I.value) !== v || R.over) return; if (r.auto) claim(r); else $("#tqnote").textContent = "Press Enter if that\x27s your answer."; }, TYPO.WAIT); };
+    I.onkeydown = e => { if (e.key === "Enter"){ clearTimeout(hold); if (!norm(I.value) || R.over) return; const r = near(); if (r.i >= 0 && r.why !== "have") return claim(r); $("#tqnote").textContent = r.why === "have" ? `You already have ${L[r.i].t}.` : r.why === "close" ? "So close! That could be two of them. Check the spelling." : "Not on the list."; I.classList.remove("shake"); void I.offsetWidth; I.classList.add("shake"); I.select(); } };
     const g = $('#tqgive'); let sure = 0; g.onclick = () => { if (sure) return finish(); sure = 1; g.textContent = 'Sure?'; setTimeout(() => { sure = 0; g.textContent = 'Give up'; }, 2500); I.focus(); }; R.pressN = null; }
 
   /* ---------- results ---------- */

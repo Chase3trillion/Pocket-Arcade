@@ -177,10 +177,12 @@ function solve(i, how){
   draw(); save();
   if (st.every(Boolean)) win(false);
 }
+const TYPS = new Map();
 function guess(v){
   if (finished || sel < 0) return;
   const t = v.trim(); if (!t) return;
-  const code = BYKEY.get(norm(t));
+  let code = BYKEY.get(norm(t));
+  if (!code){ const T = TYPS.get(NAMES) || TYPO.make(NAMES.map(c => c.keys)); TYPS.set(NAMES, T); const r = T.find(t); if (r.i >= 0) code = NAMES[r.i].code; }   // clear misspellings count (js/typo.js)
   const inp = $('dtin');
   const shake = el => { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
   if (!code){ shake(inp); msg(`"${esc(t)}" isn't on my list of ${ST ? 'states' : 'countries'}. Try the list below the box.`, 'warn'); return; }

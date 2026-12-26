@@ -33,6 +33,19 @@ function buildKeys(q){
   q.pre = (q.prefixes || []).map(norm).sort(function(a, b){ return b.length - a.length; });
 }
 MV_QUIZZES.forEach(buildKeys);
+/* misspellings (js/typo.js): every accepted name, also with the words people put in front; names from the other lists are never taken as a typo */
+MV_QUIZZES.forEach(function(q){
+  var names = q.items.map(function(){ return []; }), other = [];
+  Object.keys(q.map).forEach(function(k){ q.map[k].forEach(function(i){ names[i].push(k); q.pre.forEach(function(p){ if (k.indexOf(p) !== 0) names[i].push(p + " " + k); }); }); });
+  MV_QUIZZES.forEach(function(o){ if (o !== q) Object.keys(o.map).forEach(function(k){ if (!q.map[k]) other.push(k); }); });
+  q.typo = {names: names, avoid: other};
+});
+function near(q, text){
+  if (q.typo.names) q.typo = TYPO.make(q.typo.names, {avoid: q.typo.avoid});
+  var i = findItem(q, text), r = q.typo.find(text, function(j){ return found[j]; });
+  if (i >= 0) return {i: i, why: "exact", auto: true, longer: r.longer};
+  return i === -2 ? {i: -1, why: "have"} : r;
+}
 function findItem(q, text){
   var k = norm(text); if (!k) return -1;
   var tries = [k];
@@ -142,24 +155,32 @@ function fill(i, cls){
   el.classList.add(cls);
   if (cls === 'got'){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 }
-input.addEventListener('input', function(){
+var hold = 0;
+function take(i){
+  clearTimeout(hold);
+  found[i] = true; fill(i, "got"); SND.hit(); input.value = "";
+  $("mvhint").textContent = ""; updHud();
+  input.classList.remove("ok"); void input.offsetWidth; input.classList.add("ok");
+  if (score() === quiz.items.length) finish("all");
+}
+/* a right title counts at once, unless a longer one starts the same way (Cars, Cars 2); misspelled ones count when the typing pauses */
+input.addEventListener("input", function(){
+  clearTimeout(hold); $("mvhint").textContent = "";
   if (!running) return;
-  var i = findItem(quiz, input.value);
-  if (i >= 0){
-    found[i] = true; fill(i, 'got'); SND.hit(); input.value = '';
-    $('mvhint').textContent = ''; updHud();
-    input.classList.remove('ok'); void input.offsetWidth; input.classList.add('ok');
-    if (score() === quiz.items.length) finish('all');
-  } else if (i === -2){
-    $('mvhint').textContent = 'You already have that one!';
-  } else $('mvhint').textContent = '';
+  var r = near(quiz, input.value);
+  if (r.why === "exact" && !r.longer) take(r.i);
+  else if (r.why === "have") $("mvhint").textContent = "You already have that one!";
+  else if (r.i >= 0) hold = setTimeout(function(){ if (!running) return; if (r.auto) take(r.i); else $("mvhint").textContent = "Press Enter if that\x27s your answer."; }, TYPO.WAIT);
 });
-input.addEventListener('keydown', function(e){
-  if (e.key === 'Enter' && input.value.trim() && running){
-    var i = findItem(quiz, input.value);
-    if (i < 0){ input.classList.remove('no'); void input.offsetWidth; input.classList.add('no'); SND.dupe(); if (i === -1) $('mvhint').textContent = 'Not on this list (or try a different spelling).'; }
+input.addEventListener("keydown", function(e){
+  if (e.key === "Enter" && input.value.trim() && running){
+    clearTimeout(hold);
+    var r = near(quiz, input.value);
+    if (r.i >= 0 && r.why !== "have") take(r.i);
+    else { input.classList.remove("no"); void input.offsetWidth; input.classList.add("no"); SND.dupe();
+      $("mvhint").textContent = r.why === "have" ? "You already have that one!" : r.why === "close" ? "So close! That could be two of them, so add a bit more." : "Not on this list."; }
   }
-  if (e.key === 'Escape'){ input.value = ''; $('mvhint').textContent = ''; }
+  if (e.key === "Escape"){ clearTimeout(hold); input.value = ""; $("mvhint").textContent = ""; }
 });
 $('mvgiveup').onclick = function(){
   if (!running) return;
@@ -203,5 +224,5 @@ document.addEventListener('keydown', function(e){
 
 var h = location.hash.slice(1);
 if (h && MV_QUIZZES.some(function(q){ return q.id === h; })) open(h); else showMenu();
-window.MV = {open: open, start: start, finish: finish, type: function(t){ input.value = t; input.dispatchEvent(new Event('input')); }, get state(){ return {quiz: quiz && quiz.id, found: found.slice(), left: left, running: running}; }, findItem: function(id, t){ var q = MV_QUIZZES.filter(function(x){ return x.id === id; })[0]; var keep = found, r; found = q.items.map(function(){ return false; }); r = findItem(q, t); found = keep; return r; }};
+window.MV = {open: open, start: start, finish: finish, type: function(t){ input.value = t; input.dispatchEvent(new Event('input')); }, get state(){ return {quiz: quiz && quiz.id, found: found.slice(), left: left, running: running}; }, near: function(id, t, got){ var q = MV_QUIZZES.filter(function(x){ return x.id === id; })[0], keep = found, r; found = q.items.map(function(_, i){ return !!got && got.indexOf(i) >= 0; }); r = near(q, t); found = keep; return r; }, findItem: function(id, t){ var q = MV_QUIZZES.filter(function(x){ return x.id === id; })[0]; var keep = found, r; found = q.items.map(function(){ return false; }); r = findItem(q, t); found = keep; return r; }};
 })();

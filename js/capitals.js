@@ -212,6 +212,7 @@ function choose(k){
   answer({city: o.city, code: o.code}, !!o.decoy);
 }
 $('cqchoices').addEventListener('click', e => { const b = e.target.closest('.cq-ch'); if (b) choose(+b.dataset.k); });
+let TYP = null, TYPK = null;
 function guess(){
   if (!G || G.done) return;
   if (G.wait){ next(); return; }
@@ -222,6 +223,10 @@ function guess(){
   if (!hit){   // only one capital starts with what was typed: take it
     const m = acMatches(k).filter(c => norm(c.city).startsWith(k));
     if (m.length === 1){ hit = m[0]; answer(hit, false); return; }
+  }
+  if (!hit){   // a misspelling that is clearly one city counts (js/typo.js)
+    if (!TYP){ const by = new Map(); [...CITY.keys(), ...DECOY.keys()].forEach(n => { const o = CITY.get(n) || DECOY.get(n), id = o.city + "|" + CITY.has(n); by.set(id, (by.get(id) || []).concat(n)); }); TYPK = [...by.values()]; TYP = TYPO.make(TYPK); }
+    const r = TYP.find(v); if (r.i >= 0){ const n = TYPK[r.i][0]; answer(CITY.get(n) || DECOY.get(n), !CITY.has(n)); return; }
   }
   if (!hit){
     const s = suggest(v); shake(); SND.nope();
