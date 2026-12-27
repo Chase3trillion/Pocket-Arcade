@@ -5915,3 +5915,6 @@ body.bx-map #bundo,body.bx-map #brestart,body.bx-map #bprev,body.bx-map #bnext,b
 #bwinbrag{width:auto;max-width:420px;margin:0 auto 16px;padding:7px 7px 7px 12px;font-size:.92rem;text-align:left}
 #bdaily.done{color:#ffd76a}
 @media (prefers-reduced-motion:reduce){.bx-flash.on{animation-duration:1.2s}}
+/* Bloxorium: no light frame under the picture (it peeked out as a line on the right and at the bottom), and both pictures sit on exactly the same pixels */
+.bxwrap #bx{border:0;background:#a9cdee}
+#bxmap{left:0;right:0;margin:0 auto;transform:none}

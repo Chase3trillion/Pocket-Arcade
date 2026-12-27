@@ -7,7 +7,7 @@ const LEVELS = [
  {rows: ['...', 'G....', '.....', '  .', '  S..', '  ...'], min: 12},
  {rows: ['...', 'G...', '  ..', '...S', '...'], min: 11},
  {rows: ['.S', '....', '.G....', '   ...'], min: 12},
- {rows: ['..S', '.......', ' .. G..', ' .....', '   ...'], min: 11},
+ {rows: ['S.....', '    ...', '    .G..', '    ....'], min: 13},
  {rows: ['SG....', '    ...', '    ...', '    ...'], min: 13},
  {rows: ['...', '...', ' G.', ' S.', '...', '...'], min: 14},
  {rows: ['..', '.....', 'S......', '.G  ...', '..'], min: 13},
@@ -216,7 +216,7 @@ const CARRY = {0: 0, 1: 1, 2: 2, 3: 3, 4: 5, 5: 4, 6: 7, 9: 11, 10: 12, 11: 13, 
 let DONE = new Set(), BEST = {};
 try {
   const get = k => JSON.parse(localStorage.getItem(k) || 'null');
-  if (get('bxDone8')){ DONE = new Set(get('bxDone8')); BEST = get('bxBest8') || {}; }
+  if (get('bxDone8')){ DONE = new Set(get('bxDone8')); BEST = get('bxBest8') || {}; for (const k in BEST) if (LEVELS[k] && BEST[k] < LEVELS[k].min) delete BEST[k]; }   // a best from a board that has been replaced since
   else {                                                          // levels were swapped or moved: wins on the ones that stayed come along, wherever they are now
     let d = get('bxDone7'), b = get('bxBest7') || {};
     if (!d){ const six = get('bxDone6'), o = six || get('bxDone5') || [], ob = get(six ? 'bxBest6' : 'bxBest5') || {}; d = []; b = {}; for (const n of o) if (n in STAYED && (six || n < 50)){ d.push(STAYED[n]); b[STAYED[n]] = ob[n]; } }
@@ -653,7 +653,7 @@ let SKY = null, SKY_LO = .42, SKY_HI = .86;                                     
 function skyImg(){
   if (SKY || !ready(IMG.clouds)) return SKY;
   /* only the solid bank of cloud at the bottom of the photo (no blue sky): a flat sea of cloud far below the islands */
-  const im = IMG.clouds, k = im.naturalWidth / 2000, sx = 60 * k, sy = 900 * k, sw = 1880 * k, sh = 430 * k;
+  const im = IMG.clouds, k = im.naturalWidth / 2000, sx = 60 * k, sy = 770 * k, sw = 1880 * k, sh = 560 * k;
   let c = document.createElement('canvas'); c.width = Math.round(sw); c.height = Math.round(sh);
   const g = c.getContext('2d'), blur = Math.max(1, Math.round(c.width / 900));
   g.filter = `blur(${blur}px) saturate(.8)`; g.drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height); g.filter = 'none';
@@ -663,8 +663,7 @@ function skyImg(){
     try { const id = g.getImageData(0, 0, c.width, c.height), d = id.data;
       for (let i = 0; i < d.length; i += 4){ const L = (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255, u = Math.min(1, Math.max(0, (L - SKY_LO) / (SKY_HI - SKY_LO))); d[i + 3] = 255 * u * u * (3 - 2 * u); }
     g.putImageData(id, 0, 0); } catch (e){ soft = false; }   // opened as a file the picture can't be read: blend it over the blue instead
-    const s = document.createElement('canvas'); s.width = c.width; s.height = c.height; const sg = s.getContext('2d'), bg = sg.createLinearGradient(0, 0, 0, s.height);
-    bg.addColorStop(0, '#3d9be9'); bg.addColorStop(1, '#86ccf8'); sg.fillStyle = bg; sg.fillRect(0, 0, s.width, s.height); if (!soft) sg.globalCompositeOperation = 'screen'; sg.drawImage(c, 0, 0); c = s; }
+    const s = document.createElement('canvas'); s.width = c.width; s.height = c.height; const sg = s.getContext('2d'), bg = '#5fb2f1'; sg.fillStyle = bg; sg.fillRect(0, 0, s.width, s.height); if (!soft) sg.globalCompositeOperation = 'screen'; sg.drawImage(c, 0, 0); c = s; }
   const one = document.createElement('canvas'); one.width = one.height = 1; const og = one.getContext('2d');
   og.drawImage(c, 0, 0, 1, 1); try { const d = og.getImageData(0, 0, 1, 1).data; FOG = [d[0], d[1], d[2]]; } catch (e){ FOG = [196, 222, 244]; }   // the colour the columns fade into
   return SKY = c;
@@ -680,16 +679,23 @@ function drawBackground(now, w, h){
 }
 /* the clouds are a floor far below the board: when the camera goes round, they go round underneath with everything else */
 let SKYP = null;
-function skyPat(h){                                                          // the cloud picture next to its own mirror images, so it runs on for ever without a join
-  const im = skyImg(); if (!im) return null; const sz = Math.round(Math.min(im.height, h * .8)); if (SKYP && SKYP.sz === sz) return SKYP;
-  const w = Math.round(im.width * sz / im.height), c = document.createElement('canvas'); c.width = w * 2; c.height = sz * 2; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
-  for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]){ g.setTransform(a ? -1 : 1, 0, 0, b ? -1 : 1, a ? w * 2 : 0, b ? sz * 2 : 0); g.drawImage(im, 8, 8, im.width - 16, im.height - 16, 0, 0, w + .5, sz + .5); }
-  return SKYP = {sz, w, p: g.createPattern(c, 'repeat')};
+function skyPat(){                                                           // the cloud picture as a tile that runs on for ever: each edge melts into the opposite one (mirror images used to leave lines and creases)
+  if (SKYP) return SKYP; const im = skyImg(); if (!im) return null;
+  const m = 8, W0 = im.width - 2 * m, H0 = im.height - 2 * m, ox = Math.round(W0 * .16), oy = Math.round(H0 * .3), w = W0 - ox, h = H0 - oy;
+  const cnv = (cw, ch) => { const c = document.createElement('canvas'); c.width = cw; c.height = ch; return c; };
+  const melt = (src, sw, sh, dx, dy) => {                                    // the far end of the picture, fading out, to lie over its beginning
+    const c = cnv(sw, sh), g = c.getContext('2d'); g.drawImage(src, dx, dy, sw, sh, 0, 0, sw, sh);
+    const gr = g.createLinearGradient(0, 0, dx ? sw : 0, dx ? 0 : sh); for (let i = 0; i <= 8; i++){ const u = i / 8; gr.addColorStop(u, `rgba(0,0,0,${1 - u * u * (3 - 2 * u)})`); }
+    g.globalCompositeOperation = 'destination-in'; g.fillStyle = gr; g.fillRect(0, 0, sw, sh); return c; };
+  const full = cnv(W0, H0), a = cnv(w, H0), c = cnv(w, h); full.getContext('2d').drawImage(im, -m, -m);
+  let g = a.getContext('2d'); g.drawImage(full, 0, 0); g.drawImage(melt(full, ox, H0, w, 0), 0, 0);
+  g = c.getContext('2d'); g.drawImage(a, 0, 0); g.drawImage(melt(a, w, oy, 0, h), 0, 0);
+  return SKYP = {sz: h, w, p: g.createPattern(c, 'repeat')};
 }
 function paintSky(cx, now, w, h){
   cx.fillStyle = fogCol(1); cx.fillRect(0, 0, w, h);
-  const P = skyPat(h); if (!P) return;
-  const t = now / 1000, k = h * 1.05 * (1 + .01 * Math.sin(t / 47)) / P.sz, a = inMap ? 0 : (turn ? VIEW.a : camAng) - ang0, ca = Math.cos(a), sa = Math.sin(a), ox = P.w / 2 + Math.sin(t / 110) * P.w * .3, oy = P.sz / 2 + Math.cos(t / 130) * P.sz * .02;   // a very slow drift
+  const P = skyPat(); if (!P) return;
+  const t = now / 1000, k = h * 1.3 * (1 + .01 * Math.sin(t / 47)) / P.sz, a = inMap ? 0 : (turn ? VIEW.a : camAng) - ang0, ca = Math.cos(a), sa = Math.sin(a), ox = P.w / 2 + Math.sin(t / 110) * P.w * .3, oy = P.sz / 2 + Math.cos(t / 130) * P.sz * .02;   // a very slow drift
   P.p.setTransform(new DOMMatrix([ca * k, -SN * sa * k, sa / SN * k, ca * k, 0, 0]).translate(-ox, -oy)); cx.save(); cx.translate(w / 2, h / 2); cx.fillStyle = P.p; cx.fillRect(-w / 2, -h / 2, w, h); cx.restore();
   const v = cx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .45, w / 2, h / 2, Math.max(w, h) * .8);
   v.addColorStop(0, 'rgba(30,100,200,0)'); v.addColorStop(1, 'rgba(30,100,200,.12)'); cx.fillStyle = v; cx.fillRect(0, 0, w, h);
@@ -1139,7 +1145,7 @@ function ui(){
 }
 function resize(){
   const w = Math.min(cv.parentElement.clientWidth || 900, 1000), h = Math.round(w * 0.62), dpr = Math.min(2, window.devicePixelRatio || 1);
-  cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = w * dpr; cv.height = h * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cx.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0);
   cv.dataset.w = w; cv.dataset.h = h; if (M3) M3.resize(w, h);
   if (tile){ turn = null; fitView(camAng, w, h); }
 }
@@ -1503,22 +1509,24 @@ function chunkBox(c){                                                        // 
 }
 let SINKC = null;
 /* a piece sinking into the clouds: painted on a sheet of its own, thinned out from below, then laid over the picture (so nothing behind it is touched) */
-function drawSinking(c){
+function drawSinking(c, al = 1){
   const V = chunkVerts(c), zs = V.map(v => v[2]), lo = Math.min(...zs), hi = Math.max(...zs); if (deepFog(hi) >= .995) return;
-  if (deepFog(lo) <= 0){ paintChunk(c, V, 1); return; }
+  if (deepFog(lo) <= 0){ paintChunk(c, V, al); return; }
+  const deep = deepFog(lo) * .5 + deepFog((lo + hi) / 2) * .5, out = al * (1 - deep) ** 1.3; if (out < .015) return;   // the deeper it is, the softer it gets: no hard shape or coloured line is ever left standing in the clouds
   if (!SINKC) SINKC = document.createElement('canvas'); if (SINKC.width !== cv.width || SINKC.height !== cv.height){ SINKC.width = cv.width; SINKC.height = cv.height; }
   const g = SINKC.getContext('2d'), keep = cx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, SINKC.width, SINKC.height); g.setTransform(cx.getTransform());
-  cx = g; try { paintChunk(c, V, 1); } finally { cx = keep; }
+  cx = g; try { paintChunk(c, V, 1, Math.max(0, 1 - deep * 3.2)); } finally { cx = keep; }
   const a = P3(c.c[0], c.c[1], hi), b = P3(c.c[0], c.c[1], lo), gr = g.createLinearGradient(a[0], a[1], b[0], b[1]); for (let i = 0; i <= 6; i++) gr.addColorStop(i / 6, `rgba(0,0,0,${1 - (1 - deepFog(hi + (lo - hi) * i / 6)) ** 2.4})`);
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-out'; g.setTransform(keep.getTransform()); g.fillStyle = gr; g.fillRect(-9999, -9999, 29999, 29999); g.restore();
-  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(SINKC, 0, 0); cx.restore();
+  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = out; const bl = deep * scale * .3 * cv.width / +cv.dataset.w; if (bl > .6 && 'filter' in cx) cx.filter = `blur(${bl.toFixed(1)}px)`; cx.drawImage(SINKC, 0, 0); cx.restore();
 }
 function drawChunk(c){
   if (c.sink){ drawSinking(c); return; }
   const V = chunkVerts(c), age = debris ? (frameNow - debris.t0) / debris.dur : 1, a = Math.max(0, Math.min(1, (1 - age) * 5)) * (c.c[2] < -1 ? Math.max(0, 1 + (c.c[2] + 1) * .45) : 1); if (a <= 0) return;
+  if (!c.shard && c.c[2] < -.6){ drawSinking(c, Math.max(0, Math.min(1, (1 - age) * 5))); return; }
   paintChunk(c, V, a);
 }
-function paintChunk(c, V, a){
+function paintChunk(c, V, a, line = 1){                                       // line: how strong the coloured edges still are
   const fs = c.faces.map(f => {
     const vs = f.i.map(i => V[i]), m = [0, 1, 2].map(k => vs.reduce((s, v) => s + v[k], 0) / vs.length); let n = crossV([0, 1, 2].map(k => vs[1][k] - vs[0][k]), [0, 1, 2].map(k => vs[2][k] - vs[0][k])); const l = Math.hypot(...n) || 1; n = n.map(v => v / l);
     if (n[0] * (m[0] - c.c[0]) + n[1] * (m[1] - c.c[1]) + n[2] * (m[2] - c.c[2]) < 0) n = n.map(v => -v);
@@ -1530,9 +1538,9 @@ function paintChunk(c, V, a){
     else if (f.f.inner){ const h = (hueAt(f.m) + c.seed * .2) % 360; fill = `hsl(${h},85%,${34 + 34 * lit}%)`; edge = `hsl(${h},100%,80%)`; }   // inside it is all light and colour, like a geode
     else if (c.pearl){ const w = 180 + 70 * lit | 0; fill = `rgb(${w - 6},${w - 3},${w + 3})`; edge = `hsl(${hueAt(f.m)},90%,55%)`; }
     else { const v = 4 + 12 * lit | 0; fill = `rgb(${v},${v},${v + 4})`; edge = `hsl(${hueAt(f.m)},100%,62%)`; }
-    if (!c.seam){ polygon(P, fill, edge, a); continue; }
-    const I = f.f.i; if (I.every(i => c.seam[i])) continue;                   // where the two skins of one piece meet there is no line
-    polygon(P, fill, fill, a); cx.save(); cx.globalAlpha = a; cx.strokeStyle = edge; cx.lineWidth = 1.6; cx.beginPath(); I.forEach((i, k) => { const j = I[(k + 1) % I.length]; if (c.seam[i] && c.seam[j]) return; const p = P[k], q = P[(k + 1) % I.length]; cx.moveTo(p[0], p[1]); cx.lineTo(q[0], q[1]); }); cx.stroke(); cx.restore();
+    if (!c.seam && line >= 1){ polygon(P, fill, edge, a); continue; }
+    const I = f.f.i; if (c.seam && I.every(i => c.seam[i])) continue;                   // where the two skins of one piece meet there is no line
+    polygon(P, fill, fill, a); if (line <= 0) continue; cx.save(); cx.globalAlpha = a * line; cx.strokeStyle = edge; cx.lineWidth = 1.6; cx.beginPath(); I.forEach((i, k) => { const j = I[(k + 1) % I.length]; if (c.seam && c.seam[i] && c.seam[j]) return; const p = P[k], q = P[(k + 1) % I.length]; cx.moveTo(p[0], p[1]); cx.lineTo(q[0], q[1]); }); cx.stroke(); cx.restore();
   }
 }
 /* sparks, dust and the light that rises when a well is filled */
