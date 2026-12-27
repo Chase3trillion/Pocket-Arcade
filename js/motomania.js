@@ -1575,8 +1575,8 @@ buildTune();
 function fit(){
   const box = $('moscreen'), r = box.parentElement.getBoundingClientRect();
   const side = document.querySelector('.mo-side'), tune = $('motunebox');
-  const wide = innerWidth > 1100;
-  let avail = Math.min(innerWidth - 32 - (wide ? (side.offsetWidth + 24) + (tune.hidden ? 0 : tune.offsetWidth + 24) : 0), 1440);
+  const wide = innerWidth > 1560;
+  let avail = Math.min(innerWidth - 32 - (wide ? (side.offsetWidth + 24) * 2 + (tune.hidden ? 0 : tune.offsetWidth + 24) : 0), 1440);
   let availH = innerHeight - box.getBoundingClientRect().top + scrollY - 24;
   let s = Math.max(1, Math.min(avail / W, Math.max(availH, 300) / H));
   if (s > 2) s = Math.floor(s * 2) / 2;

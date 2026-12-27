@@ -9,27 +9,27 @@ const rnd2 = (x, y, i = 0) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 
 
 /* the islands: centre, height, size, where the ten wells are (from the centre), colours of ground, path and rock */
 const ISL = [
-  {x: 0, y: 0, h: 0, rad: 8.4, pads: [[-6, 0], [-5, 3], [-2, 5], [1, 6], [4, 4], [6, 1], [4, -1], [1, -1], [-2, 0], [0, 2]], ground: ['#93d06c', '#82c45f', '#a6da7a'], path: '#f1e7d0', rock: '#a78a6b'},
-  {x: 24, y: -6, h: 1, rad: 8.4, pads: [[-6, 0], [-3, 1], [0, 0], [3, 1], [6, 0], [-5, 4], [-2, 5], [1, 4], [3, 6], [5, 4]], ground: ['#e5bb7a', '#dcad67', '#efcb90'], path: '#f7e6c4', rock: '#bb7b4c'},
-  {x: 46, y: -24, h: 2, rad: 8.4, pads: [[-4, 5], [-1, 5], [2, 5], [5, 4], [-5, 2], [-2, 2], [1, 2], [4, 1], [-3, -1], [1, -1]], ground: ['#b8abd8', '#a79acc', '#c7bce4'], path: '#f0eafc', rock: '#7d70a6'},
-  {x: 22, y: -40, h: 1, rad: 8.4, pads: [[-6, 0], [-3, -1], [-3, 3], [-6, 3], [-3, 6], [3, 6], [6, 3], [3, 3], [3, -1], [6, 0]], ground: ['#6ccbb8', '#5abba9', '#83d8c6'], path: '#e9f7f2', rock: '#4f8791'},
-  {x: -4, y: -34, h: 2, rad: 8.4, pads: [[-2, -1], [-5, 0], [-6, 3], [-4, 5], [-2, 6], [2, 6], [4, 5], [6, 3], [5, 0], [2, -1]], ground: ['#6a53a8', '#7760b8', '#5c4797'], path: '#d8c9f7', rock: '#4a3780'},
-  {x: -32, y: -44, h: 3, rad: 8.4, pads: [[-6, 0], [-4, 2], [-6, 4], [-3, 5], [-1, 2], [0, -1], [1, 5], [3, 1], [6, 0], [5, 4]], ground: ['#8dab62', '#9cba6c', '#7c9c55'], path: '#e6cf9c', rock: '#8a6d4a'},
-  {x: -27, y: -74, h: 4, rad: 8.4, pads: [[-4, -1], [-6, 1], [-3, 2], [-5, 4], [-2, 5], [2, 5], [5, 4], [3, 2], [6, 1], [4, -1]], ground: ['#ea9fcc', '#e08fc0', '#f2b2d9'], path: '#fdeaf5', rock: '#a65a8c'},
-  {x: -2, y: -78, h: 3, rad: 8.4, pads: [[-4, -1], [-6, 1], [-5, 4], [-3, 4], [-2, 1], [2, 1], [3, 4], [5, 4], [6, 1], [4, -1]], ground: ['#d06a56', '#c25d4b', '#dd7a65'], path: '#f6d5c2', rock: '#8a3f36'},
-  {x: 24, y: -77, h: 4, rad: 8.4, pads: [[-6, -1], [-3, 0], [0, -1], [3, 0], [6, -1], [-5, 3], [-2, 3], [1, 3], [4, 3], [0, 6]], ground: ['#4c5380', '#586091', '#434a74'], path: '#b6bcdf', rock: '#363c62'},
-  {x: 2, y: -108, h: 6, rad: 10.4, pads: [[-6, 0], [-5, 3], [-2, 5], [2, 5], [5, 3], [6, 0], [3, -1], [-3, -1], [0, 2], [0, -2]], ground: ['#eff5fc', '#e2ebf7', '#ffffff'], path: '#c6d5ec', rock: '#8495b3'}
+  {x: 0, y: 0, h: 0, rad: 9.6, pads: [[-6, 0], [-5, 3], [-2, 5], [1, 6], [4, 4], [6, 1], [4, -1], [1, -1], [-2, 0], [0, 2]], ground: ['#93d06c', '#82c45f', '#a6da7a'], path: '#f1e7d0', rock: '#a78a6b'},
+  {x: 20, y: -22, h: 1.6, rad: 8.4, pads: [[-6, 0], [-3, 1], [0, 0], [3, 1], [6, 0], [-5, 4], [-2, 5], [1, 4], [3, 6], [5, 4]], ground: ['#e5bb7a', '#dcad67', '#efcb90'], path: '#f7e6c4', rock: '#bb7b4c'},
+  {x: -20, y: -22, h: 0.8, rad: 8.4, pads: [[-4, 5], [-1, 5], [2, 5], [5, 4], [-5, 2], [-2, 2], [1, 2], [4, 1], [-3, -1], [1, -1]], ground: ['#b8abd8', '#a79acc', '#c7bce4'], path: '#f0eafc', rock: '#7d70a6'},
+  {x: 20, y: -46, h: 2.8, rad: 8.4, pads: [[-6, 0], [-3, -1], [-3, 3], [-6, 3], [-3, 6], [3, 6], [6, 3], [3, 3], [3, -1], [6, 0]], ground: ['#6ccbb8', '#5abba9', '#83d8c6'], path: '#e9f7f2', rock: '#4f8791'},
+  {x: -20, y: -46, h: 2, rad: 8.4, pads: [[-2, -1], [-5, 0], [-6, 3], [-4, 5], [-2, 6], [2, 6], [4, 5], [6, 3], [5, 0], [2, -1]], ground: ['#6a53a8', '#7760b8', '#5c4797'], path: '#d8c9f7', rock: '#4a3780'},
+  {x: 20, y: -70, h: 4, rad: 8.4, pads: [[-6, 0], [-4, 2], [-6, 4], [-3, 5], [-1, 2], [0, -1], [1, 5], [3, 1], [6, 0], [5, 4]], ground: ['#8dab62', '#9cba6c', '#7c9c55'], path: '#e6cf9c', rock: '#8a6d4a'},
+  {x: -20, y: -70, h: 3.2, rad: 8.4, pads: [[-4, -1], [-6, 1], [-3, 2], [-5, 4], [-2, 5], [2, 5], [5, 4], [3, 2], [6, 1], [4, -1]], ground: ['#ea9fcc', '#e08fc0', '#f2b2d9'], path: '#fdeaf5', rock: '#a65a8c'},
+  {x: 20, y: -94, h: 5.2, rad: 8.4, pads: [[-4, -1], [-6, 1], [-5, 4], [-3, 4], [-2, 1], [2, 1], [3, 4], [5, 4], [6, 1], [4, -1]], ground: ['#d06a56', '#c25d4b', '#dd7a65'], path: '#f6d5c2', rock: '#8a3f36'},
+  {x: -20, y: -97, h: 4.4, rad: 8.4, pads: [[-6, -1], [-3, 0], [0, -1], [3, 0], [6, -1], [-5, 3], [-2, 3], [1, 3], [4, 3], [0, 6]], ground: ['#4c5380', '#586091', '#434a74'], path: '#b6bcdf', rock: '#363c62'},
+  {x: 0, y: -124, h: 6.4, rad: 10.8, pads: [[-6, 0], [-5, 3], [-2, 5], [2, 5], [5, 3], [6, 0], [3, -1], [-3, -1], [0, 2], [0, -2]], ground: ['#eff5fc', '#e2ebf7', '#ffffff'], path: '#c6d5ec', rock: '#8495b3'}
 ];
-/* bridges: from island, corner points, to island */
-const BRIDGES = [
-  [0, [[0, 2], [24, 2], [24, -3]], 1], [1, [[24, -5], [46, -5], [46, -18]], 2], [2, [[44, -23], [22, -23], [22, -34]], 3], [3, [[20, -36], [0, -36]], 4],
-  [0, [[-5, -2], [-5, -28]], 4], [4, [[-8, -32], [-32, -32], [-32, -38]], 5], [5, [[-26, -45], [-26, -68]], 6], [6, [[-24, -76], [-5, -76]], 7],
-  [7, [[2, -76], [20, -76]], 8], [4, [[2, -37], [2, -72]], 7], [8, [[18, -79], [18, -106], [9, -106]], 9], [7, [[4, -80], [4, -100]], 9]
-];
-const LAND = [-3, -7, 3, -4];                                         // the landmark stands here, behind the wells
+/* the roads (owner's own drawing, Dec 2026): one long straight main road from island 1 to island 10, and four roads crossing it,
+   each with an island at both ends: 2 and 3, 4 and 5, 6 and 7, 8 and 9 */
+const CROSS = [{y: -24, h: 1.2}, {y: -48, h: 2.4}, {y: -72, h: 3.6}, {y: -96, h: 4.8}].map(c => ({x: 0, ...c}));
+const ROADS = [];                                                     // [from x, y, height, to x, y, height]
+{ let p = {x: 0, y: -1, h: ISL[0].h}; for (const c of CROSS){ ROADS.push([p, c]); p = c; } ROADS.push([p, {x: 0, y: ISL[9].y + 6, h: ISL[9].h}]);
+  CROSS.forEach((c, i) => [1, 2].forEach(k => { const I = ISL[i * 2 + k]; ROADS.push([c, {x: I.x - Math.sign(I.x) * 4, y: c.y, h: I.h}]); })); }
+const LAND = [-3, -7, 3, -4], LANDX = r => r ? 0 : -4;                // the landmark stands here, behind the wells (on island 1 beside the road)
 
 const MAPW = (() => {
-  const c = new Map(), pads = new Map(), reg = new Map(), stops = [], edge = (r, x, y) => { const I = ISL[r], dx = x - I.x, dy = y - I.y, a = Math.atan2(dy, dx); return I.rad * (1 + .07 * Math.sin(a * 3 + r * 1.7) + .05 * Math.sin(a * 5 + r * 2.9)) - Math.hypot(dx, dy); };
+  const c = new Map(), pads = new Map(), reg = new Map(), edge = (r, x, y) => { const I = ISL[r], dx = x - I.x, dy = y - I.y, a = Math.atan2(dy, dx); return I.rad * (1 + .07 * Math.sin(a * 3 + r * 1.7) + .05 * Math.sin(a * 5 + r * 2.9)) - Math.hypot(dx, dy); };
   ISL.forEach((I, r) => {
     for (let y = I.y - 13; y <= I.y + 13; y++) for (let x = I.x - 13; x <= I.x + 13; x++){ const e = edge(r, x, y); if (e > 0){ c.set(K(x, y), {x, y, h: I.h, r, e, kind: 'ground'}); reg.set(K(x, y), r); } }
     I.pads.forEach((p, j) => pads.set(K(I.x + p[0], I.y + p[1]), r * 10 + j));
@@ -38,21 +38,20 @@ const MAPW = (() => {
       while (x !== tx || y !== ty){ if (Math.abs(tx - x) > Math.abs(ty - y)) x += Math.sign(tx - x); else y += Math.sign(ty - y); const q = c.get(K(I.x + x, I.y + y)); if (q) q.kind = 'path'; }
     }
     I.pads.forEach(p => c.get(K(I.x + p[0], I.y + p[1])).kind = 'pad');
-    for (let x = LAND[0]; x <= LAND[2]; x++) for (let y = LAND[1] - (r === 9 ? 2 : 0); y <= LAND[3] - (r === 9 ? 1 : 0); y++){ const q = c.get(K(I.x + x, I.y + y)); if (q) q.block = 'land'; }
+    for (let x = LAND[0] + LANDX(r); x <= LAND[2] + LANDX(r); x++) for (let y = LAND[1] - (r === 9 ? 2 : 0); y <= LAND[3] - (r === 9 ? 1 : 0); y++){ const q = c.get(K(I.x + x, I.y + y)); if (q) q.block = 'land'; }
   });
   for (let dy = -3; dy <= 9; dy++) if (dy !== 1 && dy !== 4){ const k = K(ISL[3].x, ISL[3].y + dy), q = c.get(k); if (q){ q.kind = 'water'; q.block = 'water'; } }     // Tidegate's canal
   for (let dy = -9; dy <= 9; dy++) if (dy !== 0 && dy !== 3){ const k = K(ISL[6].x, ISL[6].y + dy); c.delete(k); reg.delete(k); } for (const dy of [0, 3]) for (let dx = -2; dx <= 2; dx++){ const q = c.get(K(ISL[6].x + dx, ISL[6].y + dy)); if (q && q.kind === 'ground') q.kind = 'path'; }                                       // the crack through The Split
-  for (const [a, pts, b] of BRIDGES){
-    const lane = []; for (let i = 1; i < pts.length; i++){ let [x, y] = pts[i - 1]; const [tx, ty] = pts[i], sx = Math.sign(tx - x), sy = Math.sign(ty - y); if (i === 1) lane.push([x, y, sx, sy]); while (x !== tx || y !== ty){ x += sx; y += sy; lane.push([x, y, sx, sy]); } }
-    const open = lane.filter(p => !reg.has(K(p[0], p[1]))), n = open.length; let s = 0;
-    for (const [x, y, sx, sy] of lane){
+  for (const [a, b] of ROADS){
+    const sx = Math.sign(b.x - a.x), sy = Math.sign(b.y - a.y), lane = []; for (let x = a.x, y = a.y; ; x += sx, y += sy){ lane.push([x, y]); if (x === b.x && y === b.y) break; }
+    const n = lane.filter(p => !reg.has(K(p[0], p[1]))).length; let s = 0;
+    for (const [x, y] of lane){
       const own = c.get(K(x, y)); if (reg.has(K(x, y))){ if (own && own.kind === 'ground' && !own.block) own.kind = 'path'; continue; }
-      s++; const h = ISL[a].h + (ISL[b].h - ISL[a].h) * Math.max(0, Math.min(1, (s - 1) / Math.max(1, n - 2)));
-      for (let o = -1; o <= 1; o++){ const px = x + (sy ? o : 0), py = y + (sx ? o : 0), k = K(px, py); if (reg.has(k)) continue; const old = c.get(k); if (!old) c.set(k, {x: px, y: py, h, r: -1, br: [a, b], kind: 'bridge', side: o, ax: sx ? 0 : 1, s}); }
+      s++; const h = a.h + (b.h - a.h) * Math.max(0, Math.min(1, (s - 3) / Math.max(1, n - 5)));
+      for (let o = -1; o <= 1; o++){ const px = x + (sy ? o : 0), py = y + (sx ? o : 0), k = K(px, py); if (reg.has(k) || c.has(k)) continue; c.set(k, {x: px, y: py, h, r: -1, kind: 'bridge', side: o, ax: sx ? 0 : 1, s}); }
     }
-    for (let i = 1; i < pts.length - 1; i++) stops.push([pts[i][0], pts[i][1]]);
   }
-  for (const [x, y] of stops){ const q = c.get(K(x, y)), h = q ? q.h : 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (Math.abs(dx) + Math.abs(dy) < 4){ const k = K(x + dx, y + dy); if (!reg.has(k)){ const w = c.get(k); if (w){ w.kind = 'stop'; w.h = h; } else c.set(k, {x: x + dx, y: y + dy, h, r: -1, kind: 'stop'}); } } }   // round resting places on the corners
+  for (const C of CROSS) for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) if (Math.hypot(dx, dy) < 3.7){ const x = C.x + dx, y = C.y + dy; c.set(K(x, y), {x, y, h: C.h, r: -1, kind: 'stop', block: dx === 2 && dy === 2 ? 'sign' : undefined}); }   // a round square where the roads cross, with a signpost
   /* scenery stands near the rim and keeps clear of trails and wells */
   for (const q of c.values()) if (q.r >= 0 && q.kind === 'ground' && !q.block){
     let ok = true; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){ const w = c.get(K(q.x + dx, q.y + dy)); if (w && (w.kind === 'pad' || w.kind === 'bridge' || ((w.kind === 'path') && Math.abs(dx) + Math.abs(dy) < 2))) ok = false; }
@@ -107,7 +106,7 @@ function make3D(canvas, api){
     fragmentShader: `varying vec3 w;uniform float uT;${NOISE} void main(){vec2 p=w.xz*.035;vec2 q=vec2(fbm(p+uT*.012),fbm(p*1.1+7.-uT*.009));float f=fbm(p*1.5+q*1.9);float g=fbm(p*1.5+q*1.9+vec2(.09,-.07));
       vec3 c=mix(vec3(.42,.66,.93),vec3(1.,.99,.97),smoothstep(.28,.62,f));c+=(f-g)*vec3(1.5,1.25,.95);c=mix(c,vec3(.98,.86,.80),smoothstep(.55,.9,g)*.35);
       float d=length(w.xz-cameraPosition.xz);c=mix(c,vec3(.80,.90,.99),smoothstep(60.,330.,d));gl_FragColor=vec4(c,1.);}`})); sea.rotation.x = -Math.PI / 2; sea.position.y = -13; scene.add(sea);
-  const WELL = V(2.5, 30, -235);
+  const WELL = V(2.5, 30, -251);
   const well = new T.Mesh(new T.PlaneGeometry(150, 150), new T.ShaderMaterial({transparent: true, depthWrite: false, fog: false, uniforms: U, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `varying vec2 u;uniform float uT;${NOISE}
       vec3 fire(float t){return mix(mix(vec3(.45,.05,.0),vec3(1.,.42,.06),smoothstep(0.,.5,t)),vec3(1.,.93,.72),smoothstep(.5,1.,t));}
@@ -144,7 +143,7 @@ function make3D(canvas, api){
     const I = q.r >= 0 ? ISL[q.r] : null; let col;
     if (q.kind === 'path' || q.kind === 'pad') col = jit(I.path, q.x, q.y, .04);
     else if (I) col = jit(I.ground[Math.floor(rnd2(q.x, q.y, 2) * 3)], q.x, q.y, .05);
-    else { const t = q.br ? q.br : null; col = q.kind === 'stop' ? jit('#f2ead8', q.x, q.y, .05) : jit('#e8dcc4', q.x, q.y, q.side ? .04 : .06).multiplyScalar(q.side ? .86 : 1); }
+    else { col = q.kind === 'stop' ? jit('#f2ead8', q.x, q.y, .05) : jit('#e8dcc4', q.x, q.y, q.side ? .04 : .06).multiplyScalar(q.side ? .86 : 1); }
     tileList.push([q.x + .5, q.h, q.y + .5, col]);
   }
   ISL.forEach((I, r) => {
@@ -257,7 +256,7 @@ function make3D(canvas, api){
   function I3(){ const I = ISL[3]; let y = I.y + 9; while (!MAPW.cells.get(K(I.x, y))) y--; return y + 1; }                                  // where the canal runs off the island
   ISL.forEach((I, r) => {
     const b = new Bag(), g = new Bag(); for (const q of cells) if (q.r === r && q.block === 'prop') PROP[r](b, g, q.x + .5, q.h, q.y + .5, rnd2(q.x, q.y, 1), rnd2(q.x, q.y, 9) * (r === 8 && q.y > I.y ? .3 : 1));
-    LANDMARK[r](b, g, I.x + .5, I.h, I.y - 5, r); scene.add(b.mesh()); if (g.p.length) scene.add(g.mesh(true));
+    LANDMARK[r](b, g, I.x + .5 + LANDX(r), I.h, I.y - 5, r); scene.add(b.mesh()); if (g.p.length) scene.add(g.mesh(true));
   });
   /* bridges: a low wall with lamp posts every few steps */
   { const b = new Bag(), g = new Bag();
@@ -266,6 +265,14 @@ function make3D(canvas, api){
       if (q.s % 4 === 2){ b.box(x, q.h, z, .2, .75, .2, '#b9a683').box(x, q.h + .75, z, .28, .06, .28, '#8f7c5c'); g.box(x, q.h + .81, z, .16, .2, .16, '#ffe2a0'); b.box(x, q.h + 1.01, z, .26, .06, .26, '#8f7c5c'); lamps.push([x, q.h + .9, z]); }
       if (q.s % 6 === 3) b.box(q.x + .5, q.h - 1.1, q.y + .5, .34, .7, .34, '#b5a68d');
     }
+    /* signposts at the crossings: which island is which way */
+    CROSS.forEach((c, i) => { const x = 2.5, z = c.y + 2.5; b.cyl(x, c.h, z, .07, .09, 2.5, 6, '#7a5a3a').cyl(x, c.h, z, .3, .34, .14, 8, '#b9a683').ball(x, c.h + 2.6, z, .13, '#e0ac3a');
+      [[i * 2 + 1, 1, 2.15], [i * 2 + 2, -1, 1.42]].forEach(([r, s, up]) => {
+        const w = 3.1, sh = new T.Shape(); sh.moveTo(-.4, -.32); sh.lineTo(w - .5, -.32); sh.lineTo(w, 0); sh.lineTo(w - .5, .32); sh.lineTo(-.4, .32);
+        const m = new T.Mesh(new T.ExtrudeGeometry(sh, {depth: .1, bevelEnabled: false}), new T.MeshStandardMaterial({color: '#8c6238', roughness: .9})); m.position.set(x, c.h + up, z - .05); m.scale.x = s; if (s < 0) m.material.side = T.DoubleSide; m.castShadow = true; scene.add(m);
+        const pic = () => cnv(512, 110, (g, W, H) => { g.fillStyle = '#ffeec4'; g.font = '700 46px "Cinzel", Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; let f = 46; const s = api.sections[r].name; while (g.measureText(s).width > W - 20 && f > 20) g.font = `700 ${--f}px "Cinzel", Georgia, serif`; g.fillText(s, W / 2, H / 2 + 3); });
+        const t = new T.CanvasTexture(pic()); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; if (document.fonts && document.fonts.load) document.fonts.load('700 46px "Cinzel"').then(() => { t.image = pic(); t.needsUpdate = true; }).catch(() => {});
+        for (const f of [1, -1]){ const p = new T.Mesh(new T.PlaneGeometry(2.7, .58), new T.MeshBasicMaterial({map: t, transparent: true, depthWrite: false})); p.position.set(x + s * 1.12, c.h + up, z + f * .07); if (f < 0) p.rotation.y = Math.PI; scene.add(p); } }); });
     scene.add(b.mesh()); scene.add(g.mesh(true)); }
 
 
@@ -278,12 +285,12 @@ function make3D(canvas, api){
   const N = MAPW.pads.size, padPos = [], aNum = new Float32Array(N), aLit = new Float32Array(N), aCol = new Float32Array(N * 3), aPos = new Float32Array(N * 3); let pi = 0; const padIdx = {};
   for (const [k, n] of MAPW.pads){ const [x, y] = k.split(',').map(Number), r = n / 10 | 0, c = C(r === 9 ? '#4aa3ff' : api.sections[r].col); padIdx[n] = pi; padPos[pi] = V(x + .5, ISL[r].h, y + .5); aNum[pi] = n; aLit[pi] = api.done(n) ? 1 : 0; aPos.set([x + .5, ISL[r].h, y + .5], pi * 3); aCol.set([c.r, c.g, c.b], pi * 3); pi++; }
   const igeo = base => { const g = new T.InstancedBufferGeometry(); g.index = base.index; g.setAttribute('position', base.attributes.position); g.setAttribute('uv', base.attributes.uv); g.setAttribute('aNum', new T.InstancedBufferAttribute(aNum, 1)); g.setAttribute('aLit', new T.InstancedBufferAttribute(aLit, 1).setUsage(T.DynamicDrawUsage)); g.setAttribute('aCol', new T.InstancedBufferAttribute(aCol, 3)); g.setAttribute('aPos', new T.InstancedBufferAttribute(aPos, 3)); g.instanceCount = N; return g; };
-  const padU = {uT: time, uN: {value: numT}, uG: {value: goldT}, uFog: {value: HAZE}, uF: {value: new T.Vector2(34, 150)}}, padG = igeo(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2));
+  const padU = {uT: time, uR: {value: new T.Vector2(1, 0)}, uN: {value: numT}, uG: {value: goldT}, uFog: {value: HAZE}, uF: {value: new T.Vector2(34, 150)}}, padG = igeo(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2));
   const padM = new T.Mesh(padG, new T.ShaderMaterial({uniforms: padU, transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     vertexShader: `attribute float aNum,aLit;attribute vec3 aCol,aPos;varying vec2 u;varying float vN,vL,vD;varying vec3 vC,vW;void main(){u=uv;vN=aNum+.01;vL=aLit;vC=aCol;vec3 p=position;p.y+=.012+.05*sin(3.1416*aLit);vec4 w=vec4(p+aPos,1.);vW=w.xyz;vec4 m=viewMatrix*w;vD=-m.z;gl_Position=projectionMatrix*m;}`,
-    fragmentShader: `uniform float uT;uniform sampler2D uN,uG;uniform vec3 uFog;uniform vec2 uF;varying vec2 u;varying float vN,vL,vD;varying vec3 vC,vW;${NOISE}
+    fragmentShader: `uniform float uT;uniform vec2 uR;uniform sampler2D uN,uG;uniform vec3 uFog;uniform vec2 uF;varying vec2 u;varying float vN,vL,vD;varying vec3 vC,vW;${NOISE}
       void main(){vec2 p=u*2.-1.;p.y=-p.y;vec2 q=abs(p);float e=max(q.x,q.y);
-        vec2 at=vec2(mod(vN,10.),floor(vN/10.));vec2 nt=texture2D(uN,(at+vec2(u.x,1.-u.y))/10.).rg;float num=nt.r;
+        vec2 at=vec2(mod(vN,10.),floor(vN/10.));vec2 nq=u-.5;nq=vec2(nq.x*uR.x+nq.y*uR.y,nq.y*uR.x-nq.x*uR.y)+.5;vec2 nt=texture2D(uN,(at+vec2(nq.x,1.-nq.y))/10.).rg;float num=nt.r;
         float cr=fbm(p*5.+vN*3.);float jag=.80+.10*(cr-.5);                         /* the unbeaten well: a broken rim round a turning hole */
         vec3 rimc=mix(vec3(.13,.12,.17),vec3(.30,.28,.36),cr)*(.75+.5*smoothstep(.2,.8,fbm(p*9.+vN)));float ck=smoothstep(.035,.0,abs(fbm(p*3.4+vN*7.)-.5));rimc=mix(rimc,vC*1.25,ck*.9);
         float r=length(p),a=atan(p.y,p.x);float sw=fbm(vec2(a*1.6+r*5.5-uT*.9,r*3.2+vN));float sw2=.5+.5*sin(a*3.+r*11.-uT*2.1+sw*3.);
@@ -309,7 +316,7 @@ function make3D(canvas, api){
   for (let i = 0; i < MOTES; i++){ const r = i % 10, a = Math.random() * 7, d = Math.sqrt(Math.random()) * 10, c = C(['#fff6c8', '#ffe0a0', '#e6dcff', '#c9fff6', '#c79bff', '#ffd58a', '#ffc2e6', '#ffa05c', '#8fa4ff', '#ffffff'][r]); mp.set([ISL[r].x + Math.cos(a) * d, ISL[r].h + Math.random() * 6, ISL[r].y + Math.sin(a) * d], i * 3); ms[i] = Math.random(); mc.set([c.r, c.g, c.b], i * 3); }
   const mg = new T.BufferGeometry(); mg.setAttribute('position', new T.BufferAttribute(mp, 3)); mg.setAttribute('s', new T.BufferAttribute(ms, 1)); mg.setAttribute('c', new T.BufferAttribute(mc, 3));
   const motes = new T.Points(mg, new T.ShaderMaterial({uniforms: {uT: time, uP: {value: 400}}, transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexShader: 'attribute float s;attribute vec3 c;uniform float uT,uP;varying vec3 vc;varying float a;void main(){vec3 p=position;float t=uT*(.12+.1*s)+s*40.;p.x+=sin(t*1.7+s*20.)*1.2;p.z+=cos(t*1.3+s*31.)*1.2;p.y+=mod(t,6.)-2.;a=sin(3.1416*mod(t,6.)/6.);vc=c;vec4 m=modelViewMatrix*vec4(p,1.);gl_PointSize=min(14.,uP*(.05+.06*s)/-m.z);gl_Position=projectionMatrix*m;}', fragmentShader: 'varying vec3 vc;varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vc*smoothstep(.5,.0,d)*a*.8,1.);}'})); motes.frustumCulled = false; scene.add(motes);
-  const islets = []; for (let i = 0; i < 26; i++){ const b = new Bag(), s = 1 + rnd2(i, 3) * 2.4, c = ISL[i % 10].rock, g = ISL[i % 10].ground[0]; b.cyl(0, 0, 0, s, s * .92, .35, 7, g).cyl(0, -s * .7, 0, s * .92, s * .55, s * .7, 7, c).cyl(0, -s * 1.7, 0, s * .55, .1, s, 6, c); if (i % 3 === 0) b.add(new T.ConeGeometry(.5, 1.4, 6), 0, 1, 0, '#5fa36a'); const m = b.mesh(); m.castShadow = false; let x, z, k = 0; do { x = -75 + rnd2(i, 7 + k) * 160; z = 25 - rnd2(i, 90 + k) * 165; k++; } while (k < 20 && cells.some(q => Math.hypot(q.x - x, q.y - z) < s + 5)); put(m, x, -3 + rnd2(i, 5) * 9, z); islets.push([m, m.position.y, rnd2(i, 6) * 6]); }
+  const islets = []; for (let i = 0; i < 26; i++){ const b = new Bag(), s = 1 + rnd2(i, 3) * 2.4, c = ISL[i % 10].rock, g = ISL[i % 10].ground[0]; b.cyl(0, 0, 0, s, s * .92, .35, 7, g).cyl(0, -s * .7, 0, s * .92, s * .55, s * .7, 7, c).cyl(0, -s * 1.7, 0, s * .55, .1, s, 6, c); if (i % 3 === 0) b.add(new T.ConeGeometry(.5, 1.4, 6), 0, 1, 0, '#5fa36a'); const m = b.mesh(); m.castShadow = false; let x, z, k = 0; do { x = -75 + rnd2(i, 7 + k) * 160; z = 25 - rnd2(i, 90 + k) * 180; k++; } while (k < 20 && cells.some(q => Math.hypot(q.x - x, q.y - z) < s + 5)); put(m, x, -3 + rnd2(i, 5) * 9, z); islets.push([m, m.position.y, rnd2(i, 6) * 6]); }
   const birdG = new T.BufferGeometry(); birdG.setAttribute('position', new T.Float32BufferAttribute([0, 0, -.18, 0, 0, .22, -.75, .05, .05, 0, 0, -.18, .75, .05, .05, 0, 0, .22], 3)); const birds = []; for (let i = 0; i < 16; i++){ const m = new T.Mesh(birdG.clone(), new T.MeshBasicMaterial({color: '#ffffff', side: T.DoubleSide})); scene.add(m); birds.push(m); }
   const S9 = ISL[9], strN = 90, stream = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial({color: '#1a1622', roughness: .4, emissive: '#ff7a20', emissiveIntensity: .25}), strN); stream.frustumCulled = false; scene.add(stream);
   const trail = []; const trailM = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({color: '#ffffff', transparent: true, blending: T.AdditiveBlending, depthWrite: false}), 220); trailM.frustumCulled = false; trailM.setColorAt(0, C('#fff')); trailM.count = 0; scene.add(trailM);      // sparks: flying, and wells turning gold
@@ -321,16 +328,23 @@ function make3D(canvas, api){
 
   /* ---------- camera ---------- */
   let W = 900, H = 560, zoom = .12, zoomTo = .12, focus = null, on = false, intro = null, lastNow = 0, region = -1, slow = 0, fc = 0;
-  const wrap = canvas.parentElement, nameEl = wrap.querySelector('#bxname'), storyEl = wrap.querySelector('#bxstory'), YAW = .22, look = V(), eye = V(), a1 = V(), a2 = V();
+  const wrap = canvas.parentElement, nameEl = wrap.querySelector('#bxname'), storyEl = wrap.querySelector('#bxstory'), YAW = .22, pan = V(), CEN = V(0, 4, -64), look = V(), eye = V(), a1 = V(), a2 = V();
+  let rot = 0, rotTo = 0, tilt = 0, tiltTo = 0, drag = null;                 // how far you have turned and tilted the view, and a drag in progress
   function place(f, now){
+    const YW = YAW + rot;
     const z = zoom, near = Math.min(1, z / .5), far = Math.max(0, (z - .5) / .5), s = near * near * (3 - 2 * near);
-    const d = 9.6 + s * 22, pitch = .43 + s * .43;                                                    // close: low enough to see the sky; further out: more from above
-    eye.set(f.x - Math.sin(YAW) * d * Math.cos(pitch), f.y + d * Math.sin(pitch) + .6, f.z + Math.cos(YAW) * d * Math.cos(pitch)); look.set(f.x + Math.sin(YAW) * (3 - s * 2.8), f.y + 1.9 - s * 1.4, f.z - Math.cos(YAW) * (3.6 - s * 3.2));
-    if (far > 0){ const u = far * far * (3 - 2 * far); a1.set(7, 82, 58); a2.set(7, 0, -53); eye.lerp(a1, u); look.lerp(a2, u); }
+    const d = 9.6 + s * 22, pitch = Math.max(.12, Math.min(1.45, .43 + s * .43 + tilt));                                                    // close: low enough to see the sky; further out: more from above
+    eye.set(f.x - Math.sin(YW) * d * Math.cos(pitch), f.y + d * Math.sin(pitch) + .6, f.z + Math.cos(YW) * d * Math.cos(pitch)); look.set(f.x + Math.sin(YW) * (3 - s * 2.8), f.y + 1.9 - s * 1.4, f.z - Math.cos(YW) * (3.6 - s * 3.2));
+    if (far > 0){ const u = far * far * (3 - 2 * far), D = 158, p = Math.max(.2, Math.min(1.5, .6 + tilt)); a1.set(CEN.x - Math.sin(rot) * D * Math.cos(p), D * Math.sin(p), CEN.z + Math.cos(rot) * D * Math.cos(p)); a2.copy(CEN); eye.lerp(a1, u); look.lerp(a2, u); }
+    eye.add(pan); look.add(pan);
     if (intro){ const t = Math.min(1, (now - intro.t0) / intro.dur), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, p = 1 - e; a1.set(2 + 16 * Math.sin(p * 2.2), 26 + 26 * p, -88 * p + f.z + 9); a2.set(2.5, 26, -190); eye.lerp(a1, Math.min(1, p * 1.25)); look.lerp(a2, p); if (t >= 1) endIntro(); }
     cam.position.copy(eye); cam.lookAt(look);
     const f0 = 34 + z * 170, f1 = 150 + z * 330; scene.fog.near = f0; scene.fog.far = f1; padU.uF.value.set(f0, f1);
   }
+  /* where a point of the screen is on the ground (never further off than the haze, so dragging near the horizon stays calm) */
+  const gp = V(), gd = V();
+  function groundAt(mx, my, y, out){ const b = canvas.getBoundingClientRect(); gp.set((mx - b.left) / b.width * 2 - 1, -((my - b.top) / b.height) * 2 + 1, .5).unproject(cam).sub(cam.position).normalize(); const mxd = 26 + zoom * 240, t = gp.y < -.02 ? Math.min(mxd, (cam.position.y - y) / -gp.y) : mxd; return out.copy(cam.position).addScaledVector(gp, t); }
+  function keepIn(){ const u = Math.max(0, zoom - .5) * 2, bx = (focus ? focus.x : 0) * (1 - u), bz = (focus ? focus.z : 0) * (1 - u) + CEN.z * u; pan.x = Math.max(-42 - bx, Math.min(42 - bx, pan.x)); pan.z = Math.max(-140 - bz, Math.min(18 - bz, pan.z)); pan.y = 0; }
   function endIntro(){ if (!intro) return; intro = null; storyEl.classList.remove('on'); storyEl.textContent = ''; region = -1; }
   function showName(r, extra){
     if (r < 0) return; const n = [...Array(10).keys()].filter(j => api.done(r * 10 + j)).length, id = r < 5 ? [...new Set([api.ideas[r * 2].name, api.ideas[r * 2 + 1].name])].join('  ·  ') : '';
@@ -356,7 +370,9 @@ function make3D(canvas, api){
     }
     cube.position.set(px, py, pz); cubeLight.position.set(px, py + 1.2, pz);
     const tgt = a1.set(px, py - .5, pz); if (!focus) focus = V().copy(tgt); focus.lerp(tgt, 1 - Math.pow(.0015, dt));
-    zoom += (zoomTo - zoom) * (1 - Math.pow(.004, dt)); place(focus, now);
+    zoom += (zoomTo - zoom) * (1 - Math.pow(.004, dt));
+    { const e = 1 - Math.pow(.0006, dt); rot += (rotTo - rot) * e; tilt += (tiltTo - tilt) * e; if (an && an.phase !== 'bump' && !drag) pan.multiplyScalar(Math.pow(.004, dt)); if (pan.lengthSq() < 1e-4) pan.set(0, 0, 0); }   // as soon as you roll, the view comes back to your cube
+    place(focus, now); { const a = Math.round(rotTo / (Math.PI / 2)) * Math.PI / 2, w = padU.uR.value, k = 1 - Math.pow(.0005, dt); w.x += (Math.cos(a) - w.x) * k; w.y += (Math.sin(a) - w.y) * k; if (w.lengthSq() > .02) w.normalize(); }   // the numbers turn to face you
     sun.position.copy(focus).add(SUN); sun.target.position.copy(focus); sky.position.copy(cam.position); sea.position.x = cam.position.x; sea.position.z = cam.position.z; well.lookAt(cam.position);
     for (const s of spinners) s(t, dt);
     islets.forEach(([m, y, k]) => { m.position.y = y + Math.sin(t * .35 + k) * .7; m.rotation.y = Math.sin(t * .1 + k) * .4; });
@@ -377,16 +393,32 @@ function make3D(canvas, api){
   /* ---------- mouse ---------- */
   const ray = new T.Raycaster(), mv = new T.Vector2(), hover = new T.Mesh(new T.RingGeometry(.52, .62, 4, 1, Math.PI / 4), new T.MeshBasicMaterial({color: '#ffffff', transparent: true, opacity: .85, depthWrite: false})); hover.rotation.x = -Math.PI / 2; hover.visible = false; hover.renderOrder = 4; scene.add(hover);
   const cellAt = e => { const b = canvas.getBoundingClientRect(); mv.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(mv, cam); const h = ray.intersectObject(ground)[0]; if (!h) return null; const q = ground.userData.list[h.instanceId]; return [Math.floor(q[0]), Math.floor(q[2])]; };
-  canvas.addEventListener('mousemove', e => { if (zoom > .55 || intro){ hover.visible = false; return; } const c = cellAt(e); if (c && MAPW.free(c[0], c[1])){ hover.visible = true; hover.position.set(c[0] + .5, MAPW.h(c[0], c[1]) + .03, c[1] + .5); canvas.style.cursor = 'pointer'; } else { hover.visible = false; canvas.style.cursor = 'default'; } });
+  /* drag = move over the map. Press and hold a moment (or use the right button), then move = turn the view */
+  const spin = document.createElement('div'); spin.className = 'bx-spin'; spin.hidden = true; wrap.append(spin);
+  function setMode(m){ drag.mode = m; canvas.style.cursor = m === 'turn' ? 'move' : 'grabbing'; hover.visible = false; if (m === 'turn'){ const b = wrap.getBoundingClientRect(); spin.style.left = drag.x - b.left + 'px'; spin.style.top = drag.y - b.top + 'px'; spin.hidden = false; } }
+  let noClick = false;
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('pointerdown', e => { if (!on || (e.button !== 0 && e.button !== 2)) return; noClick = false; if (intro) return; try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    drag = {id: e.pointerId, x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, mode: null, y0: focus ? focus.y : 0}; const d = drag; if (e.button === 2) setMode('turn'); else drag.t = setTimeout(() => { if (drag === d && !d.mode) setMode('turn'); }, 260); });
+  canvas.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const D = drag, dx = e.clientX - D.px, dy = e.clientY - D.py;
+    if (!D.mode && Math.hypot(e.clientX - D.x, e.clientY - D.y) > 5){ clearTimeout(D.t); setMode('pan'); D.px = D.x; D.py = D.y; }
+    if (!D.mode) return; if (Math.hypot(e.clientX - D.x, e.clientY - D.y) > 5) noClick = true;
+    if (D.mode === 'turn'){ rotTo -= dx * .0075; rot = rotTo; tiltTo = Math.max(-.34, Math.min(.75, tiltTo + dy * .004)); tilt = tiltTo; }
+    else { groundAt(D.px, D.py, D.y0, a1); groundAt(e.clientX, e.clientY, D.y0, gd); gd.sub(a1).negate(); gd.y = 0; const o = pan.clone(); pan.add(gd); keepIn(); cam.position.add(o.negate().add(pan)); cam.updateMatrixWorld(); }
+    D.px = e.clientX; D.py = e.clientY; });
+  const drop = e => { if (!drag || e.pointerId !== drag.id) return; clearTimeout(drag.t); drag = null; spin.hidden = true; canvas.style.cursor = 'default'; }; canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
+  canvas.addEventListener('mousemove', e => { if (drag && drag.mode) return; if (zoom > .55 || intro){ hover.visible = false; return; } const c = cellAt(e); if (c && MAPW.free(c[0], c[1])){ hover.visible = true; hover.position.set(c[0] + .5, MAPW.h(c[0], c[1]) + .03, c[1] + .5); canvas.style.cursor = 'pointer'; } else { hover.visible = false; canvas.style.cursor = 'default'; } });
   canvas.addEventListener('mouseleave', () => hover.visible = false);
   canvas.addEventListener('click', e => {
-    if (intro){ endIntro(); return; } const c = cellAt(e);
+    if (noClick){ noClick = false; return; } if (intro){ endIntro(); return; } const c = cellAt(e);
     if (zoom > .55){                                                                                   // from high up, a click on an island takes you to it
       let best = -1, bd = 1e9; const b = canvas.getBoundingClientRect(), mx = (e.clientX - b.left) / b.width * 2 - 1, my = -((e.clientY - b.top) / b.height) * 2 + 1; ISL.forEach((I, r) => { for (const h of [0, 9]){ a1.set(I.x, I.h + h, I.y - h * .3).project(cam); const d = Math.hypot((a1.x - mx) * W / H, a1.y - my); if (d < bd){ bd = d; best = r; } } });
       if (bd < .3){ const I = ISL[best]; let s = null; for (let y = 4; y > -4 && !s; y--) for (const x of [0, 1, -1, 2, -2]) if (MAPW.free(I.x + x, I.y + y) && !MAPW.pads.has(K(I.x + x, I.y + y))){ s = [I.x + x, I.y + y]; break; } zoomTo = .12; region = -1; api.travel(s[0], s[1]); } return; }
     if (c) api.travel(c[0], c[1]);
   });
   canvas.addEventListener('wheel', e => { e.preventDefault(); endIntro(); zoomTo = Math.max(0, Math.min(1, zoomTo + Math.sign(e.deltaY) * .09)); }, {passive: false});
+  const WAY = 'URDL';                                                        // the arrow keys go by what you see, whichever way the view is turned
+  const dir = d => WAY[(WAY.indexOf(d) + Math.round((rotTo + YAW * .3) / (Math.PI / 2)) % 4 + 4) % 4];
 
   setGlow(); paintLabels(); if (document.fonts && document.fonts.load) document.fonts.load('700 58px "Cinzel"').then(paintLabels).catch(() => {});
   return {
@@ -399,7 +431,8 @@ function make3D(canvas, api){
     },
     hide(){ if (!on) return; on = false; canvas.hidden = true; endIntro(); nameEl.classList.remove('on'); hover.visible = false; zoom = zoomTo = .12; wrap.classList.remove('bx-enter'); void wrap.offsetWidth; wrap.classList.add('bx-enter'); },
     skip(){ if (!intro) return false; endIntro(); return true; },
-    toggleView(){ endIntro(); zoomTo = zoomTo > .5 ? .12 : 1; },
+    toggleView(){ endIntro(); pan.set(0, 0, 0); zoomTo = zoomTo > .5 ? .12 : 1; },
+    turn(s){ endIntro(); rotTo = Math.round(rotTo / (Math.PI / 2) + s) * Math.PI / 2; api.sound('turn'); }, dir, view: {get rot(){ return rot; }, get pan(){ return pan; }},
     T, scene, cam, ren, ISL, set zoom(v){ zoom = zoomTo = v; }, get zoom(){ return zoom; }
   };
 }

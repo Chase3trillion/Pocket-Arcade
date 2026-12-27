@@ -121,12 +121,12 @@ const IDEAS = [
   {name: 'Rolling', text: 'Roll the obelisk and stand it upright on the glowing well. Lying down, it needs ground under both of its halves.'},
   {name: 'Rolling', text: 'Stand the obelisk upright on the glowing well. If it arrives lying down, roll it around a little to change which way it faces.'},
   {name: 'Cracked tiles', text: 'Cracked tiles hold the obelisk while it lies down, but break if it stands up on one.'},
-  {name: 'The stone block', text: 'The cream block rolls just like the obelisk. Press Space or Tab (or click it) to switch between them. Move it out of the way, or climb over it.'},
+  {name: 'The stone block', text: 'The yellow block rolls just like the obelisk. Press Space or Tab (or click it) to switch between them. Move it out of the way, or climb over it.'},
   {name: 'The great square', text: 'The great square is four cubes in one. Press Space or Tab (or click it) to switch, then tip it up on its edge, cartwheel it along and lay it flat somewhere it isn’t in your way.'},
   {name: 'Stone steps', text: 'Dark stones are one step high. From standing upright, the obelisk can tip up onto one. Coming down, it has to land flat.'},
   {name: 'Bridges and plates', text: 'A bridge is out while something rests on the plate of the same colour. A square plate with an X only works for a piece standing upright.'},
   {name: 'Sockets', text: 'A socket is a hole two deep. Stand a stone block up in it and it becomes solid floor.'},
-  {name: 'The split', text: 'Stand on the ÷ tile and the obelisk splits into two cubes, still joined by a beam. It rolls as one long piece, and the gap may hang over nothing. Stand on ÷ again to join it back up: only a whole obelisk fits the well.'},
+  {name: 'The split', text: 'Stand on the ÷ tile and the obelisk splits into two cubes, still joined by a beam. It rolls as one long piece, and the gap may pass over spikes. Stand on ÷ again to join it back up: only a whole obelisk fits the well.'},
   {name: 'Portals', text: 'Stand upright on a portal and you come out of the other one. Lying across a portal does nothing.'}
 ];
 const ideaOf = n => n < 50 ? IDEAS[n / 5 | 0] : null;
@@ -135,11 +135,11 @@ const $ = id => document.getElementById(id);
 const cv = $('bx'), cx = cv.getContext('2d');
 const DIRS = {R: [1, 0], L: [-1, 0], D: [0, 1], U: [0, -1]};
 const KEYMAP = {ArrowRight: 'R', d: 'R', ArrowLeft: 'L', a: 'L', ArrowDown: 'D', s: 'D', ArrowUp: 'U', w: 'U'};
-const GROUP_COLOR = {a: '#4dd0b8', b: '#ff7aa8', c: '#ffd23f', d: '#8fd14f'};
+const GROUP_COLOR = {a: '#4dd0b8', b: '#ff7aa8', c: '#6aa8ff', d: '#8fd14f'};
 const EL = 46 * Math.PI / 180, SN = Math.sin(EL), CS = Math.cos(EL);   // camera elevation: 90 would be straight down
 let YS = Math.sin(.3), YC = Math.cos(.3), LGT = [.45, .25, .85];       // camera turn (chosen per level) and the light, which turns with it
 const TH = 0.25;                                                         // tile thickness
-const COLD = 3.4;                                                       // how far the stone columns reach down into the clouds
+const COLD = 7;                                                         // how far the stone columns reach down: they have melted into the clouds well before that
 let CX = 0, CY = 0, DIST = 20, cam = [0, 0, 0];                           // board centre, camera distance, camera position
 let SCR = {R: 'R', L: 'L', U: 'U', D: 'D'};                              // screen direction -> board direction, for the current camera
 let camAng = 0;
@@ -167,6 +167,7 @@ function saveProgress(){ try { localStorage.setItem('bxDone5', JSON.stringify([.
    '1'-'4' plates (anything resting on one holds it down), 'X','Y' heavy plates (only an upright piece holds one down),
    'a'-'d' bridges (out while a matching plate is held: 1/X -> a, 2/Y -> b, 3 -> c, 4 -> d; letters in def.open work the other way round),
    'T' split tile (an obelisk standing on it splits into two cubes with a gap between them; standing on it again joins them).
+   '^' spikes, added by compile() on closed-in empty squares: for the rules the same as nothing.
    'P' portals, always two: a 1x1x2 piece standing on one is carried to the other (nothing happens while something is on the other one).
    Pieces (all start upright): 'S' the obelisk (1x1x2, must reach a pit), 'h' a stone block (1x1x2, same size, no goal), 'r' a split obelisk (cube, gap, cube).
    Physics: a piece rolls over its bottom edge. It can tip up onto something one cube higher only from standing upright.
@@ -217,18 +218,30 @@ function compile(def){
     L.tile.set(K(x, y), ch);
   }));
   L.start.sort((a, b) => HERO(b[0]) - HERO(a[0]) || a[5] - b[5]);          // the obelisks first, then the stone blocks
+  spikesOf(L.tile, def.rows).forEach(k => L.tile.set(k, '^'));
   L.pits = [...L.tile].filter(e => e[1] === 'G').map(e => e[0]);
   L.ports = [...L.tile].filter(e => e[1] === 'P').map(e => e[0].split(',').map(Number));
   L.open = [...(def.open || '')].reduce((m, g) => m | (1 << (g.charCodeAt(0) - 97)), 0);
   L.H = def.rows.length; L.W = Math.max(...def.rows.map(r => r.length));
   return L;
 }
+/* spike tiles '^' fill the gaps inside a board that nothing can ever cross: closed-in holes, and gaps one tile wide between two tiles or with tiles on three sides.
+   For the rules they are the same as nothing at all (whatever comes down on one breaks). The places where bridges come out stay open */
+function spikesOf(tile, rows){
+  const H = rows.length, W = Math.max(0, ...rows.map(r => r.length)), out = new Set(), q = [[-1, -1]], res = [], N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  while (q.length){ const [x, y] = q.pop(), k = K(x, y); if (x < -1 || y < -1 || x > W || y > H || out.has(k) || tile.has(k)) continue; out.add(k); N4.forEach(e => q.push([x + e[0], y + e[1]])); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+    if (tile.has(K(x, y))) continue; const [r, l, d, u] = N4.map(e => tile.has(K(x + e[0], y + e[1])));
+    if (!out.has(K(x, y)) || r && l || u && d) res.push(K(x, y));
+  }
+  return res;
+}
 const initial = L => ({p: L.start.map(q => q.slice()), f: 0});
 const cloneSt = st => ({p: st.p.map(q => q.slice()), f: st.f});
 /* the top of the ground in a cell (a filled pit is floor; a closed bridge is nothing) */
 function groundTop(L, b, x, y){
   const ch = L.tile.get(K(x, y));
-  if (ch === undefined) return NOFLOOR;
+  if (ch === undefined || ch === '^') return NOFLOOR;
   if (ch >= 'a' && ch <= 'd') return (b >> (ch.charCodeAt(0) - 97)) & 1 ? 0 : NOFLOOR;
   return ch === '#' ? 1 : ch === 'O' ? -2 : 0;
 }
@@ -376,7 +389,7 @@ const IMG = {cracks: loadImg('img/cracks.png'), marble: loadImg('img/marble.jpg'
 const ready = im => im && im.complete && im.naturalWidth > 0;
 function greyed(src){                                                        // the beige cracked-stone picture, turned marble grey
   const c = document.createElement('canvas'); c.width = src.naturalWidth || src.width; c.height = src.naturalHeight || src.height;
-  const g = c.getContext('2d'); g.filter = 'grayscale(1) brightness(.92)'; g.drawImage(src, 0, 0);
+  const g = c.getContext('2d'); g.filter = 'grayscale(1) brightness(.8)'; g.drawImage(src, 0, 0);
   g.filter = 'none'; g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgb(214,216,220)'; g.fillRect(0, 0, c.width, c.height); return c;
 }
 let CRACKS = null;
@@ -488,7 +501,7 @@ function stoneBox(faces, verts, b, opt){
   const seed = [Math.floor(opt.seedX ?? b[0]), Math.floor(opt.seedY ?? b[1])];
   faces.forEach(f => {
     const p = f.pts, lit = litOf(f.nn);
-    polygon(p, pillar ? '#6e6f74' : '#e9e2d0', null, alpha);
+    polygon(p, pillar ? '#6e6f74' : '#f4e694', null, alpha);
     if (ready(IMG.marble)){
       const m = marbleCrop(seed[0], seed[1], 40 + f.k);
       cx.save(); cx.globalAlpha = alpha; pathOf(p); cx.clip();
@@ -496,7 +509,7 @@ function stoneBox(faces, verts, b, opt){
       cx.drawImage(m.im, m.sx, m.sy, m.sz, m.sz, 0, 0, 1, 1); cx.restore();
     }
     if (pillar) polygon(p, '#000', null, alpha * (.62 - .4 * lit));
-    else { polygon(p, 'rgba(236,196,128,.32)', null, alpha); polygon(p, '#000', null, alpha * (.42 - .36 * lit)); }
+    else { polygon(p, 'rgba(255,238,150,.8)', null, alpha); polygon(p, '#4a3a08', null, alpha * (.3 - .3 * lit)); }
     if (opt.slab) slabMarks(f, alpha, sel);
   });
   const seen = new Set();
@@ -506,7 +519,7 @@ function stoneBox(faces, verts, b, opt){
     const a2 = P3(...verts[i]), b2 = P3(...verts[j]);
     cx.globalAlpha = alpha; cx.beginPath(); cx.moveTo(a2[0], a2[1]); cx.lineTo(b2[0], b2[1]);
     if (pillar){ cx.strokeStyle = 'rgba(28,30,36,.9)'; cx.lineWidth = 1.3; cx.shadowBlur = 0; }
-    else { cx.strokeStyle = sel ? `rgb(255,${200 + 30 * hl | 0},${46 + 110 * hl | 0})` : '#c99a2e'; cx.lineWidth = 1.5 + 1.2 * hl; cx.shadowColor = sel ? `rgba(255,210,90,${.95 * hl})` : 'transparent'; cx.shadowBlur = 14 * hl; }
+    else { cx.strokeStyle = sel ? `rgb(255,${200 + 30 * hl | 0},${46 + 110 * hl | 0})` : '#a8872a'; cx.lineWidth = 1.5 + 1.2 * hl; cx.shadowColor = sel ? `rgba(255,210,90,${.95 * hl})` : 'transparent'; cx.shadowBlur = 14 * hl; }
     cx.stroke(); cx.shadowBlur = 0;
   }));
 }
@@ -526,7 +539,7 @@ function slabMarks(f, alpha, sel){
 
 /* ---------- textures: grey marble tiles, gold symbols, and a far-away cloudscape ---------- */
 function hash2(x, y, i = 0){ let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(i, 1442695041)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
-const MARBLE_FALLBACK = '#a9a9ab';
+const MARBLE_FALLBACK = '#929396';
 let SKY = null, SKY_LO = .42, SKY_HI = .86;                                       // the cloud photo, softened and hazed once so it reads as far away
 function skyImg(){
   if (SKY || !ready(IMG.clouds)) return SKY;
@@ -549,7 +562,14 @@ function skyImg(){
 }
 let FOG = [226, 231, 238];
 const fogCol = a => `rgba(${FOG[0]},${FOG[1]},${FOG[2]},${a})`;
+/* the sky goes in underneath the finished board, so the columns can fade away into the real clouds */
+let BGC = null;
 function drawBackground(now, w, h){
+  if (!BGC) BGC = document.createElement('canvas'); if (BGC.width !== w || BGC.height !== h){ BGC.width = w; BGC.height = h; }
+  paintSky(BGC.getContext('2d'), now, w, h);
+  cx.save(); cx.globalAlpha = 1; cx.globalCompositeOperation = 'destination-over'; cx.drawImage(BGC, 0, 0, w, h); cx.restore();
+}
+function paintSky(cx, now, w, h){
   cx.fillStyle = fogCol(1); cx.fillRect(0, 0, w, h);
   const im = skyImg(); if (!im) return;
   const t = now / 1000, zoom = 1.04 + .01 * Math.sin(t / 47);                      // an almost imperceptible slow swell
@@ -573,7 +593,7 @@ let MARBLE = null;
 function marbleTex(){                                                       // the marble photo, lightened and softened a touch to read as a calm moon-grey stone
   if (MARBLE || !ready(IMG.marble)) return MARBLE;
   const c = shrink(IMG.marble, 250), g = c.getContext('2d'), out = document.createElement('canvas'); out.width = c.width; out.height = c.height;
-  const o = out.getContext('2d'); o.filter = 'brightness(1.28) contrast(.78) saturate(.5)'; o.drawImage(c, 0, 0); return MARBLE = out;
+  const o = out.getContext('2d'); o.filter = 'brightness(1.1) contrast(.8) saturate(.5)'; o.drawImage(c, 0, 0); return MARBLE = out;
 }
 function shrink(src, maxW){                                                 // halve repeatedly so a big photo stays smooth (not grainy) when drawn small
   let w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, cur = src;
@@ -670,21 +690,22 @@ function drawPit(x, y, now){
   for (let k = 0; k < 4; k++){ cx.beginPath(); cx.moveTo(T[k][0], T[k][1]); cx.lineTo(B[k][0], B[k][1]); cx.strokeStyle = 'rgba(0,0,0,.55)'; cx.lineWidth = 1; cx.save(); pathOf(T); cx.clip(); cx.stroke(); cx.restore(); }   // the four corners running down
   polygon(T, null, 'rgba(30,20,10,.85)');
 }
-/* each tile: where it is and how tall. Most tiles are tops of stone columns that reach down into the clouds;
-   bridges and cracked tiles are thin slabs with nothing under them */
+/* each tile: where it is and how tall. Every tile is the top of one solid stone column that goes down past the clouds;
+   only the bridges, which come and go, are thin slabs */
 function tileInfo(x, y, ch, now){
   const base = hAt(LV, x, y);
   let dz = 0, alpha = 1, kind = 'sand', slab = false, hidden = false;
   if (isBridge(ch)){
     const v = vis[ch]; slab = true; kind = 'bridge';
     if (v < .02) hidden = true; else { dz = -(1 - v) * 1.4; alpha = v; }
-  } else if (ch === 'F'){ kind = 'cracked'; slab = true; }
+  } else if (ch === 'F') kind = 'cracked';
+  else if (ch === '^') kind = 'spike';
   if (fallCell && anim && fallCell[0] === x && fallCell[1] === y) dz -= Math.max(0, (now - anim.t0 - 120) / 1000) ** 2 * 18;
   const top = base + dz;
   return {x, y, ch, base, top, kind, slab, hidden, alpha, box: [x, y, slab || hidden ? top - TH : -COLD, x + 1, y + 1, top]};
 }
-const FOG0 = -.15, FOG1 = -COLD + .9;                                      // fog starts just under the lowest tiles and is solid near the column feet
-const fogAt = z => Math.max(0, Math.min(1, (FOG0 - z) / (FOG0 - FOG1)));
+const FOG0 = -.5, FOG1 = -4.6;                                             // the columns start to thin out just under the tiles and are gone, into the clouds, by FOG1
+const fogAt = z => { const u = Math.max(0, Math.min(1, (FOG0 - z) / (FOG0 - FOG1))); return u * u * (3 - 2 * u); };
 function columnFace(t, pts, n, zTop, zBot){
   const {x, y, kind, alpha} = t;
   polygon(pts, shade(STONE_SIDE, n, 1), null, alpha);
@@ -696,7 +717,8 @@ function columnFace(t, pts, n, zTop, zBot){
     const H = zTop - zBot, shown = Math.min(H, Math.max(TH, zTop - FOG1));      // no need to paint stone the fog hides completely
     cx.save(); cx.globalAlpha = alpha; pathOf(pts); cx.clip();
     cx.transform(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1], (pts[3][0] - pts[0][0]) / H, (pts[3][1] - pts[0][1]) / H, pts[0][0], pts[0][1]);
-    for (let k = 0; k < shown; k += 1){ const hh = Math.min(1, shown - k); cx.drawImage(im, sx, sy + (k % 2) * sw * .1, sw, sw * hh, 0, k, 1, hh + .01); }
+    const L2 = 2.2;                                                       // long pieces of stone, every other one upside down so they run on without a join
+    for (let k = 0; k * L2 < shown; k++){ cx.save(); cx.translate(0, k * L2); if (k % 2){ cx.translate(0, L2); cx.scale(1, -1); } cx.drawImage(im, sx, sy, sw, sw, 0, 0, 1, L2 + .01); cx.restore(); }
     cx.restore();
     polygon(pts, '#000', null, alpha * (.22 + .14 * Math.abs(n[0])));
   }
@@ -706,19 +728,15 @@ function columnFace(t, pts, n, zTop, zBot){
     g.addColorStop(0, `rgba(255,${150 + 40 * w | 0},60,.95)`); g.addColorStop(.3, `rgba(255,${90 + 30 * w | 0},10,.6)`); g.addColorStop(1, 'rgba(120,20,0,0)');
     polygon(pts, g, null, alpha);
   }
-  const zs = [zTop, zBot], f0 = fogAt(zTop);
-  if (zBot < FOG0){                                                        // fade into the cloud sea
-    const g = cx.createLinearGradient(pts[0][0], pts[0][1], pts[3][0], pts[3][1]), at = z => Math.min(1, Math.max(0, (zTop - z) / (zTop - zBot)));
-    g.addColorStop(0, fogCol(f0));
-    if (zTop > FOG0) g.addColorStop(at(FOG0), fogCol(0));
-    if (zBot < FOG1 && zTop > FOG1) g.addColorStop(at(FOG1), fogCol(1));
-    g.addColorStop(1, fogCol(fogAt(zBot)));
-    polygon(pts, g, null, alpha);
+  const f0 = fogAt(zTop);
+  if (zBot < FOG0){                                                        // a little haze, then the stone itself thins out to nothing, so its foot is never seen
+    const mk = f => { const g = cx.createLinearGradient(pts[0][0], pts[0][1], pts[3][0], pts[3][1]); for (let i = 0; i <= 10; i++) g.addColorStop(i / 10, f(fogAt(zTop + (zBot - zTop) * i / 10))); return g; };
+    polygon(pts, mk(a => fogCol(a * .75)), null, alpha);
+    cx.save(); cx.globalCompositeOperation = 'destination-out'; { const g = mk(a => `rgba(0,0,0,${a})`); polygon(pts, g, g); } cx.restore();
   }
-  cx.save(); cx.globalAlpha = alpha * (1 - f0); cx.strokeStyle = SEAM; cx.lineWidth = 1.2;     // the rim of the tile slab
-  const r = TH / (zTop - zBot), q0 = [pts[0][0] + (pts[3][0] - pts[0][0]) * r, pts[0][1] + (pts[3][1] - pts[0][1]) * r], q1 = [pts[1][0] + (pts[2][0] - pts[1][0]) * r, pts[1][1] + (pts[2][1] - pts[1][1]) * r];
+  cx.save(); cx.globalAlpha = alpha * (1 - f0); cx.strokeStyle = SEAM; cx.lineWidth = 1.2;     // the top edge
   cx.beginPath(); cx.moveTo(pts[0][0], pts[0][1]); cx.lineTo(pts[1][0], pts[1][1]); cx.stroke();
-  cx.globalAlpha = alpha * (1 - f0) * (t.slab ? 1 : .55); cx.beginPath(); cx.moveTo(q0[0], q0[1]); cx.lineTo(q1[0], q1[1]); cx.stroke();
+  if (t.slab){ cx.beginPath(); cx.moveTo(pts[3][0], pts[3][1]); cx.lineTo(pts[2][0], pts[2][1]); cx.stroke(); }
   [[0, 3], [1, 2]].forEach(([i, j]) => {                                    // the corners, fading out downwards
     const g = cx.createLinearGradient(pts[i][0], pts[i][1], pts[j][0], pts[j][1]);
     g.addColorStop(0, 'rgba(38,40,46,.8)'); g.addColorStop(Math.min(1, 1.6 / (zTop - zBot)), 'rgba(38,40,46,0)');
@@ -741,6 +759,7 @@ function drawTile(t, now){
   if (cam[0] < x && !covers(-1, 0)) side([P3(x, y, z0), P3(x, y + 1, z0), P3(x, y + 1, z1), P3(x, y, z1)], [-1, 0, 0]);
   ZT = z0;
   if (ch !== 'G') sandTop(x, y, z0, alpha, kind === 'cracked');
+  if (kind === 'spike') drawSpikes(x, y);
   if (inMap) mapDecor(x, y, z0);
   if (kind === 'bridge'){                                                  // bridges keep a coloured rim so you can tell the sets apart
     const col = GROUP_COLOR[ch], i = .05; cx.globalAlpha = alpha * .9; cx.strokeStyle = col; cx.lineWidth = 3.2; cx.lineJoin = 'round';
@@ -753,6 +772,23 @@ function drawTile(t, now){
   if (ch === 'P') markerPort(x, y, now);
   if (ch === 'O') drawSocket(x, y);
   ZT = 0;
+}
+/* a spike tile: a dark iron plate let into the stone, with rows of small steel points */
+function drawSpikes(x, y){
+  const m = .07, q = [[x + m, y + m], [x + 1 - m, y + m], [x + 1 - m, y + 1 - m], [x + m, y + 1 - m]];
+  polygon(q.map(p => PT(p[0], p[1], 0)), '#33353c', 'rgba(14,15,19,.95)');
+  const n = 4, s = (1 - 2 * m - .06) / n, r = s * .43, hgt = .23, L = [];
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++){ const a = x + m + .03 + s * (i + .5), b = y + m + .03 + s * (j + .5); L.push([a, b, (a - cam[0]) ** 2 + (b - cam[1]) ** 2]); }
+  L.sort((a, b) => b[2] - a[2]);
+  for (const [a, b] of L){
+    const c = [[-r, -r], [r, -r], [r, r], [-r, r]], tip = PT(a, b, hgt), N = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+    polygon([[-r, -r], [r + .03, -r + .02], [r + .05, r + .03], [-r, r + .02]].map(p => PT(a + p[0], b + p[1], 0)), 'rgba(0,0,0,.35)');
+    [0, 1, 2, 3].map(k => ({k, d: N[k][0] * (cam[0] - a) + N[k][1] * (cam[1] - b)})).sort((p, v) => p.d - v.d).forEach(({k}) => {
+      const p = c[k], v = c[(k + 1) % 4], lit = litOf([N[k][0] * .85, N[k][1] * .85, .5]), P = PT(a + p[0], b + p[1], 0), V = PT(a + v[0], b + v[1], 0), g = cx.createLinearGradient((P[0] + V[0]) / 2, (P[1] + V[1]) / 2, tip[0], tip[1]), l = 46 + 150 * lit;
+      g.addColorStop(0, `rgb(${l * .62 | 0},${l * .64 | 0},${l * .7 | 0})`); g.addColorStop(1, `rgb(${Math.min(255, l * 1.35) | 0},${Math.min(255, l * 1.38) | 0},${Math.min(255, l * 1.45) | 0})`);
+      polygon([P, V, tip], g);
+    });
+  }
 }
 /* plates: a gold rim round the colour of the bridges they work. Lit up while held down */
 const plateGroup = ch => 'abcd'[Math.log2(PLATE[ch])];
@@ -801,10 +837,10 @@ function drawSocket(x, y){
 /* the top of a stone cube (also used when one plugs a socket) */
 function stoneTop(q, x, y, style, alpha){
   const T = q.map(p => PT(p[0], p[1], 0));
-  cx.save(); cx.globalAlpha = alpha; pathOf(T); cx.fillStyle = style === 'pillar' ? '#6e6f74' : '#e9e2d0'; cx.fill(); cx.clip();
+  cx.save(); cx.globalAlpha = alpha; pathOf(T); cx.fillStyle = style === 'pillar' ? '#6e6f74' : '#f4e694'; cx.fill(); cx.clip();
   if (ready(IMG.marble)){ const m = marbleCrop(x, y, 31); cx.transform(T[1][0] - T[0][0], T[1][1] - T[0][1], T[3][0] - T[0][0], T[3][1] - T[0][1], T[0][0], T[0][1]); cx.drawImage(m.im, m.sx, m.sy, m.sz, m.sz, 0, 0, 1, 1); }
   cx.restore();
-  polygon(T, style === 'pillar' ? 'rgba(0,0,0,.42)' : 'rgba(255,238,200,.32)', null, alpha);
+  polygon(T, style === 'pillar' ? 'rgba(0,0,0,.42)' : 'rgba(255,238,150,.8)', null, alpha);
   cx.save(); cx.globalAlpha = alpha; pathOf(T); cx.strokeStyle = style === 'pillar' ? SEAM : '#c99a2e'; cx.lineWidth = 1.6; cx.stroke(); cx.restore();
 }
 
@@ -814,7 +850,7 @@ function stoneTop(q, x, y, style, alpha){
    Without WebGL the old flat drawing below is used instead. ---------- */
 const MAPW = BXWORLD.MAPW;
 let inMap = false, mapSafe = null, camF = null, mapMsg = null, M3 = null, walk = [], walkEnter = false;
-try { const mp = JSON.parse(localStorage.getItem('bxMapPos5') || 'null'); if (mp && MAPW.free(mp[0], mp[1])) MAPW.start = mp; } catch (e) {}
+try { const mp = JSON.parse(localStorage.getItem('bxMapPos6') || 'null'); if (mp && MAPW.free(mp[0], mp[1])) MAPW.start = mp; } catch (e) {}
 const MAPL = Object.assign(compile({rows: []}), {tile: MAPW.tiles(), pits: [], ports: []});
 function padState(n){ return DONE.has(n) ? 'done' : 'open'; }
 function mapDecor(x, y, z0){
@@ -857,8 +893,8 @@ function openMap(){
   state = {p: [['c', 0, MAPW.start[0], MAPW.start[1], 0, 0]], f: 0}; mapSafe = cloneSt(state); ctl = 0;     // on the world map you roll a single cube
   vis = {a: 0, b: 0, c: 0, d: 0}; hist = []; status = 'play'; anim = null; pending = null; fallCell = null; selT = -1e9;
   walk = []; walkEnter = false; debris = null; sparks.length = 0; banner = null;
-  $('bwin').hidden = true; $('btitle').textContent = 'The Shattered Isles';
-  $('bhint').textContent = `Roll onto any well to play it: every level is open. Click a square to travel there, scroll to see the whole world. ${DONE.size} of ${LEVELS.length} wells lit.`;
+  $('bwin').hidden = true; 
+  BXLOOK.head(-1, 'World map', 'The Shattered Isles', M3 ? 'Roll onto any well to play it: every level is open. Click to travel, drag to look around, hold and move to turn the view, scroll to zoom.' : 'Roll onto any well to play it: every level is open. Click a square to travel there.', `${DONE.size} of ${LEVELS.length} wells lit`);
   document.body.classList.add('bx-map');
   camAng = .32; camF = null; resize(); ui();
   if (M3){ M3.show([...newLit]); newLit.clear(); }
@@ -878,6 +914,7 @@ function enterPad(n){ const q = state.p[0]; MAPW.start = [q[2], q[3]]; sound('en
 const isBridge = ch => ch >= 'a' && ch <= 'd';
 let LV, ctl = 0, runT0 = 0, runT1 = 0, falls = 0, selT = -1e9;
 function load(n, keep){                                               // keep: after a fall the clock, moves and falls carry on
+  const same = !inMap && n === lvl && LV;
   inMap = false; lvl = n; def = LEVELS[n]; LV = compile(def); tile = LV.tile;
   state = initial(LV); ctl = state.p[0][5];
   const b = bridgeBits(LV, state.p); vis = {}; for (let i = 0; i < 4; i++) vis['abcd'[i]] = (b >> i) & 1;
@@ -888,9 +925,9 @@ function load(n, keep){                                               // keep: a
   $('bwin').hidden = true; debris = null; sparks.length = 0;
   const sec = SECTIONS[n / 10 | 0], idea = ideaOf(n);
   document.body.classList.remove('bx-map'); if (M3) M3.hide();
-  $('btitle').textContent = `Level ${n + 1} · ${sec.name}`; $('bhint').textContent = (isNewIdea(n) ? `New: ${idea.name.toLowerCase()}! ` : '') + (idea ? idea.text : sec.intro);
+  BXLOOK.head(n / 10 | 0, `Level ${n + 1}`, sec.name, idea ? idea.text : sec.intro, isNewIdea(n) ? `New: ${idea.name}` : '');
   if (!keep) banner = isNewIdea(n) ? {a: 'Something new', b: idea.name, t0: performance.now(), dur: 2600} : null;
-  saveProgress(); resize(); chooseCam(); resize(); ui();
+  saveProgress(); if (!keep && !same){ turn = null; resize(); chooseCam(); } resize(); ui();   // starting over keeps the view you turned to
 }
 const pieceIds = () => state.p.map(q => q[5]);
 function fixCtl(){ const ps = pieceIds(); if (!ps.includes(ctl)) ctl = ps[0]; }
@@ -941,6 +978,16 @@ function fitView(ang, w, h){
   scale = Math.min(95, (w - 90) / (x1 - x0), (h - 70) / (y1 - y0));
   offX = w / 2 - (x0 + x1) / 2 * scale; offY = h / 2 - (y0 + y1) / 2 * scale;
   screenDirs(); return scale;
+}
+/* turning the view a quarter at a time (Q and E) */
+let turn = null;
+function turnView(s){
+  if (inMap){ if (M3) M3.turn(s); return; }
+  const to = (turn ? turn.to : camAng) + s * Math.PI / 2; turn = {from: camAng, to, t0: performance.now()}; sound('turn');
+}
+function stepTurn(now, w, h){
+  if (!turn || inMap) return; const u = Math.min(1, (now - turn.t0) / 380); camAng = turn.from + (turn.to - turn.from) * ease(Math.max(0, u)); fitView(camAng, w, h);
+  if (u >= 1) turn = null;
 }
 /* try eight camera angles and keep the one that shows the level biggest while hiding the fewest tiles behind steps and pieces */
 function chooseCam(){
@@ -1112,17 +1159,30 @@ function halves(b, axis, opt){
 function breakUp(res, d){
   const q = res.st.p.find(p => p[5] === res.who); if (!q) return null;
   const [t, o, x, y, z] = q, dv = DIRV[d] || [0, 0], occ = occOf(res.st.p, res.st.p.indexOf(q)), bits = bridgeBits(LV, res.st.p);
+  const spiky = c => LV.tile.get(K(c[0], c[1])) === '^', open = c => isBridge(LV.tile.get(K(c[0], c[1])));
   const gh = (a, b) => { const k = K(a, b); if (res.fragile && res.fragile[0] === a && res.fragile[1] === b) return NOFLOOR; const g = below(LV, bits, occ, a, b, z + .5 | 0); return g === -2 ? NOFLOOR : g; };
   const solid = (a, b) => gh(a, b) > z - .5, cells = bottoms(t, o, x, y, z), sup = cells.filter(c => solid(c[0], c[1])), hang = cells.filter(c => !solid(c[0], c[1]));
   const inHole = c => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(e => solid(c[0] + e[0], c[1] + e[1])).length >= 3 || LV.tile.get(K(c[0], c[1])) === 'O';
-  const stone = !HERO(t), D = {chunks: [], t: performance.now(), gh, snap: false}, box = fullBox(q), opt = {stone}, rnd = a => (Math.random() - .5) * a;
+  const stone = !HERO(t), D = {chunks: [], t: performance.now(), gh: (a, b) => spiky([a, b]) ? 0 : gh(a, b), snap: false}, box = fullBox(q), opt = {stone}, rnd = a => (Math.random() - .5) * a;
   const spin = (c, s) => { c.w = [-dv[1] * s + rnd(.6), dv[0] * s + rnd(.6), rnd(.8)]; };
   const parts = t === 'r' ? partsOf(q).boxes : null;
   const axis = o === 0 && t !== 'q' ? 2 : t === 'q' ? (o === 2 ? 1 : 0) : o === 1 ? 0 : 1;
   const lower = hang.some(c => gh(c[0], c[1]) > NOFLOOR);                     // the other half hits something lower down
-  if (res.fragile){                                                          // the tile gives way: the piece goes down with it, whole, tilting as it drops
+  if (hang.some(spiky)){                                                     // spikes: the half that came down on them bursts into tiny pieces, the other half is left lying there broken
+    D.snap = true; const ax = t === 'q' && o === 0 && hang.length < 4 && hang.every(c => c[1] === hang[0][1]) && hang.length === 2 ? 1 : axis;
+    const two = parts || cutBox(box, ax), on = b => hang.some(c => spiky(c) && c[0] >= b[0] - .1 && c[0] < b[3] - .1 && c[1] >= b[1] - .1 && c[1] < b[4] - .1), solidHalf = parts ? null : halves(box, ax, opt);
+    two.forEach((b, i) => {
+      const upTop = ax === 2 && !parts && i === 1;                           // standing up: only the bottom half meets the spikes
+      if (on(b) && !upTop && !(parts && o === 0 && i === 1)){ crumbs(D, b, stone, dv); return; }
+      const c = parts ? wholeChunk(b, opt) : solidHalf[i], s = i ? 1 : -1;
+      if (ax === 2 || parts && o === 0){ c.vel = [dv[0] * 1.5, dv[1] * 1.5, 1.2]; spin(c, 3.2); }
+      else { c.vel = [0, 0, 1.9]; c.vel[ax] = s * .8; c.w = [rnd(1), rnd(1), rnd(1.6)]; c.w[ax === 0 ? 1 : 0] += (ax === 0 ? 1 : -1) * s * 1.8; }
+      D.chunks.push(c);
+    });
+    const c = hang.find(spiky); puffAt([c[0] + .5, c[1] + .5, z + .5], stone); sound('spikes');
+  } else if (res.fragile){                                                          // the tile gives way: the piece goes down with it, whole, tilting as it drops
     const c = wholeChunk(box, {...opt, ghost: true}); c.vel = [0, 0, -.6]; c.w = [rnd(1.2), rnd(1.2), rnd(.5)]; D.chunks.push(c); shardsAt(D, [res.fragile[0] + .5, res.fragile[1] + .5, z], 9, 'tile'); sound('crumble');
-  } else if (hang.some(inHole) || lower && sup.length){                       // over a hole, a socket, or half on something: it snaps in two
+  } else if (hang.some(c => open(c) || inHole(c)) || lower && sup.length){                       // over a hole, a socket, or half on something: it snaps in two
     const two = parts ? parts.map(b => wholeChunk(b, opt)) : halves(box, axis, opt); D.snap = true;
     two.forEach((c, i) => {
       const cell = [Math.floor(c.c[0]), Math.floor(c.c[1])], over = axis === 2 && !parts ? true : gh(cell[0], cell[1]) === NOFLOOR;
@@ -1141,6 +1201,18 @@ function breakUp(res, d){
     const go = res.rest === NOFLOOR; (parts || [box]).forEach(b => { const c = wholeChunk(b, {...opt, ghost: true}); if (go){ c.vel = [dv[0] * 1.9, dv[1] * 1.9, 0]; spin(c, 4.6); } else c.w = [rnd(1.4), rnd(1.4), 0]; D.chunks.push(c); }); sound('fall');
   }
   return D;
+}
+const cutBox = (b, ax) => [0, 1].map(s => { const r = b.slice(), m = (b[ax] + b[ax + 3]) / 2; r[ax + (s ? 0 : 3)] = m; return r; });
+/* a block smashed on the spikes: its whole body turns into a heap of small broken bits */
+function crumbs(D, b, stone, dv){
+  const n = [0, 1, 2].map(k => Math.round((b[k + 3] - b[k]) * 4)), mid = [0, 1, 2].map(k => (b[k] + b[k + 3]) / 2), J = new Map();
+  const at = (...g) => { const k = g.join(); if (!J.has(k)) J.set(k, g.map((q, a) => b[a] + (b[a + 3] - b[a]) * q / n[a] + (q > 0 && q < n[a] ? (Math.random() - .5) * .14 : 0))); return J.get(k); };   // neighbours share their corners, so it starts as a perfect block
+  for (let i = 0; i < n[0]; i++) for (let j = 0; j < n[1]; j++) for (let l = 0; l < n[2]; l++){
+    const v = []; for (let c = 0; c < 8; c++) v.push(at(i + (c & 1), j + (c >> 1 & 1), l + (c >> 2 & 1)));
+    const outside = f => { const nn = f[1]; return nn[0] > 0 ? i === n[0] - 1 : nn[0] < 0 ? !i : nn[1] > 0 ? j === n[1] - 1 : nn[1] < 0 ? !j : nn[2] > 0 ? l === n[2] - 1 : !l; };
+    const c = mkChunk(v, FACES.map(f => ({i: f[0], inner: !outside(f)})), {stone, shard: true}), o = c.c.map((q, k) => q - mid[k]), p = 1.6 + Math.random() * 2.6;
+    c.vel = [o[0] * p * 1.9 + dv[0] * .7, o[1] * p * 1.9 + dv[1] * .7, 1 + Math.random() * 3 + o[2] * 3]; c.w = [0, 0, 0].map(() => (Math.random() - .5) * 16); D.chunks.push(c);
+  }
 }
 function shardsAt(D, m, n, kind){
   for (let i = 0; i < n; i++){
@@ -1175,7 +1247,7 @@ function drawChunk(c){
   }).filter(f => f.face > 0).sort((p, q) => q.d - p.d);
   for (const f of fs){
     const lit = litOf(f.n), P = f.vs.map(v => P3(...v)); let fill, edge;
-    if (c.stone){ const k = (.5 + .5 * lit) * (f.f.inner ? .82 : 1), b = c.tile ? [176, 177, 181] : [233, 220, 192]; fill = `rgb(${b.map(v => v * k | 0)})`; edge = c.tile ? 'rgba(40,42,48,.8)' : f.f.inner ? 'rgba(140,110,60,.5)' : '#c99a2e'; }
+    if (c.stone){ const k = (.5 + .5 * lit) * (f.f.inner ? .82 : 1), b = c.tile ? [156, 157, 161] : [255, 243, 172]; fill = `rgb(${b.map(v => v * k | 0)})`; edge = c.tile ? 'rgba(40,42,48,.8)' : f.f.inner ? 'rgba(140,110,60,.5)' : '#c99a2e'; }
     else if (f.f.inner){ const h = (hueAt(f.m) + c.seed * .2) % 360; fill = `hsl(${h},85%,${34 + 34 * lit}%)`; edge = `hsl(${h},100%,80%)`; }   // inside it is all light and colour, like a geode
     else { const v = 4 + 12 * lit | 0; fill = `rgb(${v},${v},${v + 4})`; edge = `hsl(${hueAt(f.m)},100%,62%)`; }
     polygon(P, fill, edge, a);
@@ -1187,7 +1259,7 @@ function drawSparks(now){
     const s = sparks[i], u = (now - s.t0) / s.life; if (u >= 1){ sparks.splice(i, 1); continue; } if (u < 0) continue;
     const e = u * s.life / 1000, p = P3(s.p[0] + s.v[0] * e, s.p[1] + s.v[1] * e, s.p[2] + s.v[2] * e - (s.g || 0) * e * e);
     cx.save();
-    if (s.k === 'puff'){ const r = scale * s.r * (1 + u * 2.2), g = cx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r), c = s.stone ? '238,226,200' : '206,200,232'; g.addColorStop(0, `rgba(${c},${.5 * (1 - u)})`); g.addColorStop(1, `rgba(${c},0)`); cx.fillStyle = g; cx.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); }
+    if (s.k === 'puff'){ const r = scale * s.r * (1 + u * 2.2), g = cx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r), c = s.stone ? '246,234,170' : '206,200,232'; g.addColorStop(0, `rgba(${c},${.5 * (1 - u)})`); g.addColorStop(1, `rgba(${c},0)`); cx.fillStyle = g; cx.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); }
     else if (s.k === 'beam'){                                              // a pillar of gold light out of the well
       const b = P3(s.p[0], s.p[1], 0), t = P3(s.p[0], s.p[1], 9), w = scale * .55 * Math.sin(Math.min(1, u * 3) * Math.PI / 2), al = Math.min(1, u * 5) * (1 - u), g = cx.createLinearGradient(b[0], b[1], t[0], t[1]);
       g.addColorStop(0, `rgba(255,226,130,${.95 * al})`); g.addColorStop(.5, `rgba(255,190,70,${.4 * al})`); g.addColorStop(1, 'rgba(255,170,50,0)'); cx.globalCompositeOperation = 'lighter';
@@ -1218,18 +1290,17 @@ function drawFrame(now){
   frameNow = now;
   const w = +cv.dataset.w, h = +cv.dataset.h;
   if (inMap && M3){ M3.draw(now, state.p[0], anim); if (anim && now - anim.t0 >= anim.dur) finish(); return; }
-  cx.clearRect(0, 0, cv.width, cv.height); updateRipples(now); stepDebris(now);
+  cx.clearRect(0, 0, cv.width, cv.height); updateRipples(now); stepDebris(now); stepTurn(now, w, h);
   if (inMap){                                                              // the camera glides after the obelisk
     const q = (anim && anim.phase === 'roll' ? anim.landed : state.p[0]), fb = fullBox(q), tgt = [(fb[0] + fb[3]) / 2, (fb[1] + fb[4]) / 2];
     if (!camF) camF = tgt.slice(); camF[0] += (tgt[0] - camF[0]) * .08; camF[1] += (tgt[1] - camF[1]) * .08; fitView(camAng, w, h);
   }
-  drawBackground(now, w, h);
   const bits = bridgeBits(LV, (anim && anim.phase === 'roll' ? anim.from : state).p);
   for (const k of 'abcd'){ const target = (bits >> (k.charCodeAt(0) - 97)) & 1; vis[k] += Math.sign(target - vis[k]) * Math.min(Math.abs(target - vis[k]), .06); }
   let tiles = [...tile.entries()].map(([k, ch]) => { const [x, y] = k.split(',').map(Number); return tileInfo(x, y, ch, now); });
   if (inMap) tiles = tiles.filter(t => { const p = P3(t.x + .5, t.y + .5, 0); return p[0] > -scale * 2 && p[0] < w + scale * 2 && p[1] > -scale * 2 && p[1] < h + scale * 4; });
   const blocks = renderBlocks(now);
-  drawScene(tiles, blocks, now);
+  drawScene(tiles, blocks, now); drawBackground(now, w, h);
   if (status === 'play' && (!anim || anim.phase !== 'fall'))                // a faint outline of the pieces shows through anything in front of them
     blocks.forEach(b => { if (b.id >= 0 && !b.beam && !b.chunk && b.box[5] - b.box[2] > .01) drawBox(b.box, null, {...b.o, ghost: true, hl: 0, style: null}); });
   if (inMap) drawMapLabels();
@@ -1287,7 +1358,7 @@ function finish(){
 }
 function landed(a, res){
   if (inMap){
-    const q = state.p[0]; try { localStorage.setItem('bxMapPos5', JSON.stringify([q[2], q[3]])); } catch (e) {}
+    const q = state.p[0]; try { localStorage.setItem('bxMapPos6', JSON.stringify([q[2], q[3]])); } catch (e) {}
     const n = MAPW.pads.get(K(q[2], q[3])); if (n !== undefined && !walk.length) return enterPad(n);
     ui(); runPending(); return;
   }
@@ -1340,6 +1411,7 @@ function noise(ac, at, len, vol, freq, q = .8){
 function tone(ac, fr, at, len, vol){ const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = 'sine'; o.frequency.value = fr; o.connect(g); g.connect(ac.destination); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.start(t); o.stop(t + len + .05); }
 const NOISY = {
   snap: ac => { noise(ac, 0, .09, .9, 1900); noise(ac, .015, .28, .7, 480); for (let i = 0; i < 6; i++) noise(ac, .18 + Math.random() * .6, .05, .22, 1400 + Math.random() * 1800, 3); tone(ac, 74, 0, .3, .3); },
+  spikes: ac => { noise(ac, 0, .07, .9, 2600); noise(ac, .01, .3, .7, 700); tone(ac, 1900, 0, .16, .05); tone(ac, 2730, .01, .12, .035); for (let i = 0; i < 14; i++) noise(ac, .08 + Math.random() * .75, .035, .2, 1900 + Math.random() * 2600, 4); },
   crumble: ac => { noise(ac, 0, .5, .8, 380); for (let i = 0; i < 7; i++) noise(ac, .05 + Math.random() * .5, .06, .25, 900 + Math.random() * 1500, 2); },
   landing: ac => noise(ac, 0, .2, .4, 500)
 };
@@ -1360,7 +1432,7 @@ function sound(kind){
     const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter();
     o.connect(f); f.connect(g); g.connect(AC.destination); f.type = 'lowpass';
     const S = {roll: [90, 60, .09, .12, 'triangle', 900], stone: [150, 110, .07, .1, 'triangle', 1200], fall: [300, 60, .7, .12, 'sine', 2000], crack: [180, 40, .5, .16, 'sawtooth', 700],
-      home: [220, 660, .5, .12, 'sine', 3000], bump: [110, 70, .08, .1, 'triangle', 600], fly: [180, 720, .9, .06, 'sine', 3000], landing: [160, 50, .25, .16, 'triangle', 700], port: [240, 960, .45, .09, 'sine', 4000], split: [330, 880, .3, .08, 'sine', 4000], join: [880, 330, .3, .08, 'sine', 4000], select: [660, 990, .12, .05, 'sine', 5000]}[kind];
+      home: [220, 660, .5, .12, 'sine', 3000], bump: [110, 70, .08, .1, 'triangle', 600], fly: [180, 720, .9, .06, 'sine', 3000], landing: [160, 50, .25, .16, 'triangle', 700], turn: [320, 470, .16, .035, 'sine', 3000], port: [240, 960, .45, .09, 'sine', 4000], split: [330, 880, .3, .08, 'sine', 4000], join: [880, 330, .3, .08, 'sine', 4000], select: [660, 990, .12, .05, 'sine', 5000]}[kind];
     if (!S) return;
     o.type = S[4]; f.frequency.value = S[5]; o.frequency.setValueAtTime(S[0], t); o.frequency.exponentialRampToValueAtTime(S[1], t + S[2]);
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(S[3], t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + S[2]);
@@ -1370,20 +1442,22 @@ function sound(kind){
 function setMute(m){ muted = m; try { localStorage.setItem('bxMute', m ? '1' : '0'); } catch (e) {} $('bsound').textContent = m ? 'Sound: off' : 'Sound: on'; }
 
 /* ---------- controls ---------- */
+const way = d => inMap && M3 ? M3.dir(d) : SCR[d];                       // which way a screen direction is on the board or the map
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-  if (KEYMAP[k]){ e.preventDefault(); act(SCR[KEYMAP[k]]); }
+  if (KEYMAP[k]){ e.preventDefault(); act(way(KEYMAP[k])); }
   else if (k === 'Tab'){ e.preventDefault(); const ps = pieceIds(); select(ps.indexOf(ctl) + (e.shiftKey ? -1 : 1)); }
   else if (k === ' '){ e.preventDefault(); if (status === 'won' && !$('bwin').hidden) next(); else { const ps = pieceIds(); select(ps.indexOf(ctl) + 1); } }
   else if (k === 'z' || k === 'Backspace'){ e.preventDefault(); undo(); }
+  else if (k === 'q' || k === 'e'){ e.preventDefault(); if (!e.repeat) turnView(k === 'q' ? -1 : 1); }
   else if (k === 'r' && !inMap) load(lvl);
   else if (k === 'v' && inMap && M3) M3.toggleView();
   else if (k === 'm') setMute(!muted);
   else if (k === 'Escape' && !inMap) openMap();
   else if (k === 'Enter' && status === 'won' && !$('bwin').hidden){ e.preventDefault(); next(); }
 });
-document.querySelectorAll('.dpad button').forEach(b => b.onclick = () => act(SCR[b.dataset.d]));
+document.querySelectorAll('.dpad button').forEach(b => b.onclick = () => act(way(b.dataset.d)));
 $('bundo').onclick = undo; $('brestart').onclick = () => load(lvl); $('bnext').onclick = next; $('bprev').onclick = prev;
 $('bwinnext').onclick = next; $('bwinredo').onclick = () => load(lvl); $('bwinmap').onclick = openMap; $('bmapbtn').onclick = openMap;
 $('bsound').onclick = () => setMute(!muted); setMute(muted);
@@ -1406,6 +1480,7 @@ cv.addEventListener('touchend', e => {
   act(SCR[Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U')]);
 });
 
+$('bturnl').onclick = () => turnView(-1); $('bturnr').onclick = () => turnView(1);
 $('bview').onclick = () => M3 && M3.toggleView();
 try { M3 = BXWORLD.make3D($('bxmap'), {sections: SECTIONS, ideas: IDEAS, done: n => DONE.has(n), total: () => DONE.size, travel, sound, status: () => ({x: state.p[0][2], y: state.p[0][3]})}); } catch (e){ console.warn('3D map not available, using the flat one', e); M3 = null; }
 $('bxmap').hidden = !M3; if (!M3) $('bview').hidden = true;

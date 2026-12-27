@@ -7,7 +7,7 @@ var GAMES = {
   'snake':         ['Snake', 'snake-card.png', '#5eead4', ['scavenger', 'bricks', 'marauders', 'zigzag']],
   'typing':        ['Typing Speed Test', 'typing-card.svg', '#7cc4ff', ['spelling', 'speedtests', 'wordless', 'mathtest']],
   'sokoban':       ['Sokoban', 'sokoban-card.png', '#c59bff', ['bloxorium', 'gridlock', 'sliding', 'pipes']],
-  'bloxorium':     ['Bloxorium', 'bloxorium-card.webp', '#5eead4', ['sokoban', 'gridlock', 'minotaur', 'sliding']],
+  'bloxorium':     ['Bloxorium', 'bloxorium-card.webp?v=2', '#5eead4', ['sokoban', 'gridlock', 'minotaur', 'sliding']],
   'pacific':       ['1945', 'pacific-card.webp', '#ffc93a', ['motomania', 'skyshield', 'marauders', 'asteroidz']],
   'skyshield':     ['Skyshield', 'skyshield-card.webp', '#5ff3ff', ['pacific', 'chrono', 'stickmanofgod', 'visitinghours']],
   'terd':          ['Crappy Terd', 'terd-card.webp', '#c98a52', ['colourgate', 'scribble', 'sodajet', 'chase']],

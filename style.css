@@ -5817,7 +5817,9 @@ html:has(.vih-fill){overflow:hidden}
 
 /* Bloxorium: the 3D world map, names of the islands, the wells row on the win card (Dec 2026) */
 #bx{display:block;border-radius:12px}
-#bxmap{position:absolute;left:50%;top:0;transform:translateX(-50%);border-radius:12px;display:block;touch-action:manipulation}
+#bxmap{position:absolute;left:50%;top:0;transform:translateX(-50%);border-radius:12px;display:block;touch-action:none}
+.bx-spin{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:3px solid rgba(255,255,255,.85);border-left-color:transparent;border-right-color:transparent;pointer-events:none;animation:bxspin 1.6s linear infinite;filter:drop-shadow(0 1px 4px rgba(10,20,50,.6))}
+@keyframes bxspin{to{transform:rotate(1turn)}}
 #bxmap[hidden]{display:none}
 .bxwrap.bx-enter::after{content:"";position:absolute;inset:0;border-radius:12px;background:radial-gradient(circle,#ffb35a 0,#2a0d04 30%,#000 70%);animation:bxenter .55s ease-out forwards;pointer-events:none}
 @keyframes bxenter{from{opacity:1}to{opacity:0}}
@@ -5839,3 +5841,62 @@ html:has(.vih-fill){overflow:hidden}
 .bx-lit span{flex-basis:100%;color:#cfe0ef;font-size:1rem}
 body:not(.bx-map) #bview{display:none}
 body.bx-map #bundo,body.bx-map #brestart,body.bx-map #bprev,body.bx-map #bnext,body.bx-map #bmapbtn{display:none}
+/* Bloxorium: the title is built from the game's own pieces: black blocks with a shimmering edge, and the two O's are glowing wells */
+.bx-logo{display:flex;gap:5px;perspective:600px}
+.bar h1.bx-logo{font:900 clamp(1.25rem,3.5vw,2.15rem)/1 Cinzel,Georgia,serif;letter-spacing:0;margin:2px 0 10px}
+.bx-logo i{--h:calc(var(--n,0)*38deg);position:relative;display:grid;place-items:center;width:1.42em;height:1.5em;font-style:normal;color:#fff;background:linear-gradient(155deg,#26262f,#08080c 45%,#000);border:2px solid;border-image:linear-gradient(135deg,#7ff6ff,#b48bff 35%,#ff7ad9 60%,#ffd76a) 1;box-shadow:0 .24em 0 -1px #0b0b10,0 .26em 0 1px #57407a,0 .5em .6em rgba(0,0,0,.45);text-shadow:0 0 .35em rgba(170,220,255,.65);animation:bxhue 9s linear infinite;animation-delay:calc(var(--n,0)*-.9s)}
+.bx-logo i:nth-child(2){--n:1}.bx-logo i:nth-child(3){--n:2}.bx-logo i:nth-child(4){--n:3}.bx-logo i:nth-child(5){--n:4}.bx-logo i:nth-child(6){--n:5}.bx-logo i:nth-child(7){--n:6}.bx-logo i:nth-child(8){--n:7}.bx-logo i:nth-child(9){--n:8}
+@keyframes bxhue{to{filter:hue-rotate(360deg)}}
+.bx-logo i.well{animation:none;background:#8d8e93 url(img/marble.jpg) center/300%;border-image:none;border-color:#5f6067;box-shadow:0 .24em 0 -1px #55565c,0 .26em 0 1px #3b3c42,0 .5em .6em rgba(0,0,0,.45)}
+.bx-logo .well b{position:absolute;inset:.16em;display:grid;place-items:center;color:transparent;text-shadow:none;background:radial-gradient(circle at 50% 56%,#000 0 34%,#5a1400 46%,#ff8a1f 62%,#ffd98a 72%,#b23c00 88%);box-shadow:0 0 .5em rgba(255,130,30,.8),inset 0 0 0 1px #2a0d00;animation:bxwell 2.6s ease-in-out infinite alternate}
+@keyframes bxwell{to{box-shadow:0 0 .95em rgba(255,150,50,1),inset 0 0 0 1px #2a0d00;filter:brightness(1.18)}}
+@media (max-width:600px){.bx-page .bar h1.bx-logo{order:-1;flex-basis:100%;justify-content:center;gap:3px}}
+/* the plaque above the screen: every island has its own look (js/bloxorium-look.js) */
+.bx-head{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.4vw,26px);max-width:1000px;min-height:96px;margin:0 auto 12px;padding:12px clamp(12px,2.6vw,28px) calc(12px + var(--dh,0px)*.45);color:var(--ink);background:var(--bg);border:3px solid var(--edge);border-radius:12px;box-shadow:0 8px 22px var(--glow),inset 0 1px 0 rgba(255,255,255,.4);overflow:hidden;font-family:Marcellus,Georgia,serif;text-align:center}
+.bx-head::before{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:-1px;height:var(--dh,0);background:var(--deco) 50% 100%/var(--dsize) repeat-x}
+.bx-head.flow::before{animation:bxflow 7s linear infinite}@keyframes bxflow{from{background-position:0 100%}to{background-position:120px 100%}}
+.bx-em{flex:none;width:clamp(38px,6vw,62px);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}.bx-em svg{display:block;width:100%;overflow:visible}.bx-em.r{transform:scaleX(-1)}
+.bx-words{flex:1;min-width:0}
+.bx-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 14px;font-family:Cinzel,Georgia,serif}
+.bx-line strong{font-size:clamp(1.2rem,2.7vw,1.75rem);font-weight:700;letter-spacing:.03em;line-height:1.15}
+.bx-no{font-weight:700;font-size:1rem;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.bx-tag{font:700 .84rem/1.2 Cinzel,Georgia,serif;letter-spacing:.04em;padding:4px 12px;border-radius:99px;color:#2b1a00;background:linear-gradient(#ffe9a3,#e2ae45);border:1px solid #8a6215}
+.bx-head #bhint{max-width:68ch;margin:5px auto 0;font-size:clamp(.96rem,1.6vw,1.1rem);line-height:1.32;color:var(--sub)}
+.bx-head.steps{border-radius:0;border:0;box-shadow:none;padding-left:44px;padding-right:44px;clip-path:polygon(0 36px,14px 36px,14px 18px,28px 18px,28px 0,calc(100% - 28px) 0,calc(100% - 28px) 18px,calc(100% - 14px) 18px,calc(100% - 14px) 36px,100% 36px,100% 100%,0 100%)}
+.bx-head.steps::after{content:"";position:absolute;inset:auto 0 0;height:5px;background:var(--edge)}
+.bx-head.facet{border-radius:0;border:0;padding-left:40px;padding-right:40px;clip-path:polygon(0 50%,20px 0,calc(100% - 20px) 0,100% 50%,calc(100% - 20px) 100%,20px 100%)}
+.bx-head.facet::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#7ff0ff,#b88cff 30%,#ff9af2 50%,#b88cff 70%,#7ff0ff);clip-path:polygon(0 50%,20px 0,calc(100% - 20px) 0,100% 50%,calc(100% - 20px) 100%,20px 100%,20px calc(100% - 3px),calc(100% - 22px) calc(100% - 3px),calc(100% - 4px) 50%,calc(100% - 22px) 3px,22px 3px,4px 50%,22px calc(100% - 3px),20px 100%)}
+.bx-head.rivets{border-width:7px;border-radius:6px;border-color:#a87434}
+.bx-head.rivets::after{content:"";position:absolute;inset:4px;z-index:-1;background:radial-gradient(circle,#f3cf8a 0 2.6px,#6b4414 3px 4.4px,transparent 5px) 0 0/34px 100% repeat-x;background-size:34px 12px;background-repeat:repeat-x}
+.bx-head.split::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:46px;margin-left:-23px;opacity:.5;background:linear-gradient(#fff,#ff9ade);clip-path:polygon(46% 0,62% 0,50% 22%,66% 40%,44% 60%,58% 80%,48% 100%,36% 100%,48% 80%,32% 60%,54% 40%,40% 22%)}
+.bx-head.battle{border:0;border-radius:0;padding-top:26px;clip-path:polygon(0 0,5% 0,5% 13px,10% 13px,10% 0,15% 0,15% 13px,20% 13px,20% 0,25% 0,25% 13px,30% 13px,30% 0,35% 0,35% 13px,40% 13px,40% 0,45% 0,45% 13px,55% 13px,55% 0,60% 0,60% 13px,65% 13px,65% 0,70% 0,70% 13px,75% 13px,75% 0,80% 0,80% 13px,85% 13px,85% 0,90% 0,90% 13px,95% 13px,95% 0,100% 0,100% 100%,0 100%)}
+@media (max-width:560px){.bx-em.r{display:none}.bx-head{text-align:left}.bx-line{justify-content:flex-start}}
+/* every game page: the title sits exactly in the middle, above the game, whatever stands on its left and right (owner asked Dec 2026) */
+@media (min-width:761px){
+  .bar:has(>h1){display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr)}
+  .bar:has(>h1)>:first-child{justify-self:start}
+  .bar:has(>h1)>h1{text-align:center;justify-self:center}
+  .bar:has(>h1)>:last-child:not(h1){justify-self:end}
+}
+/* the same for the pages with a bar of their own; and where the help box beside the game would push it off centre, it goes under the game */
+@media (min-width:761px){
+  .chb-bar,.mo-bar,.vih-bar{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr)}
+  :is(.chb-bar,.mo-bar,.vih-bar)>:first-child{justify-self:start}
+  :is(.chb-bar,.mo-bar,.vih-bar)>:last-child{justify-self:end}
+  .bar:has(#mlvl){grid-template-columns:1fr auto 1fr}.bar:has(#mlvl)>.stats{grid-column:1/-1;justify-self:center}
+}
+@media (max-width:1560px){
+  .mo-wrap{flex-direction:column;align-items:center}.mo-side{width:min(960px,100%);order:2}
+  .chb-wrap{flex-direction:column-reverse;align-items:center}.chb-side{width:min(760px,100%)}.chb-screen canvas{width:min(1100px,calc(100vw - 50px),calc((100vh - 110px)*16/9));min-width:min(560px,calc(100vw - 50px))}
+  .th-page .gi-layout{grid-template-columns:1fr}
+  .th-page .gi-layout>.gi-main{grid-column:1;grid-row:1;justify-self:center}
+  .th-page .gi-layout>.gi-side{grid-column:1;grid-row:2;justify-self:center;display:grid;grid-template-columns:1fr 1fr;align-items:start;max-width:calc(100vw - 32px)}
+}
+@media (min-width:1561px){.mo-wrap::after,.chb-wrap::after{content:"";width:250px;flex:none}.chb-screen canvas{width:min(1100px,calc(100vw - 620px))}}
+#bplayout{grid-template-columns:1fr}
+#bplayout>.gi-main{grid-column:1;grid-row:1;justify-self:center}
+#bplayout>.gi-side{grid-column:1;grid-row:2;justify-self:center;display:grid;grid-template-columns:1fr 1fr;align-items:start;max-width:calc(100vw - 32px)}
+.cy-box{margin-left:0}
+@media (max-width:760px){.cy-page .bar>.cy-name{order:-1}}
+.game.pic.bx{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(8,14,34,.97) 0%,rgba(8,14,34,.82) 32%,rgba(8,14,34,0) 60%),url("bloxorium-card.webp?v=2") center top/cover no-repeat}
+@media (max-width:700px){#bplayout>.gi-side,.th-page .gi-layout>.gi-side{grid-template-columns:1fr}}
