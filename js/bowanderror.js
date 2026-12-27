@@ -25,7 +25,7 @@ const STAGES = [
   {w: 0, n: 'Giddy Up', kind: 'ride', say: 'Same bow. Now on a horse.', veh: 'horse', v: 300, need: 10, max: 2, err: 1.7, mix: ['tower', 'rider', 'tower', 'duo'], pl: []},
   {w: 0, n: 'Walking Targets', kind: 'range', say: 'They volunteered. Nobody told them for what. Aim ahead of them.', need: 6, goal: [6, 9, 12], t: 45, sp: 1},
   {w: 0, n: 'Big Barry', kind: 'duel', say: 'He is not good at sharing. Or at small rocks.', g: [[0, 520], [420, 540], [1280, 540]], me: [160, 40, 470], err: 1.2, pl: [['wall', 520, 455, 34]], waves: [[['boss', 1010, {n: 'BIG BARRY', hp: 14, sc: 1.9, arms: ['rock'], hat: 'horns'}]]]},
-  {w: 1, n: 'Up and Over', kind: 'duel', say: 'A shield stops straight shots. Drop one on his head.', g: [[0, 530], [500, 545], [1280, 530]], me: [170, 40, 460], err: 1.1, wind: 0, pl: [['tower', 960, 380, 130]], waves: [[['shield', 780]], [['shield', 1080], ['archer', 'p0']], [['shield', 700], ['shield', 'p0'], ['archer', 1180]]]},
+  {w: 1, n: 'Up and Over', kind: 'duel', say: 'Shoot him in the head, or shoot the shield until it breaks.', g: [[0, 530], [500, 545], [1280, 530]], me: [170, 40, 460], err: 1.1, wind: 0, pl: [['tower', 960, 380, 130]], waves: [[['shield', 780]], [['shield', 1080], ['archer', 'p0']], [['shield', 700], ['shield', 'p0'], ['archer', 1180]]]},
   {w: 1, n: 'Sword Man Running', kind: 'duel', say: 'He brought a sword to a bow fight. The wind is on his side.', g: [[0, 500], [300, 520], [640, 560], [960, 500], [1280, 480]], me: [170, 40, 430], err: 1, wind: -45, pl: [['tower', 1040, 340, 130]], waves: [[['sword', 1320], ['archer', 1100]], [['sword', 1320], ['sword', 1520], ['archer', 'p0']], [['bomber', 'p0'], ['sword', 1350], ['shield', 1010]]]},
   {w: 1, n: 'Runaway Mine Cart', kind: 'ride', say: 'The brakes are a suggestion.', veh: 'cart', v: 350, need: 12, max: 2, err: 1.6, mix: ['tower', 'duo', 'balloon', 'keg', 'rider'], pl: []},
   {w: 1, n: 'High Noon Joggers', kind: 'range', say: 'Faster legs. Same bullseye.', need: 7, goal: [7, 10, 14], t: 45, sp: 1.35},
@@ -79,7 +79,7 @@ function spot(w){ if (typeof w === 'string'){ const p = S.pl[+w.slice(1)]; retur
 function surface(x, y){ let s = gy(x); for (const p of S.pl) if (x > p.x && x < p.x + p.w && p.y >= y - 9 && p.y < s) s = p.y; return s; }
 function addFoe(type, where, o = {}, drop){
   const q = typeof where === 'object' ? where : spot(where);
-  const f = Object.assign({type, x: q.x, y: q.y, p: q.p || null, off: q.p ? q.x - q.p.x : 0, face: -1, sc: 1, hp: type === 'helmet' ? 2 : 1, cool: rnd(.6, 1.7), draw: 0, ang: 20, shots: 0, ph: rnd(0, 6), fall: 0, sx: q.x}, o);
+  const f = Object.assign({type, x: q.x, y: q.y, p: q.p || null, off: q.p ? q.x - q.p.x : 0, face: -1, sc: 1, hp: type === 'helmet' ? 2 : 1, cool: rnd(.6, 1.7), draw: 0, ang: 20, shots: 0, ph: rnd(0, 6), fall: 0, sx: q.x, sh: 3}, o);
   if (type === 'balloon'){ f.y = o.y || rnd(200, 330); f.by = f.y; f.p = null; f.x = drop ? W + 60 : f.x; }
   if (type === 'boss') f.max = f.hp, f.cool = 2.2;
   if (drop && type !== 'sword' && type !== 'balloon'){ f.fall = 1; f.y = -60 - rnd(0, 160); f.vy = 0; }
@@ -265,7 +265,7 @@ function stepBoss(f){
 }
 function shieldAt(f){                                                             // the line of a shield [x0, y0, x1, y1], or null
   if (f.fall) return null; const s = f.sc;
-  if (f.type === 'shield') return [f.x - 24, f.y - 95, f.x - 24, f.y - 8];
+  if (f.type === 'shield') return f.sh > 0 ? [f.x - 24, f.y - 60, f.x - 24, f.y - 4] : null;     // his head sticks out over the top
   if (f.type === 'boss' && f.guard){ const e = f.ge || 0; return [f.x - lerp(27, 32, e) * s, f.y - lerp(66, 104, e) * s, f.x - lerp(27, 12, e) * s, f.y - lerp(4, 64, e) * s, e]; }
   return null;
 }
@@ -280,7 +280,7 @@ function stepArrows(sc){
     if (a.mine){
       for (const f of S.foes){ if (f.dead || a.gone) continue;
         if (f.type === 'balloon' && !f.fall && Math.hypot(a.x - f.x, a.y - (f.y - 146)) < 31){ f.popped = 1; gotHit(a); SND.pop(); chips(f.x, f.y - 146, 14, f.col || '#ff5f6d'); kill(f, f.x, f.y - 70, 30, 0); pop(f.x, f.y - 170, 'POP!', '#ff8b9b', 34); score(150, f.x, f.y - 195); a.done = 1; break; }
-        const sh = shieldAt(f); if (sh && a.vx > 0 && segHit(ox, oy, a.x, a.y, sh[0], sh[1], sh[2], sh[3])){ SND.clang(); chips(a.x, a.y, 6, '#ffe9a0'); if (a.bomb){ boom(a.x, a.y, 95, 1); a.gone = 1; } else { a.bounce = 1; a.vx *= -.25; a.vy = -160; a.spin = 14; } miss(a); if (R() < .5) pop(a.x, a.y - 30, 'CLANG!', '#dfe8f5', 20); break; }
+        const sh = shieldAt(f); if (sh && a.vx > 0 && segHit(ox, oy, a.x, a.y, sh[0], sh[1], sh[2], sh[3])){ SND.clang(); chips(a.x, a.y, 6, '#ffe9a0'); if (a.bomb){ boom(a.x, a.y, 95, 1); a.gone = 1; } else { a.bounce = 1; a.vx *= -.25; a.vy = -160; a.spin = 14; } miss(a); if (f.type === 'shield') crack(f, a.bomb ? 3 : 1, a); else if (R() < .5) pop(a.x, a.y - 30, 'CLANG!', '#dfe8f5', 20); break; }
         const h = bodyHit(a.x, a.y, f, 2); if (h){ if (a.bomb){ gotHit(a); boom(a.x, a.y, 105, 1); } else hitFoe(f, h, a, a.x, a.y); a.gone = 1; break; } }
       if (a.gone || a.bounce) continue;
       for (const k of S.kegs) if (!k.fuse && Math.abs(a.x - k.x) < 19 && a.y > k.y - 42 && a.y < k.y){ gotHit(a); k.fuse = .02; a.gone = 1; }
@@ -293,6 +293,7 @@ function stepArrows(sc){
   }
   S.arrows = S.arrows.filter(a => !a.gone && !(a.st && (a.t > 14 || a.x < -60)));
 }
+function crack(f, n, a){ f.sh -= n; f.kick = 1; if (f.sh > 0){ pop(a.x, a.y - 50, f.sh > 1 ? 'CLANG!' : 'CRACK!', '#dfe8f5', 22); chips(f.x - 24, f.y - 32, 5, '#a8743f'); return; } chips(f.x - 24, f.y - 32, 24, '#a8743f', 380); chips(f.x - 24, f.y - 32, 8, '#d9dee8', 300); noise(.25, .3, 900, 'lowpass', .3); pop(f.x, f.y - 118, 'SHIELD BROKEN!', '#ffb03a', 26); score(50, f.x, f.y - 142); }      // three hits and it's firewood
 function stick(a){ a.t = 0; a.wob = 1; a.rot = Math.atan2(a.vy, a.vx); SND.thunk(); miss(a); }
 function miss(a){ if (a.mine && !a.done && a.main !== false){ a.done = 1; if (S.combo > 3) pop(a.x, a.y - 40, 'COMBO OVER', '#cfd3e6', 18); S.combo = 0; } }
 function stepBombs(sc){
@@ -449,7 +450,7 @@ function mount(k, x, y, ph, foe){                                               
 }
 function balloon(x, y, c){ cx.fillStyle = c; cx.beginPath(); cx.ellipse(x, y, 27, 32, 0, 0, 7); cx.fill(); cx.beginPath(); cx.moveTo(x - 5, y + 38); cx.lineTo(x, y + 30); cx.lineTo(x + 5, y + 38); cx.fill(); cx.fillStyle = 'rgba(255,255,255,.5)'; cx.beginPath(); cx.ellipse(x - 9, y - 12, 6, 10, .5, 0, 7); cx.fill(); }
 function bombArt(x, y, r, a, k){ cx.save(); cx.translate(x, y); cx.rotate(a); if (k === 'rock'){ cx.fillStyle = '#6f6a66'; cx.beginPath(); [1, .86, 1.05, .9, 1, .84, 1.02].forEach((q, i) => cx.lineTo(Math.cos(i / 7 * 6.283) * r * q, Math.sin(i / 7 * 6.283) * r * q)); cx.closePath(); cx.fill(); cx.fillStyle = 'rgba(255,255,255,.25)'; cx.beginPath(); cx.arc(-r * .3, -r * .35, r * .3, 0, 7); cx.fill(); } else { cx.fillStyle = 'rgba(255,255,255,.5)'; cx.beginPath(); cx.arc(0, 0, r + 2, 0, 7); cx.fill(); cx.fillStyle = '#1c1c22'; cx.beginPath(); cx.arc(0, 0, r, 0, 7); cx.fill(); cx.strokeStyle = '#d9c7a0'; cx.lineWidth = 2.5; cx.beginPath(); cx.moveTo(0, -r); cx.quadraticCurveTo(3, -r - 8, 8, -r - 7); cx.stroke(); cx.fillStyle = R() < .5 ? '#ffd23f' : '#ff7a2f'; cx.beginPath(); cx.arc(8, -r - 7, 4, 0, 7); cx.fill(); } cx.restore(); }
-function shieldArt(f){ const s = shieldAt(f); if (!s) return; const mx = (s[0] + s[2]) / 2, my = (s[1] + s[3]) / 2, h = Math.hypot(s[2] - s[0], s[3] - s[1]), a = Math.atan2(s[3] - s[1], s[2] - s[0]) - Math.PI / 2; cx.save(); cx.translate(mx, my); cx.rotate(a); cx.fillStyle = '#4b3a2a'; rr(-8, -h / 2 - 2, 15, h + 4, 6); cx.fill(); cx.fillStyle = f.type === 'boss' ? '#c7d2e2' : '#a8743f'; rr(-6, -h / 2, 10, h, 4); cx.fill(); cx.fillStyle = f.type === 'boss' ? '#e8342f' : '#d9dee8'; cx.beginPath(); cx.arc(-4, 0, 7, 0, 7); cx.fill(); cx.restore(); }
+function shieldArt(f){ const s = shieldAt(f); if (!s) return; const mx = (s[0] + s[2]) / 2, my = (s[1] + s[3]) / 2, h = Math.hypot(s[2] - s[0], s[3] - s[1]), a = Math.atan2(s[3] - s[1], s[2] - s[0]) - Math.PI / 2; cx.save(); cx.translate(mx, my); cx.rotate(a); cx.fillStyle = '#4b3a2a'; rr(-8, -h / 2 - 2, 15, h + 4, 6); cx.fill(); cx.fillStyle = f.type === 'boss' ? '#c7d2e2' : '#a8743f'; rr(-6, -h / 2, 10, h, 4); cx.fill(); cx.fillStyle = f.type === 'boss' ? '#e8342f' : '#d9dee8'; cx.beginPath(); cx.arc(-4, 0, 7, 0, 7); cx.fill(); if (f.type === 'shield' && f.sh < 3){ cx.strokeStyle = '#2a1c12'; cx.lineWidth = 2.6; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(-6, -20); cx.lineTo(1, -14); cx.lineTo(-3, -9); cx.lineTo(4, -4); if (f.sh < 2){ cx.moveTo(4, 5); cx.lineTo(-3, 10); cx.lineTo(3, 16); cx.lineTo(-6, 22); cx.moveTo(-6, 2); cx.lineTo(4, 8); } cx.stroke(); } cx.restore(); }
 function foeArt(f){
   const o = foePose(f), P = pose(o), s = f.sc; if (f.type === 'rider') mount(S.veh, f.x, 540 - jumpY(f), f.ph, 1);
   if (f.type === 'balloon'){ f.col = f.col || pick(['#ff5f6d', '#ffb52e', '#5fc7ff']); cx.strokeStyle = 'rgba(30,30,40,.7)'; cx.lineWidth = 1.6; cx.beginPath(); cx.moveTo(...P[HR]); cx.lineTo(f.x, f.y - 110); cx.stroke(); balloon(f.x, f.y - 146, f.col); }
