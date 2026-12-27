@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><title>Bloxorium level lab</title>
+<body style="font:14px monospace;background:#111;color:#ddd"><pre id="o"></pre>
+<script>
+/* Makes candidate levels for levels 1-50 in the browser. Open it in the local preview, then in the console:
+     LAB.run(minutes)            run every job (or LAB.run(5, ['sq', 'port']) for some of them); pools stay in LAB.pools
+     LAB.save()                  writes .preview/bxpools.json
+   Jobs: id, p = pieces (S obelisk, h stone block, Q great square), m = special tiles that must be needed,
+   t = difficulty range, len = fewest moves allowed and most, box = biggest board, step = the block must be used, not just moved away. */
+const JOBS = [
+  {id: 'roll', p: 'S', m: '', t: [1.6, 5.2], len: [3, 14], box: [8, 6], cap: 3000},
+  {id: 'crack', p: 'S', m: 'F', nf: 2, t: [3.6, 5.8], len: [7, 17], box: [8, 7], cap: 3000},
+  {id: 'block', p: 'Sh', m: '', t: [3.4, 5.6], len: [6, 18], box: [7, 6], cap: 6000, sw: 2},
+  {id: 'blockstep', p: 'Sh', m: '', step: 1, t: [4, 6.2], len: [8, 20], box: [7, 6], cap: 6000, sw: 2},
+  {id: 'blockF', p: 'Sh', m: 'F', t: [4.6, 6.2], len: [9, 20], box: [7, 6], cap: 6000, sw: 3},
+  {id: 'sq', p: 'SQ', m: '', t: [3.4, 6.2], len: [6, 20], box: [8, 7], cap: 9000, sw: 3},
+  {id: 'sqstep', p: 'SQ', m: '', step: 1, t: [4, 6.4], len: [7, 20], box: [8, 7], cap: 9000, sw: 3},
+  {id: 'sqF', p: 'SQ', m: 'F', t: [4.8, 6.4], len: [9, 22], box: [8, 7], cap: 9000, sw: 3},
+  {id: 'step', p: 'S', m: '#', t: [3.8, 6.2], len: [7, 20], box: [8, 7], cap: 4000},
+  {id: 'stepF', p: 'S', m: '#F', t: [4.8, 6.6], len: [10, 22], box: [8, 7], cap: 4000},
+  {id: 'steph', p: 'Sh', m: '#', step: 1, t: [5, 6.8], len: [10, 24], box: [7, 6], cap: 9000},
+  {id: 'br', p: 'Sh', m: '1aX', t: [4.2, 6.6], len: [8, 24], box: [8, 6], cap: 9000},
+  {id: 'brQ', p: 'SQ', m: '1aX', t: [5, 7], len: [10, 26], box: [8, 7], cap: 12000},
+  {id: 'brF', p: 'Sh', m: '1aF', t: [5.4, 7], len: [10, 26], box: [8, 6], cap: 9000},
+  {id: 'sock', p: 'Sh', m: 'O', t: [4.4, 6.8], len: [8, 24], box: [7, 6], cap: 9000},
+  {id: 'sockst', p: 'Sh', m: 'O#', t: [5.6, 7.2], len: [12, 28], box: [7, 6], cap: 9000},
+  {id: 'sockF', p: 'Sh', m: 'OF', t: [5.6, 7.2], len: [12, 28], box: [7, 6], cap: 9000},
+  {id: 'split', p: 'S', m: 'T', t: [4.4, 6.8], len: [8, 24], box: [8, 7], cap: 5000},
+  {id: 'splitF', p: 'S', m: 'TF', t: [5.6, 7.2], len: [12, 28], box: [8, 7], cap: 5000},
+  {id: 'splitst', p: 'S', m: 'T#', t: [5.6, 7.4], len: [12, 28], box: [8, 7], cap: 5000},
+  {id: 'port', p: 'S', m: 'P', t: [4.4, 6.8], len: [8, 24], box: [9, 7], cap: 5000},
+  {id: 'portQ', p: 'SQ', m: 'P', t: [5.8, 7.4], len: [12, 28], box: [9, 7], cap: 12000},
+  {id: 'portT', p: 'S', m: 'PT', t: [5.8, 7.6], len: [12, 30], box: [9, 7], cap: 6000},
+  {id: 'finale', p: 'Sh', m: 'P1a', t: [6.4, 7.8], len: [14, 32], box: [9, 7], cap: 14000},
+  {id: 'brD', p: 'Sh', m: '1a', decoy: 1, t: [6, 7], len: [12, 26], box: [8, 7], cap: 12000},
+  {id: 'splitD', p: 'S', m: 'T', decoy: 1, t: [6.2, 7.2], len: [12, 26], box: [9, 7], cap: 6000},
+  {id: 'portD', p: 'S', m: 'PF', decoy: 1, t: [6.2, 7.4], len: [12, 28], box: [9, 7], cap: 6000}
+];
+const LAB = window.LAB = {JOBS, pools: {}, left: 0, runs: 0,
+  run(min, ids){
+    const jobs = ids ? JOBS.filter(j => ids.includes(j.id)) : JOBS, n = Math.max(2, (navigator.hardwareConcurrency || 4) - 2); LAB.left = n; LAB.t0 = Date.now();
+    for (let i = 0; i < n; i++){ const w = new Worker('labworker.js?' + Math.random()); w.onerror = e => { document.getElementById('o').textContent += '\n' + e.message; };
+      w.onmessage = e => { const d = e.data; if (d.done){ LAB.left--; w.terminate(); LAB.show(); if (!LAB.left) LAB.save(); return; } const P = LAB.pools[d.job] = LAB.pools[d.job] || {}; d.found.forEach(([k, v]) => P[k] = v); LAB.runs++; LAB.show(); };
+      w.postMessage({jobs, seed: (Date.now() % 1e6) + i * 7919 + i, ms: min * 60000}); }
+  },
+  show(){ document.getElementById('o').textContent = `${LAB.left} workers, ${LAB.runs} climbs, ${((Date.now() - LAB.t0) / 60000).toFixed(1)} min\n` + JOBS.map(j => { const v = Object.values(LAB.pools[j.id] || {}); return j.id.padEnd(10) + v.length + (v.length ? '  scores ' + Math.min(...v.map(x => x.s)) + ' - ' + Math.max(...v.map(x => x.s)) : ''); }).join('\n'); },
+  save(){ return fetch('/__save?name=bxpools.json', {method: 'POST', body: new Blob([JSON.stringify(LAB.pools)])}); },
+  async load(){ LAB.pools = await (await fetch('/.preview/bxpools.json?' + Math.random())).json(); LAB.show(); }
+};
+</script>

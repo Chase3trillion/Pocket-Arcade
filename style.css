@@ -5814,3 +5814,28 @@ html:has(.vih-fill){overflow:hidden}
   .bg-page .bgsizes button{padding:3px 4px}
 }
 .game.pic.wwr{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(18,12,8,.97) 0%,rgba(18,12,8,.82) 32%,rgba(18,12,8,0) 58%),url("wordsmith-card.webp") center top/cover no-repeat}
+
+/* Bloxorium: the 3D world map, names of the islands, the wells row on the win card (Dec 2026) */
+#bx{display:block;border-radius:12px}
+#bxmap{position:absolute;left:50%;top:0;transform:translateX(-50%);border-radius:12px;display:block;touch-action:manipulation}
+#bxmap[hidden]{display:none}
+.bxwrap.bx-enter::after{content:"";position:absolute;inset:0;border-radius:12px;background:radial-gradient(circle,#ffb35a 0,#2a0d04 30%,#000 70%);animation:bxenter .55s ease-out forwards;pointer-events:none}
+@keyframes bxenter{from{opacity:1}to{opacity:0}}
+#bxname{position:absolute;left:0;right:0;top:9%;text-align:center;pointer-events:none;opacity:0;color:#fff;font-family:Cinzel,Georgia,serif;text-shadow:0 2px 14px rgba(8,10,40,.75),0 0 3px rgba(8,10,40,.8)}
+#bxname b{display:block;font-size:clamp(1.5rem,4.6vw,2.9rem);font-weight:700;letter-spacing:.06em;line-height:1.15}
+#bxname b::after{content:"";display:block;width:min(340px,60%);height:2px;margin:6px auto 8px;background:linear-gradient(90deg,transparent,var(--rc,#fff),transparent)}
+#bxname span{display:block;font-size:clamp(.9rem,2vw,1.15rem);letter-spacing:.08em}
+#bxname em{display:block;font:700 .95rem "Baloo 2",sans-serif;color:#ffe39a;margin-top:2px}
+#bxname.on{animation:bxname 3.4s ease both}
+@keyframes bxname{0%{opacity:0;transform:translateY(-10px)}14%,72%{opacity:1;transform:none}100%{opacity:0}}
+#bxstory{position:absolute;left:3px;right:3px;bottom:9%;padding:18px 6%;background:linear-gradient(90deg,transparent,rgba(10,12,40,.62) 22%,rgba(10,12,40,.62) 78%,transparent);text-align:center;pointer-events:none;opacity:0;color:#fff;font:500 clamp(1rem,2.6vw,1.55rem)/1.4 Cinzel,Georgia,serif;text-shadow:0 2px 16px rgba(5,6,30,.95),0 0 4px rgba(5,6,30,.9)}
+#bxstory.on{animation:bxstory 3.5s ease both}
+@keyframes bxstory{0%{opacity:0}18%,80%{opacity:1}100%{opacity:0}}
+.bx-lit{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:-2px auto 14px;max-width:330px}
+.bx-lit i{width:22px;height:22px;border-radius:4px;background:#0b0b12;border:2px solid #4b4a66}
+.bx-lit i.on{background:linear-gradient(135deg,#f7d874,#c99a2e 45%,#f1c95a 60%,#a87718);border-color:#7a560f}
+.bx-lit i.now{animation:bxlit .9s .15s cubic-bezier(.2,1.6,.4,1) both;box-shadow:0 0 14px #ffd76a}
+@keyframes bxlit{from{transform:scale(0) rotate(-120deg)}to{transform:none}}
+.bx-lit span{flex-basis:100%;color:#cfe0ef;font-size:1rem}
+body:not(.bx-map) #bview{display:none}
+body.bx-map #bundo,body.bx-map #brestart,body.bx-map #bprev,body.bx-map #bnext,body.bx-map #bmapbtn{display:none}

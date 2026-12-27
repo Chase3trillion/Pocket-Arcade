@@ -1,54 +1,54 @@
 const LEVELS = [
- {rows: ["      ..","...   ..",".G.S...."], min: 9},
- {rows: ["  .S."," ..G.","....."], min: 13},
- {rows: ["   S..","    ..","......","..","..G","."], min: 20},
- {rows: [".. G",".S..",".....","  ...","   ..","    .","    ."], min: 21},
- {rows: ["  ...","  ...","G..."," S."," ..."," ...."], min: 22},
- {rows: [" . .."," .....","...S...","...  G"], min: 20},
- {rows: ["  ......","   ......","..GS.  ...","    .  ..."], min: 22},
- {rows: [" ...S."," . ..G"," ... ."," .....","  ..","....."," .."," .."], min: 27},
- {rows: ["    ..  G","    ..S..","... .....","..... ..",".. .....","...."], min: 27},
- {rows: ["......",".......",".    ...",".   ...","S  .....","G   ....","      .."], min: 23},
- {rows: ["...F","G.S."," ....","   F.."], min: 17},
- {rows: ["  .F.","  S...","G.F..","  ..","   ."], min: 16},
- {rows: ["  ."," FG","...","..S","..F."," .."," ."], min: 15},
- {rows: ["S...","   ..."," .....","G..F..","  . F"], min: 20},
- {rows: ["F...F..","......","..F SF","..  G"," ."], min: 23},
- {rows: ["..F.",".....S..","... .","  ...F.","   ...G","   F.FF"], min: 30},
- {rows: [".....",".F.F..","G. ..",".....","  S."," ..."," ....","  ."], min: 24},
- {rows: [" .F..."," .........",".F.S F....","...    . G"," ..    ..."], min: 23},
- {rows: ["      .....","G     ...F.",".S .  ..F..",".......F.","F........."], min: 20},
- {rows: ["..F....."," FG. .F"," ..  ...F",".F.   F...","...   ....",".SF   ....","      ...."], min: 16},
- {rows: ["S. .",".G..","....","##....","  ."], min: 20},
- {rows: ["  ##."," . #."," ....",".....","S.. G"], min: 22},
- {rows: [".....SG.","##....","####."," .  .","    ."], min: 21},
- {rows: ["    ...","  .....","#F... S","#...","..."," ...G"], min: 28},
- {rows: ["  .....","..... .S.","  #......","  #... .G","  #"], min: 25},
- {rows: [".....G.","#..","#....","   ..S","   ....","    ...","     ..","     .."], min: 21},
- {rows: ["   .",".. ..    .","...... . .",".... ...S.G","##........."], min: 26},
- {rows: [" .G ..","..S ..",".......","..  ...",".. ...",".....",".##.."], min: 22},
- {rows: ["..S...G ..","##...   ..","####......","     .....","    ......","     ....."], min: 21},
- {rows: [" .G","...","... ....","..  ....",".S ....","..... ...",".##. ....",".... ..."," ......."], min: 27},
- {rows: ["  ..##S","  ..# ...","Gh... ..."], min: 19},
- {rows: ["   .G...",".# ..#S",".#......",".......#"," .h  ..","     .."], min: 15},
- {rows: ["....G","#..h..",".....",". . ..","    .."," S..#."," ....."], min: 14},
- {rows: [".........","   ...#G","   .  S..","   ...h..","   .","   ."], min: 21},
- {rows: ["    ..","#....#.","S.G...","h.."], min: 19},
- {rows: ["    ...","   .#..","  .....","   ..  ."," #...S.h","....#..G"], min: 23},
- {rows: [".#S",".#. G",".......","   .#..","    h.."], min: 36},
- {rows: ["...#",".GS.",".h.#."], min: 41},
- {rows: ["#h..",".....",".S.","..#"," ..G"], min: 52},
- {rows: ["  .."," .....S","    #..","h.. #G."," ..  .."," ......"], min: 46},
- {rows: ["   #",".. #","OS.GO","...h"," ..","  ."], min: 18},
- {rows: ["   O.S",".. .. .","G.... .","  .....","   .....","    ..h."], min: 21},
- {rows: [" ...O","h...G."," O S.....","    .."], min: 18},
- {rows: ["..h","SG.O."," ..O","....",".O",".."], min: 22},
- {rows: ["     h..","      G.","    O ..",".. .O .S","....O...","....O..","    ..."], min: 44},
- {rows: ["  ..","  ..","  ...",".......","h.#S..."," .O.."," .G.O"], min: 29},
- {rows: ["  O","  .","  ...#","..h.GO","... S.","     ."], min: 24},
- {rows: ["....O","..S.....","G.# h...","..OO .","#    .","     .","     ."], min: 24},
- {rows: ["....h...","..O #",".GS##.","#.....","   ...","   .#"], min: 29},
- {rows: ["  ....","   .S.","..#h..",".. ..#",".GO."], min: 42},
+ {rows: ['  ..', '  ..', 'S.G.'], min: 5},
+ {rows: ['  ..', '...S.', '..G..', '  ..', '  ..'], min: 6},
+ {rows: ['..', '.. ..', '.S...', ' ..G.', '   ..', '   ..'], min: 6},
+ {rows: ['...', 'G..', '..S'], min: 7},
+ {rows: ['S......', '.. .G..', '.. ..'], min: 8},
+ {rows: ['...', '......', 'S......', '..  ...', '..  .G.'], min: 9},
+ {rows: ['...', '..G..', '...S..', '   ...'], min: 9},
+ {rows: ['....', '.G..', '.. .', '   S'], min: 10},
+ {rows: ['..S', '.......', ' .. G..', ' .. ..'], min: 11},
+ {rows: ['     S', ' ...G.', ' .......', '...  ...', '...'], min: 13},
+ {rows: [' G.', ' F.', 'FS...', 'FF...'], min: 9},
+ {rows: ['...', 'F..', '...', 'GF.', 'FS.'], min: 10},
+ {rows: [' ...S', ' ..F', '.F.G', '..F', '...'], min: 10},
+ {rows: ['...', 'FG.', 'SFF', '..F'], min: 13},
+ {rows: [' .FF', ' ...', ' ...', 'SGF'], min: 13},
+ {rows: ['S', '.', 'G..', '..h..'], min: 6},
+ {rows: [' .G.', 'S...', '  .h.', '   ..'], min: 11},
+ {rows: ['S', 'G', '.', '...', '..h..'], min: 8},
+ {rows: [' hF..', ' F..', 'SG.F'], min: 14},
+ {rows: ['G.', '..', '...h..', ' ..S'], min: 13},
+ {rows: ['S', '.', 'G.Q.', '....', ' .', ' .'], min: 7},
+ {rows: ['S', '.', '.G....', 'Q..', '..'], min: 11},
+ {rows: ['     ..', '     Q.', 'S.G....', '     ..'], min: 10},
+ {rows: ['  G', '  .', 'SF.F.', ' ...F', '  F..', '  FQ.', '   ..'], min: 14},
+ {rows: ['  G.', 'S.Q.', ' .....', ' . ...', ' .'], min: 11},
+ {rows: ['S ...##', '. ..G..', '.  ..', '.###'], min: 10},
+ {rows: ['##S', '##.', '  G', '  .', '...', '...'], min: 10},
+ {rows: ['##', '...', '...G', '  ..S', '   h'], min: 12},
+ {rows: ['.....', '...G.', '... .', '    ##', '    ##', '     S'], min: 12},
+ {rows: ['S#...##', '  ....', '  h.G'], min: 14},
+ {rows: ['h.G1', ' ...S', ' .a'], min: 8},
+ {rows: [' .a', ' ..', '.Gh', '.1', '..S'], min: 9},
+ {rows: ['X.1hXaS', 'G', '.', '...', '...'], min: 12},
+ {rows: [' X.', '1..', '..SG', '.a.a .h', '  .  1.', '     .a', '     aa'], min: 12},
+ {rows: ['    ..', '    .G.X', '.Q..a..a', 'X...', ' S..'], min: 11},
+ {rows: ['    .G.', 'S......', '     Oh'], min: 11},
+ {rows: ['S', '...G', '...O..', '   ...', '   h..'], min: 14},
+ {rows: ['ShO', '...', 'FG.'], min: 14},
+ {rows: ['..h', '... O##', '  ..G..', '  ...', '    S'], min: 12},
+ {rows: ['.F.1Gh', '..1.', '.a', '.S'], min: 14},
+ {rows: ['T...T', ' G.S'], min: 8},
+ {rows: ['  ..', 'T...T..S', ' .G.'], min: 10},
+ {rows: ['  TT', '....', '...S', ' .G', ' T'], min: 14},
+ {rows: ['..F', '..G.T', 'TF.TS'], min: 13},
+ {rows: ['   .ST.', '...G. .', '.......', 'T .. .', '...T', '. ..', ' .T.'], min: 15},
+ {rows: [' ..', ' ..', ' .P', ' P', '..', '.G', 'S'], min: 8},
+ {rows: ['       ..', '     ..P.', '     ...S', 'P..', '...', '.G.'], min: 13},
+ {rows: [' P', '..F.F..', ' .F...', '  .F.', '  P.   .', '  .G', '   SF'], min: 14},
+ {rows: ['..', 'P.', 'PS', 'GQ....', ' .....', '   .', '   .'], min: 14},
+ {rows: ['   aGa', '  P1..', '    ..', '.1', '.1', 'h1.P', ' S..'], min: 15},
  {rows: ["   Xa.","   1G1"," .hX.a"," .....","..","X.1",".S."], min: 20},
  {rows: ["  ...","  .1G","  .X .","......S","  ..X.","  X Xa1","  1h.X"], min: 17},
  {rows: ["G1..."," .1.","1.aS","  h..","  ..."], min: 26},
@@ -105,17 +105,32 @@ const LEVELS = [
 /* ================= Bloxorium: a rolling-block puzzle =================
    100 levels in 10 regions of an open world. The levels are made and checked by the tools in tools/bloxorium/ (see its README). */
 const SECTIONS = [
-  {name: 'First Light', col: '#7cf2ff', intro: 'Roll the obelisk and stand it upright on the glowing pit. Lying down, it needs ground under both cubes, or it tips off the edge.'},
-  {name: 'Cracked Causeway', col: '#ffb05c', intro: 'Cracked tiles break if anything stands upright on them. Lying down is fine.'},
-  {name: 'Stone Steps', col: '#c9b8ff', intro: 'Low stone blocks are one step high. Tip the obelisk up onto one from standing upright. Rolling back down is fine, as long as it lands flat: a piece half on a step and half off tips over.'},
-  {name: 'Stone Garden', col: '#ffd36e', intro: 'Cream stone blocks are the same size as the obelisk. Press Space or Tab (or click one) to switch, then use them: as steps to climb on, as bridges, or just to get them out of the way. A piece with something on top of it can’t move.'},
-  {name: 'Sunken Sockets', col: '#8fd14f', intro: 'A socket is a square hole two deep. Stand a stone block up in it and its top becomes floor.'},
+  {name: 'First Light', col: '#7cf2ff'},
+  {name: 'The Broken Quarry', col: '#ffb05c'},
+  {name: 'Titan’s Stair', col: '#c9b8ff'},
+  {name: 'Tidegate', col: '#59d9ee'},
+  {name: 'Mirror Rift', col: '#d98bff'},
   {name: 'Bridgeworks', col: '#4dd0b8', intro: 'A bridge is out while something rests on a plate of the same colour. Park a stone block on a plate to keep its bridge out. A square plate with an X needs a piece standing upright on it.'},
   {name: 'The Split', col: '#ff7ad9', intro: 'Stand on the ÷ tile and the obelisk splits into two cubes with a gap between them, still joined together. It rolls as one long piece and its gap can straddle a low block. Stand on ÷ again to join it back up, or lay both halves over two pits at once.'},
   {name: 'Twin Spires', col: '#ff7b86', intro: 'Two obelisks, two pits. They get in each other’s way and can climb on each other. A filled pit becomes floor.'},
   {name: 'Tower Yard', col: '#a98bff', intro: 'Several stone blocks. Stack them, climb them, and build your way to the pit.'},
   {name: 'The Summit', col: '#ffffff', intro: 'Everything you have learned, all at once. Good luck!'}
 ];
+/* levels 1-50: a new idea every five levels (the first ten are all plain rolling) */
+const IDEAS = [
+  {name: 'Rolling', text: 'Roll the obelisk and stand it upright on the glowing well. Lying down, it needs ground under both of its halves.'},
+  {name: 'Rolling', text: 'Stand the obelisk upright on the glowing well. If it arrives lying down, roll it around a little to change which way it faces.'},
+  {name: 'Cracked tiles', text: 'Cracked tiles hold the obelisk while it lies down, but break if it stands up on one.'},
+  {name: 'The stone block', text: 'The cream block rolls just like the obelisk. Press Space or Tab (or click it) to switch between them. Move it out of the way, or climb over it.'},
+  {name: 'The great square', text: 'The great square is four cubes in one. Press Space or Tab (or click it) to switch, then tip it up on its edge, cartwheel it along and lay it flat somewhere it isn’t in your way.'},
+  {name: 'Stone steps', text: 'Dark stones are one step high. From standing upright, the obelisk can tip up onto one. Coming down, it has to land flat.'},
+  {name: 'Bridges and plates', text: 'A bridge is out while something rests on the plate of the same colour. A square plate with an X only works for a piece standing upright.'},
+  {name: 'Sockets', text: 'A socket is a hole two deep. Stand a stone block up in it and it becomes solid floor.'},
+  {name: 'The split', text: 'Stand on the ÷ tile and the obelisk splits into two cubes, still joined by a beam. It rolls as one long piece, and the gap may hang over nothing. Stand on ÷ again to join it back up: only a whole obelisk fits the well.'},
+  {name: 'Portals', text: 'Stand upright on a portal and you come out of the other one. Lying across a portal does nothing.'}
+];
+const ideaOf = n => n < 50 ? IDEAS[n / 5 | 0] : null;
+const isNewIdea = n => n >= 10 && n < 50 && n % 5 === 0;
 const $ = id => document.getElementById(id);
 const cv = $('bx'), cx = cv.getContext('2d');
 const DIRS = {R: [1, 0], L: [-1, 0], D: [0, 1], U: [0, -1]};
@@ -134,10 +149,17 @@ const hAt = () => 0;                                                     // tile
 let lvl = 0, def, tile, state, moves, hist, status, anim, pending, vis, fallCell, msgUntil, scale, offX, offY, W, H;
 /* progress: which levels are solved, and the fewest moves for each */
 let DONE = new Set(), BEST = {};
-try { DONE = new Set(JSON.parse(localStorage.getItem('bxDone4') || '[]')); BEST = JSON.parse(localStorage.getItem('bxBest4') || '{}'); lvl = +localStorage.getItem('bxLevel') || 0; } catch (e) {}
+try {
+  if (localStorage.getItem('bxDone5')){ DONE = new Set(JSON.parse(localStorage.getItem('bxDone5'))); BEST = JSON.parse(localStorage.getItem('bxBest5') || '{}'); }
+  else {                                                          // levels 1-50 were made anew (Dec 2026): only 51-100 carry over from the old save
+    DONE = new Set(JSON.parse(localStorage.getItem('bxDone4') || '[]').filter(n => n >= 50));
+    const b = JSON.parse(localStorage.getItem('bxBest4') || '{}'); for (const k in b) if (+k >= 50) BEST[k] = b[k];
+  }
+  lvl = +localStorage.getItem('bxLevel') || 0;
+} catch (e) {}
 if (!(lvl >= 0 && lvl < LEVELS.length)) lvl = 0;
-const unlocked = i => i % 10 === 0 || DONE.has(i) || DONE.has(i - 1);
-function saveProgress(){ try { localStorage.setItem('bxDone4', JSON.stringify([...DONE])); localStorage.setItem('bxBest4', JSON.stringify(BEST)); localStorage.setItem('bxLevel', lvl); } catch (e) {} }
+const newLit = new Set();                                         // solved since the map was last open: these turn gold in front of you
+function saveProgress(){ try { localStorage.setItem('bxDone5', JSON.stringify([...DONE])); localStorage.setItem('bxBest5', JSON.stringify(BEST)); localStorage.setItem('bxLevel', lvl); } catch (e) {} }
 
 /* @@RULES-START: pure game rules, shared with the level generator (.preview/gw.js loads this part) */
 /* Tiles: ' ' nothing, '.' stone, 'G' goal pit (an obelisk standing on it drops in, then it is floor), 'F' cracked (breaks under anything standing upright),
@@ -145,17 +167,29 @@ function saveProgress(){ try { localStorage.setItem('bxDone4', JSON.stringify([.
    '1'-'4' plates (anything resting on one holds it down), 'X','Y' heavy plates (only an upright piece holds one down),
    'a'-'d' bridges (out while a matching plate is held: 1/X -> a, 2/Y -> b, 3 -> c, 4 -> d; letters in def.open work the other way round),
    'T' split tile (an obelisk standing on it splits into two cubes with a gap between them; standing on it again joins them).
+   'P' portals, always two: a 1x1x2 piece standing on one is carried to the other (nothing happens while something is on the other one).
    Pieces (all start upright): 'S' the obelisk (1x1x2, must reach a pit), 'h' a stone block (1x1x2, same size, no goal), 'r' a split obelisk (cube, gap, cube).
    Physics: a piece rolls over its bottom edge. It can tip up onto something one cube higher only from standing upright.
    Classic rule: every bottom cube must have something right under it at the same height (a split obelisk needs both end cubes; its gap may be over nothing).
    If any bottom cube is unsupported, the piece tips over and falls.
-   A piece with something resting on top of it can't move. */
+   A piece with something resting on top of it can't move.
+   'Q' the great square: 2x2x1, starts lying flat ('Q' marks its top left cell, the other three cells are ordinary tiles). It rolls like everything else:
+   flat -> up on its edge (2 tiles, 2 high) -> flat again, or cartwheels along on its edge. It never climbs. Orientation 0 = flat, 1 = on edge along x, 2 = on edge along y.
+   An obelisk that ends up standing in an empty socket breaks (it used to get stuck in there for good). */
 const K = (x, y) => x + ',' + y;
 const DIRV = {R: [1, 0], L: [-1, 0], D: [0, 1], U: [0, -1]};
-const LEN = {o: 2, h: 2, r: 3, c: 1};          // 'c' = the single cube you roll around the world map
+const LEN = {o: 2, h: 2, r: 3, c: 1, q: 2};          // 'c' = the single cube you roll around the world map
 const PLATE = {'1': 1, '2': 2, '3': 4, '4': 8, X: 1, Y: 2};
 const NOFLOOR = -99;
-function rollP(n, o, x, y, d){
+const HERO = t => t !== 'h' && t !== 'q';      // the pieces that have to go down a pit
+const upright = q => q[0] === 'q' ? q[1] !== 0 : q[1] === 0;
+function rollP(n, o, x, y, d, t){
+  if (t === 'q'){                                                // the great square
+    const [dx, dy] = DIRV[d];
+    if (o === 0) return dx ? [2, dx > 0 ? x + 2 : x - 1, y] : [1, x, dy > 0 ? y + 2 : y - 1];
+    if (o === 1) return dx ? [1, x + 2 * dx, y] : [0, x, dy > 0 ? y + 1 : y - 2];
+    return dy ? [2, x, y + 2 * dy] : [0, dx > 0 ? x + 1 : x - 2, y];
+  }
   if (n === 1) return [0, x + DIRV[d][0], y + DIRV[d][1]];      // a cube just rolls one square
   if (o === 0) return d === 'R' ? [1, x + 1, y] : d === 'L' ? [1, x - n, y] : d === 'D' ? [2, x, y + 1] : [2, x, y - n];
   if (o === 1) return d === 'R' ? [0, x + n, y] : d === 'L' ? [0, x - 1, y] : d === 'D' ? [1, x, y + 1] : [1, x, y - 1];
@@ -163,6 +197,7 @@ function rollP(n, o, x, y, d){
 }
 /* the solid cubes of a piece [type, orientation, x, y, z]: a split obelisk has no cube in its middle */
 function vox(t, o, x, y, z){
+  if (t === 'q') return o === 0 ? [[x, y, z], [x + 1, y, z], [x, y + 1, z], [x + 1, y + 1, z]] : o === 1 ? [[x, y, z], [x + 1, y, z], [x, y, z + 1], [x + 1, y, z + 1]] : [[x, y, z], [x, y + 1, z], [x, y, z + 1], [x, y + 1, z + 1]];
   const n = LEN[t], out = [];
   for (let i = 0; i < n; i++){
     if (t === 'r' && i === 1) continue;
@@ -171,18 +206,19 @@ function vox(t, o, x, y, z){
   return out;
 }
 /* the cells the piece rests on (its bottom cubes) */
-const bottoms = (t, o, x, y, z) => o === 0 ? [[x, y, z]] : vox(t, o, x, y, z);
+const bottoms = (t, o, x, y, z) => t === 'q' ? (o === 0 ? vox(t, o, x, y, z) : vox(t, o, x, y, z).slice(0, 2)) : o === 0 ? [[x, y, z]] : vox(t, o, x, y, z);
 function compile(def){
   const L = {tile: new Map(), start: [], open: 0};
   let id = 0;
   def.rows.forEach((r, y) => [...r].forEach((ch, x) => {
     if (ch === ' ') return;
-    const pc = {S: 'o', r: 'r', h: 'h'}[ch];
+    const pc = {S: 'o', r: 'r', h: 'h', Q: 'q'}[ch];
     if (pc){ L.start.push([pc, 0, x, y, 0, id++]); ch = '.'; }
     L.tile.set(K(x, y), ch);
   }));
-  L.start.sort((a, b) => (a[0] === 'h') - (b[0] === 'h') || a[5] - b[5]);          // the obelisks first, then the stone blocks
+  L.start.sort((a, b) => HERO(b[0]) - HERO(a[0]) || a[5] - b[5]);          // the obelisks first, then the stone blocks
   L.pits = [...L.tile].filter(e => e[1] === 'G').map(e => e[0]);
+  L.ports = [...L.tile].filter(e => e[1] === 'P').map(e => e[0].split(',').map(Number));
   L.open = [...(def.open || '')].reduce((m, g) => m | (1 << (g.charCodeAt(0) - 97)), 0);
   L.H = def.rows.length; L.W = Math.max(...def.rows.map(r => r.length));
   return L;
@@ -203,7 +239,7 @@ function bridgeBits(L, p){
     if (q[4] !== 0) continue;
     for (const c of bottoms(q[0], q[1], q[2], q[3], 0)){
       const ch = L.tile.get(K(c[0], c[1]));
-      if (ch >= '1' && ch <= '4') b |= PLATE[ch]; else if ((ch === 'X' || ch === 'Y') && q[1] === 0) b |= PLATE[ch];
+      if (ch >= '1' && ch <= '4') b |= PLATE[ch]; else if ((ch === 'X' || ch === 'Y') && upright(q)) b |= PLATE[ch];
     }
   }
   return b ^ L.open;
@@ -229,14 +265,15 @@ function move(L, st, i, d){
   const q = st.p[i]; if (!q) return null;
   const [t, o, x, y, z, id] = q, b0 = bridgeBits(L, st.p), occ = occOf(st.p, i);
   for (const v of vox(t, o, x, y, z)) if (occ.has(K3(v[0], v[1], v[2] + 1))) return null;   // something is resting on it
-  const r = rollP(LEN[t], o, x, y, d);
+  const r = rollP(LEN[t], o, x, y, d, t);
   const hit = zz => vox(t, r[0], r[1], r[2], zz).some(v => occ.has(K3(v[0], v[1], v[2])) || v[2] < groundTop(L, b0, v[0], v[1]));
   let nz = z;
   if (hit(z)){
-    if (o !== 0 || hit(z + 1)) return null;                         // only an upright piece can tip up onto a step one cube high
+    if (o !== 0 || t === 'q' || hit(z + 1)) return null;                         // only an upright piece can tip up onto a step one cube high
     nz = z + 1;
   }
-  const H = restH(L, b0, occ, t, r[0], r[1], r[2], nz);
+  let H = restH(L, b0, occ, t, r[0], r[1], r[2], nz);
+  if (H < 0 && HERO(t)) H = NOFLOOR;                               // an obelisk doesn't fit in a socket: it breaks
   const p = st.p.slice(), ev = {who: id, nz, rest: H};
   let f = st.f;
   if (H === NOFLOOR){ p[i] = [t, r[0], r[1], r[2], nz, id]; return {kind: 'fall', st: {p, f}, ...ev}; }
@@ -245,13 +282,17 @@ function move(L, st, i, d){
   if (H !== nz) ev.drop = nz - H;
   /* what it landed on */
   const onGround = c => groundTop(L, b0, c[0], c[1]) === H && !occ.has(K3(c[0], c[1], H - 1));
-  const bt = bottoms(t, nq[1], nq[2], nq[3], H).filter(onGround), up = nq[1] === 0;
+  const bt = bottoms(t, nq[1], nq[2], nq[3], H).filter(onGround), up = nq[1] === 0 && t !== 'q';
+  if (t === 'q' && nq[1]){ const c = bt.find(c => L.tile.get(K(c[0], c[1])) === 'F'); if (c) return {kind: 'fall', st: {p, f}, ...ev, fragile: [c[0], c[1]]}; }   // on its edge it is as heavy per tile as a standing obelisk
   if (up && bt.length){
     const k = K(nq[2], nq[3]), ch = L.tile.get(k);
     if (ch === 'F') return {kind: 'fall', st: {p, f}, ...ev, fragile: [nq[2], nq[3]]};
     if (ch === 'G' && !pitFull(L, f, k)){
       if (t !== 'o') return null;                                   // only the obelisk fits down a pit
       p.splice(i, 1); ev.home = [[nq[2], nq[3]]]; f |= 1 << L.pits.indexOf(k);
+    } else if (ch === 'P' && t !== 'r' && L.ports.length === 2){
+      const [px, py] = L.ports.find(c => c[0] !== nq[2] || c[1] !== nq[3]);
+      if (!occ.has(K3(px, py, 0)) && !occ.has(K3(px, py, 1))){ p[i] = [t, 0, px, py, 0, id]; ev.port = [px, py]; }
     } else if (ch === 'T' && (t === 'o' || t === 'r')){
       if (t === 'o' && !occ.has(K3(nq[2], nq[3], H + 2))){ p[i] = ['r', 0, nq[2], nq[3], H, id]; ev.flip = 'split'; }
       else if (t === 'r'){ p[i] = ['o', 0, nq[2], nq[3], H, id]; ev.flip = 'join'; }
@@ -270,7 +311,7 @@ function move(L, st, i, d){
       if (h !== w[4]) return {kind: 'fall', st: ns, ...ev, who: w[5]};
     }
   }
-  return {kind: p.some(w => w[0] !== 'h') ? 'ok' : 'win', st: ns, ...ev};
+  return {kind: p.some(w => HERO(w[0])) ? 'ok' : 'win', st: ns, ...ev};
 }
 /* pits: a filled one is plain floor (the obelisk's top is level with the floor) */
 const pitFull = (L, f, k) => (f >> L.pits.indexOf(k)) & 1;
@@ -456,6 +497,7 @@ function stoneBox(faces, verts, b, opt){
     }
     if (pillar) polygon(p, '#000', null, alpha * (.62 - .4 * lit));
     else { polygon(p, 'rgba(236,196,128,.32)', null, alpha); polygon(p, '#000', null, alpha * (.42 - .36 * lit)); }
+    if (opt.slab) slabMarks(f, alpha, sel);
   });
   const seen = new Set();
   cx.lineCap = 'round';
@@ -467,6 +509,19 @@ function stoneBox(faces, verts, b, opt){
     else { cx.strokeStyle = sel ? `rgb(255,${200 + 30 * hl | 0},${46 + 110 * hl | 0})` : '#c99a2e'; cx.lineWidth = 1.5 + 1.2 * hl; cx.shadowColor = sel ? `rgba(255,210,90,${.95 * hl})` : 'transparent'; cx.shadowBlur = 14 * hl; }
     cx.stroke(); cx.shadowBlur = 0;
   }));
+}
+
+/* the great square shows it is made of four cubes: seams across its faces and a gold ring where they meet */
+function slabMarks(f, alpha, sel){
+  const v = f.vs, at = (a, b) => { const l = (p, q, t) => [0, 1, 2].map(i => p[i] + (q[i] - p[i]) * t), m = l(l(v[0], v[1], a), l(v[3], v[2], a), b); return P3(...m); };
+  const w = dist3(v[0], v[1]) > 1.5, h = dist3(v[0], v[3]) > 1.5, seg = (a, b) => { cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke(); };
+  cx.save(); cx.globalAlpha = alpha; cx.lineCap = 'butt';
+  for (const [col, wd, off] of [['rgba(70,48,14,.75)', 2.4, 0], ['rgba(255,246,220,.5)', 1, .012]]){ cx.strokeStyle = col; cx.lineWidth = wd; if (w) seg(at(.5 + off, 0), at(.5 + off, 1)); if (h) seg(at(0, .5 + off), at(1, .5 + off)); }
+  if (w && h){
+    const ring = r => { const p = []; for (let i = 0; i < 32; i++){ const a = i / 16 * Math.PI; p.push(at(.5 + Math.cos(a) * r, .5 + Math.sin(a) * r)); } return p; };
+    pathOf(ring(.2)); cx.fillStyle = 'rgba(120,84,20,.28)'; cx.fill(); cx.strokeStyle = sel ? '#ffe28a' : '#c99a2e'; cx.lineWidth = 3; cx.stroke(); pathOf(ring(.13)); cx.lineWidth = 1.4; cx.stroke();
+  }
+  cx.restore();
 }
 
 /* ---------- textures: grey marble tiles, gold symbols, and a far-away cloudscape ---------- */
@@ -564,6 +619,19 @@ function markerDivide(x, y){
   const c = [x + .5, y + .5], hw = .3, hh = .07;
   goldPoly([[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(p => PT(c[0] + p[0], c[1] + p[1], 0)));
   goldPoly(circle(c[0], c[1] - .22, .1, 0, 20)); goldPoly(circle(c[0], c[1] + .22, .1, 0, 20));
+}
+
+/* a portal: a gold-rimmed ring with a slow spiral of light turning in it */
+function markerPort(x, y, now){
+  const c = [x + .5, y + .5], spin = now / 900 * (x * 7 + y * 13 & 1 ? 1 : -1);
+  goldPoly(circle(c[0], c[1], .41, 0, 40)); polygon(circle(c[0], c[1], .35, 0, 40), '#12062a');
+  cx.save(); pathOf(circle(c[0], c[1], .35, 0, 40)); cx.clip(); cx.lineCap = 'round';
+  for (let k = 0; k < 3; k++){
+    cx.beginPath();
+    for (let i = 0; i <= 26; i++){ const u = i / 26, r = .03 + u * .33, a = spin + k * 2.094 + u * 4.2, p = PT(c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r, 0); i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1]); }
+    cx.strokeStyle = ['rgba(120,240,255,.95)', 'rgba(200,120,255,.95)', 'rgba(110,130,255,.95)'][k]; cx.lineWidth = scale * .055; cx.shadowColor = '#a070ff'; cx.shadowBlur = 10; cx.stroke();
+  }
+  polygon(circle(c[0], c[1], .07 + .015 * Math.sin(now / 300), 0, 20), '#fff'); cx.restore();
 }
 
 /* the goal: a square pit. Its four walls glow like the black hole picture, and the orange waves slowly around inside */
@@ -682,6 +750,7 @@ function drawTile(t, now){
   if (ch >= '1' && ch <= '4') markerPlate(x, y, ch);
   else if (ch === 'X' || ch === 'Y') markerHeavyPlate(x, y, ch);
   if (ch === 'T') markerDivide(x, y);
+  if (ch === 'P') markerPort(x, y, now);
   if (ch === 'O') drawSocket(x, y);
   ZT = 0;
 }
@@ -740,25 +809,14 @@ function stoneTop(q, x, y, style, alpha){
 }
 
 
-/* ---------- the world map: a big island you roll around on. Stand upright on a numbered square to play that level ---------- */
-const MAPW = (() => {
-  const RW = 11, RH = 7, GX = 4, GY = 4, W = 5 * RW + 4 * GX, H = 2 * RH + GY;
-  const g = Array.from({length: H}, () => Array(W).fill(' ')), reg = new Map(), pads = new Map(), labels = [];
-  const ox = c => c * (RW + GX), oy = row => row * (RH + GY);
-  for (let r = 0; r < 10; r++){
-    const row = r < 5 ? 0 : 1, col = r < 5 ? r : 9 - r, x0 = ox(col), y0 = oy(row);
-    for (let y = 0; y < RH; y++) for (let x = 0; x < RW; x++){ g[y0 + y][x0 + x] = '.'; reg.set(K(x0 + x, y0 + y), r); }
-    for (let j = 0; j < 10; j++) pads.set(K(x0 + 1 + (j % 5) * 2, y0 + (j < 5 ? 1 : RH - 2)), r * 10 + j);
-    labels.push({r, x: x0 + RW / 2, y: y0 - .2});
-  }
-  for (let c = 0; c < 4; c++) for (const row of [0, 1]) for (let x = ox(c) + RW; x < ox(c + 1); x++) for (let y = oy(row) + 2; y < oy(row) + 5; y++) g[y][x] = '.';
-  for (let y = RH; y < RH + GY; y++) for (let x = ox(4) + 4; x < ox(4) + 7; x++) g[y][x] = '.';
-  return {def: {rows: g.map(r => r.join(''))}, reg, pads, labels, start: [ox(0) + 5, oy(0) + 3]};
-})();
-let inMap = false, mapSafe = null, camF = null, mapMsg = null;
-try { const mp = JSON.parse(localStorage.getItem('bxMapPos') || 'null'); if (mp && MAPW.reg.has(K(mp[0], mp[1]))) MAPW.start = mp; } catch (e) {}
-const MAPL = compile(MAPW.def);
-function padState(n){ return DONE.has(n) ? 'done' : unlocked(n) ? 'open' : 'locked'; }
+/* ---------- the world map: ten islands you roll around on. Roll onto a numbered square to play that level; nothing is locked.
+   The islands (which squares exist, how high they are, where the wells are) and the 3D picture come from js/bloxorium-world.js.
+   Without WebGL the old flat drawing below is used instead. ---------- */
+const MAPW = BXWORLD.MAPW;
+let inMap = false, mapSafe = null, camF = null, mapMsg = null, M3 = null, walk = [], walkEnter = false;
+try { const mp = JSON.parse(localStorage.getItem('bxMapPos5') || 'null'); if (mp && MAPW.free(mp[0], mp[1])) MAPW.start = mp; } catch (e) {}
+const MAPL = Object.assign(compile({rows: []}), {tile: MAPW.tiles(), pits: [], ports: []});
+function padState(n){ return DONE.has(n) ? 'done' : 'open'; }
 function mapDecor(x, y, z0){
   const k = K(x, y), r = MAPW.reg.get(k), n = MAPW.pads.get(k);
   if (r !== undefined && n === undefined) polygon([P3(x, y, z0), P3(x + 1, y, z0), P3(x + 1, y + 1, z0), P3(x, y + 1, z0)], SECTIONS[r].col, null, .1);
@@ -781,7 +839,7 @@ function mapDecor(x, y, z0){
   }
   const c = P3(x + .5, y + .5, z0);
   cx.save(); cx.font = `800 ${Math.round(scale * .36)}px "Baloo 2", sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-  cx.fillStyle = s === 'done' ? '#3b2600' : s === 'open' ? '#fff' : 'rgba(150,154,166,.7)'; cx.fillText(n % 10 + 1, c[0], c[1] + 1); cx.restore();
+  cx.fillStyle = s === 'done' ? '#3b2600' : '#fff'; cx.fillText(n + 1, c[0], c[1] + 1); cx.restore();
 }
 function drawMapLabels(){
   cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'bottom';
@@ -798,10 +856,23 @@ function openMap(){
   inMap = true; LV = MAPL; tile = LV.tile; def = MAPW.def;
   state = {p: [['c', 0, MAPW.start[0], MAPW.start[1], 0, 0]], f: 0}; mapSafe = cloneSt(state); ctl = 0;     // on the world map you roll a single cube
   vis = {a: 0, b: 0, c: 0, d: 0}; hist = []; status = 'play'; anim = null; pending = null; fallCell = null; selT = -1e9;
-  $('bwin').hidden = true; $('btitle').textContent = 'World map';
-  $('bhint').textContent = `Roll the cube onto a numbered square to play that level. The first level of every region is always open. ${DONE.size} of ${LEVELS.length} solved.`;
+  walk = []; walkEnter = false; debris = null; sparks.length = 0; banner = null;
+  $('bwin').hidden = true; $('btitle').textContent = 'The Shattered Isles';
+  $('bhint').textContent = `Roll onto any well to play it: every level is open. Click a square to travel there, scroll to see the whole world. ${DONE.size} of ${LEVELS.length} wells lit.`;
+  document.body.classList.add('bx-map');
   camAng = .32; camF = null; resize(); ui();
+  if (M3){ M3.show([...newLit]); newLit.clear(); }
 }
+/* clicking on the map: roll there by yourself if it's near, fly if it's far. Clicking a well also starts its level */
+function travel(x, y){
+  if (!inMap || (anim && anim.phase === 'fly')) return;
+  const q = anim ? anim.landed : state.p[0], n = MAPW.pads.get(K(x, y)); if (!MAPW.free(x, y)) return;
+  if (q[2] === x && q[3] === y){ if (n !== undefined && !anim) enterPad(n); return; }
+  const path = MAPW.path(q[2], q[3], x, y, 16); walkEnter = true;
+  if (path){ walk = path; if (!anim) runPending(); }
+  else { walk = []; pending = null; const from = state.p[0].slice(); anim = {phase: 'fly', t0: performance.now(), dur: Math.min(1900, 900 + Math.hypot(x - q[2], y - q[3]) * 14), from, to: ['c', 0, x, y, 0, 0]}; sound('fly'); }
+}
+function enterPad(n){ const q = state.p[0]; MAPW.start = [q[2], q[3]]; sound('enter'); pending = null; walk = []; load(n); }
 
 /* ---------- level state ---------- */
 const isBridge = ch => ch >= 'a' && ch <= 'd';
@@ -814,22 +885,24 @@ function load(n, keep){                                               // keep: a
   hist = []; status = 'play'; anim = null; pending = null; fallCell = null;
   H = LV.H; W = LV.W;
   selT = state.p.length > 1 ? performance.now() : -1e9;               // with more than one piece, the one you start with lights up
-  $('bwin').hidden = true;
-  const sec = SECTIONS[n / 10 | 0];
-  $('btitle').textContent = `${sec.name} · Level ${n % 10 + 1}`; $('bhint').textContent = sec.intro;
+  $('bwin').hidden = true; debris = null; sparks.length = 0;
+  const sec = SECTIONS[n / 10 | 0], idea = ideaOf(n);
+  document.body.classList.remove('bx-map'); if (M3) M3.hide();
+  $('btitle').textContent = `Level ${n + 1} · ${sec.name}`; $('bhint').textContent = (isNewIdea(n) ? `New: ${idea.name.toLowerCase()}! ` : '') + (idea ? idea.text : sec.intro);
+  if (!keep) banner = isNewIdea(n) ? {a: 'Something new', b: idea.name, t0: performance.now(), dur: 2600} : null;
   saveProgress(); resize(); chooseCam(); resize(); ui();
 }
 const pieceIds = () => state.p.map(q => q[5]);
 function fixCtl(){ const ps = pieceIds(); if (!ps.includes(ctl)) ctl = ps[0]; }
 function ui(){
-  $('bl').textContent = inMap ? '–' : `${lvl % 10 + 1}/10`; $('bm').textContent = inMap ? '–' : moves;
-  $('bprev').disabled = inMap || lvl % 10 === 0; $('bnext').disabled = inMap || lvl % 10 === 9 || !unlocked(lvl + 1);
+  $('bl').textContent = inMap ? '–' : `${lvl + 1}/${LEVELS.length}`; $('bm').textContent = inMap ? '–' : moves;
+  $('bprev').disabled = inMap || lvl === 0; $('bnext').disabled = inMap || lvl === LEVELS.length - 1;
   $('bundo').disabled = inMap || !hist.length || status !== 'play'; $('brestart').disabled = inMap; $('bmapbtn').disabled = inMap;
 }
 function resize(){
   const w = Math.min(cv.parentElement.clientWidth || 900, 1000), h = Math.round(w * 0.62), dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = w * dpr; cv.height = h * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  cv.dataset.w = w; cv.dataset.h = h;
+  cv.dataset.w = w; cv.dataset.h = h; if (M3) M3.resize(w, h);
   if (tile) fitView(camAng, w, h);
 }
 function setLight(ang){
@@ -921,7 +994,7 @@ const sp = () => window.BLOX_SPEED || 1;
 const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 const PILLAR_H = 1.2;
 /* the whole piece's box: [x0, y0, z0, x1, y1, z1] */
-function fullBox(q){ const [t, o, x, y, z] = q, n = LEN[t]; return o === 0 ? [x, y, z, x + 1, y + 1, z + n] : o === 1 ? [x, y, z, x + n, y + 1, z + 1] : [x, y, z, x + 1, y + n, z + 1]; }
+function fullBox(q){ const [t, o, x, y, z] = q, n = LEN[t]; if (t === 'q') return o === 0 ? [x, y, z, x + 2, y + 2, z + 1] : o === 1 ? [x, y, z, x + 2, y + 1, z + 2] : [x, y, z, x + 1, y + 2, z + 2]; return o === 0 ? [x, y, z, x + 1, y + 1, z + n] : o === 1 ? [x, y, z, x + n, y + 1, z + 1] : [x, y, z, x + 1, y + n, z + 1]; }
 /* the solid parts: one box, or the split obelisk's two cubes, plus the two ends of the beam between them */
 function partsOf(q, lift = 2){
   const [t, o, x, y, z] = q;
@@ -941,12 +1014,13 @@ function renderBlocks(now){
   const src = a && a.phase === 'roll' ? a.from : a && a.phase === 'fall' ? a.res.st : state;
   const many = !inMap && (src.p.length > 1 || (a && a.from && a.from.p.length > 1));
   const addPiece = (q, o, lift) => {
-    const P = partsOf(q, lift), hero = q[0] !== 'h';
+    const P = partsOf(q, lift), hero = HERO(q[0]);
+    if (q[0] === 'q') o.slab = true;
     o.hl = many && q[5] === ctl && status === 'play' ? hlAt(now) : 0;
     if (!hero) o.style = 'helper';
     if (a && a.phase === 'roll' && a.who === q[5]){ o.d = a.d; o.th = ease(t) * Math.PI / 2; o.pivot = fullBox(q); o.dz = (a.landed[4] - q[4]) * Math.sin(Math.min(1, t * 1.25) * Math.PI / 2); }
     if (a && a.phase === 'drop' && a.who === q[5]) o.dz = a.res.drop * (1 - t * t);
-    if (a && a.phase === 'fall' && a.res.who === q[5]){ const ft = Math.max(0, (now - a.t0 - 120) / 1000); o.dz = -ft * ft * 18; o.alpha = Math.max(0, 1 - ft * 1.5); }
+    if (a && a.phase === 'fall' && a.res.who === q[5]){ if (debris) return; const ft = Math.max(0, (now - a.t0 - 120) / 1000); o.dz = -ft * ft * 18; o.alpha = Math.max(0, 1 - ft * 1.5); }
     P.boxes.forEach(b => {
       let bb = b;
       if (b[2] < 0 && !(a && a.phase === 'fall')){ if (b[5] <= 0 && !o.dz) return; bb = [b[0], b[1], Math.max(0, b[2]), b[3], b[4], Math.max(.002, b[5])]; }   // down in a socket: only the top shows
@@ -956,14 +1030,19 @@ function renderBlocks(now){
   };
   for (const q of src.p){
     if (a && a.phase === 'flip' && a.id === q[5]) continue;
+    if (a && a.phase === 'port' && a.id === q[5]){                      // sinks into one portal, rises out of the other
+      const first = t < .5, u = first ? ease(1 - t * 2) : ease(t * 2 - 1), c = first ? a.a : a.b;
+      if (u > .02) addPiece([q[0], 0, c[0], c[1], 0, q[5]], {scaleIn: u}, 2); continue;
+    }
     addPiece(q, {}, 2);
   }
+  if (debris) debris.chunks.forEach(c => list.push({chunk: c, id: -3}));
   if (a && a.phase === 'flip'){                                        // the top half lifts up (split) or settles down (join)
     const q = a.piece, e = a.kind === 'split' ? ease(t) : 1 - ease(t);
     addPiece(['r', 0, q[2], q[3], q[4], q[5]], {}, 1 + e);
   }
   if (a && a.phase === 'home'){                                        // it fits the hole exactly and drops straight through
-    const P = partsOf(a.piece), s = t * t * (fullBox(a.piece)[5] - a.piece[4] + .02);
+    const P = partsOf(a.piece), t2 = Math.min(1, (now - a.t0) / (560 * sp())), s = t2 * t2 * (fullBox(a.piece)[5] - a.piece[4] + .02);
     P.boxes.forEach(b => { if (b[5] - s > b[2] - b[2] + .002 + a.piece[4]) list.push({box: [b[0], b[1], Math.max(a.piece[4], b[2] - s), b[3], b[4], b[5] - s], o: {}, id: -1, hero: true}); });
   }
   for (const [k, ch] of tile) if (ch === '#'){ const [x, y] = k.split(',').map(Number); list.push({box: [x, y, 0, x + 1, y + 1, 1], o: {style: 'pillar'}, id: -2}); }   // low stone steps
@@ -972,7 +1051,7 @@ function renderBlocks(now){
 /* draw tiles and pieces back to front. Two boxes that don't overlap always have a flat plane between them,
    and the one on the camera's side of it is in front: that gives a correct order even for steps, stacks and rolling blocks */
 function drawScene(tiles, blocks, now){
-  const objs = tiles.map(t => ({b: t.box, tile: t})).concat(blocks.map(k => ({b: vertsBox(boxGeom(k.box, k.o)), blk: k})));
+  const objs = tiles.map(t => ({b: t.box, tile: t})).concat(blocks.map(k => ({b: k.chunk ? vertsBox(chunkVerts(k.chunk)) : vertsBox(boxGeom(k.box, k.o)), blk: k})));
   objs.forEach(o => { o.r = screenRect(o.b); o.d = ((o.b[0] + o.b[3]) / 2 - cam[0]) ** 2 + ((o.b[1] + o.b[4]) / 2 - cam[1]) ** 2 + ((o.b[2] + o.b[5]) / 2 - cam[2]) ** 2; o.after = []; o.n = 0; });
   for (let i = 0; i < objs.length; i++) for (let j = i + 1; j < objs.length; j++){
     const A = objs[i], B = objs[j];
@@ -988,6 +1067,7 @@ function drawScene(tiles, blocks, now){
     if (!pick) for (const o of left) if (!pick || o.d > pick.d) pick = o;   // a rare loop: fall back to distance
     left.delete(pick); pick.after.forEach(o => o.n--);
     if (pick.tile) drawTile(pick.tile, now);
+    else if (pick.blk.chunk) drawChunk(pick.blk.chunk);
     else if (pick.blk.beam) drawBlockBeam(pick.blk);
     else drawBox(pick.blk.box, null, pick.blk.o);
   }
@@ -997,13 +1077,148 @@ function drawBlockBeam(k){
   drawBeam(pts[0], pts[1], o.alpha ?? 1, o.hl || 0);
 }
 
+/* ---------- breaking: when a roll goes wrong the piece really breaks (or topples off the edge) instead of sinking through the floor.
+   Small rigid bodies: each has its own corners and faces, falls, bounces on tiles and pieces, and drops into holes ---------- */
+let debris = null, banner = null; const sparks = [];
+const crossV = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const mulM = (m, v) => [m[0] * v[0] + m[1] * v[1] + m[2] * v[2], m[3] * v[0] + m[4] * v[1] + m[5] * v[2], m[6] * v[0] + m[7] * v[1] + m[8] * v[2]];
+function turnM(m, w, dt){                                                   // turn a rotation matrix by the spin w
+  const a = Math.hypot(...w) * dt; if (a < 1e-6) return m;
+  const k = w.map(v => v / Math.hypot(...w)), c = Math.cos(a), s = Math.sin(a), t = 1 - c, [x, y, z] = k;
+  const r = [t * x * x + c, t * x * y - s * z, t * x * z + s * y, t * x * y + s * z, t * y * y + c, t * y * z - s * x, t * x * z - s * y, t * y * z + s * x, t * z * z + c], o = [];
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) o.push(r[i * 3] * m[j] + r[i * 3 + 1] * m[3 + j] + r[i * 3 + 2] * m[6 + j]);
+  return o;
+}
+const chunkVerts = c => c.v.map(p => { const r = mulM(c.R, p); return [r[0] + c.c[0], r[1] + c.c[1], r[2] + c.c[2]]; });
+function mkChunk(verts, faces, opt){                                         // verts in board coordinates; faces: {i: corner numbers, inner}
+  const n = verts.length, c = [0, 1, 2].map(k => verts.reduce((a, v) => a + v[k], 0) / n), size = Math.max(...verts.map(v => dist3(v, c)));
+  return {c, v: verts.map(v => v.map((q, k) => q - c[k])), faces, R: [1, 0, 0, 0, 1, 0, 0, 0, 1], vel: [0, 0, 0], w: [0, 0, 0], k2: size * size * .32, seed: Math.random() * 360, ...opt};
+}
+const wholeChunk = (b, opt) => mkChunk(boxVerts(b), FACES.map(f => ({i: f[0]})), opt);
+/* cut a box in two across its longest side, with a jagged break; both halves fit together */
+function halves(b, axis, opt){
+  const u = (axis + 1) % 3, w = (axis + 2) % 3, mid = (b[axis] + b[axis + 3]) / 2, out = [];
+  const at = (a, s, t) => { const p = [0, 0, 0]; p[axis] = a; p[u] = b[u] + (b[u + 3] - b[u]) * s; p[w] = b[w] + (b[w + 3] - b[w]) * t; return p; };
+  const ringUV = [[0, 0], [.5, 0], [1, 0], [1, .5], [1, 1], [.5, 1], [0, 1], [0, .5]], off = ringUV.map((_, i) => (i % 2 ? 1 : -1) * (.05 + Math.random() * .13)), mo = (Math.random() - .5) * .3;
+  for (const side of [0, 1]){
+    const end = side ? b[axis + 3] : b[axis], V = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([s, t]) => at(end, s, t)).concat(ringUV.map(([s, t], i) => at(mid + off[i], s, t)), [at(mid + mo, .5, .5)]);
+    const F = [{i: [0, 1, 2, 3]}]; for (let k = 0; k < 4; k++) F.push({i: [k, (k + 1) % 4, 4 + (k * 2 + 2) % 8, 4 + k * 2 + 1, 4 + k * 2]});
+    for (let k = 0; k < 8; k++) F.push({i: [12, 4 + k, 4 + (k + 1) % 8], inner: true});
+    out.push(mkChunk(V, F, opt));
+  }
+  return out;
+}
+/* work out what goes wrong with the piece that fell, and set the bits in motion */
+function breakUp(res, d){
+  const q = res.st.p.find(p => p[5] === res.who); if (!q) return null;
+  const [t, o, x, y, z] = q, dv = DIRV[d] || [0, 0], occ = occOf(res.st.p, res.st.p.indexOf(q)), bits = bridgeBits(LV, res.st.p);
+  const gh = (a, b) => { const k = K(a, b); if (res.fragile && res.fragile[0] === a && res.fragile[1] === b) return NOFLOOR; const g = below(LV, bits, occ, a, b, z + .5 | 0); return g === -2 ? NOFLOOR : g; };
+  const solid = (a, b) => gh(a, b) > z - .5, cells = bottoms(t, o, x, y, z), sup = cells.filter(c => solid(c[0], c[1])), hang = cells.filter(c => !solid(c[0], c[1]));
+  const inHole = c => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(e => solid(c[0] + e[0], c[1] + e[1])).length >= 3 || LV.tile.get(K(c[0], c[1])) === 'O';
+  const stone = !HERO(t), D = {chunks: [], t: performance.now(), gh, snap: false}, box = fullBox(q), opt = {stone}, rnd = a => (Math.random() - .5) * a;
+  const spin = (c, s) => { c.w = [-dv[1] * s + rnd(.6), dv[0] * s + rnd(.6), rnd(.8)]; };
+  const parts = t === 'r' ? partsOf(q).boxes : null;
+  const axis = o === 0 && t !== 'q' ? 2 : t === 'q' ? (o === 2 ? 1 : 0) : o === 1 ? 0 : 1;
+  const lower = hang.some(c => gh(c[0], c[1]) > NOFLOOR);                     // the other half hits something lower down
+  if (res.fragile){                                                          // the tile gives way: the piece goes down with it, whole, tilting as it drops
+    const c = wholeChunk(box, {...opt, ghost: true}); c.vel = [0, 0, -.6]; c.w = [rnd(1.2), rnd(1.2), rnd(.5)]; D.chunks.push(c); shardsAt(D, [res.fragile[0] + .5, res.fragile[1] + .5, z], 9, 'tile'); sound('crumble');
+  } else if (hang.some(inHole) || lower && sup.length){                       // over a hole, a socket, or half on something: it snaps in two
+    const two = parts ? parts.map(b => wholeChunk(b, opt)) : halves(box, axis, opt); D.snap = true;
+    two.forEach((c, i) => {
+      const cell = [Math.floor(c.c[0]), Math.floor(c.c[1])], over = axis === 2 && !parts ? true : gh(cell[0], cell[1]) === NOFLOOR;
+      if (axis === 2){                                                       // came down upright on a hole: the bottom drops in, the top breaks off and topples on
+        if (i === 0){ c.ghost = true; c.vel = [0, 0, -1.5]; c.w = [rnd(.5), rnd(.5), 0]; }
+        else { c.vel = [dv[0] * 3.1, dv[1] * 3.1, 2.4]; spin(c, 5.5); }
+      } else if (over){ c.ghost = true; c.vel = [0, 0, -1]; c.w = [rnd(.5), rnd(.5), 0]; const s = i ? 1 : -1; c.w[axis === 0 ? 1 : 0] += (axis === 0 ? 1 : -1) * s * .5; }
+      else { const s = i ? 1 : -1; c.vel = [0, 0, 1.6]; c.vel[axis] = s * .7; c.w = [rnd(1), rnd(1), rnd(1.4)]; c.w[axis === 0 ? 1 : 0] += (axis === 0 ? 1 : -1) * -s * 1.6; }
+      D.chunks.push(c);
+    });
+    const m = [(box[0] + box[3]) / 2, (box[1] + box[4]) / 2, (box[2] + box[5]) / 2]; shardsAt(D, m, 16, stone ? 'stone' : 'dark'); puffAt(m, stone); sound('snap');
+  } else if (sup.length){                                                    // half over the edge of the island: it topples off
+    const m = a => [a.reduce((s, c) => s + c[0], 0) / a.length, a.reduce((s, c) => s + c[1], 0) / a.length], A = m(sup), B = m(hang), e = [Math.sign(Math.round((B[0] - A[0]) * 2)), Math.sign(Math.round((B[1] - A[1]) * 2))];
+    const c = wholeChunk(box, opt); c.vel = [e[0] * .55, e[1] * .55, 0]; c.w = [-e[1] * 1.7, e[0] * 1.7, 0]; D.chunks.push(c); sound('fall');
+  } else {                                                                   // clean over the edge: it keeps on rolling, down into the clouds
+    const go = res.rest === NOFLOOR; (parts || [box]).forEach(b => { const c = wholeChunk(b, {...opt, ghost: true}); if (go){ c.vel = [dv[0] * 1.9, dv[1] * 1.9, 0]; spin(c, 4.6); } else c.w = [rnd(1.4), rnd(1.4), 0]; D.chunks.push(c); }); sound('fall');
+  }
+  return D;
+}
+function shardsAt(D, m, n, kind){
+  for (let i = 0; i < n; i++){
+    const s = .05 + Math.random() * .1, p = m.map((v, k) => v + (Math.random() - .5) * (k === 2 ? .5 : .8)), b = [p[0] - s, p[1] - s * .7, p[2] - s * .6, p[0] + s, p[1] + s * .7, p[2] + s * .6];
+    const c = mkChunk(boxVerts(b).map(v => v.map(q => q + (Math.random() - .5) * s)), FACES.map(f => ({i: f[0], inner: kind === 'dark' && Math.random() < .5})), {stone: kind !== 'dark', tile: kind === 'tile', shard: true});
+    const a = Math.random() * 7; c.vel = [Math.cos(a) * (1 + Math.random() * 2), Math.sin(a) * (1 + Math.random() * 2), 1.5 + Math.random() * 3.5]; if (kind === 'tile') c.vel = c.vel.map((v, k) => k === 2 ? -1 - Math.random() * 2 : v * .15); c.ghost = kind === 'tile'; c.w = [0, 0, 0].map(() => (Math.random() - .5) * 18); D.chunks.push(c);
+  }
+}
+function puffAt(m, stone){ for (let i = 0; i < 9; i++){ const a = Math.random() * 7; sparks.push({k: 'puff', p: [m[0], m[1], m[2] - .3], v: [Math.cos(a) * 1.3, Math.sin(a) * 1.3, .5 + Math.random()], t0: performance.now(), life: 700 + Math.random() * 400, r: .2 + Math.random() * .25, stone}); } }
+function stepDebris(now){
+  const D = debris; if (!D) return; let dt = Math.min(.06, (now - D.t) / 1000 / sp()); D.t = now; const N = 6; dt /= N; if (dt <= 0) return;
+  for (let s = 0; s < N; s++) for (const c of D.chunks){
+    c.vel[2] -= 20 * dt; for (let k = 0; k < 3; k++) c.c[k] += c.vel[k] * dt; c.R = turnM(c.R, c.w, dt);
+    if (c.ghost || c.c[2] < -3) continue;
+    let deep = 0, dv = null;
+    for (const v of c.v){ const r = mulM(c.R, v), p = [r[0] + c.c[0], r[1] + c.c[1], r[2] + c.c[2]], g = D.gh(Math.floor(p[0]), Math.floor(p[1])), pen = g - p[2]; if (g === NOFLOOR || pen <= 0 || pen > .55) continue;
+      const vp = crossV(c.w, r).map((q, k) => q + c.vel[k]); if (vp[2] < 0){                       // this corner hits the ground: push back
+        const rn = [r[1], -r[0], 0], j = -(1 + (c.shard ? .35 : .12)) * vp[2] / (1 + (rn[0] * rn[0] + rn[1] * rn[1]) / c.k2) * .5;
+        c.vel[2] += j; c.w[0] += rn[0] * j / c.k2; c.w[1] += rn[1] * j / c.k2;
+        const f = [-vp[0] * .1, -vp[1] * .1, 0], tq = crossV(r, f); for (let k = 0; k < 3; k++){ c.vel[k] += f[k]; c.w[k] += tq[k] / c.k2 * .6; }
+      }
+      if (pen > deep) deep = pen; }
+    if (deep){ c.c[2] += deep * .5; for (let k = 0; k < 3; k++) c.w[k] *= .985; }
+  }
+}
+function drawChunk(c){
+  const V = chunkVerts(c), age = debris ? (frameNow - debris.t0) / debris.dur : 1, a = Math.max(0, Math.min(1, (1 - age) * 5)) * (c.c[2] < -1 ? Math.max(0, 1 + (c.c[2] + 1) * .45) : 1); if (a <= 0) return;
+  const fs = c.faces.map(f => {
+    const vs = f.i.map(i => V[i]), m = [0, 1, 2].map(k => vs.reduce((s, v) => s + v[k], 0) / vs.length); let n = crossV([0, 1, 2].map(k => vs[1][k] - vs[0][k]), [0, 1, 2].map(k => vs[2][k] - vs[0][k])); const l = Math.hypot(...n) || 1; n = n.map(v => v / l);
+    if (n[0] * (m[0] - c.c[0]) + n[1] * (m[1] - c.c[1]) + n[2] * (m[2] - c.c[2]) < 0) n = n.map(v => -v);
+    return {f, vs, m, n, d: dist3(m, cam), face: n[0] * (cam[0] - m[0]) + n[1] * (cam[1] - m[1]) + n[2] * (cam[2] - m[2])};
+  }).filter(f => f.face > 0).sort((p, q) => q.d - p.d);
+  for (const f of fs){
+    const lit = litOf(f.n), P = f.vs.map(v => P3(...v)); let fill, edge;
+    if (c.stone){ const k = (.5 + .5 * lit) * (f.f.inner ? .82 : 1), b = c.tile ? [176, 177, 181] : [233, 220, 192]; fill = `rgb(${b.map(v => v * k | 0)})`; edge = c.tile ? 'rgba(40,42,48,.8)' : f.f.inner ? 'rgba(140,110,60,.5)' : '#c99a2e'; }
+    else if (f.f.inner){ const h = (hueAt(f.m) + c.seed * .2) % 360; fill = `hsl(${h},85%,${34 + 34 * lit}%)`; edge = `hsl(${h},100%,80%)`; }   // inside it is all light and colour, like a geode
+    else { const v = 4 + 12 * lit | 0; fill = `rgb(${v},${v},${v + 4})`; edge = `hsl(${hueAt(f.m)},100%,62%)`; }
+    polygon(P, fill, edge, a);
+  }
+}
+/* sparks, dust and the light that rises when a well is filled */
+function drawSparks(now){
+  for (let i = sparks.length - 1; i >= 0; i--){
+    const s = sparks[i], u = (now - s.t0) / s.life; if (u >= 1){ sparks.splice(i, 1); continue; } if (u < 0) continue;
+    const e = u * s.life / 1000, p = P3(s.p[0] + s.v[0] * e, s.p[1] + s.v[1] * e, s.p[2] + s.v[2] * e - (s.g || 0) * e * e);
+    cx.save();
+    if (s.k === 'puff'){ const r = scale * s.r * (1 + u * 2.2), g = cx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r), c = s.stone ? '238,226,200' : '206,200,232'; g.addColorStop(0, `rgba(${c},${.5 * (1 - u)})`); g.addColorStop(1, `rgba(${c},0)`); cx.fillStyle = g; cx.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); }
+    else if (s.k === 'beam'){                                              // a pillar of gold light out of the well
+      const b = P3(s.p[0], s.p[1], 0), t = P3(s.p[0], s.p[1], 9), w = scale * .55 * Math.sin(Math.min(1, u * 3) * Math.PI / 2), al = Math.min(1, u * 5) * (1 - u), g = cx.createLinearGradient(b[0], b[1], t[0], t[1]);
+      g.addColorStop(0, `rgba(255,226,130,${.95 * al})`); g.addColorStop(.5, `rgba(255,190,70,${.4 * al})`); g.addColorStop(1, 'rgba(255,170,50,0)'); cx.globalCompositeOperation = 'lighter';
+      cx.fillStyle = g; cx.beginPath(); cx.moveTo(b[0] - w * .8, b[1]); cx.lineTo(b[0] + w * .8, b[1]); cx.lineTo(t[0] + w * 1.5, t[1]); cx.lineTo(t[0] - w * 1.5, t[1]); cx.closePath(); cx.fill();
+      for (const k of [0, .16]){ const ru = u * 1.4 - k; if (ru > 0 && ru < 1){ pathOf(circle(s.p[0], s.p[1], .5 + ru * 4, 0, 48)); cx.strokeStyle = `rgba(255,214,110,${(1 - ru) * .9})`; cx.lineWidth = 5 * (1 - ru) + 1; cx.stroke(); } }
+    } else { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 1 - u; cx.fillStyle = s.col; const r = scale * s.r * (1 - u * .5); cx.translate(p[0], p[1]); cx.rotate(e * s.spin); cx.fillRect(-r, -r, r * 2, r * 2); }
+    cx.restore();
+  }
+}
+function winBurst(cells){
+  const t = performance.now() + 380 * sp();
+  for (const c of cells){ sparks.push({k: 'beam', p: [c[0] + .5, c[1] + .5, 0], v: [0, 0, 0], t0: t, life: 1500});
+    for (let i = 0; i < 54; i++){ const a = Math.random() * 7, v = .6 + Math.random() * 2.4; sparks.push({k: 'bit', p: [c[0] + .5, c[1] + .5, 0], v: [Math.cos(a) * v, Math.sin(a) * v, 4 + Math.random() * 6], g: 5, t0: t + Math.random() * 180, life: 900 + Math.random() * 700, r: .03 + Math.random() * .05, spin: 6 * Math.random() - 3, col: ['#ffd86b', '#fff2bf', '#ffab3d', '#8ff0ff'][i % 4]}); } }
+}
+function drawBanner(now, w, h){
+  if (!banner) return; const u = (now - banner.t0) / banner.dur; if (u >= 1){ banner = null; return; }
+  const a = Math.min(1, u * 6, (1 - u) * 5), y = h * .16; cx.save(); cx.globalAlpha = a; cx.textAlign = 'center';
+  const g = cx.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(12,16,30,0)'); g.addColorStop(.5, 'rgba(12,16,30,.78)'); g.addColorStop(1, 'rgba(12,16,30,0)'); cx.fillStyle = g; cx.fillRect(0, y - 46, w, 92);
+  cx.fillStyle = '#ffd98a'; cx.font = '700 15px "Cinzel", Georgia, serif'; cx.fillText(banner.a.toUpperCase(), w / 2, y - 17);
+  cx.fillStyle = '#fff'; cx.font = '700 36px "Cinzel", Georgia, serif'; cx.fillText(banner.b, w / 2, y + 23); cx.restore();
+}
+
 function frame(now){
   try { drawFrame(now); } catch (err){ console.error(err); }   // a drawing error must never stop the game loop (it used to leave a black screen)
   requestAnimationFrame(frame);
 }
 function drawFrame(now){
-  frameNow = now; cx.clearRect(0, 0, cv.width, cv.height); updateRipples(now);
+  frameNow = now;
   const w = +cv.dataset.w, h = +cv.dataset.h;
+  if (inMap && M3){ M3.draw(now, state.p[0], anim); if (anim && now - anim.t0 >= anim.dur) finish(); return; }
+  cx.clearRect(0, 0, cv.width, cv.height); updateRipples(now); stepDebris(now);
   if (inMap){                                                              // the camera glides after the obelisk
     const q = (anim && anim.phase === 'roll' ? anim.landed : state.p[0]), fb = fullBox(q), tgt = [(fb[0] + fb[3]) / 2, (fb[1] + fb[4]) / 2];
     if (!camF) camF = tgt.slice(); camF[0] += (tgt[0] - camF[0]) * .08; camF[1] += (tgt[1] - camF[1]) * .08; fitView(camAng, w, h);
@@ -1016,9 +1231,10 @@ function drawFrame(now){
   const blocks = renderBlocks(now);
   drawScene(tiles, blocks, now);
   if (status === 'play' && (!anim || anim.phase !== 'fall'))                // a faint outline of the pieces shows through anything in front of them
-    blocks.forEach(b => { if (b.id >= 0 && !b.beam && b.box[5] - b.box[2] > .01) drawBox(b.box, null, {...b.o, ghost: true, hl: 0, style: null}); });
+    blocks.forEach(b => { if (b.id >= 0 && !b.beam && !b.chunk && b.box[5] - b.box[2] > .01) drawBox(b.box, null, {...b.o, ghost: true, hl: 0, style: null}); });
   if (inMap) drawMapLabels();
-  const msg = mapMsg && now < mapMsg.until ? mapMsg.text : msgUntil && now < msgUntil ? 'Oops! Try that level again' : null;
+  drawSparks(now); drawBanner(now, w, h);
+  const msg = mapMsg && now < mapMsg.until ? mapMsg.text : msgUntil && now < msgUntil ? 'Back to where you were. Try another way.' : null;
   if (msg){ cx.fillStyle = 'rgba(20,24,32,.6)'; cx.fillRect(0, h - 44, w, 44); cx.fillStyle = '#ffd23f'; cx.font = '700 22px "Baloo 2", sans-serif'; cx.textAlign = 'center'; cx.fillText(msg, w / 2, h - 14); }
   if (anim && (now - anim.t0) / anim.dur >= 1) finish();
   // (the loop is rescheduled by frame)
@@ -1027,60 +1243,68 @@ function drawFrame(now){
 /* ---------- moves ---------- */
 const snapshot = () => ({state: cloneSt(state), moves, ctl});
 function act(d){
+  if (status === 'fall' && anim && performance.now() - anim.t0 > 500 && !inMap){ finish(); }   // no need to watch the pieces settle
   if (status !== 'play') return;
+  if (inMap && !walking){ walk = []; walkEnter = false; }
   if (anim){ pending = d; return; }
   fixCtl();
+  if (inMap){                                                              // on the map you can't fall: the edge and the scenery just stop you
+    const q = state.p[0], [dx, dy] = DIRV[d], x = q[2] + dx, y = q[3] + dy; if (M3 && M3.skip()) return;
+    if (!MAPW.free(x, y) || Math.abs(MAPW.h(x, y) - MAPW.h(q[2], q[3])) > .6){ walk = []; anim = {phase: 'bump', t0: performance.now(), dur: 150, d}; sound('bump'); return; }
+    anim = {phase: 'roll', t0: performance.now(), dur: 135, d, from: state, res: {kind: 'ok', st: {p: [['c', 0, x, y, 0, 0]], f: 0}}, who: 0, landed: ['c', 0, x, y, 0, 0], before: null}; sound('roll'); return;
+  }
   const i = state.p.findIndex(q => q[5] === ctl), res = move(LV, state, i, d); if (!res) return;   // something is in the way: nothing happens
   if (!runT0 && !inMap) runT0 = performance.now();                         // the clock starts with the first roll
-  const q = state.p[i], r = rollP(LEN[q[0]], q[1], q[2], q[3], d);
+  const q = state.p[i], r = rollP(LEN[q[0]], q[1], q[2], q[3], d, q[0]);
   const nz = res.nz;
   anim = {phase: 'roll', t0: performance.now(), dur: (q[0] === 'r' ? 200 : 170) * sp(), d, from: state, res, who: ctl, landed: [q[0], r[0], r[1], r[2], nz, q[5]], before: snapshot()};
   sound(q[0] === 'h' ? 'stone' : 'roll');
 }
 function finish(){
   const a = anim, res = a.res; anim = null;
+  if (a.phase === 'bump'){ runPending(); return; }
+  if (a.phase === 'fly'){ state = {p: [a.to], f: 0}; sound('landing'); landed(a, {}); return; }
   if (a.phase === 'roll'){
     if (!inMap) moves++;
     if (res.kind === 'fall'){
-      status = 'fall'; fallCell = res.fragile || null; sound(res.fragile ? 'crack' : 'fall');
-      anim = {phase: 'fall', t0: performance.now(), dur: 900 * sp(), res}; state = res.st; ui(); return;
+      status = 'fall'; fallCell = res.fragile || null; debris = breakUp(res, a.d);
+      anim = {phase: 'fall', t0: performance.now(), dur: (debris && debris.snap ? 1500 : 1000) * sp(), res, before: a.before}; if (debris){ debris.t0 = anim.t0; debris.dur = anim.dur; } state = res.st; ui(); return;
     }
     if (!inMap) hist.push(a.before);
     state = res.st;
-    if (res.drop && !res.home){ anim = {phase: 'drop', t0: performance.now(), dur: (90 + 110 * Math.sqrt(res.drop)) * sp(), res, who: a.who}; ui(); return; }
+    if (res.drop && !res.home){ anim = {phase: 'drop', landed: a.landed, t0: performance.now(), dur: (90 + 110 * Math.sqrt(res.drop)) * sp(), res, who: a.who}; ui(); return; }
     return landed(a, res);
   }
   if (a.phase === 'drop') return landed(a, res);
   if (a.phase === 'fall'){
-    if (inMap){ state = cloneSt(mapSafe); status = 'play'; mapMsg = {text: 'Whoops! Back you go.', until: performance.now() + 1200}; return; }
-    falls++; load(lvl, true); msgUntil = performance.now() + 1400; return;
+    falls++; debris = null; fallCell = null; status = 'play'; state = a.before.state; ctl = a.before.ctl; fixCtl(); selT = state.p.length > 1 ? performance.now() : -1e9;   // you get a whole new piece, right where you were
+    msgUntil = performance.now() + 1500; ui(); runPending(); return;
   }
+  if (a.phase === 'port'){ ui(); runPending(); return; }
   if (a.phase === 'home' && status === 'won'){ won(); return; }
   if (a.phase === 'home') fixCtl();
   ui(); runPending();
 }
 function landed(a, res){
   if (inMap){
-    const q = state.p[0];
-    if (q[1] === 0){
-      mapSafe = cloneSt(state); try { localStorage.setItem('bxMapPos', JSON.stringify([q[2], q[3]])); } catch (e) {}
-      const n = MAPW.pads.get(K(q[2], q[3]));
-      if (n !== undefined){
-        if (unlocked(n)){ MAPW.start = [q[2], q[3]]; sound('home'); pending = null; load(n); return; }
-        mapMsg = {text: `Locked: solve ${SECTIONS[n / 10 | 0].name} level ${n % 10} first`, until: performance.now() + 2200};
-      }
-    }
+    const q = state.p[0]; try { localStorage.setItem('bxMapPos5', JSON.stringify([q[2], q[3]])); } catch (e) {}
+    const n = MAPW.pads.get(K(q[2], q[3])); if (n !== undefined && !walk.length) return enterPad(n);
     ui(); runPending(); return;
   }
+  if (res.port){ anim = {phase: 'port', t0: performance.now(), dur: 520 * sp(), res, id: a.who, a: [a.landed[2], a.landed[3]], b: res.port}; sound('port'); ui(); return; }
   if (res.home){
-    if (res.kind === 'win'){ status = 'won'; runT1 = performance.now(); }
+    if (res.kind === 'win'){ status = 'won'; runT1 = performance.now(); winBurst(res.home); }
     const hz = res.rest;
-    anim = {phase: 'home', t0: performance.now(), dur: 560 * sp(), res, piece: [a.landed[0], a.landed[1], a.landed[2], a.landed[3], hz, a.landed[5]], cells: res.home}; sound('home'); fixCtl(); ui(); return;
+    anim = {phase: 'home', t0: performance.now(), dur: (res.kind === 'win' ? 1250 : 560) * sp(), res, piece: [a.landed[0], a.landed[1], a.landed[2], a.landed[3], hz, a.landed[5]], cells: res.home}; sound(res.kind === 'win' ? 'win' : 'home'); fixCtl(); ui(); return;
   }
   if (res.flip){ const q = state.p.find(w => w[5] === a.who); anim = {phase: 'flip', t0: performance.now(), dur: 380 * sp(), res, piece: q, id: a.who, kind: res.flip}; sound(res.flip); ui(); return; }
   ui(); runPending();
 }
-function runPending(){ if (pending){ const d = pending; pending = null; act(d); } }
+let walking = false;
+function runPending(){
+  if (pending){ const d = pending; pending = null; act(d); }
+  else if (inMap && walk.length){ walking = true; act(walk.shift()); walking = false; }
+}
 function undo(){
   if (inMap || anim || status !== 'play' || !hist.length) return;
   const s = hist.pop(); state = s.state; moves = s.moves; ctl = s.ctl; fixCtl(); ui();
@@ -1093,30 +1317,50 @@ function select(i){                                                     // choos
 /* the level-complete box: time, moves, falls, and the fewest moves the level can be solved in */
 const fmtTime = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function won(){
-  const first = !DONE.has(lvl); DONE.add(lvl);
+  const first = !DONE.has(lvl); DONE.add(lvl); if (first) newLit.add(lvl);
   const best = BEST[lvl] ? Math.min(BEST[lvl], moves) : moves; BEST[lvl] = best; saveProgress();
-  const min = LEVELS[lvl].min, sec = SECTIONS[lvl / 10 | 0], last = lvl % 10 === 9;
-  $('bwinh').textContent = last ? `${sec.name} complete!` : `Level ${lvl % 10 + 1} complete!`;
+  const min = LEVELS[lvl].min, r = lvl / 10 | 0, sec = SECTIONS[r], lit = [...Array(10).keys()].filter(j => DONE.has(r * 10 + j)).length, full = lit === 10 && first, last = lvl === LEVELS.length - 1;
+  $('bwinh').textContent = full ? `${sec.name} shines again!` : `Level ${lvl + 1} complete!`;
+  $('bwinlit').innerHTML = [...Array(10).keys()].map(j => `<i class="${DONE.has(r * 10 + j) ? 'on' : ''}${r * 10 + j === lvl && first ? ' now' : ''}"></i>`).join('') + `<span>${sec.name}: ${lit} of 10 wells lit</span>`;
   $('bwinstats').innerHTML = `<li>Time <b>${fmtTime(runT0 ? runT1 - runT0 : 0)}</b></li><li>Moves <b>${moves}</b></li><li>Falls <b>${falls}</b></li>`;
   $('bwinmin').textContent = min ? (moves === min ? '★ Perfect! ' : '') + `(Least moves possible: ${min})` : '';
-  $('bwinnext').hidden = last; $('bwinmap').classList.toggle('go', last);
+  $('bwinnext').hidden = last; $('bwinmap').classList.toggle('go', last || full); $('bwinnext').classList.toggle('go', !full);
   $('bwinall').hidden = DONE.size < LEVELS.length || !first;
   $('bwin').hidden = false; ui();
 }
-const next = () => { if (lvl % 10 < 9 && unlocked(lvl + 1)) load(lvl + 1); else openMap(); };
-const prev = () => lvl % 10 > 0 && load(lvl - 1);
+const next = () => { if (lvl < LEVELS.length - 1){ load(lvl + 1); for (const [k, n] of MAPW.pads) if (n === lvl) MAPW.start = k.split(',').map(Number); } else openMap(); };
+const prev = () => lvl > 0 && load(lvl - 1);
 
 /* ---------- sounds (made on the fly) ---------- */
+/* a short burst of filtered noise: stone cracking, rubble */
+function noise(ac, at, len, vol, freq, q = .8){
+  const n = ac.sampleRate * len | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.5);
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; g.gain.value = vol; s.connect(f); f.connect(g); g.connect(ac.destination); s.start(ac.currentTime + at);
+}
+function tone(ac, fr, at, len, vol){ const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = 'sine'; o.frequency.value = fr; o.connect(g); g.connect(ac.destination); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.start(t); o.stop(t + len + .05); }
+const NOISY = {
+  snap: ac => { noise(ac, 0, .09, .9, 1900); noise(ac, .015, .28, .7, 480); for (let i = 0; i < 6; i++) noise(ac, .18 + Math.random() * .6, .05, .22, 1400 + Math.random() * 1800, 3); tone(ac, 74, 0, .3, .3); },
+  crumble: ac => { noise(ac, 0, .5, .8, 380); for (let i = 0; i < 7; i++) noise(ac, .05 + Math.random() * .5, .06, .25, 900 + Math.random() * 1500, 2); },
+  landing: ac => noise(ac, 0, .2, .4, 500)
+};
+const CHIME = {
+  win: [[196, 0, .5, .1], [523.3, .38, .9, .09], [659.3, .48, .9, .08], [784, .58, 1, .08], [1046.5, .7, 1.4, .09], [1568, .82, 1.2, .035]],
+  enter: [[330, 0, .25, .07], [494, .08, .3, .06], [220, .1, .5, .08]],
+  light: [[784, 0, .7, .05], [1174.7, .07, .8, .04], [1568, .15, 1, .03]],
+  region: [[261.6, 0, 1.6, .07], [392, .15, 1.6, .07], [523.3, .3, 1.8, .07], [659.3, .45, 2, .06], [1046.5, .65, 2.2, .06]]
+};
 let AC = null, muted = false;
 try { muted = localStorage.getItem('bxMute') === '1'; } catch (e) {}
 function sound(kind){
   if (muted) return;
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (NOISY[kind]) NOISY[kind](AC);
+    if (CHIME[kind]) CHIME[kind].forEach(([f, at, len, v]) => tone(AC, f, at, len, v));
     const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter();
     o.connect(f); f.connect(g); g.connect(AC.destination); f.type = 'lowpass';
     const S = {roll: [90, 60, .09, .12, 'triangle', 900], stone: [150, 110, .07, .1, 'triangle', 1200], fall: [300, 60, .7, .12, 'sine', 2000], crack: [180, 40, .5, .16, 'sawtooth', 700],
-      home: [220, 660, .5, .12, 'sine', 3000], split: [330, 880, .3, .08, 'sine', 4000], join: [880, 330, .3, .08, 'sine', 4000], select: [660, 990, .12, .05, 'sine', 5000]}[kind];
+      home: [220, 660, .5, .12, 'sine', 3000], bump: [110, 70, .08, .1, 'triangle', 600], fly: [180, 720, .9, .06, 'sine', 3000], landing: [160, 50, .25, .16, 'triangle', 700], port: [240, 960, .45, .09, 'sine', 4000], split: [330, 880, .3, .08, 'sine', 4000], join: [880, 330, .3, .08, 'sine', 4000], select: [660, 990, .12, .05, 'sine', 5000]}[kind];
     if (!S) return;
     o.type = S[4]; f.frequency.value = S[5]; o.frequency.setValueAtTime(S[0], t); o.frequency.exponentialRampToValueAtTime(S[1], t + S[2]);
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(S[3], t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + S[2]);
@@ -1134,6 +1378,7 @@ document.addEventListener('keydown', e => {
   else if (k === ' '){ e.preventDefault(); if (status === 'won' && !$('bwin').hidden) next(); else { const ps = pieceIds(); select(ps.indexOf(ctl) + 1); } }
   else if (k === 'z' || k === 'Backspace'){ e.preventDefault(); undo(); }
   else if (k === 'r' && !inMap) load(lvl);
+  else if (k === 'v' && inMap && M3) M3.toggleView();
   else if (k === 'm') setMute(!muted);
   else if (k === 'Escape' && !inMap) openMap();
   else if (k === 'Enter' && status === 'won' && !$('bwin').hidden){ e.preventDefault(); next(); }
@@ -1161,4 +1406,7 @@ cv.addEventListener('touchend', e => {
   act(SCR[Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U')]);
 });
 
+$('bview').onclick = () => M3 && M3.toggleView();
+try { M3 = BXWORLD.make3D($('bxmap'), {sections: SECTIONS, ideas: IDEAS, done: n => DONE.has(n), total: () => DONE.size, travel, sound, status: () => ({x: state.p[0][2], y: state.p[0][3]})}); } catch (e){ console.warn('3D map not available, using the flat one', e); M3 = null; }
+$('bxmap').hidden = !M3; if (!M3) $('bview').hidden = true;
 openMap(); requestAnimationFrame(frame);
