@@ -1085,7 +1085,7 @@ function openMap(){
   vis = {a: 0, b: 0, c: 0, d: 0}; status = 'play'; anim = null; pending = null; fallCell = null; selT = -1e9;
   walk = []; walkEnter = false; debris = null; sparks.length = 0; banner = null;
   $('bwin').hidden = true; 
-  BXLOOK.head(-1, 'World map', 'The Shattered Isles', M3 ? 'Roll onto any well to play it: every level is open. Click to travel, drag to look around, hold and move to turn the view, scroll to zoom.' : 'Roll onto any well to play it: every level is open. Click a square to travel there.', `${DONE.size} of ${LEVELS.length} wells lit${perfects() ? ` · ${perfects()} perfect` : ''}`);
+  BXLOOK.head(-1, 'World map', 'The Shattered Isles', M3 ? 'Roll onto any well to play it: every level is open. Click to travel, drag to look around, hold and move to turn the view, scroll to zoom.' : 'Roll onto any well to play it: every level is open. Click a square to travel there.', `${DONE.size} of ${LEVELS.length} Completed${perfects() ? ` · ${perfects()} perfect` : ''}`);
   document.body.classList.add('bx-map');
   camAng = .32; setLight(camAng); camF = null; resize(); ui();
   BXMUSIC.play('map');
@@ -1095,7 +1095,7 @@ function openMap(){
 /* the ending: every well is full */
 function ending(){
   ENDED = true; try { localStorage.setItem('bxEnded', '1'); } catch (e) {} BXMUSIC.play('end'); ui(); $('bend').hidden = true;
-  const card = () => { $('bendstats').innerHTML = `<li>Wells filled <b>${DONE.size}</b></li><li>Perfect wins <b>${perfects()}</b></li>`; $('bend').hidden = false; };
+  const card = () => { $('bendstats').innerHTML = `<li>Levels completed <b>${DONE.size}</b></li><li>Perfect wins <b>${perfects()}</b></li>`; $('bend').hidden = false; };
   if (M3) M3.ending(card); else card();
 }
 /* clicking on the map: roll there by yourself if it's near, fly if it's far. Clicking a well also starts its level */
@@ -1693,7 +1693,7 @@ function won(){
   const best = BEST[lvl] ? Math.min(BEST[lvl], moves) : moves; BEST[lvl] = best; saveProgress();
   const r = lvl / PER | 0, sec = SECTIONS[r], lit = [...Array(PER).keys()].filter(j => DONE.has(r * PER + j)).length, full = lit === PER && first, last = lvl === LEVELS.length - 1, over = DONE.size === LEVELS.length && !ENDED;
   $('bwinh').textContent = full ? `${sec.name} shines again!` : `Level ${lvl + 1} complete!`;
-  $('bwinlit').innerHTML = [...Array(PER).keys()].map(j => `<i class="${DONE.has(r * PER + j) ? 'on' : ''}${r * PER + j === lvl && first ? ' now' : ''}"></i>`).join('') + `<span>${sec.name}: ${lit} of ${PER} wells lit</span>`;
+  $('bwinlit').innerHTML = [...Array(PER).keys()].map(j => `<i class="${DONE.has(r * PER + j) ? 'on' : ''}${r * PER + j === lvl && first ? ' now' : ''}"></i>`).join('') + `<span>${sec.name}: ${lit} of ${PER} Completed</span>`;
   $('bwinnext').hidden = last || over; $('bwinmap').classList.toggle('go', last || full || over); $('bwinnext').classList.toggle('go', !full);
   $('bwinall').hidden = !over; if (over){ $('bwinmap').textContent = 'See what happens'; $('bwinredo').hidden = true; }
   $('bwin').hidden = false; ui();
