@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legion of Arrows: free stickman archery game | ThinkLab Arcade</title>
+<meta name="description" content="Legion of Arrows is a free stickman archery game set in ancient Rome: set your angle, pull back the bow, jump, and shoot down Gauls, Carthaginians, Germans and Huns on foot, from a chariot and from an elephant. Play in your browser, no download.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="loa-page">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="loa-logo">Legion <em>of</em> Arrows</h1>
+    <div class="stats"><button class="btn" id="loasound">Sound: on</button></div>
+  </div>
+  <section class="stage">
+    <div class="gi-layout" id="loalayout">
+      <aside class="gi-side" id="loaside">
+        <details class="gi-box" style="--ac:#ffcf3a">
+          <summary>How to play</summary>
+          <ul>
+            <li><b>↑ ↓</b> aim the bow. <b>Hold Space</b> to pull it back and <b>let go</b> to shoot: the longer you pull, the faster the arrow.</li>
+            <li><b>← →</b> or <b>A D</b> run. <b>W</b> jumps (X works too): tap for a hop, hold for the full height. Easiest with your left hand on A, W, D and Space, and your right hand on the arrows.</li>
+            <li>The <b>dotted line</b> is your last shot, and the white marks show its angle and pull. Fix your aim from there.</li>
+            <li>They shoot back, and every shot lands <b>closer</b> to where you are. Keep moving. You have <b>4 hearts</b>.</li>
+            <li><b>Duels</b>: knock everybody down. <b>On the move</b>: the same from a horse, a chariot, a shield and an elephant, and you must <b>jump the stakes</b>. <b>From behind</b>: hit enough shield thieves before the clock runs out (← → also aim here).</li>
+            <li>Hold the pull too long and your arms start to shake.</li>
+            <li>Shoot the jar a <b>raven</b> carries for a heart, triple arrows or fire arrows. Shoot <b>burning oil jars</b> for obvious reasons.</li>
+            <li>Stars: clear the stage, hit with at least half your arrows, and never get hit.</li>
+            <li>The first stage of every world is always open. <b>R</b> restarts, <b>P</b> or <b>Esc</b> pauses, <b>M</b> turns the sound on or off.</li>
+          </ul>
+        </details>
+        <details class="gi-box" style="--ac:#ff7a59">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Change <b>one thing at a time</b>: keep the pull the same and nudge the angle, or the other way round.</li>
+            <li>A full pull is the easiest one to repeat.</li>
+            <li><b>Shields</b> cover everything but the head. Hit the head, or hit the shield three times and it breaks.</li>
+            <li>Watch for a drawn bow, then run. An arrow in the air can't turn.</li>
+            <li>Men on ropes: shoot the <b>pulley</b>, it's a bigger target than the man.</li>
+            <li><b>Swordsmen</b> can be shot, jumped over, or landed on.</li>
+            <li>They aim at your feet on the ground, so a jump at the right moment beats a good shot. Hitting someone while you are in the air is worth 50 more.</li>
+            <li>You can shoot bombs and rocks out of the air.</li>
+            <li>On the move, fire at towers <b>early</b>: they are coming toward you, so they will meet the arrow.</li>
+            <li>Hits in a row raise your points, up to ×5.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="loa-screen" id="loascreen">
+          <canvas id="loacv" aria-label="Legion of Arrows game screen"></canvas>
+          <div class="loa-panel" id="loapanel" hidden></div>
+        </div>
+        <div class="loa-pad" id="loapad" aria-label="Touch controls"><button data-k="left" aria-label="Run left">◀</button><button data-k="right" aria-label="Run right">▶</button><button data-k="jump" aria-label="Jump">Jump</button><button data-k="up" aria-label="Aim up">▲</button><button data-k="down" aria-label="Aim down">▼</button><button data-k="fire" class="f">Pull</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/daily.js"></script>
+<script src="js/legionofarrows.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
