@@ -74,3 +74,14 @@ moves and plays through with the real keys. (`LINES` belongs to the older set of
 `worth()` in `labworker.js` rejects boards where a second piece is only nudged aside once, where spikes are never in the way, or where cracked tiles change nothing. `node.js` runs the lab without a browser:
 `node node.js audit` checks the levels in the game (nothing may say BAD), `node node.js run OUT.json SECONDS SEED block:4.1:5.6,spikeF,...` makes boards (score range optional; run a few at once with different seeds).
 Jobs starting with `spike` build a board round a spike. Before writing a board into the game run its rows through `spiked()`: it puts `^` where spikes are worth having.
+
+## Ratings, limits and graphs (Dec 27, 2026, idea from the owner's friend)
+`rate()` in `labworker.js` counts over ALL shortest solutions: **moves** (fewest rolls), **paths** (how many different shortest solutions) and **choke** points (moves every one of them has to make).
+`limits(n)`: levels 1-10 take 6-12 moves, 2+ paths, at most 2 choke points; from 11 on a little more is allowed with every level. `node node.js run OUT.json SECONDS SEED roll:3.8:4.3:8` makes boards for level 8
+inside its limits (pool `L8`). With one shortest solution every move is a choke point, so those three don't separate hard from easy by themselves. `rateMore()` adds forks and wrong turns on the way,
+gates (positions every win passes, however long) and the number of positions; against the simulated player positions and wrong turns follow difficulty best, paths and choke points hardly.
+
+`node node.js graphs` stores every level as a graph in `graphs/NNN.json` (positions, rolls, fewest rolls left, choke points) and all ratings in `graphs/ratings.json`. Run it after every level change; it must say 0 outside the limits.
+
+`node plays.js FILE.json` replays recorded tries of real people on those graphs: where they turn wrong, fall or stop to think, and which levels are out of place. Where the tries come from: `../stats/README.md`.
+Once there are 10+ tries per level, trust these over the simulated player when picking levels.

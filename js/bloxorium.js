@@ -1,39 +1,39 @@
 const LEVELS = [
- {rows: ['  ..', '  ..', 'S.G.'], min: 5},
- {rows: ['...', 'G..', '..S'], min: 7},
+ {rows: [' ..', '..S.', '.G..', ' ..'], min: 6},
+ {rows: ['   ...', '  .G..', '  ..', '..S.', '...'], min: 6},
  {rows: ['....', '..SG.', ' ....'], min: 9},
- {rows: ['S', '...', '.....', '  ...', '  ..G'], min: 11},
- {rows: ['....S', '..', '.G.', '...'], min: 11},
+ {rows: ['    ...', '.......', '.G.....', '..S'], min: 10},
+ {rows: ['  ...', '..G.S..', '.......'], min: 10},
  {rows: ['...', 'G....', '.....', '  .', '  S..', '  ...'], min: 12},
- {rows: ['...', 'G...', '  ..', '...S', '...'], min: 11},
- {rows: ['.S', '....', '.G....', '   ...'], min: 12},
- {rows: ['S.....', '    ...', '    .G..', '    ....'], min: 13},
- {rows: ['SG....', '    ...', '    ...', '    ...'], min: 13},
- {rows: ['...', '...', ' G.', ' S.', '...', '...'], min: 14},
- {rows: ['..', '.....', 'S......', '.G  ...', '..'], min: 13},
+ {rows: ['...', 'G..', '...', '  .', '..S..', '.....'], min: 12},
+ {rows: ['..', '.G.', '....', '....S', '..', '..'], min: 12},
+ {rows: ['  ...', '..G..', '.....', '   ...', '  ..S.', '  ...'], min: 12},
+ {rows: ['  ...', '.....', '... G..', ' .. ...', ' S  ...'], min: 10},
+ {rows: ['.....', '..G..', '...', '.', 'S'], min: 12},
+ {rows: [' ...S', '....', '.G.', ' ..', ' ....', '  ...'], min: 12},
  {rows: ['  FG', '  F.', '.F...', 'S..FF', '  ..'], min: 12},
- {rows: [' ..S', '.F.', '.F.', 'FG...', '  ...'], min: 13},
- {rows: ['S', '.F..', 'G..F', ' .FF', ' ...'], min: 13},
- {rows: ['..S', '.G...', '  ^..', '  ....', '  ....', '  ..'], min: 18},
- {rows: ['F.', 'F.', '...', ' G..FF', ' S^..F', ' ....', ' .F.'], min: 20},
+ {rows: ['  F.FF', '  FFSFF', '  ...F.', '.FG', '..F', '...'], min: 13},
+ {rows: ['F..', 'G.SF', '....', ' ...'], min: 10},
+ {rows: ['...', 'G...', ' ^..', 'S...', '...'], min: 13},
+ {rows: ['....', '.G...', '..^S..', '   ....', '    ...'], min: 13},
  {rows: ['..S.G', '...', ' .h'], min: 10},
  {rows: [' ..', '....', 'hS.', '  .', '  G'], min: 13},
  {rows: [' ..', ' ...', '.G.', 'hS.'], min: 15},
  {rows: ['....', 'GS..', 'h.', ' .'], min: 15},
- {rows: ['G.....', 'FFSh', '  FF'], min: 17},
+ {rows: ['    ..S', '..  ..', '.h.....', '.G.'], min: 15},
  {rows: ['..G.', '.......', '  .Sh'], min: 15},
  {rows: ['h.G', '...', '.S...', '  .', '  .'], min: 13},
  {rows: ['  .', '  .', 'G...', '  ..', '  .Q.', '  S..'], min: 12},
  {rows: ['  ..', '  ..', ' .S..', '.....', '.GQ.', '  ..'], min: 12},
  {rows: [' ...', '..Q...', '  ..', '  .G', '   S'], min: 13},
- {rows: ['  Q.', 'S^...', '......', '..G', '  .'], min: 18},
- {rows: ['   GF.', '  .Q..', '  ...', 'FFS.', 'FF.'], min: 18},
+ {rows: ['S..^...', ' ......', '   .GQ.', '   .^..'], min: 15},
+ {rows: [' .FQ.', 'F.F..', 'F..G.', 'S'], min: 15},
  {rows: ['.S..', '.. .', '.. .', '   .', '  ..', '  G..', '  .##'], min: 13},
- {rows: ['##.^S.', '##.^G.', '......', '.....'], min: 20},
+ {rows: ['   .G.', '##....', '##.^..', '  ..', ' ..S##', ' ...##'], min: 15},
  {rows: ['..G', '...', '#..', '..', '.h..', 'S'], min: 13},
- {rows: ['S.##', ' G##.', ' .##', ' h'], min: 20},
- {rows: ['S##h', '  ^.', '  ..', '  G.##', '  .###'], min: 19},
- {rows: [' .Q.', ' ...##S', 'G...', '##.'], min: 20},
+ {rows: ['##S', '##h', '.G.'], min: 11},
+ {rows: ['##', '##', '.G.#', '   ...', '   ##hS', '   .#.'], min: 16},
+ {rows: ['  .##h', '..#', '###', '...S.', '  ..G'], min: 18},
  {rows: ['S..', ' G..#', '   ..', '   ..', '    h'], min: 13},
  {rows: ['X.1aS', 'hXG', ' 1.', ' ..'], min: 11},
  {rows: ['     X', '     .', '..^S.h', 'a.....', '.G.'], min: 16},
@@ -213,15 +213,17 @@ let lvl = 0, def, tile, state, moves, status, anim, pending, vis, fallCell, scal
 const STAYED = {0: 0, 3: 1, 15: 15, 18: 19, 33: 33, 34: 34, 38: 38, 39: 39, 41: 41, 65: 65, 82: 80, 83: 82, 90: 91, 97: 97};      // the save of autumn 2026 -> the hundred-level save
 const CARRY = {0: 0, 1: 1, 2: 2, 3: 3, 4: 5, 5: 4, 6: 7, 9: 11, 10: 12, 11: 13, 12: 15, 13: 14, 14: 16, 15: 17, 16: 18, 17: 20, 19: 23, 21: 25, 22: 27, 25: 29, 26: 31, 27: 33, 28: 32, 29: 35, 30: 36, 32: 38, 33: 46, 34: 40, 36: 43, 38: 47, 40: 48, 41: 49, 42: 50, 44: 82, 45: 53, 46: 54, 47: 57, 48: 58, 50: 60, 51: 61, 55: 65, 57: 68, 58: 69, 59: 71, 62: 75, 67: 126, 68: 139, 69: 128, 71: 92, 72: 86, 79: 136, 80: 97, 83: 103, 86: 125, 91: 138};      // the hundred-level save -> now (all numbers from 0)
 const REDONE = new Set([15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 32, 33, 34, 36, 37, 38, 39, 40, 41, 43, 44, 46, 47, 51, 59, 63, 65, 66, 68, 82, 85, 87, 90, 95, 96, 97, 98, 100, 101, 102, 103, 104, 106, 107, 113, 115, 116, 119, 123, 130, 138, 140, 143]);      // boards replaced on Dec 27, 2026 because an obstacle on them did not matter: these have to be won again (numbers from 0)
+const REDONE2 = new Set([0, 1, 3, 4, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 21, 27, 28, 30, 32, 33, 34]);      // replaced later that day so that every level fits the limits in tools/bloxorium/ (limits in labworker.js)
 let DONE = new Set(), BEST = {};
 try {
   const get = k => JSON.parse(localStorage.getItem(k) || 'null');
-  if (get('bxDone9')){ DONE = new Set(get('bxDone9')); BEST = get('bxBest9') || {}; }
-  else if (get('bxDone8')){ DONE = new Set(get('bxDone8').filter(n => !REDONE.has(n))); BEST = get('bxBest8') || {}; for (const k in BEST) if (REDONE.has(+k)) delete BEST[k]; for (const k in BEST) if (LEVELS[k] && BEST[k] < LEVELS[k].min) delete BEST[k]; }   // a best from a board that has been replaced since
+  const nine = get('bxDone9'), gone = n => REDONE2.has(n) || !nine && REDONE.has(n);
+  if (get('bxDone10')){ DONE = new Set(get('bxDone10')); BEST = get('bxBest10') || {}; }
+  else if (nine || get('bxDone8')){ DONE = new Set((nine || get('bxDone8')).filter(n => !gone(n))); BEST = get(nine ? 'bxBest9' : 'bxBest8') || {}; for (const k in BEST) if (gone(+k)) delete BEST[k]; for (const k in BEST) if (LEVELS[k] && BEST[k] < LEVELS[k].min) delete BEST[k]; }   // a best from a board that has been replaced since
   else {                                                          // levels were swapped or moved: wins on the ones that stayed come along, wherever they are now
     let d = get('bxDone7'), b = get('bxBest7') || {};
     if (!d){ const six = get('bxDone6'), o = six || get('bxDone5') || [], ob = get(six ? 'bxBest6' : 'bxBest5') || {}; d = []; b = {}; for (const n of o) if (n in STAYED && (six || n < 50)){ d.push(STAYED[n]); b[STAYED[n]] = ob[n]; } }
-    for (const n of d) if (n in CARRY && !REDONE.has(CARRY[n])){ DONE.add(CARRY[n]); if (b[n]) BEST[CARRY[n]] = b[n]; }
+    for (const n of d) if (n in CARRY && !gone(CARRY[n])){ DONE.add(CARRY[n]); if (b[n]) BEST[CARRY[n]] = b[n]; }
   }
   lvl = +localStorage.getItem('bxLevel') || 0;
 } catch (e) {}
@@ -238,7 +240,7 @@ function dayWon(m){                                                          // 
 const PARTS = [['F', 'cracked tiles'], ['h', 'a stone block'], ['Q', 'the great square'], ['H', 'the tall pillar'], ['#', 'stone steps'], ['O', 'sockets'], ['T', 'the split'], ['P', 'portals'], ['W', 'loose planks'], ['*', 'star shards'], ['M', 'an echo'], ['uv', 'switches'], ['AB', 'backwards bridges'], ['abcd', 'bridges']];
 const partsOfDef = d => { const s = d.rows.join(''), o = PARTS.filter(p => [...p[0]].some(c => s.includes(c))).map(p => p[1]); return o.length ? o.join(', ') : 'just you and the tiles'; };
 const newLit = new Set();                                         // solved since the map was last open: these turn gold in front of you
-function saveProgress(){ try { if (lvl < 0) return; localStorage.setItem('bxDone9', JSON.stringify([...DONE])); localStorage.setItem('bxBest9', JSON.stringify(BEST)); localStorage.setItem('bxLevel', lvl); } catch (e) {} }
+function saveProgress(){ try { if (lvl < 0) return; localStorage.setItem('bxDone10', JSON.stringify([...DONE])); localStorage.setItem('bxBest10', JSON.stringify(BEST)); localStorage.setItem('bxLevel', lvl); } catch (e) {} }
 
 /* @@RULES-START: pure game rules, shared with the level generator (.preview/gw.js loads this part) */
 /* Tiles: ' ' nothing, '.' stone, 'G' goal pit (an obelisk standing on it drops in, then it is floor), 'F' cracked (breaks under anything standing upright),
@@ -1340,14 +1342,33 @@ const TESTING = /[?&]playtest\b/.test(location.search);
 let LOG = {}; try { LOG = JSON.parse(localStorage.getItem('bxLog') || '{}'); } catch (e) {}
 const logOf = n => LOG[n] = LOG[n] || {tries: 0, wins: 0, left: 0, secs: 0, moves: 0, falls: 0, first: 0, feel: ''};
 function logSave(){ try { localStorage.setItem('bxLog', JSON.stringify(LOG)); } catch (e) {} }
-function logEnd(win){                                                       // a try is over: won, started again, or walked away from
+/* play records (owner's friend asked, Dec 27, 2026): one record per try, so we can see where people get stuck. Per roll: piece, direction, tenths of a second of thinking, ! = it fell.
+   Nothing about the player is kept: no name, no number, no cookie. The last 200 tries stay on this computer (bxRuns). When STATS_URL holds the address of our own collector
+   (tools/stats/), each try is also sent there, only from the real site and not when the browser asks not to be tracked. The board itself goes along, so a level that is replaced later never mixes with the old one */
+const STATS_URL = '';
+const SENDING = !!STATS_URL && /(^|\.)thinklabarcade\.com$/.test(location.hostname) && !navigator.webdriver && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1';
+let RUN = null, runT = 0, triesHere = {};
+function recStep(d){
+  const t = performance.now(); if (!RUN){ triesHere[lvl] = (triesHere[lvl] || 0) + 1; RUN = {n: lvl, b: def.rows.join('/'), min: def.min, again: lvl >= 0 && DONE.has(lvl) ? 1 : 0, nth: triesHere[lvl], p: []}; runT = t; }
+  if (RUN.p.length < 800) RUN.p.push(ctl + d + Math.min(9999, Math.round((t - runT) / 100))); runT = t;
+}
+function recFall(){ if (RUN && RUN.p.length && RUN.p.length < 800) RUN.p[RUN.p.length - 1] += '!'; }
+function recEnd(win){
+  const r = RUN; RUN = null; if (!r || !r.p.length) return;
+  const o = {v: 1, n: r.n, b: r.b, min: r.min, win: win ? 1 : 0, again: r.again, nth: r.nth, secs: Math.round(((win ? runT1 : performance.now()) - runT0) / 1000), moves, falls, p: r.p.join(' ')};
+  try { const all = JSON.parse(localStorage.getItem('bxRuns') || '[]'); all.push(o); localStorage.setItem('bxRuns', JSON.stringify(all.slice(-200))); } catch (e) {}
+  if (SENDING) try { navigator.sendBeacon(STATS_URL, JSON.stringify(o)); } catch (e) {}
+}
+addEventListener('pagehide', () => { if (!inMap && status !== 'won') recEnd(false); });
+function logEnd(win){
+  if (!inMap && LV && (win || status !== 'won')) recEnd(win);                                                       // a try is over: won, started again, or walked away from
   if (!TESTING || inMap || lvl < 0 || !LV || !runT0 || (status === 'won' && !win)) return; const l = logOf(lvl);
   l.tries++; l.secs += Math.round(((win ? runT1 : performance.now()) - runT0) / 1000); l.moves += moves; l.falls += falls;
   if (win){ if (!l.wins) l.first = moves; l.wins++; } else l.left++; logSave();
 }
 function logReport(){
   return 'Bloxorium play report\nlevel | how it felt | tries | wins | time | moves in first win (least possible) | falls\n' + Object.keys(LOG).map(Number).sort((a, b) => a - b).map(n => { const l = LOG[n];
-    return `${n + 1} | ${l.feel || (l.wins ? '-' : 'NOT SOLVED')} | ${l.tries} | ${l.wins} | ${fmtTime(l.secs * 1000)} | ${l.first || '-'} (${LEVELS[n].min}) | ${l.falls}`; }).join('\n');
+    return `${n + 1} | ${l.feel || (l.wins ? '-' : 'NOT SOLVED')} | ${l.tries} | ${l.wins} | ${fmtTime(l.secs * 1000)} | ${l.first || '-'} (${LEVELS[n].min}) | ${l.falls}`; }).join('\n') + '\n\nEvery try (for tools/bloxorium/plays.js):\n' + (localStorage.getItem('bxRuns') || '[]');
 }
 function testUi(){
   if (!TESTING) return; const f = document.createElement('div'); f.className = 'bx-feel'; f.innerHTML = '<span>How did you solve it?</span>' + ['Too easy', 'Worked it out', 'Got lucky', 'Too hard'].map(t => `<button class="btn">${t}</button>`).join('');
@@ -1609,6 +1630,7 @@ function act(d){
   }
   const i = state.p.findIndex(q => q[5] === ctl), res = move(LV, state, i, d); if (!res) return;   // something is in the way: nothing happens
   if (!runT0 && !inMap) runT0 = performance.now();                         // the clock starts with the first roll
+  recStep(d);
   const q = state.p[i], r = rollP(LEN[q[0]], q[1], q[2], q[3], d, q[0]);
   const nz = res.nz;
   if (res.steps){                                                          // the obelisk and its echo, both at once
@@ -1625,7 +1647,7 @@ function finish(){
   if (a.phase === 'roll'){
     if (!inMap) moves++;
     if (res.kind === 'fall'){
-      status = 'fall'; fallCell = res.fragile || null; debris = breakUp(res, a.d);
+      recFall(); status = 'fall'; fallCell = res.fragile || null; debris = breakUp(res, a.d);
       anim = {phase: 'fall', t0: performance.now(), dur: (debris && debris.snap ? 1500 : res.fragile ? 900 : 1200) * sp(), res, before: a.before}; if (debris){ debris.t0 = anim.t0; debris.dur = anim.dur; } state = res.st; ui(); return;
     }
     state = res.st;

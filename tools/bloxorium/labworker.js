@@ -136,6 +136,28 @@ function need(job, rows, a){
   return '';
 }
 
+/* the three numbers of the owner's friend (Dec 27, 2026), over all SHORTEST solutions:
+   moves = fewest rolls; paths = how many different shortest solutions; choke = moves that every one of them has to make (same position, same roll).
+   With a single shortest solution every move is a choke point, so also kept: forks = places on the way with a safe but wrong turn, wrong = how many such turns,
+   gates = positions EVERY win passes through, however long it takes. Those say more about how hard a board is (see README) */
+function rate(a){
+  const G = a.G, n = a.len, on = []; for (let i = 0; i < G.n; i++) if (G.fd[i] + G.dist[i] === n) on.push(i); on.sort((x, y) => G.fd[x] - G.fd[y]);
+  const nx = new Map(on.map(i => [i, G.win[i] ? [] : [...new Set(G.adj[i].filter(e => G.dist[e.to] === G.dist[i] - 1).map(e => e.to))]])), f = new Map([[0, 1]]), b = new Map(), choke = [];
+  for (const i of on) for (const j of nx.get(i)) f.set(j, (f.get(j) || 0) + f.get(i));
+  for (const i of on.slice().reverse()) b.set(i, G.win[i] ? 1 : nx.get(i).reduce((t, j) => t + b.get(j), 0));
+  const paths = b.get(0); for (const i of on) for (const j of nx.get(i)) if (f.get(i) * b.get(j) === paths) choke.push([i, j]);
+  return {moves: n, paths, choke: choke.length, at: choke, on, nx};
+}
+function rateMore(a){
+  const G = a.G; let forks = 0, wrong = 0, gates = 0; const where = [];
+  a.path.slice(0, -1).forEach((s, k) => { const o = [...new Set(G.adj[s].map(e => e.to))], w = o.filter(j => G.dist[j] !== G.dist[s] - 1 && !(k && j === a.path[k - 1])).length; wrong += w; if (w){ forks++; where.push(k + 1); } });
+  for (const c of a.path.slice(1, -1)){ const seen = new Uint8Array(G.n), q = [0]; seen[0] = 1; let ok = false; while (q.length && !ok){ const s = q.pop(); if (G.win[s]) ok = true; else for (const e of G.adj[s]) if (e.to !== c && !seen[e.to]){ seen[e.to] = 1; q.push(e.to); } } if (!ok) gates++; }
+  return {forks, wrong, where, gates, positions: G.n};
+}
+/* the friend's filter: levels 1-10 take 6-12 moves, have 2+ shortest solutions and at most 2 choke points; after that a little more is allowed with every level */
+const limits = n => n <= 10 ? {lo: 6, hi: 12, paths: 2, choke: 2} : {lo: 6, hi: Math.round(13 + (n - 11) * .2), paths: n <= 24 ? 2 : 1, choke: Math.round(5 + (n - 11) * .6)};
+const over = (r, l) => Math.max(0, l.lo - r.moves) + Math.max(0, r.moves - l.hi) + Math.max(0, l.paths - r.paths) + Math.max(0, r.choke - l.choke);
+
 /* is every obstacle worth having? (owner, Dec 27 2026: "the secondary block only has to tip right over once and it doesnt even interfere", "the spike tile doesnt even need to be maneuvered around")
    Returns how far the board is from good enough (0 = good), so the search can climb toward it.
    - a second piece: every solution moves it at least 3 times, and you have to come back to a piece you already left (2 changes or more);
@@ -175,6 +197,7 @@ function gaps(rows){                                                      // emp
 const spiked = (rows, a) => { for (const [x, y] of gaps(rows)){ const w = spikeWorth(rows, a, x, y); if (w.gain >= 3 && w.tempt >= 2) rows = setAt(rows, x, y, '^'); } return rows; };
 function worth(job, rows, a){
   let miss = 0; const o = {}, all = rows.join('');
+  if (job.level){ miss += .6 * over(rate(a), limits(job.level)); if (job.level <= 12) miss += 2 * holes(rows).length; }      // made for one place in the game: inside the limits; no holes on the first island
   if (all.includes('M') && /[hHQ]/.test(all)){ o.hm = pieces(a).hm; miss += Math.max(0, 3 - o.hm); }
   if (a.L.start.length > 1 && !all.includes('M')){
     Object.assign(o, pieces(a)); const help = a.L.start.some(q => !R.HERO(q[0])), nh = a.L.start.filter(q => !R.HERO(q[0])).length;
@@ -265,7 +288,7 @@ onmessage = async e => {
     while (cur.fit <= -500 && tries++ < 300){ g = randomBoard(job); const r = flat(g); if (r.length) cur = evaluate(job, r, target); }
     if (cur.fit <= -500) continue; g = grid(cur.rows, ...job.box);
     const t1 = Date.now();
-    for (let it = 0, max = job.spk ? 6000 : 700; it < max && Date.now() - t1 < 9000; it++){
+    for (let it = 0, max = job.spk || job.level ? 6000 : 700; it < max && Date.now() - t1 < 9000; it++){
       const rows = flat(mutate(g, job)); if (!rows.length) continue;
       const ev = evaluate(job, rows, target);
       if (ev.fit >= cur.fit || (rand() < .03 && ev.fit > cur.fit - 1.5)){
