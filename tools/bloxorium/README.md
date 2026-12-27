@@ -1,6 +1,6 @@
 # Bloxorium level tools
 
-These tools build and check the 100 levels in `js/bloxorium.js`. They load the game's own rules (the block between
+These tools build and check the levels (now 144, plus the daily puzzles) in `js/bloxorium.js`. They load the game's own rules (the block between
 `@@RULES-START` and `@@RULES-END` in `js/bloxorium.js`), so they always use exactly the same physics as the game.
 They need Node.js. `playtest.js` also needs Playwright and Python 3.
 
@@ -63,3 +63,9 @@ Edit `lo` and `hi` in `REG` (in `gen.js`), then run `node pick.js && node write.
 
 ## The "aha" pick (Dec 2026, what the game uses now)
 `LAB.run(min, ALL)` makes more levels (add 'roll' for plain ones), `await LAB.measure([{rows}, ...])` measures any boards (score, luck, aha, trap), and `PICKAHA(LV0)` in `labpick.js` picks all 100 (`LV0` = the levels now in the game; a third argument bans boards). Decoy levels then had the tiles no piece can ever reach removed. After writing new levels into `js/bloxorium.js`, update `STAYED` and the progress keys there.
+
+## 12 islands of 12, and the daily puzzles (Dec 27, 2026, what the game uses now)
+`SLOTS4` in `labpick.js` lists the 144 places (job + target score); `PICKAHA(LV0, 5, new Set(), SLOTS4)` picks them, already in playing order. The daily boards were picked the same way
+from what was left (pass the 144 as the `ban` set): 7 target scores a week, 4.0 (Monday) to 6.6 (Sunday), every kind of board in turn. After a pick: remove squares no piece can ever touch from the
+decoy boards, write the lines into `LEVELS` / `BX_DAILY`, fill `CARRY` (old index -> new index of identical boards) and use new progress keys. Then check that every board solves in exactly `min`
+moves and plays through with the real keys. (`LINES` belongs to the older set of 100.)

@@ -5905,3 +5905,13 @@ body.bx-map #bundo,body.bx-map #brestart,body.bx-map #bprev,body.bx-map #bnext,b
 .bx-feel{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:6px 0 10px}
 .bx-feel span{flex-basis:100%;text-align:center;font-weight:700}
 .bx-feel .btn{padding:4px 12px;font-size:.85rem}
+/* Bloxorium: ending, daily puzzle, music (Dec 27, 2026) */
+.bx-flash{position:absolute;inset:0;border-radius:12px;background:radial-gradient(circle at 50% 42%,#fff 0,#fff3cf 45%,#ffd98a 100%);opacity:0;pointer-events:none}
+.bx-flash.on{animation:bxflash 3.2s ease-out both}
+@keyframes bxflash{0%{opacity:0}14%{opacity:1}30%{opacity:.95}100%{opacity:0}}
+.bwin .bx-end{max-width:470px;background:linear-gradient(#1b2350,#33285f);border-color:#e0b354;color:#f4efff}
+.bwin .bx-end h2{font:700 2.7rem/1.1 Cinzel,Georgia,serif;color:#ffe2a0;margin:0 0 10px;text-shadow:0 0 26px rgba(255,190,90,.55)}
+.bx-end p{margin:0 0 14px;line-height:1.5}.bx-end .bx-endk{font:500 1rem Cinzel,Georgia,serif;letter-spacing:.14em;color:#cfd3ff;margin:0 0 4px}
+#bwinbrag{width:auto;max-width:420px;margin:0 auto 16px;padding:7px 7px 7px 12px;font-size:.92rem;text-align:left}
+#bdaily.done{color:#ffd76a}
+@media (prefers-reduced-motion:reduce){.bx-flash.on{animation-duration:1.2s}}

@@ -3,107 +3,151 @@ const LEVELS = [
  {rows: ['...', 'G..', '..S'], min: 7},
  {rows: ['....', '..SG.', ' ....'], min: 9},
  {rows: ['S', '...', '.....', '  ...', '  ..G'], min: 11},
- {rows: ['...', 'G....', '.....', '  .', '  S..', '  ...'], min: 12},
  {rows: ['....S', '..', '.G.', '...'], min: 11},
+ {rows: ['...', 'G....', '.....', '  .', '  S..', '  ...'], min: 12},
+ {rows: ['...', 'G...', '  ..', '...S', '...'], min: 11},
  {rows: ['.S', '....', '.G....', '   ...'], min: 12},
- {rows: ['S.....', '    ...', '    .G..', '    ....'], min: 13},
- {rows: ['.. ..', '.. ...', '.G....', '   ..S'], min: 12},
+ {rows: ['..S', '.......', ' .. G..', ' .....', '   ...'], min: 11},
+ {rows: ['SG....', '    ...', '    ...', '    ...'], min: 13},
+ {rows: ['...', '...', ' G.', ' S.', '...', '...'], min: 14},
  {rows: ['..', '.....', 'S......', '.G  ...', '..'], min: 13},
  {rows: ['  FG', '  F.', '.F...', 'S..FF', '  ..'], min: 12},
  {rows: [' ..S', '.F.', '.F.', 'FG...', '  ...'], min: 13},
- {rows: ['  S', '  .', '  G', '.F.', '...', '.FF'], min: 14},
  {rows: ['S', '.F..', 'G..F', ' .FF', ' ...'], min: 13},
+ {rows: ['  S', '  .', '  G', '.F.', '...', '.FF'], min: 14},
  {rows: ['...', '.F.', 'FS.G', ' ..F'], min: 10},
  {rows: ['S', '.', 'G..', '..h..'], min: 6},
  {rows: [' .', ' ...', '.h..', '..G.', '.', 'S'], min: 9},
+ {rows: ['S', 'G', '.', '...', '..h..'], min: 8},
  {rows: ['  ..F', ' .GF.', ' .FF', ' Fh...', 'S..'], min: 11},
- {rows: [' G..', 'Sh...', ' ...'], min: 9},
+ {rows: ['  G.F', '...hS', '  ...'], min: 13},
+ {rows: [' GhF', 'S.F.', ' ...', '  .'], min: 13},
  {rows: [' hF..', ' F..', 'SG.F'], min: 14},
- {rows: ['..', '....S', 'GQ..', '...', '.', '.'], min: 8},
+ {rows: [' ..', ' ..', ' .G.', '.Q..S', '...', ' ..'], min: 7},
  {rows: ['     Q.', '     ..', 'S......', '    .G.'], min: 10},
+ {rows: ['  GQ..', '  ....', '...  S', '...'], min: 13},
  {rows: ['..S', '.F', 'FQ.', 'G..', '...', ' F.', ' ..'], min: 15},
- {rows: [' .Q.', '....', 'G..', '.....S', ' .', ' .'], min: 12},
- {rows: [' G.F', ' Q.SF..', '......'], min: 15},
+ {rows: ['  G', '  .', 'SF.F.', ' ...F', '  F..', '  FQ.', '   ..'], min: 14},
  {rows: ['.S..', '.. .', '.. .', '   .', '  ..', '  G..', '  .##'], min: 13},
+ {rows: ['.G...', '.....', '... .', '    ##', '    ##', '     S'], min: 14},
  {rows: ['..G', '...', '#..', '..', '.h..', 'S'], min: 13},
- {rows: ['   h', ' .#.', '.G....', '......', 'S'], min: 12},
  {rows: ['S.G.', '  ##', '  ...', '  ...', '  ...h'], min: 14},
+ {rows: ['   h', ' .#.', '.G....', '......', 'S'], min: 12},
+ {rows: ['  ###', '  .##S', '...', 'G...', '  .Q.', '  ...'], min: 15},
  {rows: ['S..', ' G..#', '   ..', '   ..', '    h'], min: 13},
  {rows: ['..', 'G1h..1', '.Sa'], min: 8},
- {rows: ['S.XX', '  .a', '  G.a', '  .X.h'], min: 12},
+ {rows: ['..G...1', 'X1aS..h', '  ..', '  ..'], min: 9},
  {rows: ['Q.', '..', '1.GS1a', '    ..', '    1.'], min: 13},
- {rows: [' X.', '1..', '..SG', '.a.a .h', '  .  1.', '     .a', '     aa'], min: 12},
+ {rows: ['G..1', 'Q..', '...aX.', '  ....', '     .', '     S'], min: 11},
  {rows: ['    ..', '    .G.X', '.Q..a..a', 'X...', ' S..'], min: 11},
- {rows: ['...', '...', 'h', 'G', 'S..', 'O'], min: 11},
+ {rows: ['S', '...h..', '... ..', '  .O.G'], min: 10},
+ {rows: ['  ..', 'h.G.O', '  ..S..', '  ...'], min: 14},
  {rows: ['S', '...O', '# ..', '..G.', '  h'], min: 14},
- {rows: ['O.h.', 'F.G.', 'FFFS'], min: 14},
+ {rows: ['...F.', 'F.hF.S', 'GFO.', '..F.', 'F...'], min: 12},
+ {rows: [' ##O', ' ##.', '   .', '#..h', '##SG', '  ..'], min: 17},
+ {rows: [' X.', '1..', '..SG', '.a.a .h', '  .  1.', '     .a', '     aa'], min: 12},
  {rows: ['..h', '... O##', '  ..G..', '  ...', '    S'], min: 12},
- {rows: ['.F.1Gh', '..1.', '.a', '.S'], min: 14},
  {rows: ['STG', '..TT..T'], min: 12},
  {rows: ['  ..', 'T...T..S', ' .G.'], min: 10},
  {rows: ['TS .', '.T .', 'TG .', '..', 'T.'], min: 10},
- {rows: ['  T.', '....', 'T..S', ' G.', ' T'], min: 15},
- {rows: [' . .', ' . G.', ' ....', '.....', '.. .T', '.S..', 'T. .'], min: 15},
+ {rows: ['.GF', '....T..', 'TF..S..'], min: 13},
+ {rows: ['  TS.', 'GT.T.', '. .TT# #'], min: 17},
  {rows: ['   ..', '   .P', '   .P..', '   G...', 'S....'], min: 11},
  {rows: ['..P   S..', 'G..   .P.', '...   ..', '      ..'], min: 13},
+ {rows: ['TSGT.', '.TPPT'], min: 12},
+ {rows: ['.FP', 'PF.SG', ' ..F.', ' .F', ' ..'], min: 14},
  {rows: ['STTTPTP', ' ...TG'], min: 13},
  {rows: ['    PF..', '  . .FF.', '. .  ...', 'F.....F', 'P..G.FF', ' S'], min: 16},
- {rows: ['aGh', 'a.P', ' .a..', '   P.a', '   1S1', '   ..', '   ..'], min: 16},
+ {rows: ['.P.', 'G..', '..  .P.', '    .Q.S', '    ....', '     ..'], min: 13},
  {rows: ['     ..', 'S......', '    uu.', '     a', '   ..G', '   ...'], min: 13},
  {rows: ['u..', 'GuS', 'aa.'], min: 10},
- {rows: [' G.', 'a..', '.Su', ' ..A', ' .u.'], min: 16},
- {rows: ['  ..', '  ..', 'aSGh', '..', 'uu', ' .'], min: 11},
- {rows: ['  ah', '..GS', '.uu.', '  .'], min: 14},
+ {rows: ['F..', 'GaS', 'a.u.', '  .'], min: 16},
+ {rows: ['h', '.a.', 'uS.', '.a', 'aG'], min: 15},
+ {rows: ['  ah', 'u.GS', '..u.', '  .'], min: 14},
  {rows: ['S', '.1', '1GAh', ' .A.'], min: 9},
- {rows: ['.Ah  S', '..1...', '  G..A'], min: 15},
+ {rows: ['S', 'A', 'GAh', 'AA.1.', '   ..'], min: 10},
+ {rows: ['   aa', 'Su...', ' A...u', '..G', '...'], min: 19},
  {rows: ['  b1', '  2.', ' G22', ' 22 a.S', ' .2.a.', 'h21'], min: 14},
  {rows: ['S', '.', 'a  ...', '1  ...', '..h.G1', '.AA.'], min: 19},
+ {rows: ['h', 'G..', 'A...AS.', '  1  1.', '  .  a.', '  .'], min: 13},
  {rows: ['     ..', '    ...', '2.S.ab..', '     .21', '     hbG'], min: 16},
- {rows: ['  . ..', 'S.G.G..', '   .  .', '   . .T', '   ...T'], min: 11},
- {rows: [' a. .', ' .G .', '.T. u', '..GS', '..'], min: 12},
+ {rows: ['   S..', 'T.GTG.', '..', '', '..'], min: 11},
+ {rows: ['  . ..', 'S.GTG..', '   .', '   . ..', '   ...T'], min: 13},
+ {rows: ['  G.GT', 'SF.TF', ' .F....', '    ...'], min: 16},
  {rows: ['. .T. .', '. P.P .', '  .G', '  .T', '  .GS'], min: 15},
- {rows: ['S.WT', '  .. .', '  WG .', '  T. W', '  .G .'], min: 12},
- {rows: ['T...', '.aT.G', '..  u', 'aa..G', '    S'], min: 13},
- {rows: ['   ..', '   .S..', '   ....', '  WW', '..G.', '.W.'], min: 12},
- {rows: ['W..', 'W..S', '.', '..G.', '  W.', '  W.'], min: 10},
- {rows: ['     WW', '     a.', '    aG.', 'S.. WW', ' W....', '    ..u'], min: 14},
- {rows: ['     .W', '..GW W.', '.M...S.', 'W....', '..G..'], min: 15},
- {rows: [' S ..', '.G G.', '..', 'W..WT', ' ..T'], min: 11},
- {rows: [' GS..', '..G.', '.S..', '  ...', '  ...'], min: 11},
- {rows: ['11', '.GS.1', '  .1a..', '  1GS'], min: 15},
+ {rows: ['   G.', '. .T..', '. .GPT', '. SP', '  ..', '  ..'], min: 14},
+ {rows: ['.T', '..a.T', 'S...G', '    .u', '    G.'], min: 13},
+ {rows: [' ...', 'G.G', '.Tua', 'S Tu'], min: 12},
+ {rows: ['TGah', ' . 1', '1G .', '.. S', '   T', '   .'], min: 14},
+ {rows: ['   S', ' GuG', '.TT.', 'a...', '', '.u', ' .'], min: 14},
+ {rows: ['1.G   S', '...   .', 'aP1 ..Ph', '    1..'], min: 15},
+ {rows: [' . .', ' . G.', ' ....', '.....', '.. .T', '.S..', 'T. .'], min: 15},
+ {rows: ['TGah..', ' . 1', '1G .', '.T S..', '   1', '   .'], min: 14},
+ {rows: ['.G.', 'S..', 'SG', '.', '.'], min: 11},
+ {rows: [' .GS...', '..S.G.', '  ....', '  .'], min: 11},
  {rows: ['  G', '...', 'GS...', 'S..', ' ..', '  .'], min: 13},
- {rows: ['...', '..G', 'SS...', 'G', '.'], min: 14},
- {rows: [' .Su..', 'aS...G', 'aa. uG', '  .'], min: 22},
- {rows: ['      ..', '...  ...', 'S...G.M.', '.G.'], min: 10},
- {rows: ['..M..', '.....', '  ...G..', '     S.G'], min: 13},
- {rows: ['  M', '...F', '..F.', '.G..', ' S.', '  GFF', '  ...'], min: 15},
- {rows: ['    ..S', '    G.G', '...11..', '11a', 'M11'], min: 14},
- {rows: ['    ...', '    a..', 'M   Gau', 'G..   S', 'aa.   .', '.u.'], min: 14},
+ {rows: ['.....', ' G.S..', ' FGS'], min: 15},
+ {rows: ['..S..', '.G.', '.GS..', '..'], min: 15},
+ {rows: ['aG', '1.', ' S', ' S', ' G..', ' .11'], min: 15},
+ {rows: [' .a.', 'SS.u', ' . a', ' G.G', ' u..'], min: 14},
+ {rows: ['1.', 'a1', '1.SGS.', ' 1G..', ' .'], min: 16},
+ {rows: ['11', '.GS.1', '  .1a..', '  1GS'], min: 15},
+ {rows: ['..', '..', '.Gaa', ' SuS', ' .', ' G'], min: 15},
+ {rows: ['1', 'aa1', 'G1S', 'SG1', '  .'], min: 15},
+ {rows: ['   S', '   ..', '   .G', 'a.u.S', ' ..a.a', '  aG..'], min: 16},
+ {rows: ['S..', '..G.', '..H....', '....', '  .', '  .'], min: 8},
  {rows: ['...H...', '..GS', '  ..', '   .'], min: 10},
- {rows: ['.H...S', '.G.', ' ..', ' ..'], min: 9},
- {rows: ['S.', 'G.#.', '.. ##', ' H...', '  ##.'], min: 14},
+ {rows: ['S', '..', 'G..', ' H....', ' ...', ' ...'], min: 12},
+ {rows: ['G..H S', '  #. .', '  ....', '   ...', '   O'], min: 19},
+ {rows: [' ...', ' ...', ' ...', ' ..#', 'H.G..', '   S'], min: 14},
+ {rows: ['21.H   S', '   .G.b.', '   a....', '   12.'], min: 12},
+ {rows: ['     ..', '    .uS', 'u.GH...', '..a'], min: 10},
  {rows: ['21.H   S', '   ...ba', '   aG1.2', '   12.'], min: 15},
- {rows: [' 1a', '..a  S', '.H1...', 'b..G.12'], min: 21},
- {rows: ['   ...', '*......', '*....G.', '      S'], min: 11},
+ {rows: ['   ..', '   ..', 'u...G', '.aaHuS', '  a.'], min: 14},
+ {rows: ['H2.a.', '..b .S', '  1..2', '  ..G2', '     .'], min: 20},
+ {rows: ['  Gau', '  .a.', '  .S.', '', 'H...u'], min: 17},
+ {rows: ['   ..u.', '   ...S', '..GH.aa', '.u.'], min: 12},
+ {rows: ['  *..', '  S..', '... G', '... *', '    *'], min: 14},
+ {rows: ['     S', '     ..', '     ..', ' *.....', '*......', '    .G*'], min: 16},
+ {rows: [' ..* ..', ' ... .*', '..F..GS', '.*', '..'], min: 16},
+ {rows: ['  *', '...', '', '.*.', 'T.. .TS', '*..G..'], min: 19},
+ {rows: ['    S', '   *..', 'FF.F*.', '..F ....', 'G.. ....', '    ..*.'], min: 21},
+ {rows: ['*.', '..  *', ' .*SG.', '  ..h', '   ..', '    .'], min: 12},
+ {rows: ['     .S', 'P*   .*', '..   .G.', '..   P..', ' *   ..'], min: 17},
+ {rows: ['*.', '..  *.', ' GhS..', '   ..', '   .*'], min: 15},
+ {rows: ['   .*..', '.  .*..', '*  .  1', 'Ga..  S', '   h'], min: 15},
+ {rows: ['..*.GP', 'S.*', '...', '   *', '   .', '   .', '   P'], min: 20},
+ {rows: ['..F', '..*..', '..S*', 'G. *'], min: 14},
+ {rows: ['     *', '     a.', '     a.', 'S..h*G.', '*. .', '   1'], min: 18},
+ {rows: ['   .W', '   .S..', '   ....', '  WW', '..G.', '.W.'], min: 12},
+ {rows: ['W.W', '..G', '  SW.', '  ...'], min: 8},
+ {rows: [' .W.F.', 'F..SG.', 'WW F', 'W.WW'], min: 13},
+ {rows: ['   P', ' ..P', ' ...', ' . W', 'SW .', 'G...', '...W'], min: 17},
+ {rows: ['    W.', '    P..', 'P.WG..W', '  S..'], min: 11},
  {rows: ['     *', '     .', '     .', '..SWWG', '*.*'], min: 12},
- {rows: ['SG...P', '  *.', ' P.*', ' *', ' .'], min: 15},
- {rows: ['*.', '...', '  .S.', '  .*.', ' G*h.'], min: 14},
- {rows: ['..F*', '.  F..', 'F .....', '*..F*.', ' ..G', '  F.', '  S'], min: 15},
- {rows: ['     ..', '    .uS', '..GH.a.', '..u'], min: 10},
+ {rows: ['     WW', '     a.', '    aG.', 'S.. WW', ' W....', '    ..u'], min: 14},
+ {rows: ['T. SW', 'TG...', 'W....'], min: 17},
+ {rows: [' S ..', '.G G.', '..', 'W..WT', ' ..T'], min: 11},
+ {rows: ['     *', '     W', '     S', '.W.  .', '*..  .', '..*G..'], min: 12},
+ {rows: ['..', '..', 'S.G....', '  SWG.W'], min: 11},
+ {rows: ['* WW', '. .G', '   .', '  .G', '.WT.', 'S.*.', '  ..'], min: 18},
+ {rows: ['      S', '      .', '... ...', 'GG. ...', '......', 'M.'], min: 15},
+ {rows: ['...', '...', 'S..', ' ..G.G', '    ..M'], min: 14},
+ {rows: ['    ...', '  S...F', '  F....', ' ..G..', '.F. G', '... M', 'F..'], min: 16},
+ {rows: ['..', '1SG1', '..G1a', '  1..1.', '   1.M.', '     ..'], min: 19},
+ {rows: ['    ...', '    a..', 'M   Gau', 'G..   S', 'aa.   .', '.u.'], min: 14},
+ {rows: ['.G..', 'S... .', '.... .', '.  .G.', '* *..M', '    ..'], min: 14},
  {rows: ['a..', 'G..', 'aa.', 'u..Q.', '   ..', '  S....'], min: 15},
- {rows: ['..', 'S.G. .', '......', '.  .G.', '* *..M', '    .*'], min: 20},
- {rows: ['   .*.1', '.  .*.', '*  .', 'Ga.S', '   h'], min: 13},
- {rows: ['..u', '.Saa', '...Pa', '...', 'P.', '..a.G'], min: 17},
- {rows: ['   S', '   ..', '   ..', 'S.u..', ' ..a.a', '  .GG.'], min: 15},
- {rows: ['      .W', '      ..', 'T*G*G.TS*', '..', '', '.W'], min: 17},
- {rows: ['11ha', '1.1..', 'S. Ga.', '    h'], min: 18},
- {rows: ['    PaS.', '   ..a', '.  1G', 'P  ah', '11....', '.  a..'], min: 14},
- {rows: ['   .1Saa', '   .a ..', '   .Ga a', 'P1.h.P', '     .'], min: 14}
+ {rows: ['     .W', '..GW W.', '.M...S.', 'W....', '..G..'], min: 15},
+ {rows: ['*', '*M....G', '..   ..', '..a.GSu', '      *'], min: 16},
+ {rows: ['P', '1', '.G', '.h1.', ' a..', '  S.aP.a.', '  .. .1'], min: 15},
+ {rows: ['.', 'a.', 'Gah', 'Sh1..', '  1', '  .'], min: 13},
+ {rows: ['    PaS.', '   ..a', '.  1G', 'P  ah', '11....', '.  a..'], min: 14}
 ];
 
 
 /* ================= Bloxorium: a rolling-block puzzle =================
-   100 levels in 10 regions of an open world. The levels are made and checked by the tools in tools/bloxorium/ (see its README). */
+   144 levels on the 12 islands of an open world. The levels are made and checked by the tools in tools/bloxorium/ (see its README). */
 const SECTIONS = [
   {name: 'First Light', col: '#7cf2ff'},
   {name: 'The Broken Quarry', col: '#ffb05c'},
@@ -114,9 +158,11 @@ const SECTIONS = [
   {name: 'The Split', col: '#ff7ad9'},
   {name: 'Twin Spires', col: '#ff7b86'},
   {name: 'Tower Yard', col: '#a98bff'},
+  {name: 'Starfall', col: '#9dff8a'},
+  {name: 'Driftwood Quay', col: '#ff9540'},
   {name: 'The Summit', col: '#ffffff'}
 ];
-/* a new idea every five levels, up to 90; the last ten mix them (the first ten are all plain rolling) */
+/* every island has two ideas: the first starts at its level 1, the second at its level 6 (mix = a new combination of ideas you know). The first island is all plain rolling */
 const IDEAS = [
   {name: 'Rolling', text: 'Roll the obelisk and stand it upright on the glowing well. Lying down, it needs ground under both of its halves.'},
   {name: 'Rolling', text: 'Stand the obelisk upright on the glowing well. If it arrives lying down, roll it around a little to change which way it faces.'},
@@ -131,18 +177,22 @@ const IDEAS = [
   {name: 'Switches', text: 'Every time a piece touches the diamond switch, the bridges of its colour flip over: in goes out, out goes in. Nobody has to stay on it, but touch it twice and you are back where you began.'},
   {name: 'Backwards bridges', text: 'A bridge with a double rim works backwards: it is there until something rests on the plate of its colour. A dashed outline shows where a missing bridge will be.'},
   {name: 'Twin wells', text: 'Twin wells are barred with light, and a whole obelisk just stands on top. Split it on the ÷ tile, then lay both halves over the two wells at the same time.'},
-  {name: 'Loose planks', text: 'A wooden plank carries you once. The moment you leave it, it drops into the clouds, so plan your way back before you set off.'},
+  {name: 'Wells and switches', text: 'Twin wells again, and now other parts stand between you and them. Find out what has to be ready before you split.', mix: 1},
   {name: 'Two obelisks', text: 'Two obelisks, two wells. Press Space or Tab to switch. They get in each other’s way, they can climb on each other, and the first one home turns its well into floor.'},
-  {name: 'The echo', text: 'The white obelisk is an echo. It rolls when you roll, always the opposite way. If something blocks it, it waits: use that to line the two up. Bring both of them home.'},
+  {name: 'Two and a bridge', text: 'Two obelisks that need each other: while one waits on a plate or a switch, the way is open for the other.', mix: 1},
   {name: 'The tall pillar', text: 'The yellow pillar is three cubes long. Lying down it takes up three tiles in a row, and standing in a socket it still sticks out one step high.'},
+  {name: 'Pillar and plates', text: 'The tall pillar meets plates, bridges and blocks. Lying down it is long enough to do more than one job.', mix: 1},
   {name: 'Star shards', text: 'The well is sealed until every star shard has been picked up. Any part of the obelisk that touches a shard takes it.'},
-  {name: 'The gathering', text: 'Nothing new now: everything you have met comes back, two or three ideas at a time. Ask what each part is for before you roll.'},
-  {name: 'The last wells', text: 'The hardest wells of the Shattered Isles. Take your time: every one of them has a neat way through.'}
+  {name: 'Shards and stone', text: 'The shards are still out there, but now stones and bridges decide which of them you can reach, and when.', mix: 1},
+  {name: 'Loose planks', text: 'A wooden plank carries you once. The moment you leave it, it drops into the clouds, so plan your way back before you set off.'},
+  {name: 'Planks and company', text: 'Planks that carry you once, together with shards, switches and wells. The order you do things in is everything.', mix: 1},
+  {name: 'The echo', text: 'The white obelisk is an echo. It rolls when you roll, always the opposite way. If something blocks it, it waits: use that to line the two up. Bring both of them home.'},
+  {name: 'The gathering', text: 'Everything you have met comes back, two or three ideas at a time. Ask what each part is for before you roll.', mix: 1}
 ];
-const ideaOf = n => IDEAS[n / 5 | 0];
-LEVELS.slice(0, 10).forEach(l => l.plain = 1);                           // the first island is only the obelisk and the tiles: no spikes yet
-const isNewIdea = n => n >= 10 && n < 90 && n % 5 === 0;
-const isChallenge = n => n >= 14 && n % 5 === 4;                         // the last one of every five is the hard one
+const PER = 12, ideaOf = n => IDEAS[(n / PER | 0) * 2 + (n % PER > 4 ? 1 : 0)];
+LEVELS.slice(0, PER).forEach(l => l.plain = 1);                          // the first island is only the obelisk and the tiles: no spikes yet
+const isNewIdea = n => n >= PER && (n % PER === 0 || n % PER === 5);
+const isChallenge = n => n >= PER && (n % PER === 4 || n % PER === 11);    // the last one before something new is the hard one
 const $ = id => document.getElementById(id);
 const cv = $('bx'); let cx = cv.getContext('2d');
 const DIRS = {R: [1, 0], L: [-1, 0], D: [0, 1], U: [0, -1]};
@@ -159,21 +209,35 @@ let camAng = 0;
 const litOf = n => Math.max(0, n[0] * LGT[0] + n[1] * LGT[1] + n[2] * LGT[2]);
 const hAt = () => 0;                                                     // tiles are all level; low stone blocks are drawn as cubes on top
 
-let lvl = 0, def, tile, state, moves, hist, status, anim, pending, vis, fallCell, scale, offX, offY, W, H;
+let lvl = 0, def, tile, state, moves, status, anim, pending, vis, fallCell, scale, offX, offY, W, H;
 /* progress: which levels are solved, and the fewest moves for each */
-const STAYED = {0: 0, 3: 1, 15: 15, 18: 19, 33: 33, 34: 34, 38: 38, 39: 39, 41: 41, 65: 65, 82: 80, 83: 82, 90: 91, 97: 97};                                                // number in the save before -> number now (both from 0)
+const STAYED = {0: 0, 3: 1, 15: 15, 18: 19, 33: 33, 34: 34, 38: 38, 39: 39, 41: 41, 65: 65, 82: 80, 83: 82, 90: 91, 97: 97};      // the save of autumn 2026 -> the hundred-level save
+const CARRY = {0: 0, 1: 1, 2: 2, 3: 3, 4: 5, 5: 4, 6: 7, 9: 11, 10: 12, 11: 13, 12: 15, 13: 14, 14: 16, 15: 17, 16: 18, 17: 20, 19: 23, 21: 25, 22: 27, 25: 29, 26: 31, 27: 33, 28: 32, 29: 35, 30: 36, 32: 38, 33: 46, 34: 40, 36: 43, 38: 47, 40: 48, 41: 49, 42: 50, 44: 82, 45: 53, 46: 54, 47: 57, 48: 58, 50: 60, 51: 61, 55: 65, 57: 68, 58: 69, 59: 71, 62: 75, 67: 126, 68: 139, 69: 128, 71: 92, 72: 86, 79: 136, 80: 97, 83: 103, 86: 125, 91: 138};      // the hundred-level save -> now (all numbers from 0)
 let DONE = new Set(), BEST = {};
 try {
-  if (localStorage.getItem('bxDone7')){ DONE = new Set(JSON.parse(localStorage.getItem('bxDone7'))); BEST = JSON.parse(localStorage.getItem('bxBest7') || '{}'); }
-  else {                                                          // most levels were swapped for better ones (Dec 2026): wins on the ones that stayed come along, wherever they are now
-    const six = localStorage.getItem('bxDone6'), d = JSON.parse(six || localStorage.getItem('bxDone5') || '[]'), b = JSON.parse(localStorage.getItem(six ? 'bxBest6' : 'bxBest5') || '{}');
-    for (const n of d) if (n in STAYED && (six || n < 50)){ DONE.add(STAYED[n]); if (b[n]) BEST[STAYED[n]] = b[n]; }
+  const get = k => JSON.parse(localStorage.getItem(k) || 'null');
+  if (get('bxDone8')){ DONE = new Set(get('bxDone8')); BEST = get('bxBest8') || {}; }
+  else {                                                          // levels were swapped or moved: wins on the ones that stayed come along, wherever they are now
+    let d = get('bxDone7'), b = get('bxBest7') || {};
+    if (!d){ const six = get('bxDone6'), o = six || get('bxDone5') || [], ob = get(six ? 'bxBest6' : 'bxBest5') || {}; d = []; b = {}; for (const n of o) if (n in STAYED && (six || n < 50)){ d.push(STAYED[n]); b[STAYED[n]] = ob[n]; } }
+    for (const n of d) if (n in CARRY){ DONE.add(CARRY[n]); if (b[n]) BEST[CARRY[n]] = b[n]; }
   }
   lvl = +localStorage.getItem('bxLevel') || 0;
 } catch (e) {}
 if (!(lvl >= 0 && lvl < LEVELS.length)) lvl = 0;
+/* the daily puzzle: its own set of boards (js/bloxorium-daily.js), gentle on Mondays and hard on Sundays, picked by the date. BXDAYS remembers your fewest moves per day */
+let ENDED = false; try { ENDED = localStorage.getItem('bxEnded') === '1'; } catch (e) {}
+let BXDAYS = {}; try { BXDAYS = JSON.parse(localStorage.getItem('bxDays') || '{}'); } catch (e) {}
+let DAILY = null;
+function today(){ const no = PA.day(), wd = no % 7, L = BX_DAILY[(no % BX_DAILY.length + BX_DAILY.length) % BX_DAILY.length]; if (!DAILY || DAILY.no !== no) DAILY = {no, def: L, mood: ['A gentle Monday', 'Tuesday stroll', 'Midweek puzzle', 'Thursday twist', 'Friday test', 'Tough Saturday', 'Sunday challenge'][wd], date: new Date().toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})}; return DAILY; }
+const dayBest = () => BXDAYS[PA.day()] || 0;
+function dayWon(m){                                                          // saves today's result and says how many days in a row you have played
+  const n = DAILY.no; BXDAYS[n] = Math.min(BXDAYS[n] || 1e9, m); try { localStorage.setItem('bxDays', JSON.stringify(BXDAYS)); } catch (e) {} let s = 0; while (BXDAYS[n - s]) s++; return s;
+}
+const PARTS = [['F', 'cracked tiles'], ['h', 'a stone block'], ['Q', 'the great square'], ['H', 'the tall pillar'], ['#', 'stone steps'], ['O', 'sockets'], ['T', 'the split'], ['P', 'portals'], ['W', 'loose planks'], ['*', 'star shards'], ['M', 'an echo'], ['uv', 'switches'], ['AB', 'backwards bridges'], ['abcd', 'bridges']];
+const partsOfDef = d => { const s = d.rows.join(''), o = PARTS.filter(p => [...p[0]].some(c => s.includes(c))).map(p => p[1]); return o.length ? o.join(', ') : 'just you and the tiles'; };
 const newLit = new Set();                                         // solved since the map was last open: these turn gold in front of you
-function saveProgress(){ try { localStorage.setItem('bxDone7', JSON.stringify([...DONE])); localStorage.setItem('bxBest7', JSON.stringify(BEST)); localStorage.setItem('bxLevel', lvl); } catch (e) {} }
+function saveProgress(){ try { if (lvl < 0) return; localStorage.setItem('bxDone8', JSON.stringify([...DONE])); localStorage.setItem('bxBest8', JSON.stringify(BEST)); localStorage.setItem('bxLevel', lvl); } catch (e) {} }
 
 /* @@RULES-START: pure game rules, shared with the level generator (.preview/gw.js loads this part) */
 /* Tiles: ' ' nothing, '.' stone, 'G' goal pit (an obelisk standing on it drops in, then it is floor), 'F' cracked (breaks under anything standing upright),
@@ -614,12 +678,19 @@ function drawBackground(now, w, h){
   paintSky(BGC.getContext('2d'), now, w, h);
   cx.save(); cx.globalAlpha = 1; cx.globalCompositeOperation = 'destination-over'; cx.drawImage(BGC, 0, 0, w, h); cx.restore();
 }
+/* the clouds are a floor far below the board: when the camera goes round, they go round underneath with everything else */
+let SKYP = null;
+function skyPat(h){                                                          // the cloud picture next to its own mirror images, so it runs on for ever without a join
+  const im = skyImg(); if (!im) return null; const sz = Math.round(Math.min(im.height, h * .8)); if (SKYP && SKYP.sz === sz) return SKYP;
+  const w = Math.round(im.width * sz / im.height), c = document.createElement('canvas'); c.width = w * 2; c.height = sz * 2; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+  for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]){ g.setTransform(a ? -1 : 1, 0, 0, b ? -1 : 1, a ? w * 2 : 0, b ? sz * 2 : 0); g.drawImage(im, 8, 8, im.width - 16, im.height - 16, 0, 0, w + .5, sz + .5); }
+  return SKYP = {sz, w, p: g.createPattern(c, 'repeat')};
+}
 function paintSky(cx, now, w, h){
   cx.fillStyle = fogCol(1); cx.fillRect(0, 0, w, h);
-  const im = skyImg(); if (!im) return;
-  const t = now / 1000, zoom = 1.04 + .01 * Math.sin(t / 47);                      // an almost imperceptible slow swell
-  const sc = Math.max(w / im.width, h / im.height) * zoom, dw = im.width * sc, dh = im.height * sc, ox = (dw - w) / 2, oy = (dh - h) / 2;
-  cx.drawImage(im, -ox + Math.sin(t / 110) * ox * .95, -oy + Math.cos(t / 130) * oy * .6, dw, dh);   // very slow drift
+  const P = skyPat(h); if (!P) return;
+  const t = now / 1000, k = h * 1.05 * (1 + .01 * Math.sin(t / 47)) / P.sz, a = inMap ? 0 : (turn ? VIEW.a : camAng) - ang0, ca = Math.cos(a), sa = Math.sin(a), ox = P.w / 2 + Math.sin(t / 110) * P.w * .3, oy = P.sz / 2 + Math.cos(t / 130) * P.sz * .02;   // a very slow drift
+  P.p.setTransform(new DOMMatrix([ca * k, -SN * sa * k, sa / SN * k, ca * k, 0, 0]).translate(-ox, -oy)); cx.save(); cx.translate(w / 2, h / 2); cx.fillStyle = P.p; cx.fillRect(-w / 2, -h / 2, w, h); cx.restore();
   const v = cx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .45, w / 2, h / 2, Math.max(w, h) * .8);
   v.addColorStop(0, 'rgba(30,100,200,0)'); v.addColorStop(1, 'rgba(30,100,200,.12)'); cx.fillStyle = v; cx.fillRect(0, 0, w, h);
 }
@@ -758,8 +829,23 @@ function tileInfo(x, y, ch, now){
 const CRACKW = .1, deepFog = z => { const u = Math.max(0, Math.min(1, (-1.6 - z) / 4)); return u * u * (3 - 2 * u); };   // how far things that fall have sunk into the clouds (0..1)
 const FOG0 = -.5, FOG1 = -4.6;                                             // the columns start to thin out just under the tiles and are gone, into the clouds, by FOG1
 const fogAt = z => { const u = Math.max(0, Math.min(1, (FOG0 - z) / (FOG0 - FOG1))); return u * u * (3 - 2 * u); };
+/* one side of a tall column, painted once and kept: stone, shade, a little haze, and the slow fade to nothing (so its foot is never seen) */
+const SIDES = new Map(), SIDEH = 4.8;
+function sideTex(x, y, n){
+  const key = x + ',' + y + ',' + n[0] + ',' + n[1]; if (SIDES.has(key)) return SIDES.get(key); if (!ready(IMG.marble)) return null;
+  const m = marbleCrop(x, y, 9 + n[0] * 2 + n[1] * 4), w = 96, h = Math.round(w * SIDEH), c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), L2 = 2.2 * w;
+  for (let k = 0; k * L2 < h; k++){ g.save(); g.translate(0, k * L2); if (k % 2){ g.translate(0, L2); g.scale(1, -1); } g.drawImage(m.im, m.sx, m.sy, m.sz, m.sz, 0, 0, w, L2 + 1); g.restore(); }   // long pieces of stone, every other one upside down so they run on without a join
+  g.globalAlpha = .22 + .14 * Math.abs(n[0]); g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.globalAlpha = 1;
+  const mk = f => { const q = g.createLinearGradient(0, 0, 0, h); for (let i = 0; i <= 14; i++) q.addColorStop(i / 14, f(fogAt(-SIDEH * i / 14))); return q; };
+  g.fillStyle = mk(a => fogCol(a * .75)); g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-out'; g.fillStyle = mk(a => `rgba(0,0,0,${a})`); g.fillRect(0, 0, w, h);
+  if (SIDES.size > 900) SIDES.clear(); SIDES.set(key, c); return c;
+}
 function columnFace(t, pts, n, zTop, zBot){
-  const {x, y, kind, alpha} = t;
+  const {x, y, kind, alpha} = t, tall = !t.slab && zTop === 0, tex = tall ? sideTex(x, y, n) : null;
+  if (tex){
+    const H = zTop - zBot; cx.save(); cx.globalAlpha = alpha; pathOf(pts); cx.clip();
+    cx.transform((pts[1][0] - pts[0][0]) / tex.width, (pts[1][1] - pts[0][1]) / tex.width, (pts[3][0] - pts[0][0]) / H * SIDEH / tex.height, (pts[3][1] - pts[0][1]) / H * SIDEH / tex.height, pts[0][0], pts[0][1]); cx.drawImage(tex, 0, 0); cx.restore();
+  } else {
   polygon(pts, shade(STONE_SIDE, n, 1), null, alpha);
   const ck = kind === 'cracked' && cracksImg(), mb = !ck && ready(IMG.marble);
   if (ck || mb){                                                           // the tile's stone continues down the sides, then shaded darker
@@ -769,11 +855,11 @@ function columnFace(t, pts, n, zTop, zBot){
     const H = zTop - zBot, shown = Math.min(H, Math.max(TH, zTop - FOG1));      // no need to paint stone the fog hides completely
     cx.save(); cx.globalAlpha = alpha; pathOf(pts); cx.clip();
     cx.transform(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1], (pts[3][0] - pts[0][0]) / H, (pts[3][1] - pts[0][1]) / H, pts[0][0], pts[0][1]);
-    const L2 = 2.2;                                                       // long pieces of stone, every other one upside down so they run on without a join
+    const L2 = 2.2;
     for (let k = 0; k * L2 < shown; k++){ cx.save(); cx.translate(0, k * L2); if (k % 2){ cx.translate(0, L2); cx.scale(1, -1); } cx.drawImage(im, sx, sy, sw, sw, 0, 0, 1, L2 + .01); cx.restore(); }
     cx.restore();
     polygon(pts, '#000', null, alpha * (.22 + .14 * Math.abs(n[0])));
-  }
+  } }
   if (t.ch === 'G' && !holeShown(x, y)){                                                      // the goal's column glows orange just under its rim
     const a = PT(x + .5, y + .5, 0), g = cx.createLinearGradient(pts[0][0], pts[0][1], pts[0][0] + (pts[3][0] - pts[0][0]) * .9 / (zTop - zBot), pts[0][1] + (pts[3][1] - pts[0][1]) * .9 / (zTop - zBot));
     const w = .55 + .2 * Math.sin(frameNow / 900 + x + y);
@@ -781,7 +867,7 @@ function columnFace(t, pts, n, zTop, zBot){
     polygon(pts, g, null, alpha);
   }
   const f0 = fogAt(zTop);
-  if (zBot < FOG0){                                                        // a little haze, then the stone itself thins out to nothing, so its foot is never seen
+  if (zBot < FOG0 && !tex){                                                        // a little haze, then the stone itself thins out to nothing, so its foot is never seen
     const mk = f => { const g = cx.createLinearGradient(pts[0][0], pts[0][1], pts[3][0], pts[3][1]); for (let i = 0; i <= 10; i++) g.addColorStop(i / 10, f(fogAt(zTop + (zBot - zTop) * i / 10))); return g; };
     polygon(pts, mk(a => fogCol(a * .75)), null, alpha);
     cx.save(); cx.globalCompositeOperation = 'destination-out'; { const g = mk(a => `rgba(0,0,0,${a})`); polygon(pts, g, g); } cx.restore();
@@ -949,12 +1035,12 @@ function stoneTop(q, x, y, style, alpha){
 }
 
 
-/* ---------- the world map: ten islands you roll around on. Roll onto a numbered square to play that level; nothing is locked.
+/* ---------- the world map: twelve islands you roll around on. Roll onto a numbered square to play that level; nothing is locked.
    The islands (which squares exist, how high they are, where the wells are) and the 3D picture come from js/bloxorium-world.js.
    Without WebGL the old flat drawing below is used instead. ---------- */
 const MAPW = BXWORLD.MAPW;
 let inMap = false, mapSafe = null, camF = null, mapMsg = null, M3 = null, walk = [], walkEnter = false;
-try { const mp = JSON.parse(localStorage.getItem('bxMapPos6') || 'null'); if (mp && MAPW.free(mp[0], mp[1])) MAPW.start = mp; } catch (e) {}
+try { const mp = JSON.parse(localStorage.getItem('bxMapPos7') || 'null'); if (mp && MAPW.free(mp[0], mp[1])) MAPW.start = mp; } catch (e) {}
 const MAPL = Object.assign(compile({rows: []}), {tile: MAPW.tiles(), pits: [], ports: []});
 function padState(n){ return DONE.has(n) ? 'done' : 'open'; }
 function mapDecor(x, y, z0){
@@ -985,10 +1071,10 @@ function drawMapLabels(){
   cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'bottom';
   for (const L of MAPW.labels){
     const p = P3(L.x, L.y, .4); if (p[0] < -200 || p[0] > +cv.dataset.w + 200 || p[1] < -40 || p[1] > +cv.dataset.h + 40) continue;
-    const solved = [...Array(10).keys()].filter(j => DONE.has(L.r * 10 + j)).length;
+    const solved = [...Array(PER).keys()].filter(j => DONE.has(L.r * PER + j)).length;
     cx.font = `800 ${Math.round(scale * .55)}px "Baloo 2", sans-serif`; cx.lineWidth = 5; cx.strokeStyle = 'rgba(10,12,22,.75)'; cx.strokeText(SECTIONS[L.r].name, p[0], p[1]);
     cx.fillStyle = SECTIONS[L.r].col; cx.fillText(SECTIONS[L.r].name, p[0], p[1]);
-    cx.font = `700 ${Math.round(scale * .3)}px "Baloo 2", sans-serif`; cx.strokeText(`${L.r + 1} · ${solved}/10 solved`, p[0], p[1] + scale * .38); cx.fillStyle = '#e8e6f2'; cx.fillText(`${L.r + 1} · ${solved}/10 solved`, p[0], p[1] + scale * .38);
+    cx.font = `700 ${Math.round(scale * .3)}px "Baloo 2", sans-serif`; cx.strokeText(`${L.r + 1} · ${solved}/${PER} solved`, p[0], p[1] + scale * .38); cx.fillStyle = '#e8e6f2'; cx.fillText(`${L.r + 1} · ${solved}/${PER} solved`, p[0], p[1] + scale * .38);
   }
   cx.restore();
 }
@@ -996,13 +1082,21 @@ const perfects = () => [...DONE].filter(n => BEST[n] && BEST[n] <= LEVELS[n].min
 function openMap(){
   logEnd(); inMap = true; LV = MAPL; tile = LV.tile; def = MAPW.def;
   state = {p: [['c', 0, MAPW.start[0], MAPW.start[1], 0, 0]], f: 0}; mapSafe = cloneSt(state); ctl = 0;     // on the world map you roll a single cube
-  vis = {a: 0, b: 0, c: 0, d: 0}; hist = []; status = 'play'; anim = null; pending = null; fallCell = null; selT = -1e9;
+  vis = {a: 0, b: 0, c: 0, d: 0}; status = 'play'; anim = null; pending = null; fallCell = null; selT = -1e9;
   walk = []; walkEnter = false; debris = null; sparks.length = 0; banner = null;
   $('bwin').hidden = true; 
   BXLOOK.head(-1, 'World map', 'The Shattered Isles', M3 ? 'Roll onto any well to play it: every level is open. Click to travel, drag to look around, hold and move to turn the view, scroll to zoom.' : 'Roll onto any well to play it: every level is open. Click a square to travel there.', `${DONE.size} of ${LEVELS.length} wells lit${perfects() ? ` · ${perfects()} perfect` : ''}`);
   document.body.classList.add('bx-map');
-  camAng = .32; camF = null; resize(); ui();
-  if (M3){ M3.show([...newLit]); newLit.clear(); }
+  camAng = .32; setLight(camAng); camF = null; resize(); ui();
+  BXMUSIC.play('map');
+  const k = newLit.size; if (M3){ M3.show([...newLit]); newLit.clear(); }
+  if (DONE.size === LEVELS.length && !ENDED) setTimeout(() => inMap && ending(), M3 ? 2200 + k * 450 : 300);
+}
+/* the ending: every well is full */
+function ending(){
+  ENDED = true; try { localStorage.setItem('bxEnded', '1'); } catch (e) {} BXMUSIC.play('end'); ui(); $('bend').hidden = true;
+  const card = () => { $('bendstats').innerHTML = `<li>Wells filled <b>${DONE.size}</b></li><li>Perfect wins <b>${perfects()}</b></li>`; $('bend').hidden = false; };
+  if (M3) M3.ending(card); else card();
 }
 /* clicking on the map: roll there by yourself if it's near, fly if it's far. Clicking a well also starts its level */
 function travel(x, y){
@@ -1020,38 +1114,37 @@ const isBridge = ch => ch >= 'a' && ch <= 'd' || ch === 'A' || ch === 'B';
 let LV, ctl = 0, runT0 = 0, runT1 = 0, falls = 0, selT = -1e9;
 function load(n, keep){                                               // keep: after a fall the clock, moves and falls carry on
   const same = !inMap && n === lvl && LV; if (!keep) logEnd();
-  inMap = false; lvl = n; def = LEVELS[n]; LV = compile(def); tile = LV.tile;
+  inMap = false; lvl = n; def = n < 0 ? DAILY.def : LEVELS[n]; LV = compile(def); tile = LV.tile;
   state = initial(LV); ctl = state.p[0][5]; fixCtl();
   const b = bridgeBits(LV, state.p); vis = {}; for (let i = 0; i < 4; i++) vis['abcd'[i]] = (b >> i) & 1; vis.A = 1 - vis.a; vis.B = 1 - vis.b;
   goneT.clear(); sealV = LV.stars ? 1 : 0;
   if (!keep){ moves = 0; runT0 = 0; falls = 0; }
-  hist = []; status = 'play'; anim = null; pending = null; fallCell = null; queue = [];
+  status = 'play'; anim = null; pending = null; fallCell = null; queue = [];
   H = LV.H; W = LV.W;
   selT = state.p.length > 1 ? performance.now() : -1e9;               // with more than one piece, the one you start with lights up
   $('bwin').hidden = true; debris = null; sparks.length = 0;
-  const sec = SECTIONS[n / 10 | 0], idea = ideaOf(n);
   document.body.classList.remove('bx-map'); if (M3) M3.hide();
-  BXLOOK.head(n / 10 | 0, `Level ${n + 1}`, sec.name, idea.text, isNewIdea(n) ? `New: ${idea.name}` : isChallenge(n) ? 'Challenge' : '');
-  if (!keep) banner = isNewIdea(n) ? {a: 'Something new', b: idea.name, t0: performance.now(), dur: 2600} : null;
-  saveProgress(); if (!keep && !same){ turn = null; resize(); chooseCam(); } resize(); ui();   // starting over keeps the view you turned to
+  if (n < 0){ BXLOOK.head(-1, `Daily puzzle ${DAILY.no}`, DAILY.date, `One new puzzle every day, the same one for everybody. In this one: ${partsOfDef(def)}.`, dayBest() ? `Your best: ${dayBest()}` : DAILY.mood); banner = null; }
+  else { const sec = SECTIONS[n / PER | 0], idea = ideaOf(n), fresh = isNewIdea(n); BXLOOK.head(n / PER | 0, `Level ${n + 1}`, sec.name, idea.text, fresh ? `${idea.mix ? 'New mix' : 'New'}: ${idea.name}` : isChallenge(n) ? 'Challenge' : '');
+    if (!keep) banner = fresh ? {a: idea.mix ? 'A new mix' : 'Something new', b: idea.name, t0: performance.now(), dur: 2600} : null; }
+  if (!keep) BXMUSIC.play(n < 0 ? DAILY.no % 12 : n / PER | 0);
+  saveProgress(); if (!keep && !same){ turn = null; resize(); chooseCam(); ang0 = camAng; setLight(ang0); } resize(); ui();   // starting over keeps the view you turned to
 }
 const pieceIds = () => { const lead = state.p.some(q => q[0] === 'o'); return state.p.filter(q => !(q[0] === 'm' && lead)).map(q => q[5]); };   // the echo can't be chosen while there is an obelisk to follow
 function fixCtl(){ const ps = pieceIds(); if (!ps.includes(ctl)) ctl = ps[0]; }
 function ui(){
-  $('bl').textContent = inMap ? '–' : `${lvl + 1}/${LEVELS.length}`; $('bm').textContent = inMap ? '–' : moves;
-  $('bprev').disabled = inMap || lvl === 0; $('bnext').disabled = inMap || lvl === LEVELS.length - 1;
-  footUi();
-  $('bundo').disabled = inMap || !hist.length || status !== 'play'; $('brestart').disabled = inMap; $('bmapbtn').disabled = inMap;
+  $('bl').textContent = inMap ? '–' : lvl < 0 ? 'Daily' : `${lvl + 1}/${LEVELS.length}`; $('bm').textContent = inMap ? '–' : moves;
+  $('bprev').disabled = inMap || lvl <= 0; $('bnext').disabled = inMap || lvl < 0 || lvl === LEVELS.length - 1;
+  $('brestart').disabled = inMap; $('bmapbtn').disabled = inMap; $('bdaily').classList.toggle('done', !!dayBest()); $('bdaily').textContent = dayBest() ? 'Daily puzzle ✓' : 'Daily puzzle'; $('bdaily').disabled = !inMap && lvl < 0; $('bview').hidden = !inMap || !M3; $('bstory').hidden = !inMap || !ENDED;
 }
 function resize(){
   const w = Math.min(cv.parentElement.clientWidth || 900, 1000), h = Math.round(w * 0.62), dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = w * dpr; cv.height = h * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
   cv.dataset.w = w; cv.dataset.h = h; if (M3) M3.resize(w, h);
-  if (tile) fitView(camAng, w, h);
+  if (tile){ turn = null; fitView(camAng, w, h); }
 }
-function setLight(ang){
-  YS = Math.sin(ang); YC = Math.cos(ang);
-  const la = ang - .3, l0 = [.45, .25, .85];                                  // keep the light where it is on screen
+function setLight(ang){                                                       // the light belongs to the world: it is set once for the view a level starts with, and stays put when the camera goes round
+  const la = ang - .3, l0 = [.45, .25, .85];
   LGT = [l0[0] * Math.cos(la) - l0[1] * Math.sin(la), l0[0] * Math.sin(la) + l0[1] * Math.cos(la), l0[2]];
 }
 function screenDirs(){
@@ -1063,7 +1156,7 @@ function screenDirs(){
 /* point the camera from angle ang (radians, round the board) and zoom so the whole level fills the picture.
    On the world map the camera follows the obelisk instead */
 function fitView(ang, w, h){
-  setLight(ang);
+  YS = Math.sin(ang); YC = Math.cos(ang);
   if (inMap){
     const q = state.p[0], fb = fullBox(q), tgt = [(fb[0] + fb[3]) / 2, (fb[1] + fb[4]) / 2];
     if (!camF) camF = tgt.slice();
@@ -1086,15 +1179,33 @@ function fitView(ang, w, h){
   offX = w / 2 - (x0 + x1) / 2 * scale; offY = h / 2 - (y0 + y1) / 2 * scale;
   screenDirs(); return scale;
 }
-/* turning the view a quarter at a time (Q and E) */
-let turn = null;
+/* turning the view (Q and E, Shift + arrows, or dragging): the board and the light stay where they are and the camera circles round them.
+   Angle, zoom and centre are pulled to their new values by one and the same spring (no overshoot), so it speeds up and slows down gently,
+   and pressing again half way just carries on. camAng = where the view comes to rest, VIEW = where it is right now */
+let turn = null, VIEW = null, ang0 = 0;
+const TURNW = 7.5, SPR = ['a', 's', 'x', 'y'];                             // how briskly it turns
+function restView(ang, w, h){ fitView(ang, w, h); return {a: ang, s: scale, x: offX, y: offY}; }
+function applyView(V){
+  YS = Math.sin(V.a); YC = Math.cos(V.a); cam = [CX - YS * DIST * CS, CY + YC * DIST * CS, DIST * SN];
+  const q = turn ? turn.dip * Math.sin(2 * (V.a - ang0)) ** 2 : 0; scale = V.s * (1 - q); offX = V.x; offY = V.y;   // corner on, a long board needs a little more room: step back a touch on the way
+}
+function startTurn(){ if (turn) return; const w = +cv.dataset.w, h = +cv.dataset.h, V = restView(camAng, w, h); turn = {v: {a: 0, s: 0, x: 0, y: 0}, last: performance.now(), dip: 0, to: V, free: false}; VIEW = {...V}; }
+function aimTurn(ang){                                                       // send the camera to this angle
+  const w = +cv.dataset.w, h = +cv.dataset.h; camAng = ang; const V = restView(ang, w, h), m = fitView(ang0 + (Math.round((ang - ang0) / (Math.PI / 2)) + .5) * Math.PI / 2, w, h) * 1.07;
+  turn.to = V; turn.dip = Math.max(turn.dip, 0, 1 - m / Math.min(V.s, VIEW.s)); fitView(ang, w, h); applyView(VIEW);
+}
 function turnView(s){
   if (inMap){ if (M3) M3.turn(s); return; }
-  const to = (turn ? turn.to : camAng) + s * Math.PI / 2; turn = {from: camAng, to, t0: performance.now()}; sound('turn');
+  startTurn(); turn.free = false; aimTurn(ang0 + (Math.round((camAng - ang0) / (Math.PI / 2)) + s) * Math.PI / 2); sound('turn');
 }
-function stepTurn(now, w, h){
-  if (!turn || inMap) return; const u = Math.min(1, (now - turn.t0) / 380); camAng = turn.from + (turn.to - turn.from) * ease(Math.max(0, u)); fitView(camAng, w, h);
-  if (u >= 1) turn = null;
+function dragTurn(da){ startTurn(); turn.free = true; aimTurn(camAng + da); }
+function dropTurn(){ if (turn && turn.free){ turn.free = false; aimTurn(ang0 + Math.round((camAng - ang0) / (Math.PI / 2)) * Math.PI / 2); } }
+function stepTurn(now){
+  if (!turn || inMap) return;
+  let dt = Math.max(0, Math.min(.05, (now - turn.last) / 1000)), far = 0; turn.last = now; const W0 = turn.free ? TURNW * 3 : TURNW, e = Math.exp(-W0 * dt);
+  for (const k of SPR){ const x = VIEW[k] - turn.to[k], c = turn.v[k] + W0 * x; VIEW[k] = turn.to[k] + (x + c * dt) * e; turn.v[k] = (turn.v[k] - c * W0 * dt) * e; }   // the exact path of a critically damped spring
+  far = Math.abs(VIEW.a - turn.to.a) * 400 + Math.abs(VIEW.s - turn.to.s) + Math.abs(VIEW.x - turn.to.x) + Math.abs(VIEW.y - turn.to.y);
+  if (far < .12 && !turn.free){ const V = turn.to; turn = null; VIEW = V; applyView(V); } else applyView(VIEW);
 }
 /* try eight camera angles and keep the one that shows the level biggest while hiding the fewest tiles behind steps and pieces */
 function chooseCam(){
@@ -1202,7 +1313,6 @@ function renderBlocks(now){
     P.boxes.forEach(b => { if (b[5] - s > b[2] - b[2] + .002 + a.piece[4]) list.push({box: [b[0], b[1], Math.max(a.piece[4], b[2] - s), b[3], b[4], b[5] - s], o: {pearl: a.piece[0] === 'm'}, id: -1, hero: true}); });
   }
   for (const [k, ch] of tile) if (ch === '#'){ const [x, y] = k.split(',').map(Number); list.push({box: [x, y, 0, x + 1, y + 1, 1], o: {style: 'pillar'}, id: -2}); }   // low stone steps
-  if (footOn() && !a && status === 'play') footprints(list);
   return list;
 }
 /* draw tiles and pieces back to front. Two boxes that don't overlap always have a flat plane between them,
@@ -1225,31 +1335,10 @@ function drawScene(tiles, blocks, now){
     left.delete(pick); pick.after.forEach(o => o.n--);
     if (pick.tile) drawTile(pick.tile, now);
     else if (pick.blk.chunk) drawChunk(pick.blk.chunk);
-    else if (pick.blk.foot) drawFoot(pick.blk.box);
     else if (pick.blk.beam) drawBlockBeam(pick.blk);
     else drawBox(pick.blk.box, null, pick.blk.o);
   }
 }
-/* the landing preview: an outline on the floor for each way the piece could roll. It only shows where the piece would lie, never whether that is a good idea.
-   Until you choose, it shows on the first five levels */
-let footPref = null; try { footPref = localStorage.getItem('bxFoot'); } catch (e) {}
-const footOn = () => !inMap && (footPref === null ? lvl < 5 : footPref === '1');
-function setFoot(on){ footPref = on ? '1' : '0'; try { localStorage.setItem('bxFoot', footPref); } catch (e) {} footUi(); }
-function footUi(){ $('bfoot').textContent = footOn() ? 'Landing preview: on' : 'Landing preview: off'; $('bfoot').disabled = inMap; }
-function footprints(list){
-  const i = state.p.findIndex(q => q[5] === ctl); if (i < 0) return; const q = state.p[i];
-  for (const d in DIRS){
-    const res = move(LV, state, i, d); if (!res) continue; const v = rollP(LEN[q[0]], q[1], q[2], q[3], d, q[0]);
-    const z = Math.max(0, res.nz > -1 && res.nz < 9 ? res.nz : q[4]), b = fullBox([q[0], v[0], v[1], v[2], z, q[5]]);
-    list.push({box: [b[0], b[1], z, b[3], b[4], z + .012], o: {}, id: -4, foot: true});
-  }
-}
-function drawFoot(b){
-  const m = .1, z = b[5]; cx.save(); cx.setLineDash([7, 5]); cx.lineWidth = 2.2; cx.lineJoin = 'round';
-  pathOf([[b[0] + m, b[1] + m], [b[3] - m, b[1] + m], [b[3] - m, b[4] - m], [b[0] + m, b[4] - m]].map(p => PT(p[0], p[1], z)));
-  cx.fillStyle = 'rgba(124,242,255,.13)'; cx.fill(); cx.strokeStyle = 'rgba(190,250,255,.85)'; cx.stroke(); cx.restore();
-}
-
 /* playtest mode: open the page with ?playtest. It keeps notes on this computer only (time, moves, falls, restarts, levels given up, and how each win felt)
    and "Copy report" turns them into text the players can send to us. Ordinary visitors never see any of it */
 const TESTING = /[?&]playtest\b/.test(location.search);
@@ -1257,7 +1346,7 @@ let LOG = {}; try { LOG = JSON.parse(localStorage.getItem('bxLog') || '{}'); } c
 const logOf = n => LOG[n] = LOG[n] || {tries: 0, wins: 0, left: 0, secs: 0, moves: 0, falls: 0, first: 0, feel: ''};
 function logSave(){ try { localStorage.setItem('bxLog', JSON.stringify(LOG)); } catch (e) {} }
 function logEnd(win){                                                       // a try is over: won, started again, or walked away from
-  if (!TESTING || inMap || !LV || !runT0 || (status === 'won' && !win)) return; const l = logOf(lvl);
+  if (!TESTING || inMap || lvl < 0 || !LV || !runT0 || (status === 'won' && !win)) return; const l = logOf(lvl);
   l.tries++; l.secs += Math.round(((win ? runT1 : performance.now()) - runT0) / 1000); l.moves += moves; l.falls += falls;
   if (win){ if (!l.wins) l.first = moves; l.wins++; } else l.left++; logSave();
 }
@@ -1483,7 +1572,7 @@ function drawFrame(now){
   frameNow = now;
   const w = +cv.dataset.w, h = +cv.dataset.h;
   if (inMap && M3){ M3.draw(now, state.p[0], anim); if (anim && now - anim.t0 >= anim.dur) finish(); return; }
-  cx.clearRect(0, 0, cv.width, cv.height); updateRipples(now); stepDebris(now); stepTurn(now, w, h);
+  cx.clearRect(0, 0, cv.width, cv.height); updateRipples(now); stepDebris(now); stepTurn(now);
   if (inMap){                                                              // the camera glides after the obelisk
     const q = (anim && anim.phase === 'roll' ? anim.landed : state.p[0]), fb = fullBox(q), tgt = [(fb[0] + fb[3]) / 2, (fb[1] + fb[4]) / 2];
     if (!camF) camF = tgt.slice(); camF[0] += (tgt[0] - camF[0]) * .08; camF[1] += (tgt[1] - camF[1]) * .08; fitView(camAng, w, h);
@@ -1542,7 +1631,6 @@ function finish(){
       status = 'fall'; fallCell = res.fragile || null; debris = breakUp(res, a.d);
       anim = {phase: 'fall', t0: performance.now(), dur: (debris && debris.snap ? 1500 : res.fragile ? 900 : 1200) * sp(), res, before: a.before}; if (debris){ debris.t0 = anim.t0; debris.dur = anim.dur; } state = res.st; ui(); return;
     }
-    if (!inMap) hist.push(a.before);
     state = res.st;
     if (a.steps){ queue = a.steps.slice(1); return settle(a.steps[0], a.steps[0].res); }
     return settle(a, res);
@@ -1565,7 +1653,7 @@ function landed(a, res){
   if (res.star){ sound(res.unseal ? 'unseal' : 'star'); for (const c of res.star) for (let i = 0; i < 26; i++){ const g = Math.random() * 7, v = .5 + Math.random() * 1.7; sparks.push({k: 'bit', p: [c[0] + .5, c[1] + .5, .5], v: [Math.cos(g) * v, Math.sin(g) * v, 1.5 + Math.random() * 3], g: 4, t0: performance.now(), life: 500 + Math.random() * 500, r: .025 + Math.random() * .04, spin: 6 * Math.random() - 3, col: ['#8fe6ff', '#ffffff', '#b6a8ff'][i % 3]}); } }
   if (res.sw) sound('flip');
   if (inMap){
-    const q = state.p[0]; try { localStorage.setItem('bxMapPos6', JSON.stringify([q[2], q[3]])); } catch (e) {}
+    const q = state.p[0]; try { localStorage.setItem('bxMapPos7', JSON.stringify([q[2], q[3]])); } catch (e) {}
     const n = MAPW.pads.get(K(q[2], q[3])); if (n !== undefined && !walk.length) return enterPad(n);
     ui(); runPending(); return;
   }
@@ -1584,10 +1672,6 @@ function runPending(){
   if (pending){ const d = pending; pending = null; act(d); }
   else if (inMap && walk.length){ walking = true; act(walk.shift()); walking = false; }
 }
-function undo(){
-  if (inMap || anim || status !== 'play' || !hist.length) return;
-  const s = hist.pop(); state = s.state; moves = s.moves; ctl = s.ctl; fixCtl(); ui();
-}
 function select(i){                                                     // choosing a piece is free: no move, no undo step
   if (inMap || status !== 'play' || anim) return;
   const ps = pieceIds(); if (ps.length < 2) return;
@@ -1596,19 +1680,25 @@ function select(i){                                                     // choos
 /* the level-complete box: time, moves, falls, and the fewest moves the level can be solved in */
 const fmtTime = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function won(){
-  logEnd(true); if (testUi.f) testUi.f.querySelectorAll('button').forEach(x => x.classList.remove('go'));
+  logEnd(true); if (testUi.f){ testUi.f.hidden = lvl < 0; testUi.f.querySelectorAll('button').forEach(x => x.classList.remove('go')); }
+  $('bwinstats').innerHTML = `<li>Time <b>${fmtTime(runT0 ? runT1 - runT0 : 0)}</b></li><li>Moves <b>${moves}</b></li><li>Falls <b>${falls}</b></li>`;
+  const min = def.min; $('bwinmin').textContent = min ? (moves === min ? '★ Perfect! ' : '') + `(Least moves possible: ${min})` : '';
+  $('bwinredo').hidden = false; $('bwinmap').textContent = 'World map'; $('bwinall').hidden = true; PA.unbrag($('bwinbrag'));
+  if (lvl < 0){
+    const s = dayWon(moves); $('bwinh').textContent = 'Daily puzzle solved!'; $('bwinlit').innerHTML = `<span>${s > 1 ? `${s} days in a row` : 'Come back tomorrow for a new one'}</span>`;
+    PA.brag($('bwinbrag'), `Bloxorium daily puzzle ${DAILY.no}: solved in ${moves} moves${moves === min ? ', a perfect score' : ` (least possible: ${min})`}${falls ? `, ${falls} fall${falls > 1 ? 's' : ''}` : ''}.${s > 1 ? ` ${s} days in a row!` : ''}`, 'bloxorium.html#daily');
+    $('bwinnext').hidden = true; $('bwinmap').classList.add('go'); $('bwin').hidden = false; ui(); return;
+  }
   const first = !DONE.has(lvl); DONE.add(lvl); if (first) newLit.add(lvl);
   const best = BEST[lvl] ? Math.min(BEST[lvl], moves) : moves; BEST[lvl] = best; saveProgress();
-  const min = LEVELS[lvl].min, r = lvl / 10 | 0, sec = SECTIONS[r], lit = [...Array(10).keys()].filter(j => DONE.has(r * 10 + j)).length, full = lit === 10 && first, last = lvl === LEVELS.length - 1;
+  const r = lvl / PER | 0, sec = SECTIONS[r], lit = [...Array(PER).keys()].filter(j => DONE.has(r * PER + j)).length, full = lit === PER && first, last = lvl === LEVELS.length - 1, over = DONE.size === LEVELS.length && !ENDED;
   $('bwinh').textContent = full ? `${sec.name} shines again!` : `Level ${lvl + 1} complete!`;
-  $('bwinlit').innerHTML = [...Array(10).keys()].map(j => `<i class="${DONE.has(r * 10 + j) ? 'on' : ''}${r * 10 + j === lvl && first ? ' now' : ''}"></i>`).join('') + `<span>${sec.name}: ${lit} of 10 wells lit</span>`;
-  $('bwinstats').innerHTML = `<li>Time <b>${fmtTime(runT0 ? runT1 - runT0 : 0)}</b></li><li>Moves <b>${moves}</b></li><li>Falls <b>${falls}</b></li>`;
-  $('bwinmin').textContent = min ? (moves === min ? '★ Perfect! ' : '') + `(Least moves possible: ${min})` : '';
-  $('bwinnext').hidden = last; $('bwinmap').classList.toggle('go', last || full); $('bwinnext').classList.toggle('go', !full);
-  $('bwinall').hidden = DONE.size < LEVELS.length || !first;
+  $('bwinlit').innerHTML = [...Array(PER).keys()].map(j => `<i class="${DONE.has(r * PER + j) ? 'on' : ''}${r * PER + j === lvl && first ? ' now' : ''}"></i>`).join('') + `<span>${sec.name}: ${lit} of ${PER} wells lit</span>`;
+  $('bwinnext').hidden = last || over; $('bwinmap').classList.toggle('go', last || full || over); $('bwinnext').classList.toggle('go', !full);
+  $('bwinall').hidden = !over; if (over){ $('bwinmap').textContent = 'See what happens'; $('bwinredo').hidden = true; }
   $('bwin').hidden = false; ui();
 }
-const next = () => { if (lvl < LEVELS.length - 1){ load(lvl + 1); for (const [k, n] of MAPW.pads) if (n === lvl) MAPW.start = k.split(',').map(Number); } else openMap(); };
+const next = () => { if (lvl >= 0 && lvl < LEVELS.length - 1 && !(DONE.size === LEVELS.length && !ENDED)){ load(lvl + 1); for (const [k, n] of MAPW.pads) if (n === lvl) MAPW.start = k.split(',').map(Number); } else openMap(); };
 const prev = () => lvl > 0 && load(lvl - 1);
 
 /* ---------- sounds (made on the fly) ---------- */
@@ -1652,32 +1742,41 @@ function sound(kind){
     o.start(t); o.stop(t + S[2] + .05);
   } catch (e) {}
 }
+$('bdaily').onclick = () => { today(); $('bdaily').blur(); load(-1); }; $('bstory').onclick = () => { $('bstory').blur(); ending(); }; $('bendmap').onclick = () => { $('bend').hidden = true; BXMUSIC.play('map'); }; $('bendagain').onclick = ending;
+function setMusic(on){ BXMUSIC.set(on); $('bmusic').textContent = on ? 'Music: on' : 'Music: off'; } $('bmusic').onclick = () => { setMusic(!BXMUSIC.on); $('bmusic').blur(); }; setMusic(BXMUSIC.on);
 function setMute(m){ muted = m; try { localStorage.setItem('bxMute', m ? '1' : '0'); } catch (e) {} $('bsound').textContent = m ? 'Sound: off' : 'Sound: on'; }
 
 /* ---------- controls ---------- */
 const way = d => inMap && M3 ? M3.dir(d) : SCR[d];                       // which way a screen direction is on the board or the map
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (inMap && M3 && M3.playing){ if (['Escape', 'Enter', ' '].includes(e.key)){ e.preventDefault(); M3.skip(); } return; }        // the ending is playing
+  if (!$('bend').hidden){ if (e.key === 'Escape' || e.key === 'Enter'){ e.preventDefault(); $('bendmap').click(); } return; }
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-  if (KEYMAP[k]){ e.preventDefault(); act(way(KEYMAP[k])); }
+  if (KEYMAP[k] && e.shiftKey && 'LR'.includes(KEYMAP[k])){ e.preventDefault(); if (!e.repeat) turnView(KEYMAP[k] === 'L' ? -1 : 1); }
+  else if (KEYMAP[k]){ e.preventDefault(); act(way(KEYMAP[k])); }
   else if (k === 'Tab'){ e.preventDefault(); const ps = pieceIds(); select(ps.indexOf(ctl) + (e.shiftKey ? -1 : 1)); }
   else if (k === ' '){ e.preventDefault(); if (status === 'won' && !$('bwin').hidden) next(); else { const ps = pieceIds(); select(ps.indexOf(ctl) + 1); } }
-  else if (k === 'z' || k === 'Backspace'){ e.preventDefault(); undo(); }
   else if (k === 'q' || k === 'e'){ e.preventDefault(); if (!e.repeat) turnView(k === 'q' ? -1 : 1); }
   else if (k === 'r' && !inMap) load(lvl);
   else if (k === 'v' && inMap && M3) M3.toggleView();
   else if (k === 'm') setMute(!muted);
-  else if (k === 'p' && !inMap) setFoot(!footOn());
+  else if (k === 'n') setMusic(!BXMUSIC.on);
   else if (k === 'Escape' && !inMap) openMap();
   else if (k === 'Enter' && status === 'won' && !$('bwin').hidden){ e.preventDefault(); next(); }
 });
 document.querySelectorAll('.dpad button').forEach(b => b.onclick = () => act(way(b.dataset.d)));
-$('bundo').onclick = undo; $('brestart').onclick = () => load(lvl); $('bnext').onclick = next; $('bprev').onclick = prev;
+$('brestart').onclick = () => load(lvl); $('bnext').onclick = next; $('bprev').onclick = prev;
 $('bwinnext').onclick = next; $('bwinredo').onclick = () => load(lvl); $('bwinmap').onclick = openMap; $('bmapbtn').onclick = openMap;
 $('bsound').onclick = () => setMute(!muted); setMute(muted);
+// dragging sideways with the mouse circles the camera round the board; let go and it settles on the nearest quarter turn
+let dragV = null, dragged = false;
+cv.addEventListener('pointerdown', e => { dragged = false; if (e.pointerType === 'mouse' && !inMap && status === 'play'){ dragV = {x: e.clientX, x0: e.clientX, on: false}; } });
+window.addEventListener('pointermove', e => { if (!dragV) return; if (!dragV.on && Math.abs(e.clientX - dragV.x0) > 7){ dragV.on = dragged = true; cv.style.cursor = 'grabbing'; } if (dragV.on){ dragTurn((dragV.x - e.clientX) * .0075); dragV.x = e.clientX; } });
+window.addEventListener('pointerup', () => { if (dragV && dragV.on) dropTurn(); dragV = null; cv.style.cursor = ''; });
 // clicking (or tapping) a piece chooses it
 cv.addEventListener('click', e => {
-  if (inMap || anim || status !== 'play') return;
+  if (inMap || anim || status !== 'play' || dragged) return;
   const ps = pieceIds(); if (ps.length < 2) return;
   let best = -1, bd = 1e9;
   state.p.forEach((q, i) => partsOf(q).boxes.forEach(b => {
@@ -1687,16 +1786,17 @@ cv.addEventListener('click', e => {
   if (best >= 0 && bd < scale * 1.1) select(best);
 });
 let tx, ty;
-cv.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; });
+let two = 0;                                                               // two fingers: swipe sideways to turn the view
+cv.addEventListener('touchstart', e => { two = Math.max(e.touches.length > 1 ? 2 : 0, two); tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive: true});
 cv.addEventListener('touchend', e => {
+  if (two){ if (two === 2 && Math.abs(e.changedTouches[0].clientX - tx) > 24) turnView(e.changedTouches[0].clientX < tx ? 1 : -1); two = e.touches.length ? 3 : 0; return; }
   const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
   if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
   act(SCR[Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U')]);
 });
 
-$('bfoot').onclick = () => { setFoot(!footOn()); $('bfoot').blur(); }; testUi();
-$('bturnl').onclick = () => turnView(-1); $('bturnr').onclick = () => turnView(1);
+testUi();
 $('bview').onclick = () => M3 && M3.toggleView();
-try { M3 = BXWORLD.make3D($('bxmap'), {sections: SECTIONS, ideas: IDEAS, done: n => DONE.has(n), total: () => DONE.size, travel, sound, status: () => ({x: state.p[0][2], y: state.p[0][3]})}); } catch (e){ console.warn('3D map not available, using the flat one', e); M3 = null; }
-$('bxmap').hidden = !M3; if (!M3) $('bview').hidden = true;
-openMap(); requestAnimationFrame(frame);
+try { M3 = BXWORLD.make3D($('bxmap'), {sections: SECTIONS, ideas: IDEAS, done: n => DONE.has(n), total: () => DONE.size, healed: () => ENDED, travel, sound, status: () => ({x: state.p[0][2], y: state.p[0][3]})}); } catch (e){ console.warn('3D map not available, using the flat one', e); M3 = null; }
+$('bxmap').hidden = !M3;
+today(); openMap(); if (location.hash === '#daily') load(-1); requestAnimationFrame(frame);

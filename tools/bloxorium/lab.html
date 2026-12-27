@@ -94,7 +94,8 @@ const JOBS = [
   {id: 'pilW', p: 'SH', m: 'W', nw: 2, req: 'W', t: [5.4, 7.4], len: [8, 24], box: [7, 6], cap: 16000},
   {id: 'starh', p: 'Sh', m: '*', ns: 2, req: '*', t: [5.2, 7.4], len: [9, 26], box: [7, 6], cap: 16000},
   {id: 'starP', p: 'S', m: '*P', ns: 2, req: '*', t: [5.2, 7.4], len: [9, 26], box: [9, 7], cap: 9000},
-  {id: 'finEW', p: 'SM', m: '*W', ns: 1, nw: 2, req: '*W', t: [6, 7.8], len: [10, 28], box: [8, 7], cap: 20000}
+  {id: 'finEW', p: 'SM', m: '*W', ns: 1, nw: 2, req: '*W', t: [6, 7.8], len: [10, 28], box: [8, 7], cap: 20000},
+  {id: 'wellh', p: 'Sh', g: 2, m: 'T1a', req: 'T1a', t: [5, 7.2], len: [9, 26], box: [8, 6], cap: 16000}
 ];
 const ALL = JOBS.filter(j => j.id !== 'roll').map(j => j.id);
 const NEW = JOBS.slice(JOBS.findIndex(j => j.id === 'sw')).map(j => j.id);

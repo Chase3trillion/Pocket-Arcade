@@ -8,16 +8,16 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Play Bloxorium online for free | ThinkLab Arcade</title>
-<meta name="description" content="Roll a black iridescent obelisk across marble islands floating above the clouds in Bloxorium, a free 3D rolling-block puzzle. 100 levels in 10 regions: stack and climb stone blocks, cracked tiles, sockets, plates, switches and bridges, loose planks, the split obelisk, twin obelisks and a white echo that rolls the opposite way, all reached from a world map you roll around.">
+<meta name="description" content="Roll a black iridescent obelisk across marble islands floating above the clouds in Bloxorium, a free 3D rolling-block puzzle. 144 levels on 12 floating islands, a new puzzle every day and a story to finish: stack and climb stone blocks, cracked tiles, sockets, plates, switches and bridges, loose planks, the split obelisk, twin obelisks and a white echo that rolls the opposite way, all reached from a world map you roll around.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Marcellus&display=swap">
-<link rel="stylesheet" href="style.css?v=bx9">
+<link rel="stylesheet" href="style.css?v=bx10">
 </head>
 <body>
 <main class="wide bx-page">
   <div class="bar">
     <a class="btn" href="index.html">Back to games</a>
     <h1 class="bx-logo" aria-label="Bloxorium"><i>B</i><i>L</i><i class="well"><b>O</b></i><i>X</i><i class="well"><b>O</b></i><i>R</i><i>I</i><i>U</i><i>M</i></h1>
-    <div class="stats"><span>Level <strong id="bl">1/100</strong></span><span>Moves <strong id="bm">0</strong></span></div>
+    <div class="stats"><span>Level <strong id="bl">1/144</strong></span><span>Moves <strong id="bm">0</strong></span></div>
   </div>
   <div class="bx-head" id="bxhead">
     <span class="bx-em"></span>
@@ -36,7 +36,8 @@
           <div id="bwinlit" class="bx-lit"></div>
           <ul id="bwinstats"></ul>
           <p class="sk-min" id="bwinmin"></p>
-          <p id="bwinall" class="bwinall" hidden>You solved all 100 levels of Bloxorium. The Obelisk is home!</p>
+          <p id="bwinall" class="bwinall" hidden>That was the last one: all 144 wells are full. Something is stirring in the sky…</p>
+          <div id="bwinbrag" class="dc-brag" hidden></div>
           <div class="row">
             <button class="btn" id="bwinredo">Play again</button>
             <button class="btn" id="bwinmap">World map</button>
@@ -44,17 +45,28 @@
           </div>
         </div>
       </div>
+      <div id="bend" class="bwin" hidden>
+        <div class="sk-card bx-end">
+          <p class="bx-endk">The Shattered Isles</p>
+          <h2>The End</h2>
+          <p>The wells are full, the islands are joined by light again, and a new sun stands where the Great Well was. It will still be there tomorrow. You did that, one roll at a time.</p>
+          <ul id="bendstats"></ul>
+          <div class="row">
+            <button class="btn" id="bendagain">Watch it again</button>
+            <button class="btn go" id="bendmap">Back to the world</button>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="row">
       <button class="btn" id="bmapbtn">World map</button>
       <button class="btn" id="bview">See the whole world</button>
-      <button class="btn" id="bturnl" title="Turn the view left (Q)">⟲ Turn view</button>
-      <button class="btn" id="bturnr" title="Turn the view right (E)">Turn view ⟳</button>
-      <button class="btn" id="bfoot" title="Outline where the piece would lie after each roll (P)">Landing preview: on</button>
-      <button class="btn" id="bundo">Undo</button>
       <button class="btn" id="brestart">Restart</button>
       <button class="btn" id="bprev">Previous level</button>
       <button class="btn" id="bnext">Next level</button>
+      <button class="btn" id="bdaily">Daily puzzle</button>
+      <button class="btn" id="bstory" hidden>Watch the ending</button>
+      <button class="btn" id="bmusic">Music: on</button>
       <button class="btn" id="bsound">Sound: on</button>
     </div>
     <div class="dpad" aria-label="Roll buttons">
@@ -69,9 +81,9 @@
 <ul>
           <li><b>Arrow keys</b> or <b>WASD</b> roll the piece you control up, down, left and right on the screen.</li>
           <li>The game starts on the <b>world map</b>. Roll the cube onto any numbered well to play that level: <b>nothing is locked</b>. Dark swirling wells are still waiting for you; gold ones are done. Click a square to travel there. <b>Drag</b> with the mouse to look around, or <b>click, hold still a moment, then move</b> to turn the view. Scroll the mouse wheel (or press <b>V</b>) to see the whole world, then click an island to fly to it.</li>
-          <li><b>Q</b> and <b>E</b> turn the view a quarter turn, on the map and in every level. The arrow keys always follow what you see.</li>
-          <li><b>Landing preview</b> (or <b>P</b>) outlines where your piece would lie after each roll. It starts on for the first five levels; switch it on or off whenever you like.</li>
-          <li>Every fifth level from 15 on is a <b>Challenge</b>, the hardest of its group. Nothing depends on it, so skip it and come back whenever you want.</li>
+          <li><b>Q</b> and <b>E</b> (or <b>Shift</b> with ← →) walk the camera a quarter of the way round, on the map and in every level. In a level you can also <b>drag</b> with the mouse to look around; on a phone, swipe with two fingers. The arrow keys always follow what you see.</li>
+          <li>From the second island on, <b>level 1 and level 6 of every island</b> bring something new: a new kind of tile or piece, or a new mix of the ones you know. The level just before that carries a <b>Challenge</b> tag and is the hardest of its group. Nothing depends on it, so skip it and come back whenever you want.</li>
+          <li>The <b>Daily puzzle</b> is one extra level a day, the same for everybody: gentle on Mondays, hard on Sundays.</li>
           <li>Stand every black <b>obelisk</b> upright on a glowing <b>pit</b> to finish the level. A piece lying down needs solid ground under <b>both</b> of its halves. <b>Spikes</b> smash any half that lands on them, a gap where a bridge is missing snaps it in two, and at the edge it topples off. You then carry on from where you were.</li>
           <li><b>Yellow blocks</b> are the same size as the obelisk. Press <b>Space</b> or <b>Tab</b> (or click a piece) to switch; the piece you switch to lights up for a few seconds. Use them as steps, plugs and weights, or move them out of the way.</li>
           <li>The <b>great square</b> is four cubes in one. It lies flat on 2x2 tiles, tips up onto its edge, cartwheels along on its edge and falls flat again. It can't climb.</li>
@@ -85,7 +97,7 @@
           <li>The white <b>echo</b> rolls whenever you do, always the opposite way. Bring both home.</li>
           <li>The <b>tall pillar</b> is three cubes long. Standing in a socket it leaves a step one cube high.</li>
           <li>Pick up every <b>star shard</b> to unseal the well.</li>
-          <li><b>Z</b> undoes, <b>R</b> restarts, <b>Esc</b> goes back to the world map, <b>M</b> turns the sound on or off.</li>
+          <li><b>R</b> restarts, <b>Esc</b> goes back to the world map, <b>M</b> turns the sound on or off, <b>N</b> the music.</li>
         </ul>
       </details>
       <details class="gi-box">
@@ -97,16 +109,19 @@
           <li>The echo stops when something is in its way, while you keep rolling. That is how you change the distance between the two.</li>
           <li>With two obelisks, the order matters: the first one home fills a pit, which can become the floor the second one needs.</li>
           <li>Stand the obelisk next to a block lying down, then tip it over: it climbs on top. That is often the only way up a step.</li><li>The split obelisk is 3 long lying down. Count squares before tipping it.</li>
-          <li>Stuck? Undo is free, and so is trying another level: every well on the map is open. The line above the board says what the new idea is.</li>
+          <li>Stuck? Starting over is free, and so is trying another level: every well on the map is open. The line above the board says what the new idea is.</li>
         </ul>
       </details>
     </aside>
   </div>
 </main>
 <script src="js/three.min.js"></script>
-<script src="js/bloxorium-look.js?v=1"></script>
-<script src="js/bloxorium-world.js?v=11"></script>
-<script src="js/bloxorium.js?v=14"></script>
+<script src="js/daily.js"></script>
+<script src="js/bloxorium-look.js?v=2"></script>
+<script src="js/bloxorium-music.js?v=1"></script>
+<script src="js/bloxorium-daily.js?v=1"></script>
+<script src="js/bloxorium-world.js?v=17"></script>
+<script src="js/bloxorium.js?v=15"></script>
 <script src="js/related.js"></script>
 </body>
 </html>

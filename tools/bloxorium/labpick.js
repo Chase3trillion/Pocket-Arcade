@@ -72,12 +72,12 @@ const SLOTS3 = [
   ['finS', 5.9], ['finW echoh', 6.2], ['finH', 6.6], ['finD', 6.9], ['finH finD finW', 7.3]
 ];
 const luckOK = s => s < 4.5 ? Math.max(.3, .7 - .4 * (s - 3.5)) : Math.max(.03, .3 - .17 * (s - 4.5));
-function PICKAHA(LV0, seed = 5, ban = new Set()){
+function PICKAHA(LV0, seed = 5, ban = new Set(), slots = SLOTS3){
   let r = seed; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647, out = [], used = new Set(LV0.map(l => l.rows.map(q => q.trimEnd()).join('/')));
   const T = [(x, y) => [x, y], (x, y) => [y, x], (x, y) => [-x, y], (x, y) => [x, -y], (x, y) => [-x, -y], (x, y) => [-y, x], (x, y) => [y, -x], (x, y) => [-y, -x]];
   const cells = rows => rows.flatMap((s, y) => [...s].map((q, x) => q !== ' ' ? [x, y] : null).filter(Boolean)), norm = p => { const a = Math.min(...p.map(q => q[0])), b = Math.min(...p.map(q => q[1])); return new Set(p.map(q => (q[0] - a) + ',' + (q[1] - b))); };
   const like = (p, B) => Math.max(...T.map(f => { const q = norm(p.map(([x, y]) => f(x, y))); let n = 0; for (const k of q) if (B.has(k)) n++; return n / (p.length + B.size - n); }));
-  SLOTS3.forEach(([jobs, s, at], i) => {
+  slots.forEach(([jobs, s, at], i) => {
     if (s === 'KEEP'){ const l = LV0[at - 1]; out.push({n: i + 1, job: 'keep', rows: l.rows, len: l.min, key: 'keep' + i, B: norm(cells(l.rows))}); return; }
     const c = [];
     for (const job of jobs.split(' ')) for (const [key, l] of Object.entries(LAB.pools[job] || {})){
@@ -93,3 +93,22 @@ function PICKAHA(LV0, seed = 5, ban = new Set()){
   });
   return out;
 }
+/* ---- 12 islands of 12 (Dec 27, 2026): PICKAHA(LV0, seed, ban, SLOTS4). On every island after the first, level 1 brings something new and level 6 something new or a new mix.
+   Each half climbs from gentle to a challenge (levels 5 and 12), and every island peaks a little higher than the one before. */
+const SLOTS4 = (() => {
+  const J = [
+    ['crack crack crack crack crack', 'block|block blockstep|block blockstep|blockF|blockF|blockF|blockF'],
+    ['sq sq sq,sqstep sqF sqF', 'step|step|steph|steph stepF|steph|sqst|steph sqst'],
+    ['br br br,brQ brF,brQ brQ,brF', 'sock|sock|sockst|sockF|sockst|brD|sock2 sockst'],
+    ['split split split splitF,splitst splitF,splitst', 'port|port|portT|crackP|portT|portD|portQ portT'],
+    ['sw sw swF swP,swh swh', 'flip|flip|swA|flipb|flip2 flipb|flipQ flip2|flipb'],
+    ['well well wellF wellP,wellF wellP,wellF', 'wellsw|wellsw|wellh wellP|wellsw|wellh finale|splitD|wellsw wellh'],
+    ['duo duo duo duoF duoF,duo', 'duobr|duosw|duobr|duoO duobr|duosw|duobr|duosw finS'],
+    ['pil pil pil,pilst pilst,pilO pilst,pilO', 'pilbr|mixH|pilbr|mixH|pilbr|mixH pilbr|pilbr mixH'],
+    ['star star starF starT,starF starT,starF', 'starh|starP|starh|mixS|starP starT|starD|mixS'],
+    ['plank plank plankF plankh,plankP plankP,plankh', 'starW|swW|plankT|wellW|starW duoW|duoW pilW|finW wellW'],
+    ['echo echo echoF echobr echosw,echobr', 'mixE|mixQ|echoh echoW|finE finEW|finD|finH|finD finE']];
+  const o = [['roll', 'KEEP', 1], ['roll', 'KEEP', 2], ...[3.2, 3.45, 3.7, 3.6, 3.85, 4.05, 4.25, 4.45, 4.65, 4.95].map(s => ['roll', s])];
+  J.forEach(([A, B], i) => { const a = 3.5 + .09 * i, f = 1 + .045 * i; A.split(' ').forEach((j, k) => o.push([j.replace(/,/g, ' '), +(a + [0, .55, .95, 1.2, 1.5][k] * f).toFixed(2)])); B.split('|').forEach((j, k) => o.push([j, +(a + .1 + [0, .5, .85, 1.1, 1.3, 1.55, 1.9][k] * f).toFixed(2)])); });
+  return o;
+})();
