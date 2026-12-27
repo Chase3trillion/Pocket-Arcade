@@ -1580,7 +1580,7 @@ function drawFrame(now){
   frameNow = now;
   const w = +cv.dataset.w, h = +cv.dataset.h;
   if (inMap && M3){ M3.draw(now, state.p[0], anim); if (anim && now - anim.t0 >= anim.dur) finish(); return; }
-  cx.clearRect(0, 0, cv.width, cv.height); updateRipples(now); stepDebris(now); stepTurn(now);
+  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); cx.restore(); updateRipples(now);   // in real pixels: with the browser zoomed out (scale under 1) the right and bottom strip was never wiped and kept old clouds and falling pieces stepDebris(now); stepTurn(now);
   if (inMap){                                                              // the camera glides after the obelisk
     const q = (anim && anim.phase === 'roll' ? anim.landed : state.p[0]), fb = fullBox(q), tgt = [(fb[0] + fb[3]) / 2, (fb[1] + fb[4]) / 2];
     if (!camF) camF = tgt.slice(); camF[0] += (tgt[0] - camF[0]) * .08; camF[1] += (tgt[1] - camF[1]) * .08; fitView(camAng, w, h);
