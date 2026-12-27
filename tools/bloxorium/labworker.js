@@ -136,6 +136,58 @@ function need(job, rows, a){
   return '';
 }
 
+/* is every obstacle worth having? (owner, Dec 27 2026: "the secondary block only has to tip right over once and it doesnt even interfere", "the spike tile doesnt even need to be maneuvered around")
+   Returns how far the board is from good enough (0 = good), so the search can climb toward it.
+   - a second piece: every solution moves it at least 3 times, and you have to come back to a piece you already left (2 changes or more);
+     it must also change the obelisk's own way, not only add its own moves;
+   - spikes closed in by tiles: each one costs at least 3 moves, and on the way you would like to roll onto it (tempt) at least twice, from different places;
+   - cracked tiles: plain stone there would save at least 3 moves (2 when something else is on the board too). */
+function pieces(a){                                                       // fewest helper moves, fewest changes of piece, over ALL solutions
+  const G = a.G, type = {}; a.L.start.forEach(q => type[q[5]] = q[0]); const ids = Object.keys(type).map(Number);
+  const D = new Int32Array(G.n).fill(-1); let cur = [0], hm = -1; D[0] = 0;
+  for (let h = 0; cur.length && hm < 0; h++){ const nx = []; for (let n = 0; n < cur.length && hm < 0; n++){ const s = cur[n]; if (D[s] !== h) continue; if (G.win[s]){ hm = h; break; }
+    for (const e of G.adj[s]){ const c = h + (R.HERO(type[e.p]) ? 0 : 1); if (D[e.to] < 0 || D[e.to] > c){ D[e.to] = c; (c > h ? nx : cur).push(e.to); } } } cur = nx; }
+  let sw = -1; const seen = ids.map(() => new Uint8Array(G.n)); cur = ids.map((_, i) => [0, i]); ids.forEach((_, i) => seen[i][0] = 1);
+  for (let h = 0; cur.length && sw < 0; h++){ const nx = []; for (let n = 0; n < cur.length; n++){ const [s, i] = cur[n]; if (G.win[s]){ sw = h; break; }
+    for (const e of G.adj[s]) if (e.p === ids[i] && !seen[i][e.to]){ seen[i][e.to] = 1; cur.push([e.to, i]); }
+    for (let j = 0; j < ids.length; j++) if (!seen[j][s]){ seen[j][s] = 1; nx.push([s, j]); } } cur = nx; }
+  return {hm, sw};
+}
+const setAt = (rows, x, y, c) => rows.map((r, j) => j === y ? r.padEnd(x + 1, ' ').slice(0, x) + c + r.padEnd(x + 1, ' ').slice(x + 1) : r);
+function holes(rows){                                                     // the empty squares closed in by tiles (not reachable from outside over empty squares)
+  const H = rows.length, W = Math.max(...rows.map(r => r.length)), at = (x, y) => (rows[y] || '')[x] || ' ', out = new Set(), q = [[-1, -1]], o = [];
+  while (q.length){ const [x, y] = q.pop(), k = x + ',' + y; if (x < -1 || y < -1 || x > W || y > H || out.has(k) || !' _^'.includes(at(x, y))) continue; out.add(k); q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (' _^'.includes(at(x, y)) && !out.has(x + ',' + y)) o.push([x, y]); return o;
+}
+function spikeWorth(rows, a, x, y){                                       // what a hole or gap does: moves it costs, places on the way where you would like to roll onto it
+  const l = solvable(setAt(rows, x, y, '.')), gain = l < 0 ? 0 : a.len - l, k = x + ',' + y, from = new Set();
+  const on = q => R.bottoms(...q.slice(0, 5)).some(c => c[0] + ',' + c[1] === k);
+  a.path.forEach((s, n) => { const st = a.G.S[s]; if (a.G.win[s]) return; const next = a.H[a.path[n + 1]];
+    st.p.forEach((q, i) => { for (const d of 'UDLR'){ const r = R.move(a.L, st, i, d); if (!r || r.kind !== 'fall') continue; const w = r.st.p.find(p => p[5] === r.who); if (!w || !on(w)) continue;
+      if (!R.HERO(q[0]) || heur(a.L, r.st) < Math.min(a.H[s], next) - .01) from.add(q[5] + ':' + q.slice(1, 4)); } }); });
+  return {gain, tempt: from.size};
+}
+function gaps(rows){                                                      // empty squares inside the outline: closed in, between two tiles, or with tiles on three sides
+  const at = (x, y) => !' _^'.includes((rows[y] || '')[x] || ' '), W = Math.max(...rows.map(r => r.length)), h = new Set(holes(rows).map(String)), o = [];
+  rows.forEach((r, y) => { for (let x = 0; x < W; x++) if (!at(x, y) && (h.has(x + ',' + y) || at(x + 1, y) && at(x - 1, y) || at(x, y + 1) && at(x, y - 1))) o.push([x, y]); }); return o;
+}
+/* the rows with '^' where spikes are worth having: they cost 3 moves or more and the player wants to go there from two places */
+const spiked = (rows, a) => { for (const [x, y] of gaps(rows)){ const w = spikeWorth(rows, a, x, y); if (w.gain >= 3 && w.tempt >= 2) rows = setAt(rows, x, y, '^'); } return rows; };
+function worth(job, rows, a){
+  let miss = 0; const o = {}, all = rows.join('');
+  if (all.includes('M') && /[hHQ]/.test(all)){ o.hm = pieces(a).hm; miss += Math.max(0, 3 - o.hm); }
+  if (a.L.start.length > 1 && !all.includes('M')){
+    Object.assign(o, pieces(a)); const help = a.L.start.some(q => !R.HERO(q[0])), nh = a.L.start.filter(q => !R.HERO(q[0])).length;
+    miss += 1.5 * Math.max(0, 2 - o.sw); if (help) miss += Math.max(0, (nh > 1 ? 5 : 3) - o.hm);
+    if (help){ const g = solvable(sub(rows, 'hHQ', '.')); o.adds = g < 0 || g >= a.len ? 99 : a.len - g - o.hm; miss += .7 * Math.max(0, 2 - o.adds); }
+  }
+  o.sp = holes(rows).map(([x, y]) => { const w = spikeWorth(rows, a, x, y); miss += .5 * Math.max(0, 3 - w.gain) + Math.max(0, 2 - w.tempt); return [x, y, w.gain, w.tempt]; });
+  if (all.includes('F')){ const l = solvable(sub(rows, 'F', '.')); o.fg = l < 0 ? 0 : a.len - l; miss += .5 * Math.max(0, (all.replace(/[ .SGF]/g, '') ? 2 : 3) - o.fg); }
+  if (job.spk){                                                           // boards built round a spike: some gap (closed in or a notch) must really be in the way
+    let b = 9; for (const [x, y] of gaps(rows)){ const w = spikeWorth(rows, a, x, y); b = Math.min(b, .4 * Math.max(0, 4 - w.gain) + 1.2 * Math.max(0, job.spk - w.tempt)); } miss += Math.min(b, 6); }
+  return {...o, miss: +miss.toFixed(2)};
+}
+
 /* ---------- boards ---------- */
 const grid = (rows, W, H) => Array.from({length: H}, (_, y) => [...(rows[y] || '').padEnd(W, ' ')].slice(0, W));
 const flat = g => { let rows = g.map(r => r.join('').replace(/\s+$/, '')); while (rows.length && !rows[rows.length - 1]) rows.pop(); while (rows.length && !rows[0].trim()) rows.shift();
@@ -187,14 +239,15 @@ function evaluate(job, rows, target){
     rows = flat(rows.map((r, y) => [...r].map((c, x) => a.used.has(x + ',' + y) ? c : ' '))); a = analyze(rows, job.cap, 10); if (!a) return {fit: -1000};
   }
   const u = useless(rows); if (!job.decoy && u) return {fit: -500};
-  const why = need(job, rows, a), t = tilesOf(rows), W = Math.max(...rows.map(r => r.length)), H = rows.length;
+  const wo = worth(job, rows, a), why = wo.miss > 1.5 ? 'not worth it yet' : need(job, rows, a), t = tilesOf(rows), W = Math.max(...rows.map(r => r.length)), H = rows.length;
   const [lo, hi] = job.len;
   let fit = -3 * Math.abs(a.score - target) - .6 * Math.max(0, lo - a.len) - .6 * Math.max(0, a.len - hi) - .04 * t + .15 * Math.min(a.det, 5) + .06 * Math.min(a.turns, 10) - .25 * Math.max(0, a.sw - (job.sw || 3));
   if (job.decoy) fit -= .5 * Math.abs(u - 6);
   if (why) fit -= 14;
-  const th = why ? {luck: 1, aha: 0, trap: 0} : think(a, 60);
+  if (wo.miss) fit -= 5 + 2.5 * Math.min(wo.miss, 9);
+  const th = why || wo.miss ? {luck: 1, aha: 0, trap: 0} : think(a, 60);
   fit -= 9 * Math.max(0, th.luck - luckFor(target)) - 3 * th.aha + .12 * Math.max(0, a.len - 13);                    // not solvable by shuffling about, one step that unlocks it, and no longer than it has to be
-  return {fit, why, rows, a, t, u, W, H, th};
+  return {fit, why, rows, a, t, u, W, H, th, wo};
 }
 const key = rows => { const g = rows, H = g.length, W = Math.max(...g.map(r => r.length)), at = (x, y) => (g[y] || '')[x] || ' ', out = [];     // the same board turned or mirrored counts as the same
   if (/Q/.test(g.join(''))) return g.join('/');
@@ -212,12 +265,12 @@ onmessage = async e => {
     while (cur.fit <= -500 && tries++ < 300){ g = randomBoard(job); const r = flat(g); if (r.length) cur = evaluate(job, r, target); }
     if (cur.fit <= -500) continue; g = grid(cur.rows, ...job.box);
     const t1 = Date.now();
-    for (let it = 0; it < 500 && Date.now() - t1 < 9000; it++){
+    for (let it = 0, max = job.spk ? 6000 : 700; it < max && Date.now() - t1 < 9000; it++){
       const rows = flat(mutate(g, job)); if (!rows.length) continue;
       const ev = evaluate(job, rows, target);
       if (ev.fit >= cur.fit || (rand() < .03 && ev.fit > cur.fit - 1.5)){
         cur = ev; g = grid(ev.rows, ...job.box);
-        if (!ev.why && ev.a.len >= job.len[0] && ev.a.len <= job.len[1] && (!job.decoy || ev.u >= 4)) out.set(key(ev.rows), {rows: ev.rows, s: +ev.a.score.toFixed(2), len: ev.a.len, t: ev.t, det: ev.a.det, sw: ev.a.sw, turns: ev.a.turns, n: ev.a.n, u: ev.u, ...ev.th, fit: +(ev.fit + 3 * Math.abs(ev.a.score - target)).toFixed(2)});
+        if (!ev.why && !ev.wo.miss && ev.a.len >= job.len[0] && ev.a.len <= job.len[1] && (!job.decoy || ev.u >= 4)) out.set(key(ev.rows), {rows: ev.rows, s: +ev.a.score.toFixed(2), len: ev.a.len, t: ev.t, det: ev.a.det, sw: ev.a.sw, turns: ev.a.turns, n: ev.a.n, u: ev.u, ...ev.th, wo: ev.wo, fit: +(ev.fit + 3 * Math.abs(ev.a.score - target)).toFixed(2)});
       }
     }
     postMessage({job: job.id, found: [...out.entries()]});

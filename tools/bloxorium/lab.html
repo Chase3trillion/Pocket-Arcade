@@ -95,7 +95,20 @@ const JOBS = [
   {id: 'starh', p: 'Sh', m: '*', ns: 2, req: '*', t: [5.2, 7.4], len: [9, 26], box: [7, 6], cap: 16000},
   {id: 'starP', p: 'S', m: '*P', ns: 2, req: '*', t: [5.2, 7.4], len: [9, 26], box: [9, 7], cap: 9000},
   {id: 'finEW', p: 'SM', m: '*W', ns: 1, nw: 2, req: '*W', t: [6, 7.8], len: [10, 28], box: [8, 7], cap: 20000},
-  {id: 'wellh', p: 'Sh', g: 2, m: 'T1a', req: 'T1a', t: [5, 7.2], len: [9, 26], box: [8, 6], cap: 16000}
+  {id: 'wellh', p: 'Sh', g: 2, m: 'T1a', req: 'T1a', t: [5, 7.2], len: [9, 26], box: [8, 6], cap: 16000},
+  /* built round a spike (spk = from how many places on the way you would like to roll onto it) */
+  {id: 'spike', p: 'S', m: '', spk: 3, t: [4, 5.6], len: [9, 18], box: [8, 7], cap: 3000},
+  {id: 'spikeF', p: 'S', m: 'F', spk: 3, t: [4.4, 5.8], len: [9, 20], box: [8, 7], cap: 3000},
+  {id: 'spikest', p: 'S', m: '#', spk: 3, t: [4, 6], len: [9, 22], box: [8, 7], cap: 4000},
+  {id: 'spikeh', p: 'Sh', m: '', step: 1, spk: 2, t: [4.6, 6.2], len: [9, 22], box: [7, 6], cap: 7000},
+  {id: 'spikesq', p: 'SQ', m: '', spk: 2, t: [4.6, 6.2], len: [9, 22], box: [8, 7], cap: 9000},
+  {id: 'spikeT', p: 'S', m: 'T', spk: 3, t: [4.6, 6.4], len: [9, 24], box: [8, 7], cap: 5000},
+  {id: 'spikeP', p: 'S', m: 'P', spk: 3, t: [4.6, 6.4], len: [9, 24], box: [9, 7], cap: 5000},
+  {id: 'spikestar', p: 'S', m: '*', ns: 2, spk: 3, req: '*', t: [4.4, 6.4], len: [9, 26], box: [8, 7], cap: 6000},
+  {id: 'spikeW', p: 'S', m: 'W', nw: 2, spk: 3, req: 'W', t: [4.6, 6.6], len: [9, 24], box: [8, 7], cap: 9000},
+  {id: 'spikebr', p: 'Sh', m: '1a', spk: 2, t: [5, 6.8], len: [9, 26], box: [8, 6], cap: 9000},
+  {id: 'spikepil', p: 'SH', m: '', spk: 2, t: [4.8, 6.6], len: [9, 24], box: [7, 6], cap: 12000},
+  {id: 'spikeduo', p: 'SS', m: '', spk: 2, t: [5, 6.8], len: [9, 26], box: [7, 6], cap: 14000, sw: 4}
 ];
 const ALL = JOBS.filter(j => j.id !== 'roll').map(j => j.id);
 const NEW = JOBS.slice(JOBS.findIndex(j => j.id === 'sw')).map(j => j.id);

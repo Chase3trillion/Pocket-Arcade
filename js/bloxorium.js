@@ -190,7 +190,6 @@ const IDEAS = [
   {name: 'The gathering', text: 'Everything you have met comes back, two or three ideas at a time. Ask what each part is for before you roll.', mix: 1}
 ];
 const PER = 12, ideaOf = n => IDEAS[(n / PER | 0) * 2 + (n % PER > 4 ? 1 : 0)];
-LEVELS.slice(0, PER).forEach(l => l.plain = 1);                          // the first island is only the obelisk and the tiles: no spikes yet
 const isNewIdea = n => n >= PER && (n % PER === 0 || n % PER === 5);
 const isChallenge = n => n >= PER && (n % PER === 4 || n % PER === 11);    // the last one before something new is the hard one
 const $ = id => document.getElementById(id);
@@ -213,14 +212,16 @@ let lvl = 0, def, tile, state, moves, status, anim, pending, vis, fallCell, scal
 /* progress: which levels are solved, and the fewest moves for each */
 const STAYED = {0: 0, 3: 1, 15: 15, 18: 19, 33: 33, 34: 34, 38: 38, 39: 39, 41: 41, 65: 65, 82: 80, 83: 82, 90: 91, 97: 97};      // the save of autumn 2026 -> the hundred-level save
 const CARRY = {0: 0, 1: 1, 2: 2, 3: 3, 4: 5, 5: 4, 6: 7, 9: 11, 10: 12, 11: 13, 12: 15, 13: 14, 14: 16, 15: 17, 16: 18, 17: 20, 19: 23, 21: 25, 22: 27, 25: 29, 26: 31, 27: 33, 28: 32, 29: 35, 30: 36, 32: 38, 33: 46, 34: 40, 36: 43, 38: 47, 40: 48, 41: 49, 42: 50, 44: 82, 45: 53, 46: 54, 47: 57, 48: 58, 50: 60, 51: 61, 55: 65, 57: 68, 58: 69, 59: 71, 62: 75, 67: 126, 68: 139, 69: 128, 71: 92, 72: 86, 79: 136, 80: 97, 83: 103, 86: 125, 91: 138};      // the hundred-level save -> now (all numbers from 0)
+const REDONE = new Set([]);      // boards replaced on Dec 27, 2026 because an obstacle on them did not matter: these have to be won again (numbers from 0)
 let DONE = new Set(), BEST = {};
 try {
   const get = k => JSON.parse(localStorage.getItem(k) || 'null');
-  if (get('bxDone8')){ DONE = new Set(get('bxDone8')); BEST = get('bxBest8') || {}; for (const k in BEST) if (LEVELS[k] && BEST[k] < LEVELS[k].min) delete BEST[k]; }   // a best from a board that has been replaced since
+  if (get('bxDone9')){ DONE = new Set(get('bxDone9')); BEST = get('bxBest9') || {}; }
+  else if (get('bxDone8')){ DONE = new Set(get('bxDone8').filter(n => !REDONE.has(n))); BEST = get('bxBest8') || {}; for (const k in BEST) if (REDONE.has(+k)) delete BEST[k]; for (const k in BEST) if (LEVELS[k] && BEST[k] < LEVELS[k].min) delete BEST[k]; }   // a best from a board that has been replaced since
   else {                                                          // levels were swapped or moved: wins on the ones that stayed come along, wherever they are now
     let d = get('bxDone7'), b = get('bxBest7') || {};
     if (!d){ const six = get('bxDone6'), o = six || get('bxDone5') || [], ob = get(six ? 'bxBest6' : 'bxBest5') || {}; d = []; b = {}; for (const n of o) if (n in STAYED && (six || n < 50)){ d.push(STAYED[n]); b[STAYED[n]] = ob[n]; } }
-    for (const n of d) if (n in CARRY){ DONE.add(CARRY[n]); if (b[n]) BEST[CARRY[n]] = b[n]; }
+    for (const n of d) if (n in CARRY && !REDONE.has(CARRY[n])){ DONE.add(CARRY[n]); if (b[n]) BEST[CARRY[n]] = b[n]; }
   }
   lvl = +localStorage.getItem('bxLevel') || 0;
 } catch (e) {}
@@ -237,7 +238,7 @@ function dayWon(m){                                                          // 
 const PARTS = [['F', 'cracked tiles'], ['h', 'a stone block'], ['Q', 'the great square'], ['H', 'the tall pillar'], ['#', 'stone steps'], ['O', 'sockets'], ['T', 'the split'], ['P', 'portals'], ['W', 'loose planks'], ['*', 'star shards'], ['M', 'an echo'], ['uv', 'switches'], ['AB', 'backwards bridges'], ['abcd', 'bridges']];
 const partsOfDef = d => { const s = d.rows.join(''), o = PARTS.filter(p => [...p[0]].some(c => s.includes(c))).map(p => p[1]); return o.length ? o.join(', ') : 'just you and the tiles'; };
 const newLit = new Set();                                         // solved since the map was last open: these turn gold in front of you
-function saveProgress(){ try { if (lvl < 0) return; localStorage.setItem('bxDone8', JSON.stringify([...DONE])); localStorage.setItem('bxBest8', JSON.stringify(BEST)); localStorage.setItem('bxLevel', lvl); } catch (e) {} }
+function saveProgress(){ try { if (lvl < 0) return; localStorage.setItem('bxDone9', JSON.stringify([...DONE])); localStorage.setItem('bxBest9', JSON.stringify(BEST)); localStorage.setItem('bxLevel', lvl); } catch (e) {} }
 
 /* @@RULES-START: pure game rules, shared with the level generator (.preview/gw.js loads this part) */
 /* Tiles: ' ' nothing, '.' stone, 'G' goal pit (an obelisk standing on it drops in, then it is floor), 'F' cracked (breaks under anything standing upright),
@@ -245,7 +246,7 @@ function saveProgress(){ try { if (lvl < 0) return; localStorage.setItem('bxDone
    '1'-'4' plates (anything resting on one holds it down), 'X','Y' heavy plates (only an upright piece holds one down),
    'a'-'d' bridges (out while a matching plate is held: 1/X -> a, 2/Y -> b, 3 -> c, 4 -> d; letters in def.open work the other way round),
    'T' split tile (an obelisk standing on it splits into two cubes with a gap between them; standing on it again joins them).
-   '^' spikes, added by compile() on closed-in empty squares: for the rules the same as nothing.
+   '^' spikes: for the rules the same as nothing (whatever comes down on one breaks). Only written where they really stand in the way: see spiked() in tools/bloxorium/labworker.js.
    'P' portals, always two: a 1x1x2 piece standing on one is carried to the other (nothing happens while something is on the other one).
    'A','B' bridges that start out: they work the other way round from 'a','b' (in while those are out).
    'u','v' switches: every time a piece comes down on one, the 'a' (or 'b') bridges flip over and stay that way.
@@ -303,7 +304,6 @@ function compile(def){
     L.tile.set(K(x, y), ch);
   }));
   L.start.sort((a, b) => HERO(b[0]) - HERO(a[0]) || a[5] - b[5]);          // the obelisks first, then the stone blocks
-  if (!def.plain) spikesOf(L.tile, def.rows).forEach(k => L.tile.set(k, '^'));
   L.pits = [...L.tile].filter(e => e[1] === 'G').map(e => e[0]);
   L.ports = [...L.tile].filter(e => e[1] === 'P').map(e => e[0].split(',').map(Number));
   L.mem = new Map(); L.stars = 0; for (const [k, ch] of L.tile) if (ch === 'W' || ch === '*'){ const b = 1 << (8 + L.mem.size); L.mem.set(k, b); if (ch === '*') L.stars |= b; }
@@ -312,17 +312,6 @@ function compile(def){
   L.open = [...(def.open || '')].reduce((m, g) => m | (1 << (g.charCodeAt(0) - 97)), 0);
   L.H = def.rows.length; L.W = Math.max(...def.rows.map(r => r.length));
   return L;
-}
-/* spike tiles '^' fill the gaps inside a board that nothing can ever cross: closed-in holes, and gaps one tile wide between two tiles or with tiles on three sides.
-   For the rules they are the same as nothing at all (whatever comes down on one breaks). The places where bridges come out stay open */
-function spikesOf(tile, rows){
-  const H = rows.length, W = Math.max(0, ...rows.map(r => r.length)), out = new Set(), q = [[-1, -1]], res = [], N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  while (q.length){ const [x, y] = q.pop(), k = K(x, y); if (x < -1 || y < -1 || x > W || y > H || out.has(k) || tile.has(k)) continue; out.add(k); N4.forEach(e => q.push([x + e[0], y + e[1]])); }
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
-    if (tile.has(K(x, y))) continue; const [r, l, d, u] = N4.map(e => tile.has(K(x + e[0], y + e[1])));
-    if (!out.has(K(x, y)) || r && l || u && d) res.push(K(x, y));
-  }
-  return res;
 }
 const initial = L => ({p: L.start.map(q => q.slice()), f: 0});
 const cloneSt = st => ({p: st.p.map(q => q.slice()), f: st.f});
