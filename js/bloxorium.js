@@ -49,56 +49,56 @@ const LEVELS = [
  {rows: [' P', '..F.F..', ' .F...', '  .F.', '  P.   .', '  .G', '   SF'], min: 14},
  {rows: ['..', 'P.', 'PS', 'GQ....', ' .....', '   .', '   .'], min: 14},
  {rows: ['   aGa', '  P1..', '    ..', '.1', '.1', 'h1.P', ' S..'], min: 15},
- {rows: ["   Xa.","   1G1"," .hX.a"," .....","..","X.1",".S."], min: 20},
- {rows: ["  ...","  .1G","  .X .","......S","  ..X.","  X Xa1","  1h.X"], min: 17},
- {rows: ["G1..."," .1.","1.aS","  h..","  ..."], min: 26},
- {rows: [" a.. ."," ..a .","Sh....","1 .. .","1G...."," .1"," a"], min: 17},
- {rows: [" ..1.",".S..a",".ah G","1 . .","  .","..."], min: 36},
- {rows: ["1..."," .h.S","1..",".a.","G."," ."], min: 35},
- {rows: [" .X.XX.","   ...."," .h ....","X....a","XaSG1"], min: 27},
- {rows: [".... ."," .1.Gh","1.a..S."], min: 22},
- {rows: ["   1aG","   .S.X.",".  F.","a  h.a.",".........","   ..."], min: 26},
- {rows: ["..  S...",".b.  G.",".a...h.","  1211.","     .."], min: 31},
- {rows: [" TGTT","...T.T","   S.T","  .T"], min: 23},
- {rows: ["  .G....","TTS..T .","...",".."], min: 14},
- {rows: ["...T","T.. .G"," .S TT"," ..T.."," .T.T"," T."," ."], min: 23},
- {rows: ["G.","S.T..","T.TT.T..","  TT .#"," . . .#"], min: 21},
- {rows: [".. ...","........T",".S . T","....G","T","T."," ."], min: 28},
- {rows: ["..TTST...",".. .",".....G",".T.T .","   ."], min: 27},
- {rows: [".T",".T. .....S","TTT..T ..",". .T . .","   . .T.G","  ..T.","  ....."], min: 30},
- {rows: ["....",".. .....","...S.T..","..G.#.#.",".T  T...",".. .","   ."], min: 24},
- {rows: ["   .GT.T","   .TT","   . TT","...T .","TT.. ..S",".T.. ..."," ......."], min: 19},
- {rows: [".........","T..  .G...","....T. ...",".....","      .. ST","     ......","      .....","     ......","          ."], min: 44},
- {rows: ["FF   . S",".S......","G. G.F..","....","#F..","  ..","   F"], min: 29},
- {rows: ["FG","..    .",".F.....",".......GS",".    .S."], min: 40},
- {rows: ["  ..S"," ...S.","....#.G.","  G  .F.","      ."], min: 40},
- {rows: ["       .G","      ...","      ..S"," ..#.S..","G..  ..."], min: 50},
- {rows: [" FF."," ..G"," . .","   # .","S..F..","F.G.#S","...#."], min: 43},
- {rows: [".S#","F..F","...S","G...",".#F#G","."], min: 33},
- {rows: ["      .","..SS.#.","... ....","  .G....","  . ..","G....."], min: 61},
- {rows: ["  .F..","  .#.G"," .#...",".SG..","S...","#..F"," ."], min: 40},
- {rows: ["     ....","  .... ..",".G.F....#","S... ....","  S.G."], min: 34},
- {rows: [" ..#.F."," ...S.F",".. .SFG","G..#..F","    ...","    ..."], min: 34},
- {rows: ["#  ...","..Sh..","#  .#hO","..G.OO","  .#","  ."], min: 19},
- {rows: ["  . #"," .S.."," .O#G.h."," O...."," .....",".O.. .","  h  ..."], min: 29},
- {rows: ["  ..","  Gh","  h.","  ..","O#..","..#S"], min: 23},
- {rows: ["S..#..G",".#h....","...   ..."," ..   ..."," h."], min: 23},
- {rows: [" ...#","  h..","..h#..O","S....","   .G..","   ."], min: 27},
- {rows: ["#...Oh..","  ...  h","  ..   .","#.......",".... G..","..#S  .","   .  ."], min: 29},
- {rows: ["      ...","   hO....","...#hOG",".....OO","..#.. ."," .......","  ... S"], min: 37},
- {rows: ["     ..h","       #"," ...   .",".hG.#. ."," S......","    #O.."], min: 58},
- {rows: ["  ."," ..#.","O..h .."," ..h...","GSO.","  ."], min: 48},
- {rows: ["O.."," hh#"," ...","...S",".G"," #.."], min: 82},
- {rows: [" ST1","haGF"," .T."," ..#"," ..."," ."," ."], min: 20},
- {rows: ["SO1","aF","TG.1T","ah","..  .F.","..   1.",".....T.."], min: 29},
- {rows: [" ....","FS1h#G","aT..O","   .","   ."], min: 29},
- {rows: ["O   .","OaT1.","hF..1"," FS.#","... G",".."], min: 31},
- {rows: ["   h","........","...a","F..T"," T 1."," G .a"," S  a"], min: 34},
- {rows: ["   ...O"," .TT..."," #.SF ."," ##F...","h. .OGa","..  . .",".1"], min: 65},
- {rows: [" ."," . T","1.1.","OTG#    .","#.....T.O","S..OF1aT.","    .Oh.."], min: 28},
- {rows: ["T.Ta..h.","..F#T...O","..Sa aT.O","     ...F","   ..X..O","     .G..","        ."], min: 25},
- {rows: [" S..T"," X.a.","...","aT.#..."," ..h.T.","GO.Fa#","  .a.."], min: 35},
- {rows: [" ...F."," SO....1",".ha.....","..T","aTF1."," ..O","   G"], min: 43}
+ {rows: ['..a', 'S.G', '.u.'], min: 10},
+ {rows: ['  .a', 'u..G', '.....S'], min: 12},
+ {rows: ['     u.', '     ..', '... F.S', '....Fu', 'F..a.G'], min: 16},
+ {rows: [' S', ' .', ' G', 'a.', '...', 'a.u', 'aa.'], min: 15},
+ {rows: ['   ..', '   aa', '  .G.', 'uS...', 'A..', '...'], min: 14},
+ {rows: ['h...', '...1', 'S1AG', ' ...', ' ...'], min: 9},
+ {rows: ['S', 'A', 'GAh', 'AA.1..', '   ..'], min: 10},
+ {rows: ['1...A..', '...G.a.S', '.  h.'], min: 14},
+ {rows: ['  h', 'A...', '..G.', '1 a.', '.', 'S'], min: 16},
+ {rows: [' .1', 'bGh2', '..1a', '  ..', '  S'], min: 16},
+ {rows: ['   .. .', ' .GT. .', ' ..', 'S.GT'], min: 9},
+ {rows: ['  . ..', 'S.GTG..', '   .', '   . ..', '   ...T'], min: 13},
+ {rows: ['  ..', '  ..', '...S..', '..TG..', '  ..', '  .G'], min: 11},
+ {rows: ['ST.', '.F..', 'FF F.', '..G.G', '.F..T'], min: 13},
+ {rows: ['      ..', 'S   uT.u', 'G.GT.a..', '.....'], min: 17},
+ {rows: ['   ..', '   .S..', '   ....', '  WW', '..G.', '.W.'], min: 12},
+ {rows: ['  WW', '  .W', '....', 'G.S'], min: 9},
+ {rows: ['    P', '.S.PW', 'W....', 'WG'], min: 10},
+ {rows: ['  G.W', '...hS', '  ..W'], min: 9},
+ {rows: ['TS ..', 'TG..W', 'W....'], min: 15},
+ {rows: ['..S.G.', '  G.S', '    .', '    .'], min: 8},
+ {rows: ['  ....', '  .G..', 'S.S.', '..G.'], min: 13},
+ {rows: ['1.', 'a1', '.1SGS1', ' 1G..', ' .'], min: 16},
+ {rows: ['..F', '.FG', '.GF', 'SFS'], min: 13},
+ {rows: ['GS.G', 'W.S..', ' W..'], min: 16},
+ {rows: ['S  ...', '. .....', 'G...G..', '... .M'], min: 11},
+ {rows: ['    .M..', '  ...GS.', ' ...  ..', '..', 'G1a', '.11'], min: 18},
+ {rows: ['...', '...', 'S..', ' ..G.G', '    ..M'], min: 14},
+ {rows: ['  M', '...F', 'FFFF', '.G.F', ' S.', '  G..', '  ..F'], min: 15},
+ {rows: ['au', 'SG', '.M', '......', ' uG..a', '   a..'], min: 15},
+ {rows: [' G..', 'S..H...', ' ...'], min: 8},
+ {rows: ['..G.O', 'H....S'], min: 8},
+ {rows: ['...H...', '..GS', '  ..', '   .'], min: 10},
+ {rows: ['S.', 'G.#.', '.. ##', ' H...', '  ##.'], min: 14},
+ {rows: ['21.H   S', '   ...ba', '   a.1G2', '   12.'], min: 10},
+ {rows: ['  *', '  .', '  .', '..G', '.*.*.S'], min: 9},
+ {rows: ['   F*', '   .F', '**F.GS', '    ..', '    .F'], min: 13},
+ {rows: ['G*.', '.', '.', '*', '.', 'S..', '...*'], min: 11},
+ {rows: ['     *', '     W', '     .', '.W.  .', '*.S  .', '..*G..'], min: 19},
+ {rows: ['*.*.', ' ...', '  .F.*', ' ......', ' ..F ..', ' ..G  .', ' ..FS'], min: 19},
+ {rows: ['a..', 'G..', 'aa.', 'u..Q.', '   ..', '  S....'], min: 15},
+ {rows: ['.*', '.G', 'GS*.', ' ..', '..M.', '  *.', '  ..'], min: 11},
+ {rows: [' S', 'h.', 'G..  *', '1..  .', '  1*.a'], min: 13},
+ {rows: ['  Gau', '  .a.', '  .S.', '', 'H...u'], min: 17},
+ {rows: ['PP.S.a', '   ..u', '  Gaua', '  ....', '  .a'], min: 17},
+ {rows: ['a.S', '...  ..', 'GuS  .a', '  .Gu.a'], min: 17},
+ {rows: ['*S   ...', '.T. T', 'W*. G*G.', '... .WW.'], min: 22},
+ {rows: ['11ha', '1.1..', 'S. Ga.', '    h'], min: 18},
+ {rows: ['P', '1', '.G', '.h1.', ' a..', '  S.aP.a.', '  .. .1'], min: 15},
+ {rows: ['.a.', '.*u..M*.', '  *S...aG', '      Ga.'], min: 19}
 ];
 
 
@@ -110,13 +110,13 @@ const SECTIONS = [
   {name: 'Titan’s Stair', col: '#c9b8ff'},
   {name: 'Tidegate', col: '#59d9ee'},
   {name: 'Mirror Rift', col: '#d98bff'},
-  {name: 'Bridgeworks', col: '#4dd0b8', intro: 'A bridge is out while something rests on a plate of the same colour. Park a stone block on a plate to keep its bridge out. A square plate with an X needs a piece standing upright on it.'},
-  {name: 'The Split', col: '#ff7ad9', intro: 'Stand on the ÷ tile and the obelisk splits into two cubes with a gap between them, still joined together. It rolls as one long piece and its gap can straddle a low block. Stand on ÷ again to join it back up, or lay both halves over two pits at once.'},
-  {name: 'Twin Spires', col: '#ff7b86', intro: 'Two obelisks, two pits. They get in each other’s way and can climb on each other. A filled pit becomes floor.'},
-  {name: 'Tower Yard', col: '#a98bff', intro: 'Several stone blocks. Stack them, climb them, and build your way to the pit.'},
-  {name: 'The Summit', col: '#ffffff', intro: 'Everything you have learned, all at once. Good luck!'}
+  {name: 'Bridgeworks', col: '#4dd0b8'},
+  {name: 'The Split', col: '#ff7ad9'},
+  {name: 'Twin Spires', col: '#ff7b86'},
+  {name: 'Tower Yard', col: '#a98bff'},
+  {name: 'The Summit', col: '#ffffff'}
 ];
-/* levels 1-50: a new idea every five levels (the first ten are all plain rolling) */
+/* a new idea every five levels, up to 90; the last ten mix them (the first ten are all plain rolling) */
 const IDEAS = [
   {name: 'Rolling', text: 'Roll the obelisk and stand it upright on the glowing well. Lying down, it needs ground under both of its halves.'},
   {name: 'Rolling', text: 'Stand the obelisk upright on the glowing well. If it arrives lying down, roll it around a little to change which way it faces.'},
@@ -127,10 +127,20 @@ const IDEAS = [
   {name: 'Bridges and plates', text: 'A bridge is out while something rests on the plate of the same colour. A square plate with an X only works for a piece standing upright.'},
   {name: 'Sockets', text: 'A socket is a hole two deep. Stand a stone block up in it and it becomes solid floor.'},
   {name: 'The split', text: 'Stand on the ÷ tile and the obelisk splits into two cubes, still joined by a beam. It rolls as one long piece, and the gap may pass over spikes. Stand on ÷ again to join it back up: only a whole obelisk fits the well.'},
-  {name: 'Portals', text: 'Stand upright on a portal and you come out of the other one. Lying across a portal does nothing.'}
+  {name: 'Portals', text: 'Stand upright on a portal and you come out of the other one. Lying across a portal does nothing.'},
+  {name: 'Switches', text: 'Every time a piece touches the diamond switch, the bridges of its colour flip over: in goes out, out goes in. Nobody has to stay on it, but touch it twice and you are back where you began.'},
+  {name: 'Backwards bridges', text: 'A bridge with a double rim works backwards: it is there until something rests on the plate of its colour. A dashed outline shows where a missing bridge will be.'},
+  {name: 'Twin wells', text: 'Twin wells are barred with light, and a whole obelisk just stands on top. Split it on the ÷ tile, then lay both halves over the two wells at the same time.'},
+  {name: 'Loose planks', text: 'A wooden plank carries you once. The moment you leave it, it drops into the clouds, so plan your way back before you set off.'},
+  {name: 'Two obelisks', text: 'Two obelisks, two wells. Press Space or Tab to switch. They get in each other’s way, they can climb on each other, and the first one home turns its well into floor.'},
+  {name: 'The echo', text: 'The white obelisk is an echo. It rolls when you roll, always the opposite way. If something blocks it, it waits: use that to line the two up. Bring both of them home.'},
+  {name: 'The tall pillar', text: 'The yellow pillar is three cubes long. Lying down it takes up three tiles in a row, and standing in a socket it still sticks out one step high.'},
+  {name: 'Star shards', text: 'The well is sealed until every star shard has been picked up. Any part of the obelisk that touches a shard takes it.'},
+  {name: 'The gathering', text: 'Nothing new now: everything you have met comes back, two or three ideas at a time. Ask what each part is for before you roll.'},
+  {name: 'The last wells', text: 'The hardest wells of the Shattered Isles. Take your time: every one of them has a neat way through.'}
 ];
-const ideaOf = n => n < 50 ? IDEAS[n / 5 | 0] : null;
-const isNewIdea = n => n >= 10 && n < 50 && n % 5 === 0;
+const ideaOf = n => IDEAS[n / 5 | 0];
+const isNewIdea = n => n >= 10 && n < 90 && n % 5 === 0;
 const $ = id => document.getElementById(id);
 const cv = $('bx'), cx = cv.getContext('2d');
 const DIRS = {R: [1, 0], L: [-1, 0], D: [0, 1], U: [0, -1]};
@@ -139,6 +149,7 @@ const GROUP_COLOR = {a: '#4dd0b8', b: '#ff7aa8', c: '#6aa8ff', d: '#8fd14f'};
 const EL = 46 * Math.PI / 180, SN = Math.sin(EL), CS = Math.cos(EL);   // camera elevation: 90 would be straight down
 let YS = Math.sin(.3), YC = Math.cos(.3), LGT = [.45, .25, .85];       // camera turn (chosen per level) and the light, which turns with it
 const TH = 0.25;                                                         // tile thickness
+let sealV = 0, SF = 0; const goneT = new Map();                           // how closed the lid on the wells is, what the board remembers right now, when each plank dropped
 const COLD = 7;                                                         // how far the stone columns reach down: they have melted into the clouds well before that
 let CX = 0, CY = 0, DIST = 20, cam = [0, 0, 0];                           // board centre, camera distance, camera position
 let SCR = {R: 'R', L: 'L', U: 'U', D: 'D'};                              // screen direction -> board direction, for the current camera
@@ -150,16 +161,16 @@ let lvl = 0, def, tile, state, moves, hist, status, anim, pending, vis, fallCell
 /* progress: which levels are solved, and the fewest moves for each */
 let DONE = new Set(), BEST = {};
 try {
-  if (localStorage.getItem('bxDone5')){ DONE = new Set(JSON.parse(localStorage.getItem('bxDone5'))); BEST = JSON.parse(localStorage.getItem('bxBest5') || '{}'); }
-  else {                                                          // levels 1-50 were made anew (Dec 2026): only 51-100 carry over from the old save
-    DONE = new Set(JSON.parse(localStorage.getItem('bxDone4') || '[]').filter(n => n >= 50));
-    const b = JSON.parse(localStorage.getItem('bxBest4') || '{}'); for (const k in b) if (+k >= 50) BEST[k] = b[k];
+  if (localStorage.getItem('bxDone6')){ DONE = new Set(JSON.parse(localStorage.getItem('bxDone6'))); BEST = JSON.parse(localStorage.getItem('bxBest6') || '{}'); }
+  else {                                                          // levels 51-100 were made anew too (Dec 2026): only 1-50 carry over from the save before
+    DONE = new Set(JSON.parse(localStorage.getItem('bxDone5') || '[]').filter(n => n < 50));
+    const b = JSON.parse(localStorage.getItem('bxBest5') || '{}'); for (const k in b) if (+k < 50) BEST[k] = b[k];
   }
   lvl = +localStorage.getItem('bxLevel') || 0;
 } catch (e) {}
 if (!(lvl >= 0 && lvl < LEVELS.length)) lvl = 0;
 const newLit = new Set();                                         // solved since the map was last open: these turn gold in front of you
-function saveProgress(){ try { localStorage.setItem('bxDone5', JSON.stringify([...DONE])); localStorage.setItem('bxBest5', JSON.stringify(BEST)); localStorage.setItem('bxLevel', lvl); } catch (e) {} }
+function saveProgress(){ try { localStorage.setItem('bxDone6', JSON.stringify([...DONE])); localStorage.setItem('bxBest6', JSON.stringify(BEST)); localStorage.setItem('bxLevel', lvl); } catch (e) {} }
 
 /* @@RULES-START: pure game rules, shared with the level generator (.preview/gw.js loads this part) */
 /* Tiles: ' ' nothing, '.' stone, 'G' goal pit (an obelisk standing on it drops in, then it is floor), 'F' cracked (breaks under anything standing upright),
@@ -169,7 +180,14 @@ function saveProgress(){ try { localStorage.setItem('bxDone5', JSON.stringify([.
    'T' split tile (an obelisk standing on it splits into two cubes with a gap between them; standing on it again joins them).
    '^' spikes, added by compile() on closed-in empty squares: for the rules the same as nothing.
    'P' portals, always two: a 1x1x2 piece standing on one is carried to the other (nothing happens while something is on the other one).
-   Pieces (all start upright): 'S' the obelisk (1x1x2, must reach a pit), 'h' a stone block (1x1x2, same size, no goal), 'r' a split obelisk (cube, gap, cube).
+   'A','B' bridges that start out: they work the other way round from 'a','b' (in while those are out).
+   'u','v' switches: every time a piece comes down on one, the 'a' (or 'b') bridges flip over and stay that way.
+   'W' a wooden plank: it carries a piece once and drops away as soon as the piece leaves it.
+   '*' a star shard: any piece picks it up by touching it. The pits stay sealed (plain floor) until every shard is taken.
+   Twin wells (two pits, one obelisk): bars of light hold up a whole obelisk; only the two halves of a split one, lying over both, go through.
+   Pieces (all start upright): 'S' the obelisk (1x1x2, must reach a pit), 'h' a stone block (1x1x2, same size, no goal), 'r' a split obelisk (cube, gap, cube),
+   'H' the tall pillar (1x1x3, no goal), 'M' the echo: an obelisk that rolls together with 'S', always the opposite way, until one of them is home.
+   What the board remembers is kept in st.f: bits 0-3 filled pits, 4-7 switches, 8 and up planks that are gone and shards that are taken (L.mem).
    Physics: a piece rolls over its bottom edge. It can tip up onto something one cube higher only from standing upright.
    Classic rule: every bottom cube must have something right under it at the same height (a split obelisk needs both end cubes; its gap may be over nothing).
    If any bottom cube is unsupported, the piece tips over and falls.
@@ -179,10 +197,10 @@ function saveProgress(){ try { localStorage.setItem('bxDone5', JSON.stringify([.
    An obelisk that ends up standing in an empty socket breaks (it used to get stuck in there for good). */
 const K = (x, y) => x + ',' + y;
 const DIRV = {R: [1, 0], L: [-1, 0], D: [0, 1], U: [0, -1]};
-const LEN = {o: 2, h: 2, r: 3, c: 1, q: 2};          // 'c' = the single cube you roll around the world map
+const LEN = {o: 2, h: 2, r: 3, c: 1, q: 2, l: 3, m: 2};          // 'c' = the single cube you roll around the world map
 const PLATE = {'1': 1, '2': 2, '3': 4, '4': 8, X: 1, Y: 2};
 const NOFLOOR = -99;
-const HERO = t => t !== 'h' && t !== 'q';      // the pieces that have to go down a pit
+const HERO = t => t !== 'h' && t !== 'q' && t !== 'l';      // the pieces that have to go down a pit
 const upright = q => q[0] === 'q' ? q[1] !== 0 : q[1] === 0;
 function rollP(n, o, x, y, d, t){
   if (t === 'q'){                                                // the great square
@@ -213,7 +231,7 @@ function compile(def){
   let id = 0;
   def.rows.forEach((r, y) => [...r].forEach((ch, x) => {
     if (ch === ' ') return;
-    const pc = {S: 'o', r: 'r', h: 'h', Q: 'q'}[ch];
+    const pc = {S: 'o', M: 'm', r: 'r', h: 'h', H: 'l', Q: 'q'}[ch];
     if (pc){ L.start.push([pc, 0, x, y, 0, id++]); ch = '.'; }
     L.tile.set(K(x, y), ch);
   }));
@@ -221,6 +239,9 @@ function compile(def){
   spikesOf(L.tile, def.rows).forEach(k => L.tile.set(k, '^'));
   L.pits = [...L.tile].filter(e => e[1] === 'G').map(e => e[0]);
   L.ports = [...L.tile].filter(e => e[1] === 'P').map(e => e[0].split(',').map(Number));
+  L.mem = new Map(); L.stars = 0; for (const [k, ch] of L.tile) if (ch === 'W' || ch === '*'){ const b = 1 << (8 + L.mem.size); L.mem.set(k, b); if (ch === '*') L.stars |= b; }
+  L.gone = new Map([...L.mem].map(([k, b]) => [k, b >> 4]));               // the same bits as bridgeBits hands them on
+  L.twin = L.pits.length === 2 && L.start.filter(q => HERO(q[0])).length === 1;
   L.open = [...(def.open || '')].reduce((m, g) => m | (1 << (g.charCodeAt(0) - 97)), 0);
   L.H = def.rows.length; L.W = Math.max(...def.rows.map(r => r.length));
   return L;
@@ -242,11 +263,13 @@ const cloneSt = st => ({p: st.p.map(q => q.slice()), f: st.f});
 function groundTop(L, b, x, y){
   const ch = L.tile.get(K(x, y));
   if (ch === undefined || ch === '^') return NOFLOOR;
+  if (ch === 'W') return b & L.gone.get(K(x, y)) ? NOFLOOR : 0;
+  if (ch === 'A' || ch === 'B') return (b >> (ch.charCodeAt(0) - 65)) & 1 ? NOFLOOR : 0;
   if (ch >= 'a' && ch <= 'd') return (b >> (ch.charCodeAt(0) - 97)) & 1 ? 0 : NOFLOOR;
   return ch === '#' ? 1 : ch === 'O' ? -2 : 0;
 }
-/* which bridges are out: plates are held by pieces resting right on them */
-function bridgeBits(L, p){
+/* which bridges are out: plates are held by pieces resting right on them, switches remember (f). Above bit 3: the planks that are gone */
+function bridgeBits(L, p, f = 0){
   let b = 0;
   for (const q of p){
     if (q[4] !== 0) continue;
@@ -255,8 +278,9 @@ function bridgeBits(L, p){
       if (ch >= '1' && ch <= '4') b |= PLATE[ch]; else if ((ch === 'X' || ch === 'Y') && upright(q)) b |= PLATE[ch];
     }
   }
-  return b ^ L.open;
+  return (b ^ L.open ^ (f >> 4 & 15)) | (f >> 8) << 4;
 }
+const sealed = (L, f) => (f & L.stars) !== L.stars;
 const K3 = (x, y, z) => x + ',' + y + ',' + z;
 function occOf(p, skip){ const s = new Set(); for (let j = 0; j < p.length; j++){ if (j === skip) continue; const q = p[j]; for (const v of vox(q[0], q[1], q[2], q[3], q[4])) s.add(K3(v[0], v[1], v[2])); } return s; }
 /* where a piece comes to rest: the height all its bottom cubes are supported at, or NOFLOOR (it falls) */
@@ -273,10 +297,21 @@ function below(L, b, occ, x, y, z){
   for (let h = z - 1; h >= Math.max(g, -3); h--) if (occ.has(K3(x, y, h))) return h + 1;
   return g;
 }
-/* one move of piece i. null: blocked (nothing happens). Otherwise {kind: 'ok'|'fall'|'win', st, who (piece id), ...events} */
+/* one move: the obelisk and its echo roll together, one after the other in the rules, at the same time on screen (steps) */
 function move(L, st, i, d){
   const q = st.p[i]; if (!q) return null;
-  const [t, o, x, y, z, id] = q, b0 = bridgeBits(L, st.p), occ = occOf(st.p, i);
+  const e = st.p.find(w => w[0] === 'm'), s = st.p.find(w => w[0] === 'o'); if (!e || !s || q !== s && q !== e) return roll1(L, st, i, d);
+  if (q === e) return null;                                                // you steer the obelisk, the echo follows
+  const opp = {U: 'D', D: 'U', L: 'R', R: 'L'}[d], go = (t, id, dd) => { const n = t.p.findIndex(w => w[5] === id); return n < 0 ? null : roll1(L, t, n, dd); }, steps = [];
+  let cur = st; const run = (id, dd) => { const r = go(cur, id, dd); if (!r) return false; steps.push({who: id, d: dd, res: r, from: cur}); cur = r.st; return r.kind; };
+  let a = run(s[5], d); if (a !== 'fall'){ const b = run(e[5], opp); if (!a && b && b !== 'fall') run(s[5], d); }   // blocked by the echo? then it may go first
+  if (!steps.length) return null; const z = steps[steps.length - 1].res;
+  return {...z, steps};
+}
+/* one roll of piece i. null: blocked (nothing happens). Otherwise {kind: 'ok'|'fall'|'win', st, who (piece id), ...events} */
+function roll1(L, st, i, d){
+  const q = st.p[i]; if (!q) return null;
+  const [t, o, x, y, z, id] = q, b0 = bridgeBits(L, st.p, st.f), occ = occOf(st.p, i);
   for (const v of vox(t, o, x, y, z)) if (occ.has(K3(v[0], v[1], v[2] + 1))) return null;   // something is resting on it
   const r = rollP(LEN[t], o, x, y, d, t);
   const hit = zz => vox(t, r[0], r[1], r[2], zz).some(v => occ.has(K3(v[0], v[1], v[2])) || v[2] < groundTop(L, b0, v[0], v[1]));
@@ -293,15 +328,21 @@ function move(L, st, i, d){
   let nq = [t, r[0], r[1], r[2], H, id];
   p[i] = nq;
   if (H !== nz) ev.drop = nz - H;
+  if (z === 0) for (const c of bottoms(t, o, x, y, 0)){ const k = K(c[0], c[1]); if (L.tile.get(k) === 'W') f |= L.mem.get(k); }   // the plank it stood on drops away
   /* what it landed on */
   const onGround = c => groundTop(L, b0, c[0], c[1]) === H && !occ.has(K3(c[0], c[1], H - 1));
   const bt = bottoms(t, nq[1], nq[2], nq[3], H).filter(onGround), up = nq[1] === 0 && t !== 'q';
   if (t === 'q' && nq[1]){ const c = bt.find(c => L.tile.get(K(c[0], c[1])) === 'F'); if (c) return {kind: 'fall', st: {p, f}, ...ev, fragile: [c[0], c[1]]}; }   // on its edge it is as heavy per tile as a standing obelisk
+  for (const c of bt){
+    const k = K(c[0], c[1]), ch = L.tile.get(k);
+    if (ch === '*' && !(f & L.mem.get(k))){ f |= L.mem.get(k); (ev.star = ev.star || []).push(c); if (!sealed(L, f)) ev.unseal = true; }
+    else if (ch === 'u' || ch === 'v'){ f ^= ch === 'u' ? 16 : 32; ev.sw = true; }
+  }
   if (up && bt.length){
     const k = K(nq[2], nq[3]), ch = L.tile.get(k);
     if (ch === 'F') return {kind: 'fall', st: {p, f}, ...ev, fragile: [nq[2], nq[3]]};
-    if (ch === 'G' && !pitFull(L, f, k)){
-      if (t !== 'o') return null;                                   // only the obelisk fits down a pit
+    if (ch === 'G' && !pitFull(L, f, k) && !sealed(L, f) && !L.twin){
+      if (t !== 'o' && t !== 'm') return null;                      // only an obelisk fits down a pit
       p.splice(i, 1); ev.home = [[nq[2], nq[3]]]; f |= 1 << L.pits.indexOf(k);
     } else if (ch === 'P' && t !== 'r' && L.ports.length === 2){
       const [px, py] = L.ports.find(c => c[0] !== nq[2] || c[1] !== nq[3]);
@@ -311,12 +352,12 @@ function move(L, st, i, d){
       else if (t === 'r'){ p[i] = ['o', 0, nq[2], nq[3], H, id]; ev.flip = 'join'; }
     }
   }
-  if (t === 'r' && nq[1] && bt.length === 2){                          // both halves over two pits: they drop in together
+  if (t === 'r' && nq[1] && bt.length === 2 && !sealed(L, f)){                          // both halves over two pits: they drop in together
     const ks = bt.map(c => K(c[0], c[1]));
     if (ks.every(k => L.tile.get(k) === 'G' && !pitFull(L, f, k))){ p.splice(i, 1); ev.home = bt.map(c => [c[0], c[1]]); ks.forEach(k => f |= 1 << L.pits.indexOf(k)); }
   }
   /* bridges may have moved: anything left with nothing under it falls */
-  const ns = {p, f}, b1 = bridgeBits(L, p);
+  const ns = {p, f}, b1 = bridgeBits(L, p, f);
   if (b1 !== b0){
     for (let j = 0; j < p.length; j++){
       const w = p[j], oc = occOf(p, j);
@@ -444,8 +485,8 @@ function drawBox(b, color, opt = {}){
   cx.save(); cx.globalAlpha = alpha;
   if (opt.style){ stoneBox(faces, verts, b, opt); cx.restore(); return; }
   if (!opt.ghost) faces.forEach(f => {                                                     // pitch black faces, a hair lighter on top so the shape still reads
-    const lit = litOf(f.nn), v = 3 + 9 * lit | 0;
-    polygon(f.pts, `rgb(${v},${v},${v + 3})`, null, alpha);
+    const lit = litOf(f.nn), v = 3 + 9 * lit | 0, w = 178 + 74 * lit | 0;
+    polygon(f.pts, opt.pearl ? `rgb(${w - 6},${w - 3},${w + 3})` : `rgb(${v},${v},${v + 3})`, null, alpha);      // the echo is pearl white
     rippleFace(f, alpha * mul);
     if (hl > 0) scanFace(f, hl * alpha);
   });
@@ -459,6 +500,7 @@ function drawBox(b, color, opt = {}){
     const a2 = P3(a3[0], a3[1], a3[2]), b2 = P3(b3[0], b3[1], b3[2]), m3 = [(a3[0] + b3[0]) / 2, (a3[1] + b3[1]) / 2, (a3[2] + b3[2]) / 2];
     const g = cx.createLinearGradient(a2[0], a2[1], b2[0], b2[1]);
     g.addColorStop(0, `hsl(${hueAt(a3)},100%,${L}%)`); g.addColorStop(.5, `hsl(${hueAt(m3)},100%,${L}%)`); g.addColorStop(1, `hsl(${hueAt(b3)},100%,${L}%)`);
+    if (opt.pearl) wd *= 1.5;
     cx.globalAlpha = a; cx.strokeStyle = g; cx.lineWidth = wd;
     cx.beginPath(); cx.moveTo(a2[0], a2[1]); cx.lineTo(b2[0], b2[1]); cx.stroke();
   };
@@ -695,7 +737,10 @@ function drawPit(x, y, now){
 function tileInfo(x, y, ch, now){
   const base = hAt(LV, x, y);
   let dz = 0, alpha = 1, kind = 'sand', slab = false, hidden = false;
-  if (isBridge(ch)){
+  if (ch === 'W'){
+    slab = true; kind = 'plank'; const t0 = goneT.get(K(x, y));
+    if (t0 !== undefined){ const u = (now - t0) / 1000; if (u > .7) return {x, y, ch, gone: true, base, top: base, kind, slab, hidden: true, alpha: 0, box: [x, y, base - TH, x + 1, y + 1, base]}; dz = -u * u * 9; alpha = Math.max(0, 1 - u * 1.4); }
+  } else if (isBridge(ch)){
     const v = vis[ch]; slab = true; kind = 'bridge';
     if (v < .02) hidden = true; else { dz = -(1 - v) * 1.4; alpha = v; }
   } else if (ch === 'F') kind = 'cracked';
@@ -746,11 +791,16 @@ function columnFace(t, pts, n, zTop, zBot){
 }
 function drawTile(t, now){
   const {x, y, ch, top, kind, alpha, slab} = t;
-  if (t.hidden){ ZT = t.base; polygon([PT(x, y, 0), PT(x + 1, y, 0), PT(x + 1, y + 1, 0), PT(x, y + 1, 0)], null, 'rgba(70,85,110,.45)'); return; }
+  if (t.gone) return;
+  if (t.hidden){                                                           // a bridge that is in: a dashed outline in its colour shows where it will be
+    const i = .07, col = GROUP_COLOR[ch.toLowerCase()]; ZT = t.base; cx.save(); pathOf([PT(x + i, y + i, 0), PT(x + 1 - i, y + i, 0), PT(x + 1 - i, y + 1 - i, 0), PT(x + i, y + 1 - i, 0)]);
+    cx.globalAlpha = .16; cx.fillStyle = col; cx.fill(); cx.globalAlpha = .5; cx.setLineDash([8, 6]); cx.lineWidth = 4.6; cx.strokeStyle = '#12303a'; cx.stroke(); cx.globalAlpha = 1; cx.lineWidth = 2.8; cx.strokeStyle = col; cx.stroke(); cx.restore(); ZT = 0; return;
+  }
+  if (kind === 'plank'){ drawPlank(t); return; }
   const z0 = top, z1 = t.box[2];
   const covers = (dx, dy) => {                                             // a neighbouring column at least as tall hides this side completely
     if (slab) return false;
-    const n = tile.get(K(x + dx, y + dy)); return n !== undefined && n !== 'F' && !isBridge(n) && hAt(LV, x + dx, y + dy) >= top;
+    const n = tile.get(K(x + dx, y + dy)); return n !== undefined && n !== 'F' && n !== 'W' && !isBridge(n) && hAt(LV, x + dx, y + dy) >= top;
   };
   const side = (pts, n) => columnFace(t, pts, n, z0, z1);
   if (cam[1] > y + 1 && !covers(0, 1)) side([P3(x, y + 1, z0), P3(x + 1, y + 1, z0), P3(x + 1, y + 1, z1), P3(x, y + 1, z1)], [0, 1, 0]);
@@ -762,10 +812,13 @@ function drawTile(t, now){
   if (kind === 'spike') drawSpikes(x, y);
   if (inMap) mapDecor(x, y, z0);
   if (kind === 'bridge'){                                                  // bridges keep a coloured rim so you can tell the sets apart
-    const col = GROUP_COLOR[ch], i = .05; cx.globalAlpha = alpha * .9; cx.strokeStyle = col; cx.lineWidth = 3.2; cx.lineJoin = 'round';
+    const col = GROUP_COLOR[ch.toLowerCase()], i = .05; cx.globalAlpha = alpha * .9; cx.strokeStyle = col; cx.lineWidth = 3.2; cx.lineJoin = 'round';
     pathOf([P3(x + i, y + i, z0), P3(x + 1 - i, y + i, z0), P3(x + 1 - i, y + 1 - i, z0), P3(x + i, y + 1 - i, z0)]); cx.stroke(); cx.globalAlpha = 1;
+    if (ch === 'A' || ch === 'B'){ const s = .22; cx.save(); cx.globalAlpha = alpha * .9; cx.lineWidth = 2; cx.strokeStyle = col; pathOf([P3(x + s, y + s, z0), P3(x + 1 - s, y + s, z0), P3(x + 1 - s, y + 1 - s, z0), P3(x + s, y + 1 - s, z0)]); cx.stroke(); cx.restore(); }   // a double rim: this one works backwards
   }
-  if (ch === 'G'){ if (holeShown(x, y)) drawFilledPit(x, y); else drawPit(x, y, now); ZT = 0; return; }
+  if (ch === 'G'){ if (holeShown(x, y)) drawFilledPit(x, y); else { if (sealV < 1) drawPit(x, y, now); if (LV.twin && sealV < 1) drawBars(x, y, now); if (sealV > 0) drawLid(x, y, now); } ZT = 0; return; }
+  if (ch === 'u' || ch === 'v') markerSwitch(x, y, ch);
+  if (ch === '*') drawShard(x, y, z0, now);
   if (ch >= '1' && ch <= '4') markerPlate(x, y, ch);
   else if (ch === 'X' || ch === 'Y') markerHeavyPlate(x, y, ch);
   if (ch === 'T') markerDivide(x, y);
@@ -790,9 +843,53 @@ function drawSpikes(x, y){
     });
   }
 }
+/* a wooden plank: three old boards held by two battens. It drops away once a piece has been on it */
+function drawPlank(t){
+  const {x, y, top: z, alpha} = t, zb = z - .13, i = .04;
+  const face = (p, col) => polygon(p.map(q => P3(...q)), col, 'rgba(38,20,6,.8)', alpha);
+  if (cam[1] > y + 1) face([[x + i, y + 1 - i, z], [x + 1 - i, y + 1 - i, z], [x + 1 - i, y + 1 - i, zb], [x + i, y + 1 - i, zb]], '#6b431d'); if (cam[1] < y) face([[x + i, y + i, z], [x + 1 - i, y + i, z], [x + 1 - i, y + i, zb], [x + i, y + i, zb]], '#6b431d');
+  if (cam[0] > x + 1) face([[x + 1 - i, y + i, z], [x + 1 - i, y + 1 - i, z], [x + 1 - i, y + 1 - i, zb], [x + 1 - i, y + i, zb]], '#59361a'); if (cam[0] < x) face([[x + i, y + i, z], [x + i, y + 1 - i, z], [x + i, y + 1 - i, zb], [x + i, y + i, zb]], '#59361a');
+  for (let k = 0; k < 4; k++){
+    const w = (1 - 2 * i) / 4, a = x + i + k * w, b = a + w - .012, h = hash2(x, y, 60 + k), c = [168 + 34 * h, 112 + 26 * h, 58 + 18 * h].map(v => v | 0);
+    face([[a, y + i, z], [b, y + i, z], [b, y + 1 - i, z], [a, y + 1 - i, z]], `rgb(${c})`);
+    cx.save(); cx.globalAlpha = alpha * .4; cx.strokeStyle = '#5b3413'; cx.lineWidth = 1;                  // the grain
+    for (let g = 0; g < 3; g++){ const u = a + w * (.2 + .27 * g), o = hash2(x + g, y, 70 + k) * .03; cx.beginPath(); for (let s = 0; s <= 6; s++){ const p = P3(u + Math.sin(s * 1.3 + h * 9 + g) * .012 + o, y + i + .02 + (1 - 2 * i - .04) * s / 6, z); s ? cx.lineTo(...p) : cx.moveTo(...p); } cx.stroke(); }
+    cx.globalAlpha = alpha; cx.fillStyle = '#2b2422'; for (const v of [.16, .84]){ const p = P3((a + b) / 2, y + v, z); cx.beginPath(); cx.arc(p[0], p[1], Math.max(1.2, scale * .024), 0, 7); cx.fill(); } cx.restore();
+  }
+}
+/* a switch: a raised gold diamond with two arrows, in the colour of the bridges it flips */
+function markerSwitch(x, y, ch){
+  const col = GROUP_COLOR[ch === 'u' ? 'a' : 'b'], on = SF & (ch === 'u' ? 16 : 32), c = [x + .5, y + .5], dia = r => [[0, -r], [r, 0], [0, r], [-r, 0]].map(p => PT(c[0] + p[0], c[1] + p[1], 0));
+  goldPoly(dia(.44)); cx.save(); cx.shadowColor = col; cx.shadowBlur = on ? 16 : 5; polygon(dia(.35), col, 'rgba(40,30,5,.7)', on ? 1 : .85); cx.restore();
+  const s = on ? -1 : 1; for (const k of [1, -1]) polygon([[-.17, -.02], [.06, -.02], [.06, .05], [.19, -.055], [.06, -.16], [.06, -.09], [-.17, -.09]].map(p => PT(c[0] + p[0] * k * s, c[1] + (p[1] - .02) * k, 0)), '#fff', 'rgba(20,30,40,.55)');
+}
+/* a star shard: a little crystal hovering over its tile; afterwards only its mark is left in the stone */
+const starPts = (x, y, r, a = 0, f = PT) => [...Array(10).keys()].map(i => { const q = i % 2 ? r * .45 : r, b = a + i * Math.PI / 5 - Math.PI / 2; return f(x + Math.cos(b) * q, y + Math.sin(b) * q, 0); });
+function drawShard(x, y, z0, now){
+  const took = SF & LV.mem.get(K(x, y)), c = [x + .5, y + .5]; goldPoly(circle(c[0], c[1], .36, 0, 40)); polygon(circle(c[0], c[1], .3, 0, 40), took ? '#3b3f4a' : '#1b2a5c'); polygon(starPts(c[0], c[1], .24), took ? '#6d7280' : '#8fd8ff', null, took ? .8 : .5);
+  if (took) return;
+  const a = now / 900 + x, h = .5 + .07 * Math.sin(now / 420 + x * 2 + y), r = .17, T = P3(c[0], c[1], z0 + h + .3), B = P3(c[0], c[1], z0 + h - .3), R = [0, 1, 2, 3].map(k => [c[0] + Math.cos(a + k * Math.PI / 2) * r, c[1] + Math.sin(a + k * Math.PI / 2) * r]);
+  cx.save(); cx.shadowColor = '#7fe0ff'; cx.shadowBlur = 18; polygon([T, P3(R[0][0], R[0][1], z0 + h), B, P3(R[2][0], R[2][1], z0 + h)], '#9be8ff'); cx.restore();
+  [0, 1, 2, 3].map(k => { const p = R[k], q = R[(k + 1) % 4], m = [(p[0] + q[0]) / 2 - c[0], (p[1] + q[1]) / 2 - c[1]]; return {p, q, m, d: m[0] * (cam[0] - c[0]) + m[1] * (cam[1] - c[1])}; }).filter(f => f.d > 0).forEach(f => {
+    const l = litOf([f.m[0] / .12, f.m[1] / .12, 0]), P = P3(f.p[0], f.p[1], z0 + h), Q = P3(f.q[0], f.q[1], z0 + h);
+    polygon([T, P, Q], `hsl(${196 + 30 * l},95%,${72 + 20 * l}%)`, 'rgba(255,255,255,.8)'); polygon([B, P, Q], `hsl(${216 + 20 * l},85%,${50 + 22 * l}%)`, 'rgba(255,255,255,.5)'); });
+}
+/* twin wells: bars of light over the opening */
+function drawBars(x, y, now){
+  cx.save(); cx.lineCap = 'round'; cx.shadowColor = '#59d8ff'; cx.shadowBlur = 9;
+  for (let k = 0; k < 3; k++){ const u = .25 + k * .25, g = .75 + .25 * Math.sin(now / 420 + k * 1.7); for (const [a, b] of [[[x + u, y + .04], [x + u, y + .96]], [[x + .04, y + u], [x + .96, y + u]]]){ const p = PT(a[0], a[1], 0), q = PT(b[0], b[1], 0); for (const [col, w] of [['rgba(80,200,255,.55)', .07], ['#e8fbff', .022]]){ cx.globalAlpha = g; cx.strokeStyle = col; cx.lineWidth = Math.max(1, scale * w); cx.beginPath(); cx.moveTo(p[0], p[1]); cx.lineTo(q[0], q[1]); cx.stroke(); } } }
+  cx.restore();
+}
+/* the lid on a sealed well: dark stone with a star, and a light round the rim for every shard still missing */
+function drawLid(x, y, now){
+  const a = sealV, s = .5 * a, c = [x + .5, y + .5], q = r => [[-r, -r], [r, -r], [r, r], [-r, r]].map(p => PT(c[0] + p[0], c[1] + p[1], 0)); cx.save(); cx.globalAlpha = Math.min(1, a * 2);
+  polygon(q(s), '#23283a', '#d9a63a', Math.min(1, a * 2)); polygon(q(s * .86), '#313852', 'rgba(217,166,58,.7)', Math.min(1, a * 2)); if (a > .95){ goldPoly(starPts(c[0], c[1], .27)); polygon(starPts(c[0], c[1], .17), '#1b2a5c');
+    const ks = [...LV.mem].filter(([k]) => LV.tile.get(k) === '*'); ks.forEach(([, b], i) => { const t = i / ks.length * 6.283 - 1.571, on = SF & b, p = circle(c[0] + Math.cos(t) * .36, c[1] + Math.sin(t) * .36, .05, 0, 14); cx.save(); if (on){ cx.shadowColor = '#7fe0ff'; cx.shadowBlur = 10; } polygon(p, on ? '#a8f0ff' : '#0c1020', 'rgba(217,166,58,.9)'); cx.restore(); }); }
+  cx.restore();
+}
 /* plates: a gold rim round the colour of the bridges they work. Lit up while held down */
 const plateGroup = ch => 'abcd'[Math.log2(PLATE[ch])];
-function plateLit(ch){ const g = plateGroup(ch), k = g.charCodeAt(0) - 97; return !!(((bridgeBits(LV, state.p) ^ LV.open) >> k) & 1); }
+function plateLit(ch){ const g = plateGroup(ch), k = g.charCodeAt(0) - 97; return !!(((bridgeBits(LV, state.p) ^ LV.open) >> k) & 1); }   // held right now
 function markerPlate(x, y, ch){
   const col = GROUP_COLOR[plateGroup(ch)], on = plateLit(ch);
   goldPoly(circle(x + .5, y + .5, .31, 0, 40));
@@ -911,25 +1008,26 @@ function travel(x, y){
 function enterPad(n){ const q = state.p[0]; MAPW.start = [q[2], q[3]]; sound('enter'); pending = null; walk = []; load(n); }
 
 /* ---------- level state ---------- */
-const isBridge = ch => ch >= 'a' && ch <= 'd';
+const isBridge = ch => ch >= 'a' && ch <= 'd' || ch === 'A' || ch === 'B';
 let LV, ctl = 0, runT0 = 0, runT1 = 0, falls = 0, selT = -1e9;
 function load(n, keep){                                               // keep: after a fall the clock, moves and falls carry on
   const same = !inMap && n === lvl && LV;
   inMap = false; lvl = n; def = LEVELS[n]; LV = compile(def); tile = LV.tile;
-  state = initial(LV); ctl = state.p[0][5];
-  const b = bridgeBits(LV, state.p); vis = {}; for (let i = 0; i < 4; i++) vis['abcd'[i]] = (b >> i) & 1;
+  state = initial(LV); ctl = state.p[0][5]; fixCtl();
+  const b = bridgeBits(LV, state.p); vis = {}; for (let i = 0; i < 4; i++) vis['abcd'[i]] = (b >> i) & 1; vis.A = 1 - vis.a; vis.B = 1 - vis.b;
+  goneT.clear(); sealV = LV.stars ? 1 : 0;
   if (!keep){ moves = 0; runT0 = 0; falls = 0; }
-  hist = []; status = 'play'; anim = null; pending = null; fallCell = null;
+  hist = []; status = 'play'; anim = null; pending = null; fallCell = null; queue = [];
   H = LV.H; W = LV.W;
   selT = state.p.length > 1 ? performance.now() : -1e9;               // with more than one piece, the one you start with lights up
   $('bwin').hidden = true; debris = null; sparks.length = 0;
   const sec = SECTIONS[n / 10 | 0], idea = ideaOf(n);
   document.body.classList.remove('bx-map'); if (M3) M3.hide();
-  BXLOOK.head(n / 10 | 0, `Level ${n + 1}`, sec.name, idea ? idea.text : sec.intro, isNewIdea(n) ? `New: ${idea.name}` : '');
+  BXLOOK.head(n / 10 | 0, `Level ${n + 1}`, sec.name, idea.text, isNewIdea(n) ? `New: ${idea.name}` : '');
   if (!keep) banner = isNewIdea(n) ? {a: 'Something new', b: idea.name, t0: performance.now(), dur: 2600} : null;
   saveProgress(); if (!keep && !same){ turn = null; resize(); chooseCam(); } resize(); ui();   // starting over keeps the view you turned to
 }
-const pieceIds = () => state.p.map(q => q[5]);
+const pieceIds = () => { const lead = state.p.some(q => q[0] === 'o'); return state.p.filter(q => !(q[0] === 'm' && lead)).map(q => q[5]); };   // the echo can't be chosen while there is an obelisk to follow
 function fixCtl(){ const ps = pieceIds(); if (!ps.includes(ctl)) ctl = ps[0]; }
 function ui(){
   $('bl').textContent = inMap ? '–' : `${lvl + 1}/${LEVELS.length}`; $('bm').textContent = inMap ? '–' : moves;
@@ -1062,10 +1160,12 @@ function renderBlocks(now){
   const many = !inMap && (src.p.length > 1 || (a && a.from && a.from.p.length > 1));
   const addPiece = (q, o, lift) => {
     const P = partsOf(q, lift), hero = HERO(q[0]);
-    if (q[0] === 'q') o.slab = true;
+    if (q[0] === 'q') o.slab = true; if (q[0] === 'm') o.pearl = true;
     o.hl = many && q[5] === ctl && status === 'play' ? hlAt(now) : 0;
     if (!hero) o.style = 'helper';
-    if (a && a.phase === 'roll' && a.who === q[5]){ o.d = a.d; o.th = ease(t) * Math.PI / 2; o.pivot = fullBox(q); o.dz = (a.landed[4] - q[4]) * Math.sin(Math.min(1, t * 1.25) * Math.PI / 2); }
+    const two = a && a.phase === 'roll' && a.steps ? a.steps.find(s => s.who === q[5]) : null;
+    if (two){ o.d = two.d; o.th = ease(t) * Math.PI / 2; o.pivot = fullBox(q); o.dz = (two.landed[4] - q[4]) * Math.sin(Math.min(1, t * 1.25) * Math.PI / 2); }
+    else if (a && a.phase === 'roll' && !a.steps && a.who === q[5]){ o.d = a.d; o.th = ease(t) * Math.PI / 2; o.pivot = fullBox(q); o.dz = (a.landed[4] - q[4]) * Math.sin(Math.min(1, t * 1.25) * Math.PI / 2); }
     if (a && a.phase === 'drop' && a.who === q[5]) o.dz = a.res.drop * (1 - t * t);
     if (a && a.phase === 'fall' && a.res.who === q[5]){ if (debris) return; const ft = Math.max(0, (now - a.t0 - 120) / 1000); o.dz = -ft * ft * 18; o.alpha = Math.max(0, 1 - ft * 1.5); }
     P.boxes.forEach(b => {
@@ -1090,7 +1190,7 @@ function renderBlocks(now){
   }
   if (a && a.phase === 'home'){                                        // it fits the hole exactly and drops straight through
     const P = partsOf(a.piece), t2 = Math.min(1, (now - a.t0) / (560 * sp())), s = t2 * t2 * (fullBox(a.piece)[5] - a.piece[4] + .02);
-    P.boxes.forEach(b => { if (b[5] - s > b[2] - b[2] + .002 + a.piece[4]) list.push({box: [b[0], b[1], Math.max(a.piece[4], b[2] - s), b[3], b[4], b[5] - s], o: {}, id: -1, hero: true}); });
+    P.boxes.forEach(b => { if (b[5] - s > b[2] - b[2] + .002 + a.piece[4]) list.push({box: [b[0], b[1], Math.max(a.piece[4], b[2] - s), b[3], b[4], b[5] - s], o: {pearl: a.piece[0] === 'm'}, id: -1, hero: true}); });
   }
   for (const [k, ch] of tile) if (ch === '#'){ const [x, y] = k.split(',').map(Number); list.push({box: [x, y, 0, x + 1, y + 1, 1], o: {style: 'pillar'}, id: -2}); }   // low stone steps
   return list;
@@ -1158,12 +1258,12 @@ function halves(b, axis, opt){
 /* work out what goes wrong with the piece that fell, and set the bits in motion */
 function breakUp(res, d){
   const q = res.st.p.find(p => p[5] === res.who); if (!q) return null;
-  const [t, o, x, y, z] = q, dv = DIRV[d] || [0, 0], occ = occOf(res.st.p, res.st.p.indexOf(q)), bits = bridgeBits(LV, res.st.p);
-  const spiky = c => LV.tile.get(K(c[0], c[1])) === '^', open = c => isBridge(LV.tile.get(K(c[0], c[1])));
+  const [t, o, x, y, z] = q, dv = DIRV[d] || [0, 0], occ = occOf(res.st.p, res.st.p.indexOf(q)), bits = bridgeBits(LV, res.st.p, res.st.f);
+  const spiky = c => LV.tile.get(K(c[0], c[1])) === '^', open = c => isBridge(LV.tile.get(K(c[0], c[1]))) || LV.tile.get(K(c[0], c[1])) === 'W';
   const gh = (a, b) => { const k = K(a, b); if (res.fragile && res.fragile[0] === a && res.fragile[1] === b) return NOFLOOR; const g = below(LV, bits, occ, a, b, z + .5 | 0); return g === -2 ? NOFLOOR : g; };
   const solid = (a, b) => gh(a, b) > z - .5, cells = bottoms(t, o, x, y, z), sup = cells.filter(c => solid(c[0], c[1])), hang = cells.filter(c => !solid(c[0], c[1]));
   const inHole = c => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(e => solid(c[0] + e[0], c[1] + e[1])).length >= 3 || LV.tile.get(K(c[0], c[1])) === 'O';
-  const stone = !HERO(t), D = {chunks: [], t: performance.now(), gh: (a, b) => spiky([a, b]) ? 0 : gh(a, b), snap: false}, box = fullBox(q), opt = {stone}, rnd = a => (Math.random() - .5) * a;
+  const stone = !HERO(t), pearl = t === 'm', D = {chunks: [], t: performance.now(), gh: (a, b) => spiky([a, b]) ? 0 : gh(a, b), snap: false}, box = fullBox(q), opt = {stone, pearl}, rnd = a => (Math.random() - .5) * a;
   const spin = (c, s) => { c.w = [-dv[1] * s + rnd(.6), dv[0] * s + rnd(.6), rnd(.8)]; };
   const parts = t === 'r' ? partsOf(q).boxes : null;
   const axis = o === 0 && t !== 'q' ? 2 : t === 'q' ? (o === 2 ? 1 : 0) : o === 1 ? 0 : 1;
@@ -1249,6 +1349,7 @@ function drawChunk(c){
     const lit = litOf(f.n), P = f.vs.map(v => P3(...v)); let fill, edge;
     if (c.stone){ const k = (.5 + .5 * lit) * (f.f.inner ? .82 : 1), b = c.tile ? [156, 157, 161] : [255, 243, 172]; fill = `rgb(${b.map(v => v * k | 0)})`; edge = c.tile ? 'rgba(40,42,48,.8)' : f.f.inner ? 'rgba(140,110,60,.5)' : '#c99a2e'; }
     else if (f.f.inner){ const h = (hueAt(f.m) + c.seed * .2) % 360; fill = `hsl(${h},85%,${34 + 34 * lit}%)`; edge = `hsl(${h},100%,80%)`; }   // inside it is all light and colour, like a geode
+    else if (c.pearl){ const w = 180 + 70 * lit | 0; fill = `rgb(${w - 6},${w - 3},${w + 3})`; edge = `hsl(${hueAt(f.m)},90%,55%)`; }
     else { const v = 4 + 12 * lit | 0; fill = `rgb(${v},${v},${v + 4})`; edge = `hsl(${hueAt(f.m)},100%,62%)`; }
     polygon(P, fill, edge, a);
   }
@@ -1295,8 +1396,12 @@ function drawFrame(now){
     const q = (anim && anim.phase === 'roll' ? anim.landed : state.p[0]), fb = fullBox(q), tgt = [(fb[0] + fb[3]) / 2, (fb[1] + fb[4]) / 2];
     if (!camF) camF = tgt.slice(); camF[0] += (tgt[0] - camF[0]) * .08; camF[1] += (tgt[1] - camF[1]) * .08; fitView(camAng, w, h);
   }
-  const bits = bridgeBits(LV, (anim && anim.phase === 'roll' ? anim.from : state).p);
+  const shown = anim && anim.phase === 'roll' ? anim.from : state, bits = bridgeBits(LV, shown.p, shown.f);
   for (const k of 'abcd'){ const target = (bits >> (k.charCodeAt(0) - 97)) & 1; vis[k] += Math.sign(target - vis[k]) * Math.min(Math.abs(target - vis[k]), .06); }
+  vis.A = 1 - vis.a; vis.B = 1 - vis.b; SF = shown.f;
+  if (!inMap){ const live = anim && anim.phase === 'roll' && now - anim.t0 > anim.dur * .35 && anim.res.kind !== 'fall' ? anim.res.st.f : SF;   // a plank lets go as the piece tips off it
+    for (const [k, b] of LV.mem) if (LV.tile.get(k) === 'W'){ if (live & b){ if (!goneT.has(k)){ goneT.set(k, now); sound('plank'); } } else goneT.delete(k); }
+    const s = sealed(LV, SF) ? 1 : 0; sealV += Math.sign(s - sealV) * Math.min(Math.abs(s - sealV), .045); }
   let tiles = [...tile.entries()].map(([k, ch]) => { const [x, y] = k.split(',').map(Number); return tileInfo(x, y, ch, now); });
   if (inMap) tiles = tiles.filter(t => { const p = P3(t.x + .5, t.y + .5, 0); return p[0] > -scale * 2 && p[0] < w + scale * 2 && p[1] > -scale * 2 && p[1] < h + scale * 4; });
   const blocks = renderBlocks(now);
@@ -1328,8 +1433,12 @@ function act(d){
   if (!runT0 && !inMap) runT0 = performance.now();                         // the clock starts with the first roll
   const q = state.p[i], r = rollP(LEN[q[0]], q[1], q[2], q[3], d, q[0]);
   const nz = res.nz;
+  if (res.steps){                                                          // the obelisk and its echo, both at once
+    const steps = res.steps.map(s => { const w = s.from.p.find(p => p[5] === s.who), v = rollP(LEN[w[0]], w[1], w[2], w[3], s.d, w[0]); return {...s, landed: [w[0], v[0], v[1], v[2], s.res.nz, w[5]]}; });
+    anim = {phase: 'roll', t0: performance.now(), dur: 190 * sp(), d: steps[steps.length - 1].d, from: state, res, steps, who: steps[steps.length - 1].who, before: snapshot()}; sound('roll'); return;
+  }
   anim = {phase: 'roll', t0: performance.now(), dur: (q[0] === 'r' ? 200 : 170) * sp(), d, from: state, res, who: ctl, landed: [q[0], r[0], r[1], r[2], nz, q[5]], before: snapshot()};
-  sound(q[0] === 'h' ? 'stone' : 'roll');
+  sound(HERO(q[0]) ? 'roll' : 'stone');
 }
 function finish(){
   const a = anim, res = a.res; anim = null;
@@ -1343,8 +1452,8 @@ function finish(){
     }
     if (!inMap) hist.push(a.before);
     state = res.st;
-    if (res.drop && !res.home){ anim = {phase: 'drop', landed: a.landed, t0: performance.now(), dur: (90 + 110 * Math.sqrt(res.drop)) * sp(), res, who: a.who}; ui(); return; }
-    return landed(a, res);
+    if (a.steps){ queue = a.steps.slice(1); return settle(a.steps[0], a.steps[0].res); }
+    return settle(a, res);
   }
   if (a.phase === 'drop') return landed(a, res);
   if (a.phase === 'fall'){
@@ -1356,7 +1465,13 @@ function finish(){
   if (a.phase === 'home') fixCtl();
   ui(); runPending();
 }
+function settle(a, res){
+  if (res.drop && !res.home){ anim = {phase: 'drop', landed: a.landed, t0: performance.now(), dur: (90 + 110 * Math.sqrt(res.drop)) * sp(), res, who: a.who}; ui(); return; }
+  return landed(a, res);
+}
 function landed(a, res){
+  if (res.star){ sound(res.unseal ? 'unseal' : 'star'); for (const c of res.star) for (let i = 0; i < 26; i++){ const g = Math.random() * 7, v = .5 + Math.random() * 1.7; sparks.push({k: 'bit', p: [c[0] + .5, c[1] + .5, .5], v: [Math.cos(g) * v, Math.sin(g) * v, 1.5 + Math.random() * 3], g: 4, t0: performance.now(), life: 500 + Math.random() * 500, r: .025 + Math.random() * .04, spin: 6 * Math.random() - 3, col: ['#8fe6ff', '#ffffff', '#b6a8ff'][i % 3]}); } }
+  if (res.sw) sound('flip');
   if (inMap){
     const q = state.p[0]; try { localStorage.setItem('bxMapPos6', JSON.stringify([q[2], q[3]])); } catch (e) {}
     const n = MAPW.pads.get(K(q[2], q[3])); if (n !== undefined && !walk.length) return enterPad(n);
@@ -1371,8 +1486,9 @@ function landed(a, res){
   if (res.flip){ const q = state.p.find(w => w[5] === a.who); anim = {phase: 'flip', t0: performance.now(), dur: 380 * sp(), res, piece: q, id: a.who, kind: res.flip}; sound(res.flip); ui(); return; }
   ui(); runPending();
 }
-let walking = false;
+let walking = false, queue = [];                                          // queue: what still has to be shown after the obelisk and its echo have rolled together
 function runPending(){
+  if (queue.length && status === 'play'){ const s = queue.shift(); settle(s, s.res); return; }
   if (pending){ const d = pending; pending = null; act(d); }
   else if (inMap && walk.length){ walking = true; act(walk.shift()); walking = false; }
 }
@@ -1413,11 +1529,15 @@ const NOISY = {
   snap: ac => { noise(ac, 0, .09, .9, 1900); noise(ac, .015, .28, .7, 480); for (let i = 0; i < 6; i++) noise(ac, .18 + Math.random() * .6, .05, .22, 1400 + Math.random() * 1800, 3); tone(ac, 74, 0, .3, .3); },
   spikes: ac => { noise(ac, 0, .07, .9, 2600); noise(ac, .01, .3, .7, 700); tone(ac, 1900, 0, .16, .05); tone(ac, 2730, .01, .12, .035); for (let i = 0; i < 14; i++) noise(ac, .08 + Math.random() * .75, .035, .2, 1900 + Math.random() * 2600, 4); },
   crumble: ac => { noise(ac, 0, .5, .8, 380); for (let i = 0; i < 7; i++) noise(ac, .05 + Math.random() * .5, .06, .25, 900 + Math.random() * 1500, 2); },
-  landing: ac => noise(ac, 0, .2, .4, 500)
+  landing: ac => noise(ac, 0, .2, .4, 500),
+  plank: ac => { noise(ac, 0, .06, .5, 900, 2); noise(ac, .05, .22, .35, 340); },
+  flip: ac => { noise(ac, 0, .035, .5, 2400, 3); noise(ac, .06, .16, .4, 420); tone(ac, 392, .02, .14, .05); tone(ac, 587, .09, .2, .045); }
 };
 const CHIME = {
   win: [[196, 0, .5, .1], [523.3, .38, .9, .09], [659.3, .48, .9, .08], [784, .58, 1, .08], [1046.5, .7, 1.4, .09], [1568, .82, 1.2, .035]],
   enter: [[330, 0, .25, .07], [494, .08, .3, .06], [220, .1, .5, .08]],
+  star: [[1318, 0, .35, .06], [1976, .06, .5, .04]],
+  unseal: [[659, 0, .4, .06], [988, .1, .5, .06], [1318, .2, .7, .06], [220, .1, .8, .08]],
   light: [[784, 0, .7, .05], [1174.7, .07, .8, .04], [1568, .15, 1, .03]],
   region: [[261.6, 0, 1.6, .07], [392, .15, 1.6, .07], [523.3, .3, 1.8, .07], [659.3, .45, 2, .06], [1046.5, .65, 2.2, .06]]
 };

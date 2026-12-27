@@ -347,7 +347,7 @@ function make3D(canvas, api){
   function keepIn(){ const u = Math.max(0, zoom - .5) * 2, bx = (focus ? focus.x : 0) * (1 - u), bz = (focus ? focus.z : 0) * (1 - u) + CEN.z * u; pan.x = Math.max(-42 - bx, Math.min(42 - bx, pan.x)); pan.z = Math.max(-140 - bz, Math.min(18 - bz, pan.z)); pan.y = 0; }
   function endIntro(){ if (!intro) return; intro = null; storyEl.classList.remove('on'); storyEl.textContent = ''; region = -1; }
   function showName(r, extra){
-    if (r < 0) return; const n = [...Array(10).keys()].filter(j => api.done(r * 10 + j)).length, id = r < 5 ? [...new Set([api.ideas[r * 2].name, api.ideas[r * 2 + 1].name])].join('  ·  ') : '';
+    if (r < 0) return; const n = [...Array(10).keys()].filter(j => api.done(r * 10 + j)).length, id = [...new Set([api.ideas[r * 2].name, api.ideas[r * 2 + 1].name])].join('  ·  ');
     nameEl.innerHTML = `<b></b><span></span><em></em>`; nameEl.children[0].textContent = api.sections[r].name; nameEl.children[1].textContent = extra || id || `Levels ${r * 10 + 1} to ${r * 10 + 10}`; nameEl.children[2].textContent = `${n} of 10 wells lit`; nameEl.style.setProperty('--rc', api.sections[r].col);
     nameEl.classList.remove('on'); void nameEl.offsetWidth; nameEl.classList.add('on');
   }

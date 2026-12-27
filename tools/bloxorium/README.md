@@ -51,12 +51,12 @@ A screenshot of each level goes to `/tmp/bx-shots`.
 ## To change the difficulty curve
 Edit `lo` and `hi` in `REG` (in `gen.js`), then run `node pick.js && node write.js && node playtest.js`.
 
-## Levels 1-50: the browser lab (Dec 2026, no Node needed)
+## The browser lab (Dec 2026, no Node needed)
 
 `lab.html` (open it through the local preview server) runs `labworker.js` in the background with the game's own rules:
 
 - `LAB.run(minutes)` makes boards of every kind (`LAB.run(4, ['roll', 'sq'])` for some kinds only), `LAB.save()` / `LAB.load()` keep them in `.preview/bxpools.json`.
 - Every board is trimmed until a shortest solution uses every tile (kinds ending in D keep some decoy parts), and every idea on it (block, square, portal, cracked tile...) must really be needed.
 - The score is log2 of how many moves a simulated player needs. The first ten levels run from 2.3 to 4.6; the old level 8, where people gave up, was about 6.5.
-- Then load `labpick.js`: `PICK(3)` chooses 50 along the curve in `SLOTS` and avoids look-alikes, `SHOWPICK(p)` prints them, `LINES(p)` gives the lines for `LEVELS` in `js/bloxorium.js`. Levels 31, 32, 43 and 44 were chosen by hand from the pools.
-- After changing levels: `solve(compile(LEVELS[i])).len` must equal `min` for all of them.
+- Then load `labpick.js`: `PICK(3)` chooses 1-50 along the curve in `SLOTS` and `PICK(3, new Set(), SLOTS2, 50)` 51-100 (`SLOTS2`; jobs from `sw` on, `LAB.run(minutes, NEW)`) and avoids look-alikes, `SHOWPICK(p)` prints them, `LINES(p)` gives the lines for `LEVELS` in `js/bloxorium.js`. Levels 31, 32, 43 and 44 were chosen by hand from the pools.
+- After changing levels: `solve(compile(LEVELS[i])).len` must equal `min` for all of them, and no level may score far above its neighbours.

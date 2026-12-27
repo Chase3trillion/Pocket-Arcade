@@ -8,7 +8,7 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Play Bloxorium online for free | ThinkLab Arcade</title>
-<meta name="description" content="Roll a black iridescent obelisk across marble islands floating above the clouds in Bloxorium, a free 3D rolling-block puzzle. 100 levels in 10 regions: stack and climb stone blocks, cracked tiles, sockets, plates and bridges, the split obelisk and twin obelisks, all reached from a world map you roll around.">
+<meta name="description" content="Roll a black iridescent obelisk across marble islands floating above the clouds in Bloxorium, a free 3D rolling-block puzzle. 100 levels in 10 regions: stack and climb stone blocks, cracked tiles, sockets, plates, switches and bridges, loose planks, the split obelisk, twin obelisks and a white echo that rolls the opposite way, all reached from a world map you roll around.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Marcellus&display=swap">
 <link rel="stylesheet" href="style.css?v=bx9">
 </head>
@@ -76,7 +76,12 @@
           <li>Pieces can climb <b>one cube up</b> (onto a low stone block, or onto a block lying down) only by tipping over from standing upright. They can roll back down as long as they land flat: half on a step and half off, a piece tips over and falls. A piece with something on top of it can't move.</li>
           <li><b>Cracked tiles</b> break if anything stands upright on one. A <b>socket</b> is a hole two deep: stand a stone block up in it to make floor.</li>
           <li>A coloured <b>bridge</b> is out while something rests on a <b>plate</b> of the same colour. A square <b>X plate</b> needs a piece standing upright on it.</li>
-          <li>The <b>÷ tile</b> splits a standing obelisk into two cubes with a gap, still joined. It rolls as one long piece and its gap can straddle a low block. Stand on ÷ again to join it, or lay both halves over two pits.</li>
+          <li>The <b>÷ tile</b> splits a standing obelisk into two cubes with a gap, still joined. It rolls as one long piece and its gap can pass over a hole or a low block. Stand on ÷ again to join it. <b>Twin wells</b> barred with light only let a split obelisk through, with one half over each.</li>
+          <li>A <b>diamond switch</b> flips the bridges of its colour every time a piece touches it. A bridge with a <b>double rim</b> starts out and slides away while its plate is held; a dashed outline shows where a missing bridge will be.</li>
+          <li>A <b>wooden plank</b> drops away as soon as you leave it.</li>
+          <li>The white <b>echo</b> rolls whenever you do, always the opposite way. Bring both home.</li>
+          <li>The <b>tall pillar</b> is three cubes long. Standing in a socket it leaves a step one cube high.</li>
+          <li>Pick up every <b>star shard</b> to unseal the well.</li>
           <li><b>Z</b> undoes, <b>R</b> restarts, <b>Esc</b> goes back to the world map, <b>M</b> turns the sound on or off.</li>
         </ul>
       </details>
@@ -86,6 +91,7 @@
           <li>Work backwards: the obelisk must arrive at the pit <b>standing</b>, so find the squares it can stand up from.</li>
           <li>Rolling around a 2x3 patch changes which way the obelisk lies without moving it far. Use it to fix its orientation.</li>
           <li>Before moving a stone block, ask what it is for: a step to climb, a bridge over a gap, a plug for a socket, a weight for a plate, or simply something in the way.</li>
+          <li>The echo stops when something is in its way, while you keep rolling. That is how you change the distance between the two.</li>
           <li>With two obelisks, the order matters: the first one home fills a pit, which can become the floor the second one needs.</li>
           <li>Stand the obelisk next to a block lying down, then tip it over: it climbs on top. That is often the only way up a step.</li><li>The split obelisk is 3 long lying down. Count squares before tipping it.</li>
           <li>Stuck? Undo is free, and so is trying another level: every well on the map is open. The line above the board says what the new idea is.</li>
@@ -96,8 +102,8 @@
 </main>
 <script src="js/three.min.js"></script>
 <script src="js/bloxorium-look.js?v=1"></script>
-<script src="js/bloxorium-world.js?v=10"></script>
-<script src="js/bloxorium.js?v=12"></script>
+<script src="js/bloxorium-world.js?v=11"></script>
+<script src="js/bloxorium.js?v=13"></script>
 <script src="js/related.js"></script>
 </body>
 </html>

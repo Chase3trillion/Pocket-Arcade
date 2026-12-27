@@ -36,7 +36,8 @@ function explore(L, cap){
   return {S, adj, win, dist, fd, n};
 }
 function heur(L, st){
-  const pits = L.pits.filter((k, i) => !((st.f >> i) & 1)).map(k => k.split(',').map(Number)); let h = 0;
+  const left = [...L.mem].filter(([k, b]) => (b & L.stars) && !(st.f & b)).map(e => e[0]);                              // shards still to fetch come first
+  const pits = (left.length ? left : L.pits.filter((k, i) => !((st.f >> i) & 1))).map(k => k.split(',').map(Number)); let h = left.length * 4;
   for (const q of st.p){
     if (!R.HERO(q[0])) continue;
     const cs = R.bottoms(q[0], q[1], q[2], q[3], q[4]), cx = cs.reduce((a, c) => a + c[0], 0) / cs.length, cy = cs.reduce((a, c) => a + c[1], 0) / cs.length;
@@ -78,11 +79,11 @@ function analyze(rows, cap, runs){
   return {L, G, H, len, score: Math.log2(effort), used, det, path, sw, turns, ways, n: G.n};
 }
 const sub = (rows, set, to) => rows.map(r => [...r].map(c => set.includes(c) ? to : c).join(''));
-function solvable(rows, ban){                                             // fewest moves, or -1. ban: a piece type that may not be moved
+function solvable(rows, ban){                                             // fewest moves, or -1. ban: a piece type, or the number of one piece, that may not be moved
   const L = R.compile({rows}), s0 = R.initial(L), seen = new Set([R.stKey(s0)]); let q = [s0], n = 0;
   if (!valid(L)) return -1;
   while (q.length){ n++; const nx = [];
-    for (const st of q) for (let i = 0; i < st.p.length; i++){ if (st.p[i][0] === ban) continue; for (const d of 'UDLR'){
+    for (const st of q) for (let i = 0; i < st.p.length; i++){ if (st.p[i][0] === ban || st.p[i][5] === ban) continue; for (const d of 'UDLR'){
       const r = R.move(L, st, i, d); if (!r || r.kind === 'fall') continue; if (r.kind === 'win') return n;
       const k = R.stKey(r.st); if (seen.has(k)) continue; seen.add(k); nx.push(r.st); if (seen.size > 60000) return 9999; } }
     q = nx; }
@@ -93,7 +94,22 @@ function need(job, rows, a){
   const all = rows.join(''), cnt = c => all.split(c).length - 1, S = a.path.map(i => a.G.S[i]), m = job.m;
   if (m.includes('F')){ if (cnt('F') < (job.nf || 1)) return 'few F'; const l = solvable(sub(rows, 'F', '.')); if (l < 0 || l >= a.len) return 'F'; }
   if (m.includes('#')){ if (!cnt('#') || solvable(sub(rows, '#', ' ')) >= 0 || !S.some(st => st.p.some(q => R.HERO(q[0]) && q[4] >= 1))) return '#'; }
-  if (m.includes('a')){ if (!cnt('a') || solvable(sub(rows, 'ab', ' ')) >= 0 || solvable(sub(rows, '12XY', '.')) >= 0) return 'bridge'; }
+  if (m.includes('u')){ if (!cnt('u') || solvable(sub(rows, 'u', '.')) >= 0) return 'u'; }
+  if (m.includes('A')){ const l = solvable(sub(rows, 'A', '.')); if (!cnt('A') || l < 0 || l >= a.len) return 'A'; }
+  if (m.includes('b')){ if (!cnt('b') || solvable(sub(rows, 'b', ' ')) >= 0 || solvable(sub(rows, 'a', ' ')) >= 0 || solvable(sub(rows, '2Y', '.')) >= 0 || solvable(sub(rows, '1X', '.')) >= 0) return 'b'; }
+  if (m.includes('W')){                                                   // planks: they force a detour, or a careless move really strands you
+    if (cnt('W') < (job.nw || 2) || solvable(sub(rows, 'W', ' ')) >= 0) return 'W';
+    let traps = 0; for (let i = 0; i < a.G.n; i++) if (a.G.dist[i] === Infinity) traps++;
+    const l = solvable(sub(rows, 'W', '.')); if (l < 0 || l >= a.len && traps < 5 + a.G.n * .1) return 'W'; }
+  if (m.includes('*')){ const l = solvable(sub(rows, '*', '.')); if (cnt('*') < (job.ns || 1) || l < 0 || l + 2 > a.len) return '*'; }
+  if (job.p.split('S').length === 3){                                     // two obelisks: they must get in each other's way or help each other
+    const at = c => { const o = []; rows.forEach((r, y) => [...r].forEach((q, x) => q === c && o.push([x, y]))); return o; }, s = at('S'), g = at('G');
+    const solo = (i, j) => { const l = solvable(rows.map((r, y) => [...r].map((q, x) => x === s[1 - i][0] && y === s[1 - i][1] || x === g[1 - j][0] && y === g[1 - j][1] ? '.' : q).join(''))); return l < 0 ? 999 : l; };
+    if (Math.min(solo(0, 0) + solo(1, 1), solo(0, 1) + solo(1, 0)) + (job.inter ?? 1) > a.len) return 'each on its own';
+  }
+  if (job.p.includes('H')){ if (solvable(rows, 'l') >= 0) return 'H'; if (job.step && solvable(sub(rows, 'H', '.')) >= 0) return 'H only in the way'; }
+  if (job.p.split('h').length > 2) for (const q of a.L.start) if (q[0] === 'h' && solvable(rows, q[5]) >= 0) return 'one h';
+  if (m.includes('a')){ if (!cnt('a') || solvable(sub(rows, 'ab', ' ')) >= 0 || !m.includes('u') && solvable(sub(rows, '12XY', '.')) >= 0) return 'bridge'; }
   if (m.includes('O')){ if (!cnt('O') || solvable(sub(rows, 'O', ' ')) >= 0) return 'O'; }
   if (m.includes('T')){ if (!cnt('T') || solvable(sub(rows, 'T', '.')) >= 0) return 'T'; }
   if (m.includes('P')){ if (cnt('P') !== 2 || solvable(sub(rows, 'P', '.')) >= 0) return 'P'; }
@@ -109,14 +125,16 @@ const flat = g => { let rows = g.map(r => r.join('').replace(/\s+$/, '')); while
 const cells = (g, f) => { const o = []; g.forEach((r, y) => r.forEach((c, x) => { if (f(c)) o.push([x, y]); })); return o; };
 const tilesOf = rows => rows.join('').replace(/ /g, '').length;
 function place(g, job, W, H){
-  const want = {S: 1, G: 1, h: 0, Q: 0}; for (const c of job.p) if (c !== 'S') want[c]++; if (job.m.includes('P')) want.P = 2;
+  const want = {S: 0, M: 0, H: 0, h: 0, Q: 0}; for (const c of job.p) want[c]++; want.G = job.g || want.S + want.M; if (job.m.includes('P')) want.P = 2;
   for (const k of Object.keys(want)){
     let have = cells(g, c => c === k);
     while (have.length > want[k]){ const c = have.splice(ri(have.length), 1)[0]; g[c[1]][c[0]] = '.'; }
     while (have.length < want[k]){ const fl = cells(g, c => c === '.').filter(c => k !== 'Q' || (c[0] < W - 1 && c[1] < H - 1)); if (!fl.length) return; const c = pick(fl); g[c[1]][c[0]] = k; have.push(c); }
     if (k === 'Q') for (const [x, y] of have) for (const [a, b] of [[1, 0], [0, 1], [1, 1]]) if (x + a < W && y + b < H && g[y + b][x + a] !== 'S' && g[y + b][x + a] !== 'G') g[y + b][x + a] = '.';
   }
-  if (job.m.includes('a')){
+  for (const [k, mx] of [['*', 3], ['W', 9], ['u', 2], ['T', 2], ['#', 8]]){ const h = cells(g, c => c === k); while (h.length > mx){ const c = h.splice(ri(h.length), 1)[0]; g[c[1]][c[0]] = '.'; } }
+  if (job.req) for (const ch of job.req) if (!cells(g, c => c === ch).length){ const e = cells(g, c => c === '.'); if (e.length){ const c = pick(e); g[c[1]][c[0]] = ch; } }
+  if (job.m.includes('a') && !job.req){
     const has = ch => cells(g, c => c === ch).length;
     if (!has('a')){ const e = cells(g, c => c === '.'); if (e.length){ const c = pick(e); g[c[1]][c[0]] = 'a'; } }
     if (!has('1') && !has('X')){ const e = cells(g, c => c === '.'); if (e.length){ const c = pick(e); g[c[1]][c[0]] = rand() < .7 ? '1' : 'X'; } }
@@ -125,7 +143,7 @@ function place(g, job, W, H){
 function randomBoard(job){
   const [W, H] = job.box, g = Array.from({length: H}, () => Array(W).fill(' ')), n = 3 + ri(4);
   for (let i = 0; i < n; i++){ const w = 2 + ri(3), h = 2 + ri(3), x = ri(W - w + 1), y = ri(H - h + 1); for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) g[yy][xx] = '.'; }
-  const fl = cells(g, c => c === '.'); for (const m of job.m) if (m !== 'P') for (let i = 0; i < 1 + ri(2); i++){ const c = pick(fl); g[c[1]][c[0]] = m; }
+  const fl = cells(g, c => c === '.'); for (const m of job.m) if (m !== 'P' && fl.length) for (let i = 0; i < 1 + ri(2); i++){ const c = pick(fl); g[c[1]][c[0]] = m; }
   place(g, job, W, H); return g;
 }
 function mutate(g0, job){
@@ -135,7 +153,7 @@ function mutate(g0, job){
     if (mech.includes('#') && rand() < .2){ const f = cells(g, c => c === '.').filter(([x, y]) => (g[y][x + 1] || '') === '.'), q = f.length && pick(f); if (q){ g[q[1]][q[0]] = '#'; g[q[1]][q[0] + 1] = '#'; if (rand() < .4 && g[q[1]][q[0] + 2] === '.') g[q[1]][q[0] + 2] = '#'; } continue; }   // you climb onto two steps in a row
     if (op < 3){ const [fx, fy] = pick(cells(g, c => c !== ' ')), d = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]), nx = fx + d[0], ny = fy + d[1]; if (nx >= 0 && ny >= 0 && nx < W && ny < H && g[ny][nx] === ' ') g[ny][nx] = '.'; }
     else if (op < 5){ const f = cells(g, c => c === '.'); if (f.length){ const c = pick(f); g[c[1]][c[0]] = ' '; } }
-    else if (op < 7){ const ps = cells(g, c => 'SGhQP'.includes(c)), fl = cells(g, c => c === '.'); if (!ps.length || !fl.length) continue; const a = pick(ps), b = pick(fl); [g[a[1]][a[0]], g[b[1]][b[0]]] = [g[b[1]][b[0]], g[a[1]][a[0]]]; }
+    else if (op < 7){ const ps = cells(g, c => 'SGhQPMH'.includes(c)), fl = cells(g, c => c === '.'); if (!ps.length || !fl.length) continue; const a = pick(ps), b = pick(fl); [g[a[1]][a[0]], g[b[1]][b[0]]] = [g[b[1]][b[0]], g[a[1]][a[0]]]; }
     else if (op < 9 && mech){ const f = cells(g, c => c === '.' || mech.includes(c)); if (f.length){ const [x, y] = pick(f), c = g[y][x]; g[y][x] = c === '.' ? pick([...mech]) : rand() < .5 ? '.' : pick([...mech]); } }
     else { const w = 1 + ri(3), h = 1 + ri(2), on = rand() < .7; for (let yy = y; yy < Math.min(H, y + h); yy++) for (let xx = x; xx < Math.min(W, x + w); xx++){ if (on && g[yy][xx] === ' ') g[yy][xx] = '.'; else if (!on && g[yy][xx] === '.') g[yy][xx] = ' '; } }
   }
