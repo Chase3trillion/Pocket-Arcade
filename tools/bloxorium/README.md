@@ -69,3 +69,8 @@ Edit `lo` and `hi` in `REG` (in `gen.js`), then run `node pick.js && node write.
 from what was left (pass the 144 as the `ban` set): 7 target scores a week, 4.0 (Monday) to 6.6 (Sunday), every kind of board in turn. After a pick: remove squares no piece can ever touch from the
 decoy boards, write the lines into `LEVELS` / `BX_DAILY`, fill `CARRY` (old index -> new index of identical boards) and use new progress keys. Then check that every board solves in exactly `min`
 moves and plays through with the real keys. (`LINES` belongs to the older set of 100.)
+
+## Every obstacle must matter (Dec 27, 2026, second pass)
+`worth()` in `labworker.js` rejects boards where a second piece is only nudged aside once, where spikes are never in the way, or where cracked tiles change nothing. `node.js` runs the lab without a browser:
+`node node.js audit` checks the levels in the game (nothing may say BAD), `node node.js run OUT.json SECONDS SEED block:4.1:5.6,spikeF,...` makes boards (score range optional; run a few at once with different seeds).
+Jobs starting with `spike` build a board round a spike. Before writing a board into the game run its rows through `spiked()`: it puts `^` where spikes are worth having.
