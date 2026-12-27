@@ -1,104 +1,104 @@
 const LEVELS = [
  {rows: ['  ..', '  ..', 'S.G.'], min: 5},
- {rows: ['  ..', '...S.', '..G..', '  ..', '  ..'], min: 6},
- {rows: ['..', '.. ..', '.S...', ' ..G.', '   ..', '   ..'], min: 6},
  {rows: ['...', 'G..', '..S'], min: 7},
- {rows: ['S......', '.. .G..', '.. ..'], min: 8},
- {rows: ['...', '......', 'S......', '..  ...', '..  .G.'], min: 9},
- {rows: ['...', '..G..', '...S..', '   ...'], min: 9},
- {rows: ['....', '.G..', '.. .', '   S'], min: 10},
- {rows: ['..S', '.......', ' .. G..', ' .. ..'], min: 11},
- {rows: ['     S', ' ...G.', ' .......', '...  ...', '...'], min: 13},
- {rows: [' G.', ' F.', 'FS...', 'FF...'], min: 9},
- {rows: ['...', 'F..', '...', 'GF.', 'FS.'], min: 10},
- {rows: [' ...S', ' ..F', '.F.G', '..F', '...'], min: 10},
- {rows: ['...', 'FG.', 'SFF', '..F'], min: 13},
- {rows: [' .FF', ' ...', ' ...', 'SGF'], min: 13},
+ {rows: ['....', '..SG.', ' ....'], min: 9},
+ {rows: ['S', '...', '.....', '  ...', '  ..G'], min: 11},
+ {rows: ['...', 'G....', '.....', '  .', '  S..', '  ...'], min: 12},
+ {rows: ['....S', '..', '.G.', '...'], min: 11},
+ {rows: ['.S', '....', '.G....', '   ...'], min: 12},
+ {rows: ['S.....', '    ...', '    .G..', '    ....'], min: 13},
+ {rows: ['.. ..', '.. ...', '.G....', '   ..S'], min: 12},
+ {rows: ['..', '.....', 'S......', '.G  ...', '..'], min: 13},
+ {rows: ['  FG', '  F.', '.F...', 'S..FF', '  ..'], min: 12},
+ {rows: [' ..S', '.F.', '.F.', 'FG...', '  ...'], min: 13},
+ {rows: ['  S', '  .', '  G', '.F.', '...', '.FF'], min: 14},
+ {rows: ['S', '.F..', 'G..F', ' .FF', ' ...'], min: 13},
+ {rows: ['...', '.F.', 'FS.G', ' ..F'], min: 10},
  {rows: ['S', '.', 'G..', '..h..'], min: 6},
- {rows: [' .G.', 'S...', '  .h.', '   ..'], min: 11},
- {rows: ['S', 'G', '.', '...', '..h..'], min: 8},
+ {rows: [' .', ' ...', '.h..', '..G.', '.', 'S'], min: 9},
+ {rows: ['  ..F', ' .GF.', ' .FF', ' Fh...', 'S..'], min: 11},
+ {rows: [' G..', 'Sh...', ' ...'], min: 9},
  {rows: [' hF..', ' F..', 'SG.F'], min: 14},
- {rows: ['G.', '..', '...h..', ' ..S'], min: 13},
- {rows: ['S', '.', 'G.Q.', '....', ' .', ' .'], min: 7},
- {rows: ['S', '.', '.G....', 'Q..', '..'], min: 11},
- {rows: ['     ..', '     Q.', 'S.G....', '     ..'], min: 10},
- {rows: ['  G', '  .', 'SF.F.', ' ...F', '  F..', '  FQ.', '   ..'], min: 14},
- {rows: ['  G.', 'S.Q.', ' .....', ' . ...', ' .'], min: 11},
- {rows: ['S ...##', '. ..G..', '.  ..', '.###'], min: 10},
- {rows: ['##S', '##.', '  G', '  .', '...', '...'], min: 10},
- {rows: ['##', '...', '...G', '  ..S', '   h'], min: 12},
- {rows: ['.....', '...G.', '... .', '    ##', '    ##', '     S'], min: 12},
- {rows: ['S#...##', '  ....', '  h.G'], min: 14},
- {rows: ['h.G1', ' ...S', ' .a'], min: 8},
- {rows: [' .a', ' ..', '.Gh', '.1', '..S'], min: 9},
- {rows: ['X.1hXaS', 'G', '.', '...', '...'], min: 12},
+ {rows: ['..', '....S', 'GQ..', '...', '.', '.'], min: 8},
+ {rows: ['     Q.', '     ..', 'S......', '    .G.'], min: 10},
+ {rows: ['..S', '.F', 'FQ.', 'G..', '...', ' F.', ' ..'], min: 15},
+ {rows: [' .Q.', '....', 'G..', '.....S', ' .', ' .'], min: 12},
+ {rows: [' G.F', ' Q.SF..', '......'], min: 15},
+ {rows: ['.S..', '.. .', '.. .', '   .', '  ..', '  G..', '  .##'], min: 13},
+ {rows: ['..G', '...', '#..', '..', '.h..', 'S'], min: 13},
+ {rows: ['   h', ' .#.', '.G....', '......', 'S'], min: 12},
+ {rows: ['S.G.', '  ##', '  ...', '  ...', '  ...h'], min: 14},
+ {rows: ['S..', ' G..#', '   ..', '   ..', '    h'], min: 13},
+ {rows: ['..', 'G1h..1', '.Sa'], min: 8},
+ {rows: ['S.XX', '  .a', '  G.a', '  .X.h'], min: 12},
+ {rows: ['Q.', '..', '1.GS1a', '    ..', '    1.'], min: 13},
  {rows: [' X.', '1..', '..SG', '.a.a .h', '  .  1.', '     .a', '     aa'], min: 12},
  {rows: ['    ..', '    .G.X', '.Q..a..a', 'X...', ' S..'], min: 11},
- {rows: ['    .G.', 'S......', '     Oh'], min: 11},
- {rows: ['S', '...G', '...O..', '   ...', '   h..'], min: 14},
- {rows: ['ShO', '...', 'FG.'], min: 14},
+ {rows: ['...', '...', 'h', 'G', 'S..', 'O'], min: 11},
+ {rows: ['S', '...O', '# ..', '..G.', '  h'], min: 14},
+ {rows: ['O.h.', 'F.G.', 'FFFS'], min: 14},
  {rows: ['..h', '... O##', '  ..G..', '  ...', '    S'], min: 12},
  {rows: ['.F.1Gh', '..1.', '.a', '.S'], min: 14},
- {rows: ['T...T', ' G.S'], min: 8},
+ {rows: ['STG', '..TT..T'], min: 12},
  {rows: ['  ..', 'T...T..S', ' .G.'], min: 10},
- {rows: ['  TT', '....', '...S', ' .G', ' T'], min: 14},
- {rows: ['..F', '..G.T', 'TF.TS'], min: 13},
- {rows: ['   .ST.', '...G. .', '.......', 'T .. .', '...T', '. ..', ' .T.'], min: 15},
- {rows: [' ..', ' ..', ' .P', ' P', '..', '.G', 'S'], min: 8},
- {rows: ['       ..', '     ..P.', '     ...S', 'P..', '...', '.G.'], min: 13},
- {rows: [' P', '..F.F..', ' .F...', '  .F.', '  P.   .', '  .G', '   SF'], min: 14},
- {rows: ['..', 'P.', 'PS', 'GQ....', ' .....', '   .', '   .'], min: 14},
- {rows: ['   aGa', '  P1..', '    ..', '.1', '.1', 'h1.P', ' S..'], min: 15},
- {rows: ['..a', 'S.G', '.u.'], min: 10},
- {rows: ['  .a', 'u..G', '.....S'], min: 12},
- {rows: ['     u.', '     ..', '... F.S', '....Fu', 'F..a.G'], min: 16},
- {rows: [' S', ' .', ' G', 'a.', '...', 'a.u', 'aa.'], min: 15},
- {rows: ['   ..', '   aa', '  .G.', 'uS...', 'A..', '...'], min: 14},
- {rows: ['h...', '...1', 'S1AG', ' ...', ' ...'], min: 9},
- {rows: ['S', 'A', 'GAh', 'AA.1..', '   ..'], min: 10},
- {rows: ['1...A..', '...G.a.S', '.  h.'], min: 14},
- {rows: ['  h', 'A...', '..G.', '1 a.', '.', 'S'], min: 16},
- {rows: [' .1', 'bGh2', '..1a', '  ..', '  S'], min: 16},
- {rows: ['   .. .', ' .GT. .', ' ..', 'S.GT'], min: 9},
- {rows: ['  . ..', 'S.GTG..', '   .', '   . ..', '   ...T'], min: 13},
- {rows: ['  ..', '  ..', '...S..', '..TG..', '  ..', '  .G'], min: 11},
- {rows: ['ST.', '.F..', 'FF F.', '..G.G', '.F..T'], min: 13},
- {rows: ['      ..', 'S   uT.u', 'G.GT.a..', '.....'], min: 17},
+ {rows: ['TS .', '.T .', 'TG .', '..', 'T.'], min: 10},
+ {rows: ['  T.', '....', 'T..S', ' G.', ' T'], min: 15},
+ {rows: [' . .', ' . G.', ' ....', '.....', '.. .T', '.S..', 'T. .'], min: 15},
+ {rows: ['   ..', '   .P', '   .P..', '   G...', 'S....'], min: 11},
+ {rows: ['..P   S..', 'G..   .P.', '...   ..', '      ..'], min: 13},
+ {rows: ['STTTPTP', ' ...TG'], min: 13},
+ {rows: ['    PF..', '  . .FF.', '. .  ...', 'F.....F', 'P..G.FF', ' S'], min: 16},
+ {rows: ['aGh', 'a.P', ' .a..', '   P.a', '   1S1', '   ..', '   ..'], min: 16},
+ {rows: ['     ..', 'S......', '    uu.', '     a', '   ..G', '   ...'], min: 13},
+ {rows: ['u..', 'GuS', 'aa.'], min: 10},
+ {rows: [' G.', 'a..', '.Su', ' ..A', ' .u.'], min: 16},
+ {rows: ['  ..', '  ..', 'aSGh', '..', 'uu', ' .'], min: 11},
+ {rows: ['  ah', '..GS', '.uu.', '  .'], min: 14},
+ {rows: ['S', '.1', '1GAh', ' .A.'], min: 9},
+ {rows: ['.Ah  S', '..1...', '  G..A'], min: 15},
+ {rows: ['  b1', '  2.', ' G22', ' 22 a.S', ' .2.a.', 'h21'], min: 14},
+ {rows: ['S', '.', 'a  ...', '1  ...', '..h.G1', '.AA.'], min: 19},
+ {rows: ['     ..', '    ...', '2.S.ab..', '     .21', '     hbG'], min: 16},
+ {rows: ['  . ..', 'S.G.G..', '   .  .', '   . .T', '   ...T'], min: 11},
+ {rows: [' a. .', ' .G .', '.T. u', '..GS', '..'], min: 12},
+ {rows: ['. .T. .', '. P.P .', '  .G', '  .T', '  .GS'], min: 15},
+ {rows: ['S.WT', '  .. .', '  WG .', '  T. W', '  .G .'], min: 12},
+ {rows: ['T...', '.aT.G', '..  u', 'aa..G', '    S'], min: 13},
  {rows: ['   ..', '   .S..', '   ....', '  WW', '..G.', '.W.'], min: 12},
- {rows: ['  WW', '  .W', '....', 'G.S'], min: 9},
- {rows: ['    P', '.S.PW', 'W....', 'WG'], min: 10},
- {rows: ['  G.W', '...hS', '  ..W'], min: 9},
- {rows: ['TS ..', 'TG..W', 'W....'], min: 15},
- {rows: ['..S.G.', '  G.S', '    .', '    .'], min: 8},
- {rows: ['  ....', '  .G..', 'S.S.', '..G.'], min: 13},
- {rows: ['1.', 'a1', '.1SGS1', ' 1G..', ' .'], min: 16},
- {rows: ['..F', '.FG', '.GF', 'SFS'], min: 13},
- {rows: ['GS.G', 'W.S..', ' W..'], min: 16},
- {rows: ['S  ...', '. .....', 'G...G..', '... .M'], min: 11},
- {rows: ['    .M..', '  ...GS.', ' ...  ..', '..', 'G1a', '.11'], min: 18},
- {rows: ['...', '...', 'S..', ' ..G.G', '    ..M'], min: 14},
- {rows: ['  M', '...F', 'FFFF', '.G.F', ' S.', '  G..', '  ..F'], min: 15},
- {rows: ['au', 'SG', '.M', '......', ' uG..a', '   a..'], min: 15},
- {rows: [' G..', 'S..H...', ' ...'], min: 8},
- {rows: ['..G.O', 'H....S'], min: 8},
+ {rows: ['W..', 'W..S', '.', '..G.', '  W.', '  W.'], min: 10},
+ {rows: ['     WW', '     a.', '    aG.', 'S.. WW', ' W....', '    ..u'], min: 14},
+ {rows: ['     .W', '..GW W.', '.M...S.', 'W....', '..G..'], min: 15},
+ {rows: [' S ..', '.G G.', '..', 'W..WT', ' ..T'], min: 11},
+ {rows: [' GS..', '..G.', '.S..', '  ...', '  ...'], min: 11},
+ {rows: ['11', '.GS.1', '  .1a..', '  1GS'], min: 15},
+ {rows: ['  G', '...', 'GS...', 'S..', ' ..', '  .'], min: 13},
+ {rows: ['...', '..G', 'SS...', 'G', '.'], min: 14},
+ {rows: [' .Su..', 'aS...G', 'aa. uG', '  .'], min: 22},
+ {rows: ['      ..', '...  ...', 'S...G.M.', '.G.'], min: 10},
+ {rows: ['..M..', '.....', '  ...G..', '     S.G'], min: 13},
+ {rows: ['  M', '...F', '..F.', '.G..', ' S.', '  GFF', '  ...'], min: 15},
+ {rows: ['    ..S', '    G.G', '...11..', '11a', 'M11'], min: 14},
+ {rows: ['    ...', '    a..', 'M   Gau', 'G..   S', 'aa.   .', '.u.'], min: 14},
  {rows: ['...H...', '..GS', '  ..', '   .'], min: 10},
+ {rows: ['.H...S', '.G.', ' ..', ' ..'], min: 9},
  {rows: ['S.', 'G.#.', '.. ##', ' H...', '  ##.'], min: 14},
- {rows: ['21.H   S', '   ...ba', '   a.1G2', '   12.'], min: 10},
- {rows: ['  *', '  .', '  .', '..G', '.*.*.S'], min: 9},
- {rows: ['   F*', '   .F', '**F.GS', '    ..', '    .F'], min: 13},
- {rows: ['G*.', '.', '.', '*', '.', 'S..', '...*'], min: 11},
- {rows: ['     *', '     W', '     .', '.W.  .', '*.S  .', '..*G..'], min: 19},
- {rows: ['*.*.', ' ...', '  .F.*', ' ......', ' ..F ..', ' ..G  .', ' ..FS'], min: 19},
+ {rows: ['21.H   S', '   ...ba', '   aG1.2', '   12.'], min: 15},
+ {rows: [' 1a', '..a  S', '.H1...', 'b..G.12'], min: 21},
+ {rows: ['   ...', '*......', '*....G.', '      S'], min: 11},
+ {rows: ['     *', '     .', '     .', '..SWWG', '*.*'], min: 12},
+ {rows: ['SG...P', '  *.', ' P.*', ' *', ' .'], min: 15},
+ {rows: ['*.', '...', '  .S.', '  .*.', ' G*h.'], min: 14},
+ {rows: ['..F*', '.  F..', 'F .....', '*..F*.', ' ..G', '  F.', '  S'], min: 15},
+ {rows: ['     ..', '    .uS', '..GH.a.', '..u'], min: 10},
  {rows: ['a..', 'G..', 'aa.', 'u..Q.', '   ..', '  S....'], min: 15},
- {rows: ['.*', '.G', 'GS*.', ' ..', '..M.', '  *.', '  ..'], min: 11},
- {rows: [' S', 'h.', 'G..  *', '1..  .', '  1*.a'], min: 13},
- {rows: ['  Gau', '  .a.', '  .S.', '', 'H...u'], min: 17},
- {rows: ['PP.S.a', '   ..u', '  Gaua', '  ....', '  .a'], min: 17},
- {rows: ['a.S', '...  ..', 'GuS  .a', '  .Gu.a'], min: 17},
- {rows: ['*S   ...', '.T. T', 'W*. G*G.', '... .WW.'], min: 22},
+ {rows: ['..', 'S.G. .', '......', '.  .G.', '* *..M', '    .*'], min: 20},
+ {rows: ['   .*.1', '.  .*.', '*  .', 'Ga.S', '   h'], min: 13},
+ {rows: ['..u', '.Saa', '...Pa', '...', 'P.', '..a.G'], min: 17},
+ {rows: ['   S', '   ..', '   ..', 'S.u..', ' ..a.a', '  .GG.'], min: 15},
+ {rows: ['      .W', '      ..', 'T*G*G.TS*', '..', '', '.W'], min: 17},
  {rows: ['11ha', '1.1..', 'S. Ga.', '    h'], min: 18},
- {rows: ['P', '1', '.G', '.h1.', ' a..', '  S.aP.a.', '  .. .1'], min: 15},
- {rows: ['.a.', '.*u..M*.', '  *S...aG', '      Ga.'], min: 19}
+ {rows: ['    PaS.', '   ..a', '.  1G', 'P  ah', '11....', '.  a..'], min: 14},
+ {rows: ['   .1Saa', '   .a ..', '   .Ga a', 'P1.h.P', '     .'], min: 14}
 ];
 
 
@@ -120,7 +120,7 @@ const SECTIONS = [
 const IDEAS = [
   {name: 'Rolling', text: 'Roll the obelisk and stand it upright on the glowing well. Lying down, it needs ground under both of its halves.'},
   {name: 'Rolling', text: 'Stand the obelisk upright on the glowing well. If it arrives lying down, roll it around a little to change which way it faces.'},
-  {name: 'Cracked tiles', text: 'Cracked tiles hold the obelisk while it lies down, but break if it stands up on one.'},
+  {name: 'Cracked tiles', text: 'Cracked tiles hold the obelisk while it lies down, but break if it stands up on one. And from here on some gaps are full of iron spikes.'},
   {name: 'The stone block', text: 'The yellow block rolls just like the obelisk. Press Space or Tab (or click it) to switch between them. Move it out of the way, or climb over it.'},
   {name: 'The great square', text: 'The great square is four cubes in one. Press Space or Tab (or click it) to switch, then tip it up on its edge, cartwheel it along and lay it flat somewhere it isn’t in your way.'},
   {name: 'Stone steps', text: 'Dark stones are one step high. From standing upright, the obelisk can tip up onto one. Coming down, it has to land flat.'},
@@ -140,9 +140,11 @@ const IDEAS = [
   {name: 'The last wells', text: 'The hardest wells of the Shattered Isles. Take your time: every one of them has a neat way through.'}
 ];
 const ideaOf = n => IDEAS[n / 5 | 0];
+LEVELS.slice(0, 10).forEach(l => l.plain = 1);                           // the first island is only the obelisk and the tiles: no spikes yet
 const isNewIdea = n => n >= 10 && n < 90 && n % 5 === 0;
+const isChallenge = n => n >= 14 && n % 5 === 4;                         // the last one of every five is the hard one
 const $ = id => document.getElementById(id);
-const cv = $('bx'), cx = cv.getContext('2d');
+const cv = $('bx'); let cx = cv.getContext('2d');
 const DIRS = {R: [1, 0], L: [-1, 0], D: [0, 1], U: [0, -1]};
 const KEYMAP = {ArrowRight: 'R', d: 'R', ArrowLeft: 'L', a: 'L', ArrowDown: 'D', s: 'D', ArrowUp: 'U', w: 'U'};
 const GROUP_COLOR = {a: '#4dd0b8', b: '#ff7aa8', c: '#6aa8ff', d: '#8fd14f'};
@@ -157,20 +159,21 @@ let camAng = 0;
 const litOf = n => Math.max(0, n[0] * LGT[0] + n[1] * LGT[1] + n[2] * LGT[2]);
 const hAt = () => 0;                                                     // tiles are all level; low stone blocks are drawn as cubes on top
 
-let lvl = 0, def, tile, state, moves, hist, status, anim, pending, vis, fallCell, msgUntil, scale, offX, offY, W, H;
+let lvl = 0, def, tile, state, moves, hist, status, anim, pending, vis, fallCell, scale, offX, offY, W, H;
 /* progress: which levels are solved, and the fewest moves for each */
+const STAYED = {0: 0, 3: 1, 15: 15, 18: 19, 33: 33, 34: 34, 38: 38, 39: 39, 41: 41, 65: 65, 82: 80, 83: 82, 90: 91, 97: 97};                                                // number in the save before -> number now (both from 0)
 let DONE = new Set(), BEST = {};
 try {
-  if (localStorage.getItem('bxDone6')){ DONE = new Set(JSON.parse(localStorage.getItem('bxDone6'))); BEST = JSON.parse(localStorage.getItem('bxBest6') || '{}'); }
-  else {                                                          // levels 51-100 were made anew too (Dec 2026): only 1-50 carry over from the save before
-    DONE = new Set(JSON.parse(localStorage.getItem('bxDone5') || '[]').filter(n => n < 50));
-    const b = JSON.parse(localStorage.getItem('bxBest5') || '{}'); for (const k in b) if (+k < 50) BEST[k] = b[k];
+  if (localStorage.getItem('bxDone7')){ DONE = new Set(JSON.parse(localStorage.getItem('bxDone7'))); BEST = JSON.parse(localStorage.getItem('bxBest7') || '{}'); }
+  else {                                                          // most levels were swapped for better ones (Dec 2026): wins on the ones that stayed come along, wherever they are now
+    const six = localStorage.getItem('bxDone6'), d = JSON.parse(six || localStorage.getItem('bxDone5') || '[]'), b = JSON.parse(localStorage.getItem(six ? 'bxBest6' : 'bxBest5') || '{}');
+    for (const n of d) if (n in STAYED && (six || n < 50)){ DONE.add(STAYED[n]); if (b[n]) BEST[STAYED[n]] = b[n]; }
   }
   lvl = +localStorage.getItem('bxLevel') || 0;
 } catch (e) {}
 if (!(lvl >= 0 && lvl < LEVELS.length)) lvl = 0;
 const newLit = new Set();                                         // solved since the map was last open: these turn gold in front of you
-function saveProgress(){ try { localStorage.setItem('bxDone6', JSON.stringify([...DONE])); localStorage.setItem('bxBest6', JSON.stringify(BEST)); localStorage.setItem('bxLevel', lvl); } catch (e) {} }
+function saveProgress(){ try { localStorage.setItem('bxDone7', JSON.stringify([...DONE])); localStorage.setItem('bxBest7', JSON.stringify(BEST)); localStorage.setItem('bxLevel', lvl); } catch (e) {} }
 
 /* @@RULES-START: pure game rules, shared with the level generator (.preview/gw.js loads this part) */
 /* Tiles: ' ' nothing, '.' stone, 'G' goal pit (an obelisk standing on it drops in, then it is floor), 'F' cracked (breaks under anything standing upright),
@@ -236,7 +239,7 @@ function compile(def){
     L.tile.set(K(x, y), ch);
   }));
   L.start.sort((a, b) => HERO(b[0]) - HERO(a[0]) || a[5] - b[5]);          // the obelisks first, then the stone blocks
-  spikesOf(L.tile, def.rows).forEach(k => L.tile.set(k, '^'));
+  if (!def.plain) spikesOf(L.tile, def.rows).forEach(k => L.tile.set(k, '^'));
   L.pits = [...L.tile].filter(e => e[1] === 'G').map(e => e[0]);
   L.ports = [...L.tile].filter(e => e[1] === 'P').map(e => e[0].split(',').map(Number));
   L.mem = new Map(); L.stars = 0; for (const [k, ch] of L.tile) if (ch === 'W' || ch === '*'){ const b = 1 << (8 + L.mem.size); L.mem.set(k, b); if (ch === '*') L.stars |= b; }
@@ -743,12 +746,16 @@ function tileInfo(x, y, ch, now){
   } else if (isBridge(ch)){
     const v = vis[ch]; slab = true; kind = 'bridge';
     if (v < .02) hidden = true; else { dz = -(1 - v) * 1.4; alpha = v; }
-  } else if (ch === 'F') kind = 'cracked';
+  } else if (ch === 'F'){                                                  // a thin tile with nothing under it; when it breaks it drops together with the piece
+    kind = 'cracked'; slab = true;
+    if (fallCell && anim && fallCell[0] === x && fallCell[1] === y){ dz = -10 * Math.max(0, (now - anim.t0) / 1000 / sp() - CRACKW) ** 2; alpha = 1 - deepFog(base + dz); if (alpha <= .01) return {x, y, ch, gone: true, base, top: base, kind, slab, hidden: true, alpha: 0, box: [x, y, base - TH, x + 1, y + 1, base]}; }
+  }
   else if (ch === '^') kind = 'spike';
-  if (fallCell && anim && fallCell[0] === x && fallCell[1] === y) dz -= Math.max(0, (now - anim.t0 - 120) / 1000) ** 2 * 18;
+
   const top = base + dz;
   return {x, y, ch, base, top, kind, slab, hidden, alpha, box: [x, y, slab || hidden ? top - TH : -COLD, x + 1, y + 1, top]};
 }
+const CRACKW = .1, deepFog = z => { const u = Math.max(0, Math.min(1, (-1.6 - z) / 4)); return u * u * (3 - 2 * u); };   // how far things that fall have sunk into the clouds (0..1)
 const FOG0 = -.5, FOG1 = -4.6;                                             // the columns start to thin out just under the tiles and are gone, into the clouds, by FOG1
 const fogAt = z => { const u = Math.max(0, Math.min(1, (FOG0 - z) / (FOG0 - FOG1))); return u * u * (3 - 2 * u); };
 function columnFace(t, pts, n, zTop, zBot){
@@ -985,13 +992,14 @@ function drawMapLabels(){
   }
   cx.restore();
 }
+const perfects = () => [...DONE].filter(n => BEST[n] && BEST[n] <= LEVELS[n].min).length;
 function openMap(){
-  inMap = true; LV = MAPL; tile = LV.tile; def = MAPW.def;
+  logEnd(); inMap = true; LV = MAPL; tile = LV.tile; def = MAPW.def;
   state = {p: [['c', 0, MAPW.start[0], MAPW.start[1], 0, 0]], f: 0}; mapSafe = cloneSt(state); ctl = 0;     // on the world map you roll a single cube
   vis = {a: 0, b: 0, c: 0, d: 0}; hist = []; status = 'play'; anim = null; pending = null; fallCell = null; selT = -1e9;
   walk = []; walkEnter = false; debris = null; sparks.length = 0; banner = null;
   $('bwin').hidden = true; 
-  BXLOOK.head(-1, 'World map', 'The Shattered Isles', M3 ? 'Roll onto any well to play it: every level is open. Click to travel, drag to look around, hold and move to turn the view, scroll to zoom.' : 'Roll onto any well to play it: every level is open. Click a square to travel there.', `${DONE.size} of ${LEVELS.length} wells lit`);
+  BXLOOK.head(-1, 'World map', 'The Shattered Isles', M3 ? 'Roll onto any well to play it: every level is open. Click to travel, drag to look around, hold and move to turn the view, scroll to zoom.' : 'Roll onto any well to play it: every level is open. Click a square to travel there.', `${DONE.size} of ${LEVELS.length} wells lit${perfects() ? ` · ${perfects()} perfect` : ''}`);
   document.body.classList.add('bx-map');
   camAng = .32; camF = null; resize(); ui();
   if (M3){ M3.show([...newLit]); newLit.clear(); }
@@ -1011,7 +1019,7 @@ function enterPad(n){ const q = state.p[0]; MAPW.start = [q[2], q[3]]; sound('en
 const isBridge = ch => ch >= 'a' && ch <= 'd' || ch === 'A' || ch === 'B';
 let LV, ctl = 0, runT0 = 0, runT1 = 0, falls = 0, selT = -1e9;
 function load(n, keep){                                               // keep: after a fall the clock, moves and falls carry on
-  const same = !inMap && n === lvl && LV;
+  const same = !inMap && n === lvl && LV; if (!keep) logEnd();
   inMap = false; lvl = n; def = LEVELS[n]; LV = compile(def); tile = LV.tile;
   state = initial(LV); ctl = state.p[0][5]; fixCtl();
   const b = bridgeBits(LV, state.p); vis = {}; for (let i = 0; i < 4; i++) vis['abcd'[i]] = (b >> i) & 1; vis.A = 1 - vis.a; vis.B = 1 - vis.b;
@@ -1023,7 +1031,7 @@ function load(n, keep){                                               // keep: a
   $('bwin').hidden = true; debris = null; sparks.length = 0;
   const sec = SECTIONS[n / 10 | 0], idea = ideaOf(n);
   document.body.classList.remove('bx-map'); if (M3) M3.hide();
-  BXLOOK.head(n / 10 | 0, `Level ${n + 1}`, sec.name, idea.text, isNewIdea(n) ? `New: ${idea.name}` : '');
+  BXLOOK.head(n / 10 | 0, `Level ${n + 1}`, sec.name, idea.text, isNewIdea(n) ? `New: ${idea.name}` : isChallenge(n) ? 'Challenge' : '');
   if (!keep) banner = isNewIdea(n) ? {a: 'Something new', b: idea.name, t0: performance.now(), dur: 2600} : null;
   saveProgress(); if (!keep && !same){ turn = null; resize(); chooseCam(); } resize(); ui();   // starting over keeps the view you turned to
 }
@@ -1032,6 +1040,7 @@ function fixCtl(){ const ps = pieceIds(); if (!ps.includes(ctl)) ctl = ps[0]; }
 function ui(){
   $('bl').textContent = inMap ? '–' : `${lvl + 1}/${LEVELS.length}`; $('bm').textContent = inMap ? '–' : moves;
   $('bprev').disabled = inMap || lvl === 0; $('bnext').disabled = inMap || lvl === LEVELS.length - 1;
+  footUi();
   $('bundo').disabled = inMap || !hist.length || status !== 'play'; $('brestart').disabled = inMap; $('bmapbtn').disabled = inMap;
 }
 function resize(){
@@ -1193,12 +1202,13 @@ function renderBlocks(now){
     P.boxes.forEach(b => { if (b[5] - s > b[2] - b[2] + .002 + a.piece[4]) list.push({box: [b[0], b[1], Math.max(a.piece[4], b[2] - s), b[3], b[4], b[5] - s], o: {pearl: a.piece[0] === 'm'}, id: -1, hero: true}); });
   }
   for (const [k, ch] of tile) if (ch === '#'){ const [x, y] = k.split(',').map(Number); list.push({box: [x, y, 0, x + 1, y + 1, 1], o: {style: 'pillar'}, id: -2}); }   // low stone steps
+  if (footOn() && !a && status === 'play') footprints(list);
   return list;
 }
 /* draw tiles and pieces back to front. Two boxes that don't overlap always have a flat plane between them,
    and the one on the camera's side of it is in front: that gives a correct order even for steps, stacks and rolling blocks */
 function drawScene(tiles, blocks, now){
-  const objs = tiles.map(t => ({b: t.box, tile: t})).concat(blocks.map(k => ({b: k.chunk ? vertsBox(chunkVerts(k.chunk)) : vertsBox(boxGeom(k.box, k.o)), blk: k})));
+  const objs = tiles.map(t => ({b: t.box, tile: t})).concat(blocks.map(k => ({b: k.chunk ? chunkBox(k.chunk) : vertsBox(boxGeom(k.box, k.o)), blk: k})));
   objs.forEach(o => { o.r = screenRect(o.b); o.d = ((o.b[0] + o.b[3]) / 2 - cam[0]) ** 2 + ((o.b[1] + o.b[4]) / 2 - cam[1]) ** 2 + ((o.b[2] + o.b[5]) / 2 - cam[2]) ** 2; o.after = []; o.n = 0; });
   for (let i = 0; i < objs.length; i++) for (let j = i + 1; j < objs.length; j++){
     const A = objs[i], B = objs[j];
@@ -1215,10 +1225,55 @@ function drawScene(tiles, blocks, now){
     left.delete(pick); pick.after.forEach(o => o.n--);
     if (pick.tile) drawTile(pick.tile, now);
     else if (pick.blk.chunk) drawChunk(pick.blk.chunk);
+    else if (pick.blk.foot) drawFoot(pick.blk.box);
     else if (pick.blk.beam) drawBlockBeam(pick.blk);
     else drawBox(pick.blk.box, null, pick.blk.o);
   }
 }
+/* the landing preview: an outline on the floor for each way the piece could roll. It only shows where the piece would lie, never whether that is a good idea.
+   Until you choose, it shows on the first five levels */
+let footPref = null; try { footPref = localStorage.getItem('bxFoot'); } catch (e) {}
+const footOn = () => !inMap && (footPref === null ? lvl < 5 : footPref === '1');
+function setFoot(on){ footPref = on ? '1' : '0'; try { localStorage.setItem('bxFoot', footPref); } catch (e) {} footUi(); }
+function footUi(){ $('bfoot').textContent = footOn() ? 'Landing preview: on' : 'Landing preview: off'; $('bfoot').disabled = inMap; }
+function footprints(list){
+  const i = state.p.findIndex(q => q[5] === ctl); if (i < 0) return; const q = state.p[i];
+  for (const d in DIRS){
+    const res = move(LV, state, i, d); if (!res) continue; const v = rollP(LEN[q[0]], q[1], q[2], q[3], d, q[0]);
+    const z = Math.max(0, res.nz > -1 && res.nz < 9 ? res.nz : q[4]), b = fullBox([q[0], v[0], v[1], v[2], z, q[5]]);
+    list.push({box: [b[0], b[1], z, b[3], b[4], z + .012], o: {}, id: -4, foot: true});
+  }
+}
+function drawFoot(b){
+  const m = .1, z = b[5]; cx.save(); cx.setLineDash([7, 5]); cx.lineWidth = 2.2; cx.lineJoin = 'round';
+  pathOf([[b[0] + m, b[1] + m], [b[3] - m, b[1] + m], [b[3] - m, b[4] - m], [b[0] + m, b[4] - m]].map(p => PT(p[0], p[1], z)));
+  cx.fillStyle = 'rgba(124,242,255,.13)'; cx.fill(); cx.strokeStyle = 'rgba(190,250,255,.85)'; cx.stroke(); cx.restore();
+}
+
+/* playtest mode: open the page with ?playtest. It keeps notes on this computer only (time, moves, falls, restarts, levels given up, and how each win felt)
+   and "Copy report" turns them into text the players can send to us. Ordinary visitors never see any of it */
+const TESTING = /[?&]playtest\b/.test(location.search);
+let LOG = {}; try { LOG = JSON.parse(localStorage.getItem('bxLog') || '{}'); } catch (e) {}
+const logOf = n => LOG[n] = LOG[n] || {tries: 0, wins: 0, left: 0, secs: 0, moves: 0, falls: 0, first: 0, feel: ''};
+function logSave(){ try { localStorage.setItem('bxLog', JSON.stringify(LOG)); } catch (e) {} }
+function logEnd(win){                                                       // a try is over: won, started again, or walked away from
+  if (!TESTING || inMap || !LV || !runT0 || (status === 'won' && !win)) return; const l = logOf(lvl);
+  l.tries++; l.secs += Math.round(((win ? runT1 : performance.now()) - runT0) / 1000); l.moves += moves; l.falls += falls;
+  if (win){ if (!l.wins) l.first = moves; l.wins++; } else l.left++; logSave();
+}
+function logReport(){
+  return 'Bloxorium play report\nlevel | how it felt | tries | wins | time | moves in first win (least possible) | falls\n' + Object.keys(LOG).map(Number).sort((a, b) => a - b).map(n => { const l = LOG[n];
+    return `${n + 1} | ${l.feel || (l.wins ? '-' : 'NOT SOLVED')} | ${l.tries} | ${l.wins} | ${fmtTime(l.secs * 1000)} | ${l.first || '-'} (${LEVELS[n].min}) | ${l.falls}`; }).join('\n');
+}
+function testUi(){
+  if (!TESTING) return; const f = document.createElement('div'); f.className = 'bx-feel'; f.innerHTML = '<span>How did you solve it?</span>' + ['Too easy', 'Worked it out', 'Got lucky', 'Too hard'].map(t => `<button class="btn">${t}</button>`).join('');
+  f.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; logOf(lvl).feel = b.textContent; logSave(); f.querySelectorAll('button').forEach(x => x.classList.toggle('go', x === b)); });
+  $('bwinmin').after(f); testUi.f = f;
+  const c = document.createElement('button'); c.className = 'btn go'; c.textContent = 'Copy play report'; $('bsound').after(c);
+  c.addEventListener('click', () => { const t = logReport(), ok = () => { c.textContent = 'Copied!'; setTimeout(() => c.textContent = 'Copy play report', 1500); }, old = () => { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); ok(); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, old); else old(); });
+}
+
 function drawBlockBeam(k){
   const o = k.o, pts = k.beam.map(p => { const v = o.th ? rotPoint(p, o.pivot, o.d, o.th, false) : p; return [v[0], v[1], v[2] + (o.dz || 0)]; });
   drawBeam(pts[0], pts[1], o.alpha ?? 1, o.hl || 0);
@@ -1281,7 +1336,7 @@ function breakUp(res, d){
     });
     const c = hang.find(spiky); puffAt([c[0] + .5, c[1] + .5, z + .5], stone); sound('spikes');
   } else if (res.fragile){                                                          // the tile gives way: the piece goes down with it, whole, tilting as it drops
-    const c = wholeChunk(box, {...opt, ghost: true}); c.vel = [0, 0, -.6]; c.w = [rnd(1.2), rnd(1.2), rnd(.5)]; D.chunks.push(c); shardsAt(D, [res.fragile[0] + .5, res.fragile[1] + .5, z], 9, 'tile'); sound('crumble');
+    (parts || [box]).forEach(b => D.chunks.push(wholeChunk(b, {...opt, ghost: true, sink: true, wait: CRACKW}))); shardsAt(D, [res.fragile[0] + .5, res.fragile[1] + .5, z - .3], 7, 'tile'); sound('crumble');
   } else if (hang.some(c => open(c) || inHole(c)) || lower && sup.length){                       // over a hole, a socket, or half on something: it snaps in two
     const two = parts ? parts.map(b => wholeChunk(b, opt)) : halves(box, axis, opt); D.snap = true;
     two.forEach((c, i) => {
@@ -1296,9 +1351,16 @@ function breakUp(res, d){
     const m = [(box[0] + box[3]) / 2, (box[1] + box[4]) / 2, (box[2] + box[5]) / 2]; shardsAt(D, m, 16, stone ? 'stone' : 'dark'); puffAt(m, stone); sound('snap');
   } else if (sup.length){                                                    // half over the edge of the island: it topples off
     const m = a => [a.reduce((s, c) => s + c[0], 0) / a.length, a.reduce((s, c) => s + c[1], 0) / a.length], A = m(sup), B = m(hang), e = [Math.sign(Math.round((B[0] - A[0]) * 2)), Math.sign(Math.round((B[1] - A[1]) * 2))];
-    const c = wholeChunk(box, opt); c.vel = [e[0] * .55, e[1] * .55, 0]; c.w = [-e[1] * 1.7, e[0] * 1.7, 0]; D.chunks.push(c); sound('fall');
+    if (!e[0] && !e[1]){ e[0] = dv[0]; e[1] = dv[1]; } if (e[0]) e[1] = 0;
+    const k = e[0] ? 0 : 1, s = e[k], at = s > 0 ? Math.max(...sup.map(c => c[k])) + 1 : Math.min(...sup.map(c => c[k])), piv = [(box[0] + box[3]) / 2, (box[1] + box[4]) / 2, z]; piv[k] = at;
+    const TB = {piv, k, s, ax: [-e[1], e[0], 0], ang: 0, om: 0, c: piv.slice(), R: [1, 0, 0, 0, 1, 0, 0, 0, 1], vel: null};   // one body that tips over the edge, slides off and drops
+    for (const b of parts || [box]) for (const out of [0, 1]){                 // drawn as two skins, the part over the stone and the part over the drop, so each is in front of or behind the right columns
+      const r = b.slice(); r[out === (s > 0 ? 1 : 0) ? k : k + 3] = Math.max(b[k], Math.min(b[k + 3], at)); if (r[k + 3] - r[k] < .01) continue;
+      const cut = b[k] < at - .01 && b[k + 3] > at + .01, c = wholeChunk(r, {...opt, ghost: true, sink: true, body: TB, out}); c.off = c.c.map((q, i) => q - piv[i]); if (cut) c.seam = c.v.map((v, i) => Math.abs(v[k] + c.c[k] - at) < .01); D.chunks.push(c);
+    }
+    sound('fall');
   } else {                                                                   // clean over the edge: it keeps on rolling, down into the clouds
-    const go = res.rest === NOFLOOR; (parts || [box]).forEach(b => { const c = wholeChunk(b, {...opt, ghost: true}); if (go){ c.vel = [dv[0] * 1.9, dv[1] * 1.9, 0]; spin(c, 4.6); } else c.w = [rnd(1.4), rnd(1.4), 0]; D.chunks.push(c); }); sound('fall');
+    const go = res.rest === NOFLOOR, k = dv[0] ? 0 : 1, s = dv[k]; (parts || [box]).forEach(b => { const c = wholeChunk(b, {...opt, ghost: true, sink: true}); if (go){ c.vel = [dv[0] * 2.4, dv[1] * 2.4, 0]; c.w = [-dv[1] * 4.6, dv[0] * 4.6, 0]; c.edge = {k, s, at: s > 0 ? box[k] : box[k + 3]}; } D.chunks.push(c); }); sound('fall');
   }
   return D;
 }
@@ -1325,6 +1387,14 @@ function puffAt(m, stone){ for (let i = 0; i < 9; i++){ const a = Math.random() 
 function stepDebris(now){
   const D = debris; if (!D) return; let dt = Math.min(.06, (now - D.t) / 1000 / sp()); D.t = now; const N = 6; dt /= N; if (dt <= 0) return;
   for (let s = 0; s < N; s++) for (const c of D.chunks){
+    if (c.wait > 0){ c.wait -= dt; continue; }
+    if (c.body){
+      const B = c.body; if (c === D.chunks.find(q => q.body === B)){
+        if (!B.vel){ B.om += (9 + 15 * Math.sin(B.ang)) * dt; B.ang += B.om * dt; B.R = turnM([1, 0, 0, 0, 1, 0, 0, 0, 1], B.ax, B.ang); if (B.ang > 1.3){ B.vel = [0, 0, -1.5]; B.vel[B.k] = B.s * 1.9; } }   // tipping over the edge
+        else { B.vel[2] -= 20 * dt; for (let k = 0; k < 3; k++) B.c[k] += B.vel[k] * dt; B.ang += B.om * dt * .8; B.R = turnM([1, 0, 0, 0, 1, 0, 0, 0, 1], B.ax, B.ang); }
+      }
+      const r = mulM(B.R, c.off); c.c = r.map((q, k) => q + B.c[k]); c.R = B.R; c.edge = B.vel || c.out ? {k: B.k, s: B.s, at: B.piv[B.k]} : null; c.floor = B.vel || c.out ? null : B.piv[2]; continue;
+    }
     c.vel[2] -= 20 * dt; for (let k = 0; k < 3; k++) c.c[k] += c.vel[k] * dt; c.R = turnM(c.R, c.w, dt);
     if (c.ghost || c.c[2] < -3) continue;
     let deep = 0, dv = null;
@@ -1338,8 +1408,28 @@ function stepDebris(now){
     if (deep){ c.c[2] += deep * .5; for (let k = 0; k < 3; k++) c.w[k] *= .985; }
   }
 }
+function chunkBox(c){                                                        // the room a chunk takes up; one that went over an edge never counts as being on the stone's side of it
+  const r = vertsBox(chunkVerts(c)), e = c.edge; if (e){ if (e.s > 0) r[e.k] = Math.max(r[e.k], e.at); else r[e.k + 3] = Math.min(r[e.k + 3], e.at); if (r[e.k + 3] <= r[e.k]){ if (e.s > 0) r[e.k + 3] = e.at + .01; else r[e.k] = e.at - .01; } }
+  if (c.floor != null){ r[2] = Math.max(r[2], c.floor); r[5] = Math.max(r[5], r[2] + .01); } return r;
+}
+let SINKC = null;
+/* a piece sinking into the clouds: painted on a sheet of its own, thinned out from below, then laid over the picture (so nothing behind it is touched) */
+function drawSinking(c){
+  const V = chunkVerts(c), zs = V.map(v => v[2]), lo = Math.min(...zs), hi = Math.max(...zs); if (deepFog(hi) >= .995) return;
+  if (deepFog(lo) <= 0){ paintChunk(c, V, 1); return; }
+  if (!SINKC) SINKC = document.createElement('canvas'); if (SINKC.width !== cv.width || SINKC.height !== cv.height){ SINKC.width = cv.width; SINKC.height = cv.height; }
+  const g = SINKC.getContext('2d'), keep = cx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, SINKC.width, SINKC.height); g.setTransform(cx.getTransform());
+  cx = g; try { paintChunk(c, V, 1); } finally { cx = keep; }
+  const a = P3(c.c[0], c.c[1], hi), b = P3(c.c[0], c.c[1], lo), gr = g.createLinearGradient(a[0], a[1], b[0], b[1]); for (let i = 0; i <= 6; i++) gr.addColorStop(i / 6, `rgba(0,0,0,${1 - (1 - deepFog(hi + (lo - hi) * i / 6)) ** 2.4})`);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-out'; g.setTransform(keep.getTransform()); g.fillStyle = gr; g.fillRect(-9999, -9999, 29999, 29999); g.restore();
+  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(SINKC, 0, 0); cx.restore();
+}
 function drawChunk(c){
+  if (c.sink){ drawSinking(c); return; }
   const V = chunkVerts(c), age = debris ? (frameNow - debris.t0) / debris.dur : 1, a = Math.max(0, Math.min(1, (1 - age) * 5)) * (c.c[2] < -1 ? Math.max(0, 1 + (c.c[2] + 1) * .45) : 1); if (a <= 0) return;
+  paintChunk(c, V, a);
+}
+function paintChunk(c, V, a){
   const fs = c.faces.map(f => {
     const vs = f.i.map(i => V[i]), m = [0, 1, 2].map(k => vs.reduce((s, v) => s + v[k], 0) / vs.length); let n = crossV([0, 1, 2].map(k => vs[1][k] - vs[0][k]), [0, 1, 2].map(k => vs[2][k] - vs[0][k])); const l = Math.hypot(...n) || 1; n = n.map(v => v / l);
     if (n[0] * (m[0] - c.c[0]) + n[1] * (m[1] - c.c[1]) + n[2] * (m[2] - c.c[2]) < 0) n = n.map(v => -v);
@@ -1351,7 +1441,9 @@ function drawChunk(c){
     else if (f.f.inner){ const h = (hueAt(f.m) + c.seed * .2) % 360; fill = `hsl(${h},85%,${34 + 34 * lit}%)`; edge = `hsl(${h},100%,80%)`; }   // inside it is all light and colour, like a geode
     else if (c.pearl){ const w = 180 + 70 * lit | 0; fill = `rgb(${w - 6},${w - 3},${w + 3})`; edge = `hsl(${hueAt(f.m)},90%,55%)`; }
     else { const v = 4 + 12 * lit | 0; fill = `rgb(${v},${v},${v + 4})`; edge = `hsl(${hueAt(f.m)},100%,62%)`; }
-    polygon(P, fill, edge, a);
+    if (!c.seam){ polygon(P, fill, edge, a); continue; }
+    const I = f.f.i; if (I.every(i => c.seam[i])) continue;                   // where the two skins of one piece meet there is no line
+    polygon(P, fill, fill, a); cx.save(); cx.globalAlpha = a; cx.strokeStyle = edge; cx.lineWidth = 1.6; cx.beginPath(); I.forEach((i, k) => { const j = I[(k + 1) % I.length]; if (c.seam[i] && c.seam[j]) return; const p = P[k], q = P[(k + 1) % I.length]; cx.moveTo(p[0], p[1]); cx.lineTo(q[0], q[1]); }); cx.stroke(); cx.restore();
   }
 }
 /* sparks, dust and the light that rises when a well is filled */
@@ -1384,7 +1476,7 @@ function drawBanner(now, w, h){
 }
 
 function frame(now){
-  try { drawFrame(now); } catch (err){ console.error(err); }   // a drawing error must never stop the game loop (it used to leave a black screen)
+  try { drawFrame(now); } catch (err){ console.error(err); resize(); }   // resize gives the canvas a clean slate; a drawing error must never stop the game loop (it used to leave a black screen)
   requestAnimationFrame(frame);
 }
 function drawFrame(now){
@@ -1410,7 +1502,7 @@ function drawFrame(now){
     blocks.forEach(b => { if (b.id >= 0 && !b.beam && !b.chunk && b.box[5] - b.box[2] > .01) drawBox(b.box, null, {...b.o, ghost: true, hl: 0, style: null}); });
   if (inMap) drawMapLabels();
   drawSparks(now); drawBanner(now, w, h);
-  const msg = mapMsg && now < mapMsg.until ? mapMsg.text : msgUntil && now < msgUntil ? 'Back to where you were. Try another way.' : null;
+  const msg = mapMsg && now < mapMsg.until ? mapMsg.text : null;
   if (msg){ cx.fillStyle = 'rgba(20,24,32,.6)'; cx.fillRect(0, h - 44, w, 44); cx.fillStyle = '#ffd23f'; cx.font = '700 22px "Baloo 2", sans-serif'; cx.textAlign = 'center'; cx.fillText(msg, w / 2, h - 14); }
   if (anim && (now - anim.t0) / anim.dur >= 1) finish();
   // (the loop is rescheduled by frame)
@@ -1448,7 +1540,7 @@ function finish(){
     if (!inMap) moves++;
     if (res.kind === 'fall'){
       status = 'fall'; fallCell = res.fragile || null; debris = breakUp(res, a.d);
-      anim = {phase: 'fall', t0: performance.now(), dur: (debris && debris.snap ? 1500 : 1000) * sp(), res, before: a.before}; if (debris){ debris.t0 = anim.t0; debris.dur = anim.dur; } state = res.st; ui(); return;
+      anim = {phase: 'fall', t0: performance.now(), dur: (debris && debris.snap ? 1500 : res.fragile ? 900 : 1200) * sp(), res, before: a.before}; if (debris){ debris.t0 = anim.t0; debris.dur = anim.dur; } state = res.st; ui(); return;
     }
     if (!inMap) hist.push(a.before);
     state = res.st;
@@ -1458,7 +1550,7 @@ function finish(){
   if (a.phase === 'drop') return landed(a, res);
   if (a.phase === 'fall'){
     falls++; debris = null; fallCell = null; status = 'play'; state = a.before.state; ctl = a.before.ctl; fixCtl(); selT = state.p.length > 1 ? performance.now() : -1e9;   // you get a whole new piece, right where you were
-    msgUntil = performance.now() + 1500; ui(); runPending(); return;
+    ui(); runPending(); return;
   }
   if (a.phase === 'port'){ ui(); runPending(); return; }
   if (a.phase === 'home' && status === 'won'){ won(); return; }
@@ -1504,6 +1596,7 @@ function select(i){                                                     // choos
 /* the level-complete box: time, moves, falls, and the fewest moves the level can be solved in */
 const fmtTime = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function won(){
+  logEnd(true); if (testUi.f) testUi.f.querySelectorAll('button').forEach(x => x.classList.remove('go'));
   const first = !DONE.has(lvl); DONE.add(lvl); if (first) newLit.add(lvl);
   const best = BEST[lvl] ? Math.min(BEST[lvl], moves) : moves; BEST[lvl] = best; saveProgress();
   const min = LEVELS[lvl].min, r = lvl / 10 | 0, sec = SECTIONS[r], lit = [...Array(10).keys()].filter(j => DONE.has(r * 10 + j)).length, full = lit === 10 && first, last = lvl === LEVELS.length - 1;
@@ -1574,6 +1667,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'r' && !inMap) load(lvl);
   else if (k === 'v' && inMap && M3) M3.toggleView();
   else if (k === 'm') setMute(!muted);
+  else if (k === 'p' && !inMap) setFoot(!footOn());
   else if (k === 'Escape' && !inMap) openMap();
   else if (k === 'Enter' && status === 'won' && !$('bwin').hidden){ e.preventDefault(); next(); }
 });
@@ -1600,6 +1694,7 @@ cv.addEventListener('touchend', e => {
   act(SCR[Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U')]);
 });
 
+$('bfoot').onclick = () => { setFoot(!footOn()); $('bfoot').blur(); }; testUi();
 $('bturnl').onclick = () => turnView(-1); $('bturnr').onclick = () => turnView(1);
 $('bview').onclick = () => M3 && M3.toggleView();
 try { M3 = BXWORLD.make3D($('bxmap'), {sections: SECTIONS, ideas: IDEAS, done: n => DONE.has(n), total: () => DONE.size, travel, sound, status: () => ({x: state.p[0][2], y: state.p[0][3]})}); } catch (e){ console.warn('3D map not available, using the flat one', e); M3 = null; }

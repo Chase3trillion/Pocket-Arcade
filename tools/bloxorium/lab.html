@@ -74,8 +74,29 @@ const JOBS = [
   {id: 'finS', p: 'SS', m: 'ua', req: 'ua', t: [6, 7.8], len: [12, 32], box: [8, 6], cap: 18000, sw: 4},
   {id: 'finD', p: 'Sh', m: '1aP', decoy: 1, req: '1a', t: [6.2, 7.8], len: [13, 32], box: [9, 7], cap: 18000},
   {id: 'finE', p: 'SM', m: '*ua', ns: 1, req: '*ua', t: [6.2, 8], len: [13, 34], box: [9, 7], cap: 20000},
-  {id: 'finH', p: 'Shh', m: '1a', req: '1a', t: [6, 7.8], len: [12, 32], box: [6, 6], cap: 25000, sw: 4}
+  {id: 'finH', p: 'Shh', m: '1a', req: '1a', t: [6, 7.8], len: [12, 32], box: [6, 6], cap: 25000, sw: 4},
+  /* more mixes, so an idea is used in more than one way */
+  {id: 'crackP', p: 'S', m: 'FP', nf: 2, t: [5, 6.8], len: [8, 22], box: [9, 7], cap: 5000},
+  {id: 'sqst', p: 'SQ', m: '#', t: [5, 7], len: [8, 22], box: [8, 7], cap: 12000},
+  {id: 'sqO', p: 'SQ', m: 'F', nf: 3, t: [5, 7], len: [8, 22], box: [8, 7], cap: 12000},
+  {id: 'sock2', p: 'Shh', m: 'O', t: [5.2, 7.2], len: [8, 24], box: [6, 6], cap: 25000, sw: 4},
+  {id: 'swh', p: 'Sh', m: 'ua', req: 'ua', t: [5, 7], len: [8, 24], box: [8, 6], cap: 12000},
+  {id: 'swP', p: 'S', m: 'uaP', req: 'ua', t: [5.2, 7], len: [9, 24], box: [9, 7], cap: 8000},
+  {id: 'swW', p: 'S', m: 'uaW', req: 'uaW', nw: 2, t: [5.4, 7.2], len: [9, 24], box: [9, 7], cap: 10000},
+  {id: 'flipQ', p: 'SQ', m: '1A', req: '1A', t: [5.2, 7.2], len: [8, 24], box: [8, 7], cap: 14000},
+  {id: 'wellW', p: 'S', g: 2, m: 'TW', nw: 2, req: 'TW', t: [5.2, 7.2], len: [9, 26], box: [8, 7], cap: 10000},
+  {id: 'wellP', p: 'S', g: 2, m: 'TP', req: 'T', t: [5.4, 7.2], len: [9, 26], box: [9, 7], cap: 8000},
+  {id: 'plankF', p: 'S', m: 'WF', nw: 2, req: 'WF', t: [5, 7], len: [8, 24], box: [8, 7], cap: 9000},
+  {id: 'duosw', p: 'SS', m: 'ua', req: 'ua', t: [5.4, 7.4], len: [9, 26], box: [8, 6], cap: 16000, sw: 4},
+  {id: 'duoO', p: 'SS', m: '#', t: [5.4, 7.4], len: [9, 26], box: [7, 6], cap: 16000, sw: 4},
+  {id: 'echoW', p: 'SM', m: 'W', nw: 2, req: 'W', t: [5.2, 7.4], len: [8, 24], box: [8, 7], cap: 14000},
+  {id: 'echoh', p: 'SMh', m: '', t: [5.4, 7.6], len: [8, 24], box: [7, 6], cap: 25000, sw: 4},
+  {id: 'pilW', p: 'SH', m: 'W', nw: 2, req: 'W', t: [5.4, 7.4], len: [8, 24], box: [7, 6], cap: 16000},
+  {id: 'starh', p: 'Sh', m: '*', ns: 2, req: '*', t: [5.2, 7.4], len: [9, 26], box: [7, 6], cap: 16000},
+  {id: 'starP', p: 'S', m: '*P', ns: 2, req: '*', t: [5.2, 7.4], len: [9, 26], box: [9, 7], cap: 9000},
+  {id: 'finEW', p: 'SM', m: '*W', ns: 1, nw: 2, req: '*W', t: [6, 7.8], len: [10, 28], box: [8, 7], cap: 20000}
 ];
+const ALL = JOBS.filter(j => j.id !== 'roll').map(j => j.id);
 const NEW = JOBS.slice(JOBS.findIndex(j => j.id === 'sw')).map(j => j.id);
 const LAB = window.LAB = {JOBS, pools: {}, left: 0, runs: 0,
   run(min, ids){
@@ -85,6 +106,9 @@ const LAB = window.LAB = {JOBS, pools: {}, left: 0, runs: 0,
       w.postMessage({jobs, seed: (Date.now() % 1e6) + i * 7919 + i, ms: min * 60000}); }
   },
   show(){ document.getElementById('o').textContent = `${LAB.left} workers, ${LAB.runs} climbs, ${((Date.now() - LAB.t0) / 60000).toFixed(1)} min\n` + JOBS.map(j => { const v = Object.values(LAB.pools[j.id] || {}); return j.id.padEnd(10) + v.length + (v.length ? '  scores ' + Math.min(...v.map(x => x.s)) + ' - ' + Math.max(...v.map(x => x.s)) : ''); }).join('\n'); },
+  /* score, luck and aha of any boards: [{rows}] -> the same with numbers, spread over the workers */
+  async measure(list){ const n = Math.max(2, (navigator.hardwareConcurrency || 4) - 2), parts = Array.from({length: n}, () => []); list.forEach((l, i) => parts[i % n].push({...l, _i: i}));
+    const r = await Promise.all(parts.filter(p => p.length).map(p => new Promise(ok => { const w = new Worker('labworker.js?' + Math.random()); w.onmessage = e => { w.terminate(); ok(e.data.measured); }; w.postMessage({measure: p, seed: 1}); }))); return r.flat().sort((a, b) => a._i - b._i); },
   save(){ return fetch('/__save?name=bxpools.json', {method: 'POST', body: new Blob([JSON.stringify(LAB.pools)])}); },
   async load(){ LAB.pools = await (await fetch('/.preview/bxpools.json?' + Math.random())).json(); LAB.show(); }
 };

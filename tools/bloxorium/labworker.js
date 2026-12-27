@@ -78,6 +78,24 @@ function analyze(rows, cap, runs){
   let sw = 0, last = -1, turns = 0, ld = ''; s = 0; while (!G.win[s]){ const e = G.adj[s].find(e => G.dist[e.to] === G.dist[s] - 1); if (last >= 0 && e.p !== last) sw++; if (e.d !== ld) turns++; last = e.p; ld = e.d; s = e.to; }
   return {L, G, H, len, score: Math.log2(effort), used, det, path, sw, turns, ways, n: G.n};
 }
+/* could you solve it without thinking? A fiddler rolls about at random (never straight back if there is another way, never off the edge)
+   and only sees a win that is at most two moves away. luck = how often that solves the level within 60 moves.
+   aha = the biggest jump in the fiddler's chances over two moves of the solution: high when one key step unlocks the level, low when it just gets gradually nearer.
+   trap = how much of what you can reach can't be won any more */
+function fiddle(G, s, rnd, cap){
+  let last = -1; for (let n = 0; n < cap; n++){
+    if (G.win[s]) return true; if (G.dist[s] <= 2) return n + G.dist[s] <= cap;
+    const o = G.adj[s]; if (!o.length) return false; let e = o[rnd() * o.length | 0]; if (e.to === last && o.length > 1) e = o[rnd() * o.length | 0]; last = s; s = e.to;
+  }
+  return false;
+}
+function think(a, runs = 200){
+  const G = a.G, rnd = rng(4242), p = (s, cap, n) => { let k = 0; for (let i = 0; i < n; i++) if (fiddle(G, s, rnd, cap)) k++; return k / n; };
+  const luck = p(0, 60, runs), c = a.path.map(s => G.dist[s] <= 2 ? 1 : p(s, 20, runs * .4 | 0)); let aha = 0, at = 0;
+  for (let i = 2; i < c.length - 2; i++) if (c[i] - c[i - 2] > aha){ aha = c[i] - c[i - 2]; at = i; }
+  let dead = 0; for (const d of G.dist) if (d === Infinity) dead++;
+  return {luck: +luck.toFixed(2), aha: +aha.toFixed(2), at, trap: +(dead / G.n).toFixed(2)};
+}
 const sub = (rows, set, to) => rows.map(r => [...r].map(c => set.includes(c) ? to : c).join(''));
 function solvable(rows, ban){                                             // fewest moves, or -1. ban: a piece type, or the number of one piece, that may not be moved
   const L = R.compile({rows}), s0 = R.initial(L), seen = new Set([R.stKey(s0)]); let q = [s0], n = 0;
@@ -159,6 +177,8 @@ function mutate(g0, job){
   }
   place(g, job, W, H); return g;
 }
+/* the most luck a level of this difficulty may have */
+const luckFor = s => s < 4.5 ? Math.max(.25, .55 - .3 * (s - 3.5)) : Math.max(.03, .25 - .15 * (s - 4.5));
 /* trim to what the shortest solutions use, then measure */
 function evaluate(job, rows, target){
   let a = analyze(rows, job.cap, 10); if (!a) return {fit: -1000};
@@ -172,7 +192,9 @@ function evaluate(job, rows, target){
   let fit = -3 * Math.abs(a.score - target) - .6 * Math.max(0, lo - a.len) - .6 * Math.max(0, a.len - hi) - .04 * t + .15 * Math.min(a.det, 5) + .06 * Math.min(a.turns, 10) - .25 * Math.max(0, a.sw - (job.sw || 3));
   if (job.decoy) fit -= .5 * Math.abs(u - 6);
   if (why) fit -= 14;
-  return {fit, why, rows, a, t, u, W, H};
+  const th = why ? {luck: 1, aha: 0, trap: 0} : think(a, 60);
+  fit -= 9 * Math.max(0, th.luck - luckFor(target)) - 3 * th.aha + .12 * Math.max(0, a.len - 13);                    // not solvable by shuffling about, one step that unlocks it, and no longer than it has to be
+  return {fit, why, rows, a, t, u, W, H, th};
 }
 const key = rows => { const g = rows, H = g.length, W = Math.max(...g.map(r => r.length)), at = (x, y) => (g[y] || '')[x] || ' ', out = [];     // the same board turned or mirrored counts as the same
   if (/Q/.test(g.join(''))) return g.join('/');
@@ -182,9 +204,10 @@ const key = rows => { const g = rows, H = g.length, W = Math.max(...g.map(r => r
 
 onmessage = async e => {
   const {jobs, seed, ms} = e.data; if (!R) await boot(); rand = rng(seed);
+  if (e.data.measure){ postMessage({measured: e.data.measure.map(l => { const a = analyze(l.rows, 60000, 24); return a ? {...l, s: +a.score.toFixed(2), len: a.len, det: a.det, sw: a.sw, n: a.n, ...think(a, 300)} : {...l, bad: 1}; })}); return; }
   const t0 = Date.now(); let j = seed % jobs.length;
   while (Date.now() - t0 < ms){
-    const job = jobs[j++ % jobs.length], out = new Map(), target = job.t[0] + rand() * (job.t[1] - job.t[0]);
+    const job = jobs[j++ % jobs.length], out = new Map(), target = job.t[0] + rand() * (job.t[1] + .7 - job.t[0]);
     let cur = {fit: -1e9}, g = randomBoard(job), tries = 0;
     while (cur.fit <= -500 && tries++ < 300){ g = randomBoard(job); const r = flat(g); if (r.length) cur = evaluate(job, r, target); }
     if (cur.fit <= -500) continue; g = grid(cur.rows, ...job.box);
@@ -194,7 +217,7 @@ onmessage = async e => {
       const ev = evaluate(job, rows, target);
       if (ev.fit >= cur.fit || (rand() < .03 && ev.fit > cur.fit - 1.5)){
         cur = ev; g = grid(ev.rows, ...job.box);
-        if (!ev.why && ev.a.len >= job.len[0] && ev.a.len <= job.len[1] && (!job.decoy || ev.u >= 4)) out.set(key(ev.rows), {rows: ev.rows, s: +ev.a.score.toFixed(2), len: ev.a.len, t: ev.t, det: ev.a.det, sw: ev.a.sw, turns: ev.a.turns, n: ev.a.n, u: ev.u, fit: +(ev.fit + 3 * Math.abs(ev.a.score - target)).toFixed(2)});
+        if (!ev.why && ev.a.len >= job.len[0] && ev.a.len <= job.len[1] && (!job.decoy || ev.u >= 4)) out.set(key(ev.rows), {rows: ev.rows, s: +ev.a.score.toFixed(2), len: ev.a.len, t: ev.t, det: ev.a.det, sw: ev.a.sw, turns: ev.a.turns, n: ev.a.n, u: ev.u, ...ev.th, fit: +(ev.fit + 3 * Math.abs(ev.a.score - target)).toFixed(2)});
       }
     }
     postMessage({job: job.id, found: [...out.entries()]});

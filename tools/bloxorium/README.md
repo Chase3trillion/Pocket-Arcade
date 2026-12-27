@@ -60,3 +60,6 @@ Edit `lo` and `hi` in `REG` (in `gen.js`), then run `node pick.js && node write.
 - The score is log2 of how many moves a simulated player needs. The first ten levels run from 2.3 to 4.6; the old level 8, where people gave up, was about 6.5.
 - Then load `labpick.js`: `PICK(3)` chooses 1-50 along the curve in `SLOTS` and `PICK(3, new Set(), SLOTS2, 50)` 51-100 (`SLOTS2`; jobs from `sw` on, `LAB.run(minutes, NEW)`) and avoids look-alikes, `SHOWPICK(p)` prints them, `LINES(p)` gives the lines for `LEVELS` in `js/bloxorium.js`. Levels 31, 32, 43 and 44 were chosen by hand from the pools.
 - After changing levels: `solve(compile(LEVELS[i])).len` must equal `min` for all of them, and no level may score far above its neighbours.
+
+## The "aha" pick (Dec 2026, what the game uses now)
+`LAB.run(min, ALL)` makes more levels (add 'roll' for plain ones), `await LAB.measure([{rows}, ...])` measures any boards (score, luck, aha, trap), and `PICKAHA(LV0)` in `labpick.js` picks all 100 (`LV0` = the levels now in the game; a third argument bans boards). Decoy levels then had the tiles no piece can ever reach removed. After writing new levels into `js/bloxorium.js`, update `STAYED` and the progress keys there.

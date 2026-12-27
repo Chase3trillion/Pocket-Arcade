@@ -5900,3 +5900,8 @@ body.bx-map #bundo,body.bx-map #brestart,body.bx-map #bprev,body.bx-map #bnext,b
 @media (max-width:760px){.cy-page .bar>.cy-name{order:-1}}
 .game.pic.bx{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(8,14,34,.97) 0%,rgba(8,14,34,.82) 32%,rgba(8,14,34,0) 60%),url("bloxorium-card.webp?v=2") center top/cover no-repeat}
 @media (max-width:700px){#bplayout>.gi-side,.th-page .gi-layout>.gi-side{grid-template-columns:1fr}}
+
+/* Bloxorium playtest mode (?playtest): how did you solve it? */
+.bx-feel{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:6px 0 10px}
+.bx-feel span{flex-basis:100%;text-align:center;font-weight:700}
+.bx-feel .btn{padding:4px 12px;font-size:.85rem}

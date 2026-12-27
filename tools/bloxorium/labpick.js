@@ -46,3 +46,50 @@ function PICK(seed = 1, ban = new Set(), slots = SLOTS, from = 0){
 function SHOWPICK(p, a = 0, b = p.length, cols = 5){ let t = ''; for (let i = a; i < b; i += cols){ const g = p.slice(i, Math.min(b, i + cols)), h = Math.max(...g.map(l => l.rows.length)); t += g.map(l => `${l.n} ${l.job} ${l.s} L${l.len}${l.sw ? ' s' + l.sw : ''}${l.u ? ' u' + l.u : ''}`.padEnd(24)).join('') + '\n'; for (let y = 0; y < h; y++) t += g.map(l => (l.rows[y] || '').replace(/ /g, '·').padEnd(24)).join('') + '\n'; t += '\n'; } return t; }
 /* the final levels, each group of five from easy to hard (the first one always shows the new idea on its own), as lines for LEVELS in js/bloxorium.js */
 function LINES(p){ const o = []; for (let i = 0; i < 20; i++) { const g = p.filter(l => (l.n - 1) / 5 >> 0 === i); o.push(...g.slice(0, 1), ...g.slice(1).sort((a, b) => a.s - b.s)); } return o.map(l => ` {rows: [${l.rows.map(r => `'${r.replace(/\s+$/, '')}'`).join(', ')}], min: ${l.len}},`).join('\n') + '\n'; }
+/* ---- the "aha" pick (Dec 27, 2026), all 100 levels in one go: PICKAHA(LV0) with LV0 = the levels now in the game.
+   Owner: "sometimes there is not necessarily an aha moment, they just keep moving the blocks around and it all of a sudden works". So a level must be
+   hard to solve by shuffling about (luck), have one step that unlocks it (aha), be short, small, and preferably have no dead ends (trap).
+   Each group of five: teach, practise, twist, stretch, challenge; then the next idea starts gently again, with every peak a little higher than the last. */
+const SLOTS3 = [
+  ['roll', 'KEEP', 1], ['roll', 'KEEP', 2], ['roll', 3.2], ['roll', 3.5], ['roll', 3.8], ['roll', 3.7], ['roll', 4], ['roll', 4.2], ['roll', 4.45], ['roll', 4.8],
+  ['crack', 3.5], ['crack', 4], ['crack', 4.3], ['crack', 4.6], ['crack', 5],
+  ['block', 3.6], ['block', 4.3], ['block', 4.8], ['blockF', 5], ['blockF', 5.4],
+  ['sq', 3.6], ['sq', 4.3], ['sq', 4.8], ['sqF', 5.1], ['sqF', 5.5],
+  ['step', 3.8], ['steph', 4.4], ['steph', 4.9], ['steph', 5.2], ['steph', 5.6],
+  ['br', 3.9], ['br', 4.6], ['brQ', 5], ['brD', 5.4], ['brQ', 5.8],
+  ['sock', 4.1], ['sockst', 4.6], ['sockF', 5], ['sock2 sockst', 5.4], ['brF', 5.9],
+  ['split', 3.9], ['split', 4.5], ['split', 5], ['split', 5.3], ['splitD', 5.9],
+  ['port', 3.9], ['port portT', 4.7], ['portT', 5.1], ['portD', 5.6], ['portQ finale', 6.1],
+  ['sw', 4], ['sw', 4.6], ['swF swA', 5.1], ['swh', 5.5], ['swh', 6],
+  ['flip', 4], ['flip', 4.8], ['flipb', 5.2], ['flipb flip2', 5.6], ['flipb flipQ', 6.1],
+  ['well', 4], ['wellsw', 4.7], ['wellF wellP', 5.2], ['wellsw wellW', 5.6], ['wellsw', 6.2],
+  ['plank', 3.9], ['plank', 4.6], ['swW plankF', 5.1], ['echoW wellW', 5.6], ['swW plankT wellW', 6.1],
+  ['duo', 4.2], ['duo', 4.9], ['duoW duo', 5.2], ['duobr duoF', 5.6], ['duosw', 6.2],
+  ['echo', 4.1], ['echo', 4.8], ['echoF', 5.2], ['echobr', 5.6], ['echosw', 6.2],
+  ['pil', 4.3], ['pil', 5], ['pilW pilst', 5.3], ['pilbr', 5.7], ['pilbr', 6.3],
+  ['star', 4.2], ['starW', 4.8], ['starh starP', 5.3], ['starh', 5.8], ['starD', 6.3],
+  ['mixH', 5.3], ['mixQ', 5.7], ['mixS', 6], ['mixE', 6.2], ['mixD', 6.6],
+  ['finS', 5.9], ['finW echoh', 6.2], ['finH', 6.6], ['finD', 6.9], ['finH finD finW', 7.3]
+];
+const luckOK = s => s < 4.5 ? Math.max(.3, .7 - .4 * (s - 3.5)) : Math.max(.03, .3 - .17 * (s - 4.5));
+function PICKAHA(LV0, seed = 5, ban = new Set()){
+  let r = seed; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647, out = [], used = new Set(LV0.map(l => l.rows.map(q => q.trimEnd()).join('/')));
+  const T = [(x, y) => [x, y], (x, y) => [y, x], (x, y) => [-x, y], (x, y) => [x, -y], (x, y) => [-x, -y], (x, y) => [-y, x], (x, y) => [y, -x], (x, y) => [-y, -x]];
+  const cells = rows => rows.flatMap((s, y) => [...s].map((q, x) => q !== ' ' ? [x, y] : null).filter(Boolean)), norm = p => { const a = Math.min(...p.map(q => q[0])), b = Math.min(...p.map(q => q[1])); return new Set(p.map(q => (q[0] - a) + ',' + (q[1] - b))); };
+  const like = (p, B) => Math.max(...T.map(f => { const q = norm(p.map(([x, y]) => f(x, y))); let n = 0; for (const k of q) if (B.has(k)) n++; return n / (p.length + B.size - n); }));
+  SLOTS3.forEach(([jobs, s, at], i) => {
+    if (s === 'KEEP'){ const l = LV0[at - 1]; out.push({n: i + 1, job: 'keep', rows: l.rows, len: l.min, key: 'keep' + i, B: norm(cells(l.rows))}); return; }
+    const c = [];
+    for (const job of jobs.split(' ')) for (const [key, l] of Object.entries(LAB.pools[job] || {})){
+      const k0 = l.rows.map(q => q.trimEnd()).join('/'); if (ban.has(k0) || out.some(o => o.k0 === k0) || Math.abs(l.s - s) > .45) continue;
+      const max = Math.round(5 + s * 1.75), t = l.rows.join(''), n = re => (t.match(re) || []).length, w = Math.max(...l.rows.map(q => q.length)), decoy = /D$/.test(job);
+      let v = Math.abs(l.s - s) * 5 + 14 * Math.max(0, l.luck - luckOK(s)) + 7 * Math.max(0, .7 - l.aha) + .8 * Math.max(0, l.len - max) + 3 * (l.trap || 0) + Math.max(0, l.t - (11 + s * 2.6)) * .12 + (l.u && !decoy ? 50 : 0) + (decoy && l.u > 7 ? (l.u - 7) * .5 : 0) + (l.rows.length > w ? .3 : 0) + rnd() * .2;
+      v += Math.max(0, n(/T/g) - 2) * 1.2 + Math.max(0, n(/[1-4XY]/g) - 3) * .6 + Math.max(0, n(/[TFX1-4YPOuW*]/g) / l.t - .3) * 5 + Math.max(0, (l.sw || 0) - 4) * .4 - (used.has(k0) ? .6 : 0);
+      c.push({v, l, k0, job, key});
+    }
+    c.sort((a, b) => a.v - b.v); let best = null;
+    for (const q of c.slice(0, 60)){ const p = cells(q.l.rows); let v = q.v; for (const o of out){ const k = like(p, o.B); if (k > .6) v += (k - .6) * 12; if (k > .85) v += 6; } if (!best || v < best.v) best = {...q.l, v, k0: q.k0, key: q.key, job: q.job, n: i + 1, B: norm(p), old: used.has(q.k0)}; }
+    out.push(best || {n: i + 1, job: jobs, rows: ['?'], none: 1, B: new Set()});
+  });
+  return out;
+}
