@@ -73,7 +73,7 @@ if (phone){
 if (phone){
   document.querySelectorAll('details.gi-box[open],.cy-page details[open]').forEach(d => d.removeAttribute('open'));
   /* ---------- header: one row. Short back button, the title fitted to the room, icons for sound ---------- */
-  const bar = document.querySelector('.bar,.mo-bar,.chb-bar,.vih-bar');
+  const bar = document.querySelector('.bar,.mo-bar,.chb-bar,.vih-bar,.ay-barr');
   if (bar){
     bar.classList.add('ph-bar');
     const icon = b => { const m = /^(Sound|Music): (on|off)/.exec(b.textContent.trim()); if (m){ b.dataset.ph = (m[1] === 'Music' ? '♫' : m[2] === 'on' ? '🔊' : '🔇'); b.classList.toggle('ph-off', m[2] === 'off'); b.setAttribute('aria-label', m[0]); } };
@@ -101,10 +101,11 @@ const PADS = {
   motomania: {help: 'the gas is always on. ◀ ▶ steer, hold DRIFT in turns, ITEM uses what you picked up.', after: '#moscreen', left: [['◀', L, 'big'], ['▶', R, 'big']], right: [['Brake', D], ['Item', 'x', 'main'], ['DRIFT', ' ', 'big']], top: [['II', 'Escape', 'sm', 'Pause']]},
   asteroidz: {help: 'left stick flies, right stick aims and fires. Rocket and Warp are the small buttons.', after: '#azframe', left: 'stick', right: 'stick', top: [['Rocket', 'fn:rocket', 'sm'], ['Warp', 'f', 'sm'], P]},
   chrono: {help: 'left stick runs, push it up to jump and down to crouch. Right stick aims and fires. Hold Wake beside a pod.', after: '#chbscreen', left: 'stick', right: 'stick', top: [['Jump', 'w', 'sm main'], ['Wake', 'e', 'sm'], ['Reload', 'r', 'sm'], ['Grenade', 'g', 'sm'], ['Gun', 'fn:gun', 'sm'], ['Gear', 'f', 'sm'], ['Slow', 'Shift', 'sm'], P]},
+  apocalypseyesterday: {help: 'left stick walks (all the way up to sprint), a finger on the picture looks around, hold Use to buy, open and repair.', after: '#ayscreen', left: 'stick', right: [['Aim', 'fn:aim'], ['Use', 'e', 'main'], ['Reload', 'r'], ['FIRE', 'fn:fire', 'big']], top: [['Hit', 'v', 'sm'], ['Slide', 'c', 'sm'], ['Jump', ' ', 'sm'], ['Shove', 'f', 'sm'], ['Bomb', 'g', 'sm'], ['Gun', 'q', 'sm'], ['Rage', 'z', 'sm'], ['Turn', 'x', 'sm'], P]},
   visitinghours: {help: 'left stick walks, a finger on the picture looks around, hold Use to buy, open and repair.', after: '#vihscreen', left: 'stick', right: [['Aim', 'fn:aim'], ['Use', 'e', 'main'], ['Reload', 'r'], ['FIRE', 'fn:fire', 'big']], top: [['Bedpan', 'v', 'sm'], ['Shove', 'f', 'sm'], ['Cake', 'g', 'sm'], ['Teddy', 't', 'sm'], ['Gun', 'q', 'sm'], ['Turn', 'x', 'sm'], ['Jump', ' ', 'sm'], P]}
 };
-const WIDE = ['stickmanofgod', 'scavenger', 'impossible', 'motomania', 'asteroidz', 'chrono', 'visitinghours', 'chase', 'scribble', 'sodajet', 'quickdraw', 'legionofarrows', 'bombit', 'skyshield', 'findcountry', 'findstate', 'capitals', 'chickenarmy'];
-const SIDE = ['motomania', 'chrono', 'visitinghours'];
+const WIDE = ['stickmanofgod', 'scavenger', 'impossible', 'motomania', 'asteroidz', 'chrono', 'apocalypseyesterday', 'visitinghours', 'chase', 'scribble', 'sodajet', 'quickdraw', 'legionofarrows', 'bombit', 'skyshield', 'findcountry', 'findstate', 'capitals', 'chickenarmy'];
+const SIDE = ['motomania', 'chrono', 'apocalypseyesterday', 'visitinghours'];
 const FN = window.PADFN = {};     // a game may add functions here: PADFN.left(x, y, held), PADFN.right(...), PADFN.rocket(held)...
 let anchor = null, pad = null;
 function el(cls, txt){ const e = document.createElement('div'); e.className = cls; if (txt) e.textContent = txt; return e; }
