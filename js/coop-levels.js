@@ -1,0 +1,27 @@
+/* The 24 levels of Coop d'Etat, made and checked by tools/coop/make.js */
+const COOPL = [
+ {"name":"Out of the Coop","n":7,"rows":[[[["mul",3]],[["add",3]]],[[["mul",2]],[["add",15]]],[[["mul",2]],[["add",30]]]],"boss":50,"hz":[]},
+ {"name":"Fox Trot","n":15,"rows":[[[["fox",5]],[["add",6]]],[[["mul",2]],[["add",11]]],[[["mul",2]],[["add",30]]],[[["add",60]],[["mul",2]]]],"boss":110,"hz":[]},
+ {"name":"Bad Signs","n":15,"rows":[[[["sub",6]],[["add",5]]],[[["add",12]],[["mul",2]]],[[["div",3]],[["fox",17]]],[[["add",14]],[["mul",3]]]],"boss":21,"hz":[]},
+ {"name":"Squeeze Through","n":18,"rows":[[[["mul",3]],[["add",9]]],[[["add",45]],[["mul",2]]],[[["add",80]],[["mul",2]]],[[["div",3]],[["fox",100]]]],"boss":60,"hz":[[1,"gap",-1.1]]},
+ {"name":"Pecking Order","n":16,"rows":[[[["sub",3]],[["add",14]]],[[["fox",9]],[["div",2]]],[[["mul",2]],[["add",16]]],[[["mul",2]],[["add",30]]],[[["mul",2]],[["add",60]]]],"boss":120,"hz":[[2,"gap",-0.4]]},
+ {"name":"The Scarecrow","n":7,"rows":[[[["add",5]],[["fox",2]]],[[["add",19]],[["mul",3]]],[[["div",2]],[["fox",10]]],[[["mul",2]],[["add",19]]],[[["add",30]],[["mul",2]]]],"boss":70,"hz":[[1,"gap",-1.6],[3,"gap",2.7]]},
+ {"name":"Odd Birds","n":6,"rows":[[[["add",7]],[["mul",2]]],[[["mul",2]],[["add",16]]],[[["add",11]],[["par"]]],[[["sub",6]],[["par"]]]],"boss":34,"hz":[]},
+ {"name":"Even Steven","n":10,"rows":[[[["par"]],[["add",11]]],[[["mul",2]],[["add",30]]],[[["par"]],[["add",40]]],[[["add",50]],[["par"]]],[[["sub",45]],[["div",3]]]],"boss":85,"hz":[[2,"gap",-1.2]]},
+ {"name":"A Fork in the Road","n":10,"rows":[[[["mul",2]],[["add",8]]],[[["par"]],[["add",7]]],[[["add",45],["mul",2],["fox",45]],[["div",2],["add",22],["add",45]]],[[["par"],["fox",11]],[["sub",45],["sub",23]]]],"boss":37,"hz":[]},
+ {"name":"Mind the Mower","n":10,"rows":[[[["add",9]],[["mul",2]]],[[["add",14]],[["mul",2]]],[[["sub",11]],[["div",3]]],[[["par"],["mul",3],["mul",2]],[["par"],["add",30],["par"]]],[[["fox",30]],[["div",2]]]],"boss":60,"hz":[[1,"mower",0.8]]},
+ {"name":"Corn Maze","n":15,"rows":[[[["fox",4]],[["div",2]]],[[["mul",2]],[["add",12]]],[[["mul",3]],[["add",13]]],[[["sub",10]],[["div",2]]],[[["par"],["add",35]],[["add",22],["par"]]]],"boss":95,"hz":[[1,"mower",-0.4],[3,"gap",-1.9]]},
+ {"name":"Junkyard Dog","n":9,"rows":[[[["add",12]],[["mul",2]]],[[["add",30]],[["mul",2]]],[[["par"],["fox",24],["mul",3]],[["add",25],["mul",2],["sub",35]]],[[["sub",22]],[["div",2]]],[[["fox",40]],[["div",2]]],[[["div",2]],[["sub",16]]]],"boss":38,"hz":[[1,"gap",2],[3,"mower",0.1]]},
+ {"name":"Nest Egg","n":14,"rows":[[[["mul",3]],[["add",11]]],[[["mul",2]],[["add",20]]],[[["add",25]],[["nest"]]],[[["par"]],[["fox",15]]]],"boss":85,"hz":[]},
+ {"name":"Cold Feet","n":10,"rows":[[[["nest"]],[["add",16]]],[[["add",17]],[["par"]]],[[["add",45]],[["mul",2]]],[[["add",130],["fox",100],["nest"]],[["add",80],["add",260],["div",2]]],[[["sub",45]],[["div",2]]]],"boss":175,"hz":[[2,"ball",-0.7]]},
+ {"name":"The Golden Egg","n":13,"rows":[[[["egg"]],[["add",8]]],[[["add",21]],[["mul",3]]],[[["par"]],[["sub",30]]],[[["div",2]],[["fox",10]]],[[["add",25]],[["mul",2]]]],"boss":60,"hz":[[1,"ball",0.8]]},
+ {"name":"Snowball Effect","n":15,"rows":[[[["add",18]],[["nest"]]],[[["mul",2]],[["add",20]]],[[["fox",18],["add",30]],[["add",70],["div",2]]],[[["egg"]],[["add",23]]],[[["add",70]],[["mul",2]]]],"boss":205,"hz":[[1,"ball",0.5],[3,"gap",-3.2]]},
+ {"name":"Wing and a Prayer","n":13,"rows":[[[["add",7]],[["sub",2]]],[[["egg"]],[["add",30]]],[[["mul",3]],[["add",45]]],[[["nest"]],[["add",130]]],[[["fox",110]],[["sub",60]]],[[["fox",60]],[["div",2]]]],"boss":110,"hz":[[1,"mower",0.9],[4,"ball",-0.2]]},
+ {"name":"Farmer Grudge","n":15,"rows":[[[["add",6]],[["mul",2]]],[[["div",3]],[["sub",9]]],[[["add",18]],[["mul",3]]],[[["nest"]],[["egg"]]],[[["add",25]],[["fox",9]]],[[["par"],["add",90]],[["add",18],["add",55]]]],"boss":210,"hz":[[2,"ball",-0.8],[4,"mower",0.4]]},
+ {"name":"Flip the Bird","n":18,"rows":[[[["rev"]],[["mul",3]]],[[["egg"]],[["nest"]]],[[["rev"]],[["fox",11]]],[[["add",55]],[["mul",2]]]],"boss":180,"hz":[[1,"mower",0.7]]},
+ {"name":"Night Shift","n":13,"rows":[[[["egg"]],[["add",13]]],[[["fox",7],["add",11]],[["add",25],["par"]]],[[["nest"]],[["rev"]]],[[["mul",2]],[["add",14]]],[[["add",45]],[["par"]]]],"boss":125,"hz":[[2,"gap",-2.2],[3,"mower",0.1]]},
+ {"name":"Free Range","n":13,"rows":[[[["add",20]],[["egg"]]],[[["add",45]],[["mul",2]]],[[["add",70]],[["rev"]]],[[["nest"],["div",2]],[["add",60],["sub",90]]],[[["fox",16]],[["par"]]],[[["sub",11]],[["div",2]]]],"boss":235,"hz":[[1,"ball",0.4],[4,"gap",-1.3]]},
+ {"name":"No Spring Chickens","n":7,"rows":[[[["add",4]],[["rev"]]],[[["add",12],["add",10]],[["add",9],["add",25]]],[[["sub",16]],[["rev"]]],[[["nest"]],[["add",19]]],[[["sub",6]],[["div",2]]],[[["add",18]],[["par"]]]],"boss":105,"hz":[[2,"mower",1],[4,"ball",0.4]]},
+ {"name":"Winner, Winner","n":5,"rows":[[[["add",6]],[["mul",2]]],[[["add",17],["add",17]],[["add",16],["egg"]]],[[["rev"]],[["par"]]],[[["fox",17]],[["div",2]]],[[["mul",2]],[["add",14]]],[[["rev"]],[["mul",2]]]],"boss":200,"hz":[[1,"gap",-1.8],[3,"mower",0.2],[4,"ball",-0.4]]},
+ {"name":"Nuggetron 3000","n":9,"rows":[[[["rev"]],[["sub",3]]],[[["egg"]],[["mul",3]]],[[["add",25],["div",2]],[["add",12],["add",14]]],[[["sub",8],["add",11],["mul",3]],[["rev"],["add",4],["mul",2]]],[[["add",110]],[["nest"]]],[[["fox",40]],[["div",2]]],[[["div",2]],[["sub",14]]]],"boss":255,"hz":[[1,"ball",-0.9],[3,"mower",0.8],[5,"gap",-2.8]]}
+];

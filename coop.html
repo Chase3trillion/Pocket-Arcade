@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coop d'État: free chicken count war game | ThinkLab Arcade</title>
+<meta name="description" content="Coop d'État is a free count war game with chickens: lead your flock down the road, pick the right signs, beat the foxes and take over the farm. 24 farms to plan, an endless march and a daily one. Play in your browser, no download.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Passion+One:wght@400;700;900&family=Rubik:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="cp-page">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="cp-logo">Coop d'État</h1>
+    <div class="stats"><button class="btn" id="cpsound">Sound: on</button></div>
+  </div>
+  <section class="stage">
+    <div class="gi-layout stack" id="cplayout">
+      <aside class="gi-side" id="cpside">
+        <details class="gi-box" style="--ac:#ffc52e">
+          <summary>How to play</summary>
+          <ul>
+            <li>Your flock runs by itself. <b>Steer</b> with the mouse, <b>← →</b> or <b>A D</b>. On a phone, drag.</li>
+            <li>Every row has <b>two signs</b> or fox packs, and you go through one of them. Whatever it says happens to the number over your flock.</li>
+            <li><b>Foxes</b>: each fox costs one bird. At the end of the road waits a <b>boss</b>, and you need more birds than its number.</li>
+            <li><b>Hold Space</b> (or the mouse button) to <b>huddle</b>: the flock squeezes together to fit past fences, mowers and snowballs.</li>
+            <li><b>Odd or even</b>: an even flock doubles, an odd one is halved. <b>Flip</b>: the number is read backwards, so 19 becomes 91.</li>
+            <li><b>Nest</b>: half stay behind and come back three times as many, right before the boss. <b>Golden egg</b>: the next sign counts twice.</li>
+            <li><b>Forks</b>: a fence splits the road. You stay on your side until it ends.</li>
+            <li>Halves round up. A flock can't be bigger than 999.</li>
+            <li><b>The Uprising</b>: 24 farms where you see the whole road first. Three stars for (nearly) the most birds possible, gold for exactly the most. <b>The Long March</b>: endless, you see only the next rows, and you pick a perk after each farm. <b>Daily march</b>: the same farms for everyone today.</li>
+            <li><b>R</b> restarts, <b>P</b> or <b>Esc</b> pauses, <b>M</b> turns the sound on or off.</li>
+          </ul>
+        </details>
+        <details class="gi-box" style="--ac:#ff5a3c">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li><b>×2 or +20?</b> With fewer than 20 birds take the plus, with more take the times.</li>
+            <li><b>÷2 or −20?</b> The other way round: a small flock halves, a big flock subtracts.</li>
+            <li>Grow first with +, multiply later. But don't be too big when a ÷ is coming.</li>
+            <li>Look one row ahead. The smaller number now is often the bigger number later.</li>
+            <li>Before an odd or even sign, a sign with an odd number changes which one you are.</li>
+            <li>A nest is a loan. Take it when what follows is a fight you can afford, not before a big ×.</li>
+            <li>A fox pack costs the same whatever your size, so fight when you are big.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="cp-screen" id="cpscreen">
+          <canvas id="cpcv" aria-label="Coop d'État game screen"></canvas>
+          <div class="cp-hud" id="cphud" hidden><ol class="cp-road" id="cproad"></ol><div class="cp-name" id="cpname"></div><div class="cp-flag" id="cpflag"></div><button id="cppause" aria-label="Pause">❚❚</button><button id="cphuddle">Huddle</button></div>
+          <div class="cp-say" id="cpsay" aria-live="polite"></div>
+          <div class="cp-panel" id="cppanel" hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/three.min.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/coop-rules.js"></script>
+<script src="js/coop-levels.js"></script>
+<script src="js/coop.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>

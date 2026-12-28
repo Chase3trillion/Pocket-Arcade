@@ -5963,3 +5963,66 @@ body.bx-map #bundo,body.bx-map #brestart,body.bx-map #bprev,body.bx-map #bnext,b
 @media (pointer:coarse){.loa-pad{display:flex}}
 @media (prefers-reduced-motion:reduce){.loa-card{animation:none}}
 .game.pic.loa{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(18,11,8,.97) 0%,rgba(18,11,8,.9) 38%,rgba(18,11,8,0) 58%),url("legionofarrows-card.webp") center top/cover no-repeat}
+
+/* ===== Coop d'Etat (coop.html), prefix cp- ===== */
+.cp-page .bar h1.cp-logo{font:900 3rem/1 "Passion One",Impact,sans-serif;color:#fff3d8;text-shadow:3px 3px 0 #d8201c}
+.cp-screen{position:relative;overflow:hidden;background:#cdeefc;border:4px solid #1b1210;border-radius:6px;box-shadow:0 0 0 4px #d8201c,0 14px 30px rgba(0,0,0,.45);margin:8px auto;font-family:Rubik,system-ui,sans-serif;color:#1b1210;user-select:none}
+.cp-screen canvas{display:block;width:100%;height:100%;touch-action:none}
+.cp-screen button{font-family:inherit;cursor:pointer}
+.cp-screen button:focus-visible{outline:.2em solid #1689d6;outline-offset:.12em}
+.cp-hud{position:absolute;inset:0;pointer-events:none}.cp-hud[hidden],.cp-panel[hidden]{display:none}
+.cp-name{position:absolute;top:.35em;left:0;right:0;text-align:center;font:700 1.9em/1 "Passion One",Impact,sans-serif;color:#fff;text-shadow:0 .08em 0 #1b1210,0 0 .3em rgba(0,0,0,.5)}
+.cp-flag{position:absolute;top:2.6em;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:.3em}
+.cp-flag b{background:#fff3d8;padding:.2em .8em;border-radius:1em;font-size:1em}.cp-flag b.g{background:#ffd23a}
+.cp-road{list-style:none;margin:0;padding:.5em;display:flex;flex-direction:column-reverse;gap:.35em}
+.cp-hud .cp-road{position:absolute;left:.7em;top:.7em;background:rgba(27,18,16,.62);border-radius:.5em}
+.cp-road li{display:flex;align-items:center;justify-content:center;gap:.4em;padding:.16em .3em;border-radius:.4em}
+.cp-road li.on{background:#fff3d8}
+.cp-road span{display:flex;flex-direction:column;gap:.12em}
+.cp-road i{font:700 1.1em/1.25 "Passion One",Impact,sans-serif;background:var(--t);color:#fff;padding:.06em .45em;border-radius:.25em;min-width:3em;text-align:center;white-space:nowrap}
+.cp-road em{font-style:normal;font-size:.75em;color:#e6d8c0}.cp-road .on em{color:#1b1210}
+.cp-road .boss,.cp-road .more{color:#fff;font-weight:700;font-size:.95em}
+.cp-road.big{font-size:1.15em;background:#1b1210;border-radius:.4em}
+#cppause{position:absolute;right:.6em;top:.6em;width:2.6em;height:2.6em;pointer-events:auto;border:0;border-radius:.4em;background:rgba(27,18,16,.62);color:#fff;font-size:1em}
+#cphuddle{display:none;position:absolute;right:.8em;bottom:1em;pointer-events:auto;touch-action:none;width:6em;height:6em;border-radius:50%;border:.25em solid #fff3d8;background:#d8201c;color:#fff;font-weight:700;font-size:1em}
+@media (pointer:coarse){#cphuddle{display:block}}
+.cp-say{position:absolute;left:0;right:0;top:32%;display:grid;justify-items:center;pointer-events:none}
+.cp-say b{grid-area:1/1;position:relative;left:var(--x,0);font:900 3.4em/1 "Passion One",Impact,sans-serif;text-shadow:0 .06em 0 #1b1210,0 0 .25em rgba(27,18,16,.8);animation:cpsay 1s ease-out both}
+@keyframes cpsay{0%{transform:scale(.4);opacity:0}18%{transform:scale(1.12);opacity:1}70%{transform:translateY(-.25em);opacity:1}100%{transform:translateY(-.8em);opacity:0}}
+.cp-panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(27,18,16,.42)}
+.cp-panel.menu{background:none;justify-content:flex-start}.cp-panel.side{background:none;justify-content:flex-start;padding-left:2em}
+.cp-post{height:100%;width:48%;box-sizing:border-box;padding:0 5em 0 2.4em;display:flex;flex-direction:column;justify-content:center;color:#fff3d8;background:repeating-conic-gradient(from -4deg at 0 100%,#d8201c 0 5deg,#c01812 5deg 10deg);clip-path:polygon(0 0,100% 0,84% 100%,0 100%)}
+.cp-big{font:900 7em/.8 "Passion One",Impact,sans-serif;margin:0;color:#fff3d8;text-shadow:.045em .045em 0 #1b1210}
+.cp-tag{margin:.9em 0 1.4em;font-weight:700;font-size:1.15em}
+.cp-card{background:#fff3d8;border:.25em solid #1b1210;box-shadow:.5em .5em 0 #d8201c;padding:1.5em 2em;text-align:center;max-width:min(94%,38em);max-height:96%;overflow:auto;box-sizing:border-box}
+.cp-card.wide{max-width:min(96%,60em)}
+.cp-panel:has(.won){background:none;justify-content:flex-end;padding-right:1.6em;box-sizing:border-box}.cp-card.won{max-width:25em}
+.cp-card h2{font:900 3.3em/1 "Passion One",Impact,sans-serif;margin:0 0 .2em;color:#d8201c}
+.cp-card p{margin:.4em auto .9em;font-size:1.1em;line-height:1.45;max-width:34em}
+.cp-card .cp-note{font-size:1em;color:#5c4a3c}.cp-card .cp-new{background:#ffd23a;padding:.6em .9em;font-weight:500;text-align:left}
+.cp-card.map{display:flex;gap:1.8em;align-items:center;text-align:left;max-width:min(96%,54em)}.cp-card.map>div{flex:1}.cp-card.map .cp-btns{justify-content:flex-start}
+.cp-btns{display:flex;gap:.7em;justify-content:center;flex-wrap:wrap}
+.cp-btns.col{flex-direction:column;max-width:19em}
+.cp-screen .cp-btns button{font:700 1.65em/1.05 "Passion One",Impact,sans-serif;padding:.45em .85em;border:.12em solid #1b1210;background:#1b1210;color:#fff3d8}
+.cp-screen .cp-btns button.go{background:#d8201c}.cp-screen .cp-btns button.alt{background:#fff3d8;color:#1b1210}
+.cp-screen .cp-btns.col button{text-align:left}.cp-screen .cp-btns.col button.go{background:#ffc52e;color:#1b1210}
+.cp-btns small{display:block;font:500 .56em/1.3 Rubik,system-ui,sans-serif;margin-top:.15em}
+.cp-screen .cp-btns button:hover,.cp-farms button:not(:disabled):hover,.cp-perks button:hover{transform:translate(-.06em,-.06em);filter:brightness(1.08)}
+.cp-farms{display:grid;grid-template-columns:1fr 1fr;gap:.8em;margin:.6em 0}
+.cp-farms section{background:var(--f);border:.18em solid #1b1210;padding:.5em .7em .7em}
+.cp-farms h3{margin:0 0 .3em;font:700 1.5em/1 "Passion One",Impact,sans-serif;text-align:left;color:#1b1210}.cp-farms section:last-child h3{color:#fff3d8}
+.cp-farms section>div{display:grid;grid-template-columns:repeat(6,1fr);gap:.35em}
+.cp-farms button{font:700 1.5em/1 "Passion One",Impact,sans-serif;padding:.3em 0 .25em;min-width:2.7em;border:.1em solid #1b1210;background:#fff3d8;color:#1b1210}
+.cp-farms button.perfect{background:#ffc52e}.cp-farms button:disabled{opacity:.55;cursor:default}
+.cp-farms small{display:block;font:700 .5em/1.3 Rubik,system-ui,sans-serif;color:#b8160f}.cp-farms u{text-decoration:none;color:#c9b99c}
+.cp-stars b{display:inline-block;font-size:4.4em;line-height:1;color:#d9c8a8;margin:0 .05em}.cp-stars b.on{color:#f0a800;text-shadow:.04em .04em 0 #1b1210;animation:cpstar .4s var(--d) backwards cubic-bezier(.3,1.8,.6,1)}
+@keyframes cpstar{from{transform:scale(0) rotate(-90deg)}}
+.cp-left b{font:900 2.4em/1 "Passion One",Impact,sans-serif}
+.cp-perks{display:grid;grid-template-columns:repeat(3,1fr);gap:.9em}
+.cp-perks button{padding:1em;border:.2em solid #1b1210;background:#ffc52e;color:#1b1210;font-size:1em;display:flex;flex-direction:column;gap:.5em}
+.cp-perks b{font:900 1.8em/1 "Passion One",Impact,sans-serif}.cp-perks span{font-size:1.05em;line-height:1.35;flex:1}
+.cp-hats{display:grid;grid-template-columns:repeat(4,1fr);gap:.5em;margin-bottom:1em}
+.cp-hats button{padding:.6em .4em;border:.16em solid #1b1210;background:#fff;color:#1b1210;font-weight:700;font-size:1em}.cp-hats button.on{background:#ffc52e}.cp-hats button:disabled{opacity:.5;cursor:default}.cp-hats small{display:block;font-weight:500}
+@media (max-width:699px){.cp-panel.menu{align-items:flex-start}.cp-post{width:100%;height:64%;padding:0 1.6em 2.5em;clip-path:polygon(0 0,100% 0,100% 88%,0 100%)}.cp-big{font-size:5em}.cp-post{font-size:.8em;height:66%}.cp-name{display:none}.cp-hud .cp-road{font-size:.8em}.cp-card.map{font-size:.84em}.cp-road.big{font-size:1em}.cp-farms button{min-width:0}.cp-flag{left:auto;right:.6em;top:4em}.cp-panel.side{padding:0;justify-content:center}.cp-farms,.cp-perks{grid-template-columns:1fr}.cp-farms button{padding:.55em 0}.cp-perks button{padding:.7em}.cp-card{padding:1.1em}.cp-card.map{flex-direction:column;gap:.8em}.cp-hats{grid-template-columns:1fr 1fr}.cp-panel:has(.won){align-items:flex-start;justify-content:center;padding:1em 0}.cp-page .bar h1.cp-logo{font-size:2.2rem}}
+@media (prefers-reduced-motion:reduce){.cp-stars b.on,.cp-say b{animation-duration:.01s}.cp-say b{animation:none}}
+.game.pic.cp{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(46,10,8,.97) 0%,rgba(46,10,8,.9) 38%,rgba(46,10,8,0) 58%),url("coop-card.webp") center top/cover no-repeat}
