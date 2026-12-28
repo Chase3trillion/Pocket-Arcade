@@ -1,5 +1,5 @@
-/* One level-making worker for tools/sgen100.html. Reuses the generator in sgen.html and the rules in srules.js. */
-importScripts('srules.js');
+/* One level-making worker for tools/sokoban/sgen100.html. Reuses the generator in sgen.html and the rules in rules.js. */
+importScripts('rules.js');
 const ready = fetch('sgen.html').then(r => r.text()).then(t => (0, eval)(t.slice(t.indexOf('function rng('), t.indexOf('window.SPECS')).replace(/^const /gm, 'var ')));
 /* what makes a level good here: pushes, and how often you have to switch from one crate to another (juggling), not long walks */
 const juggles = (g, r) => { const L = compileS(toRows(g)); let s = initialS(L), last = -1, n = 0; for (const d of r.path){ const o = stepS(L, s, d); if (o.push){ if (o.from !== last) n++; last = o.fell ? -1 : o.to; } s = o.st; } return n; };

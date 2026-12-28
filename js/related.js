@@ -6,7 +6,7 @@ var GAMES = {
   'reaction':      ['Reaction Time Test', 'reaction-card.svg', '#4dffa0', ['speedtests', 'aim', 'quickdraw', 'perfectstop']],
   'snake':         ['Snake', 'snake-card.png', '#5eead4', ['scavenger', 'bricks', 'marauders', 'zigzag']],
   'typing':        ['Typing Speed Test', 'typing-card.svg', '#7cc4ff', ['spelling', 'speedtests', 'wordless', 'mathtest']],
-  'sokoban':       ['Sokoban', 'sokoban-card.png', '#c59bff', ['bloxorium', 'gridlock', 'sliding', 'pipes']],
+  'sokoban':       ['Sokoban', 'sokoban-card.webp', '#c59bff', ['bloxorium', 'gridlock', 'sliding', 'pipes']],
   'bloxorium':     ['Bloxorium', 'bloxorium-card.webp?v=2', '#5eead4', ['sokoban', 'gridlock', 'minotaur', 'sliding']],
   'pacific':       ['1945', 'pacific-card.webp', '#ffc93a', ['motomania', 'skyshield', 'marauders', 'asteroidz']],
   'chickenarmy':   ['Chicken Army', 'chickenarmy-card.webp', '#d8201c', ['hitthenumber', 'scribble', 'chase', 'legionofarrows']],

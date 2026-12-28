@@ -8,7 +8,7 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Play Sokoban online for free | ThinkLab Arcade</title>
-<meta name="description" content="Play the classic Sokoban crate-pushing puzzle free in your browser. Walk the world map through 100 levels, from the classics to ice, holes, one-way tiles and gates.">
+<meta name="description" content="Play the classic Sokoban crate-pushing puzzle free in your browser. Walk a 3D Japanese world map: 12 lands and 144 levels, from the classics to ice, holes, one-way tiles and gates. Every level is open.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,40 +17,44 @@
     <a class="btn" href="index.html">Back to games</a>
     <h1>Sokoban</h1>
     <div class="stats">
-      <span class="lvl-only">Level <strong id="sl">1/100</strong></span><span class="lvl-only">Time <strong id="stime">0:00</strong></span><span class="lvl-only">Moves <strong id="sm">0</strong></span><span class="lvl-only">Pushes <strong id="sp">0</strong></span>
-      <span class="map-only">Cleared <strong id="sdone">0/100</strong></span>
+      <span class="lvl-only">Level <strong id="sl">1/144</strong></span><span class="lvl-only">Time <strong id="stime">0:00</strong></span><span class="lvl-only">Moves <strong id="sm">0</strong></span><span class="lvl-only">Pushes <strong id="sp">0</strong></span>
+      <span class="map-only">Completed <strong id="sdone">0/144</strong></span>
     </div>
   </div>
   <div class="stage">
-    <div class="skwrap">
-      <canvas id="sk" width="540" height="540" aria-label="Sokoban game board"></canvas>
+    <div class="skwrap" id="skw">
+      <canvas id="sk3" class="skw3" aria-label="Sokoban world map"></canvas>
+      <canvas id="sk" class="lvl-only" width="540" height="540" aria-label="Sokoban game board"></canvas>
+      <button class="sk-whole map-only" id="swhole">Whole map</button>
       <div class="sk-ov sk-title" id="stitle">
         <p class="jp">倉庫番</p>
         <h2>SOKOBAN</h2>
-        <p class="sub">Push every crate home. 100 levels.</p>
+        <p class="sub">Push every crate home. 12 lands, 144 levels.</p>
         <button class="sk-play" id="splay">Play</button>
       </div>
       <div class="sk-ov sk-win" id="swin" hidden></div>
-      <div class="sk-tip" id="stip" hidden></div>
     </div>
+    <div class="sk-tip sk-under" id="stip" hidden></div>
     <p class="sk-node map-only" id="snode">&nbsp;</p>
     <div class="row lvl-only">
       <button class="btn" id="sundo">Undo (1)</button>
       <button class="btn" id="srestart">Restart</button>
       <button class="btn" id="smap">Map</button>
     </div>
-    <div class="pad" aria-label="Direction buttons">
+    <div class="pad lvl-only" aria-label="Direction buttons">
       <button class="u" data-d="up" aria-label="Up">▲</button>
       <button class="l" data-d="left" aria-label="Left">◀</button>
       <button class="d" data-d="down" aria-label="Down">▼</button>
       <button class="r" data-d="right" aria-label="Right">▶</button>
     </div>
     <p class="hint lvl-only kb">Push every crate onto a red X. Arrow keys or WASD to move, R to restart, Esc for the map. You get one undo per try (Z): it takes back your last push.</p>
-    <p class="hint map-only tc">Walk the path with the arrows, then tap the level you stand on to play it.</p>
-    <p class="hint map-only kb">Walk the path with the arrow keys. Stand on a level and press Enter, or click it, to play. Clear a level to open the next one. Mouse wheel to look around the map.</p>
+    <p class="hint map-only tc">Tap a crate to play its level. Drag to look around, pinch to zoom. Every level is open.</p>
+    <p class="hint map-only kb">Every level is open: click a crate to play it, or walk there with the arrow keys and press Enter. Drag to look around, mouse wheel to zoom, V for the whole map.</p>
   </div>
 </main>
 <script src="js/phone.js"></script>
+<script src="js/three.min.js"></script>
+<script src="js/sokoban-world.js"></script>
 <script src="js/sokoban.js"></script>
 <script src="js/related.js"></script>
 </body>

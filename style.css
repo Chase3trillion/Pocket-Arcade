@@ -6287,3 +6287,17 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 .ph-tall .px-card{padding:10px;width:min(100%,300px);margin-left:auto;margin-right:auto}
 .ph-tall .vc-row,.ph-tall .vc-code{padding-top:1px;padding-bottom:1px}.ph-tall .vc-left{gap:4px}.ph-tall .vc-right{gap:8px}.ph-tall .vc-door{padding-top:12px;padding-bottom:10px;gap:8px}
 .ph-tall .ct-answers{grid-template-columns:1fr 1fr}.ph-tall .ct-ans{padding-left:8px;padding-right:8px;gap:8px;font-size:1rem}
+
+/* ---------- Sokoban: 3D world map (Dec 28, 2026) ---------- */
+.skw3{display:none!important}[data-mode=map] .skw3,[data-mode=title] .skw3{display:block!important;touch-action:none;image-rendering:auto}
+main:has(#sk3){max-width:1280px}
+#sk{border:0;border-radius:0;max-width:none;background:none}
+.sk-whole{position:absolute;right:12px;top:12px;font:800 1rem/1 "Baloo 2",sans-serif;color:#2a1408;background:#ffd23f;border:3px solid #2a1408;border-radius:6px;padding:9px 14px 7px;cursor:pointer;box-shadow:0 4px 0 #a86c10}
+.sk-whole:hover{filter:brightness(1.07)}.sk-whole:active{transform:translateY(3px);box-shadow:0 1px 0 #a86c10}
+#snode{min-height:1.3em;margin-top:6px}#sgo{cursor:pointer}
+.touch .sk-node span{display:block;margin:0}
+.sk-tip.sk-under{position:static;transform:none;margin:10px auto 0;max-width:96%;animation:none}
+.ph-land .sk-tip.sk-under{position:fixed;z-index:29;left:190px;right:216px;top:auto;bottom:8px;width:auto;max-width:none;margin:0;font-size:.86rem;padding:5px 10px}
+.ph-tall .stage:has(#sk3){display:flex;flex-direction:column;align-items:center}.ph-tall .sk-tip.sk-under{order:9;font-size:.95rem}
+.ph-tall .sk-whole{font-size:.9rem;right:8px;top:8px;padding:8px 10px 6px}
+.game.pic.skb{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(10,22,32,.96) 0%,rgba(10,22,32,.72) 34%,rgba(10,22,32,.05) 62%),url("sokoban-card.webp") center top/cover no-repeat}
