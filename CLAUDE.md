@@ -36,7 +36,7 @@ Static browser-games site in plain HTML, CSS and JavaScript (no build step, no f
 ## Repo layout
 - Main folder: `index.html`, `style.css`, `sitemap.xml`, `robots.txt`, `README.md`, one `<game>.html` per game, homepage card images (`*-card.png` / `*-card.svg`).
 - `js/`: one script per game; `boggle-words.js` is the Boggle word list.
-- `img/`: Bloxorium assets (`clouds.jpg`, `marble.jpg`, `gold.jpg` from Unsplash, plus `cracks.png`); `img/slide/01.jpg`-`20.jpg` are the Sliding Puzzle photos (Wikimedia Commons featured pictures, credits in `js/sliding.js`).
+- `img/`: Bloxorium assets (`clouds.jpg`, `marble.webp`, `gold.webp` from Unsplash, plus `cracks.webp`); `img/slide/01.webp`-`20.webp` (and small `-s` ones) are the Sliding Puzzle photos (Wikimedia Commons featured pictures, credits in `js/sliding.js`).
 - GitHub Pages paths are case-sensitive.
 
 ## Rules
@@ -45,6 +45,15 @@ Static browser-games site in plain HTML, CSS and JavaScript (no build step, no f
 - Every game (from Dec 2026 on) needs a click-to-expand **"How to play"** box (everything a player needs to know), plus a **"Strategy tips"** box where tips make sense. Put them to the left of the board, or under it when there isn't room. Use the shared `aside.gi-side` > `details.gi-box` styles in `style.css` (accent colour via `--ac`).
 - Every new page needs a line in `sitemap.xml`: `<url><loc>https://thinklabarcade.com/PAGE.html</loc></url>` (single slash).
 - **Game page titles are exactly centred above the game** (owner asked Dec 2026): the shared rule at the end of `style.css` makes `.bar` a 3-column grid (left button | h1 | stats), so a new page needs exactly those three children with the h1 in the middle. A help box beside the game must not push the game off centre: MotoMania, AI Overlord, Tower Puzzle and Ballpark put it under the game (MotoMania and AI Overlord only below 1560 px wide).
+- **Whole-site tune-up (Dec 28, 2026)**, after the owner asked for everything to be checked as a bored first-time visitor would see it:
+  - **One mute for the whole site**: `js/phone.js` (top) copies the last sound choice (`paQuiet`) into the game's own mute setting before the game starts. A new game's mute key must be added to the lists there.
+  - **Games are kept when the page closes**: `game2048`, `sudokuGame`, `solGame`, `slideGame` (chess-bots, go, suguru, crossword, wordsmith, wordless, math crossword and others already did this). Do the same for any new game that takes longer than a few minutes.
+  - **Game keys never scroll the page**: list `KEYGAMES` in `js/related.js`. **A finger on the game never drags the page**: `.touch #...cv{touch-action:none}` list at the end of `style.css`. Add new action games to both.
+  - Swipes in Snake and 2048 act while the finger moves; quick 2048 moves are queued, not lost; Snake ignores keys for 450 ms after a crash.
+  - Homepage card pictures load when they get near the screen (`.lz`/`.near`), the rest 2.5 s after loading.
+  - Sliding Puzzle photos: `img/slide/NN.webp` (1600 wide, one per level played) and `NN-s.webp` (720, level cards); page went from 11.4 MB to 1 MB. Bloxorium's marble, gold and cracks pictures are smaller WebP now.
+  - The big card originals are listed in `_config.yml`, which keeps them off the published site (42 MB). Add new ones there.
+  - Search and share lines in every page's head are made by `node tools/share/tags.js` (run it after adding a page or changing a title or description).
 - **Card pictures are WebP** (owner asked Dec 2026, to make the homepage fast and save hosting traffic: 36.5 MB of pictures became 2.2 MB). `style.css` and `js/related.js` load `NAME-card.webp` (720 wide, usually 10-90 KB). The big `NAME-card.png`/`.jpg` files named in the game notes are the originals the drawing tools make; they stay in the repo but the site doesn't load them. New or redrawn card over 60 KB: put the original in the repo root, run `tools/shrinkcard.js` (`await shrinkCard('NAME-card.png')`), copy the `.webp` to the root and use that name in `style.css` and `js/related.js`.
 - Never overwrite `style.css`; only append to it. Overwriting it caused a bug before.
 - Games must work when opened by double-clicking the file: nothing that needs a server (no fetch of local files, no ES modules).

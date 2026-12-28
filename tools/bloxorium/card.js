@@ -3,7 +3,7 @@
 // Then copy it to the repo root, run tools/shrinkcard.js on it and copy the .webp to the root.
 window.bxCard = async (o = {}) => {
   const T = THREE, W = 720, H = 1152, S = 2, img = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = s; });
-  const [marble, clouds] = await Promise.all([img('img/marble.jpg'), img('img/clouds.jpg')]);
+  const [marble, clouds] = await Promise.all([img('img/marble.webp'), img('img/clouds.jpg')]);
   let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   const re = new T.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true}); re.setSize(W * S, H * S, false); re.shadowMap.enabled = true; re.shadowMap.type = T.PCFSoftShadowMap;
   const sc = new T.Scene(), cam = new T.PerspectiveCamera(44, W / H, .1, 100);

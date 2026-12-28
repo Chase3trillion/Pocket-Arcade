@@ -9,6 +9,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ThinkLab Arcade: free games you can play in your browser</title>
 <meta name="description" content="Play free browser games like Snake, Sokoban, Sudoku, Bloxorium and a typing speed test. No download or sign-up needed.">
+<!-- share -->
+<link rel="canonical" href="https://thinklabarcade.com/">
+<meta property="og:site_name" content="ThinkLab Arcade">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ThinkLab Arcade: free games you can play in your browser">
+<meta property="og:description" content="Play free browser games like Snake, Sokoban, Sudoku, Bloxorium and a typing speed test. No download or sign-up needed.">
+<meta property="og:url" content="https://thinklabarcade.com/">
+<meta name="twitter:card" content="summary">
+<!-- /share -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Press+Start+2P&family=IBM+Plex+Mono:wght@600&family=Marcellus&family=Fredoka:wght@600;700&family=Abril+Fatface&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Bungee&family=Bowlby+One&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="sections.css">
@@ -48,6 +57,7 @@
 
   <header class="sechead" id="sechead"><h2></h2><p></p></header>
 
+  <script>if (window.IntersectionObserver) document.documentElement.className += ' lz';</script>
   <div class="shelf">
     <!-- To add a new game: copy one of these cards, change the colour, emoji, text and link. -->
     <a class="game pic moto" style="--c:#ffb21f" href="motomania.html" data-cat="arcade fun">
@@ -389,6 +399,14 @@
     party: ['party', 'werewolf', 'bingo', 'dontsayit', 'charades', 'surveysays', 'whoami', 'headbands', 'categories', 'neverhaveiever', 'wouldyourather']
   };
   var shelf = cards.length ? cards[0].parentNode : null;
+  /* Card pictures: the ones near the screen first, so the page opens fast; the rest follow quietly a moment after the page has loaded, so changing
+     category never shows empty cards. Someone saving data only gets the ones they scroll to. */
+  if (window.IntersectionObserver){
+    var near = new IntersectionObserver(function(l){ l.forEach(function(x){ if (x.isIntersecting){ x.target.classList.add('near'); near.unobserve(x.target); } }); }, {rootMargin: '700px 0px'});
+    cards.forEach(function(c){ near.observe(c); });
+    var rest = function(){ var l = cards.filter(function(c){ return !c.classList.contains('near'); }).slice(0, 5); if (!l.length) return; l.forEach(function(c){ c.classList.add('near'); }); setTimeout(rest, 250); };
+    if (!(navigator.connection && navigator.connection.saveData)) addEventListener('load', function(){ setTimeout(rest, 2500); });
+  }
   function arrange(f){
     var list = ORDER[f] || [], rank = function(c){ var i = list.indexOf(c.getAttribute('href').replace('.html', '')); return i < 0 ? 1000 + cards.indexOf(c) : i; };
     cards.slice().sort(function(a, b){ return rank(a) - rank(b); }).forEach(function(c){ shelf.appendChild(c); });
@@ -425,7 +443,7 @@
     look(f);
     /* Cards pop in the order they stand on the page, top row first, and all within a third of a second. */
     var now = shelf ? [].slice.call(shelf.querySelectorAll('.game')) : [], shown = now.filter(function(c){ var on = inCat(c, f); c.hidden = !on; c.classList.remove('pop'); return on; });
-    if (anim && shelf){ void shelf.offsetWidth; shown.forEach(function(c, i){ c.style.animationDelay = Math.min(i, 9) * 20 + 'ms'; c.classList.add('pop'); }); }
+    if (anim && shelf){ void shelf.offsetWidth; shown.forEach(function(c, i){ if (i < 12) c.classList.add('near'); c.style.animationDelay = Math.min(i, 9) * 20 + 'ms'; c.classList.add('pop'); }); }
   }
   function inCat(c, f){ return f === 'all' || (' ' + c.dataset.cat + ' ').indexOf(' ' + f + ' ') >= 0; }
   btns.forEach(function(b){ b.addEventListener('click', function(){

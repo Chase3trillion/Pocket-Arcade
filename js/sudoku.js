@@ -77,9 +77,24 @@ function newGame(lv){
   hist = []; secs = 0; done = false; hints = 0; hintCur = null; showErr = false; gaveUp = null; giveUpArmed = 0;
   sel = given.indexOf(false);
   $('sd-win').hidden = true; $('sd-time').textContent = '0:00'; msg('');
-  tick = setInterval(() => { if (!done){ secs++; $('sd-time').textContent = fmt(secs); } }, 1000);
+  startClock();
   document.querySelectorAll('.sdlevels [data-lv]').forEach(b => b.classList.toggle('on', b.dataset.lv === level));
   showBest(); showHint(); render();
+}
+
+function startClock(){ clearInterval(tick); tick = setInterval(() => { if (!done && !document.hidden){ secs++; $('sd-time').textContent = fmt(secs); if (secs % 5 === 0) save(); } }, 1000); }   // the clock waits while you look at something else
+/* the puzzle is kept as you go, so a reload or a closed page loses nothing */
+function save(){ try { localStorage.setItem('sudokuGame', JSON.stringify(done ? null : {level, sol, given: given.map(Number), val, notes, secs, hints})); } catch (e) {} }
+function resume(){
+  try {
+    const s = JSON.parse(localStorage.getItem('sudokuGame')), ok = a => Array.isArray(a) && a.length === 81;
+    if (!s || !LEVELS[s.level] || !ok(s.sol) || !ok(s.given) || !ok(s.val) || !ok(s.notes)) return false;
+    level = s.level; sol = s.sol; given = s.given.map(Boolean); val = s.val; notes = s.notes; secs = s.secs | 0; hints = s.hints | 0;
+    hist = []; done = false; hintCur = null; sel = given.indexOf(false);
+    $('sd-win').hidden = true; $('sd-time').textContent = fmt(secs); msg('');
+    document.querySelectorAll('.sdlevels [data-lv]').forEach(b => b.classList.toggle('on', b.dataset.lv === level));
+    startClock(); showBest(); showHint(); render(); return true;
+  } catch (e) { return false; }
 }
 
 const empties = () => val.reduce((n, v) => n + (v ? 0 : 1), 0);
@@ -110,6 +125,7 @@ function render(){
   $('sd-notes').classList.toggle('go', noteMode);
   $('sd-finish').classList.toggle('ready', !done && empties() === 0);
   $('sd-nkey').textContent = keyName(notesKey); $('sd-nkey2').textContent = keyName(notesKey);
+  save();
 }
 
 function select(i){ sel = i; render(); }
@@ -311,4 +327,4 @@ document.addEventListener('keydown', e => {
   }
 });
 
-newGame('easy');
+if (!resume()) newGame('easy');

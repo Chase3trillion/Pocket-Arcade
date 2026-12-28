@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 const N = 4, GAP = 3, TILE = (100 - GAP * (N + 1)) / N, MOVE_MS = 120;
-let tiles, score, best = 0, hist, nextId, won, keepGoing, over, busy;
+let queued = [], tiles, score, best = 0, hist, nextId, won, keepGoing, over, busy;
 
 try { best = +localStorage.getItem('best2048') || 0 } catch (e) {}
 $('gb').textContent = best;
@@ -38,13 +38,23 @@ function showScore(){
 }
 
 function newGame(){
-  $('gtiles').innerHTML = ''; tiles = []; nextId = 1; score = 0; hist = []; won = keepGoing = over = busy = false;
-  $('gover').hidden = true; showScore(); spawn(); spawn();
+  $('gtiles').innerHTML = ''; tiles = []; nextId = 1; score = 0; hist = []; queued = []; won = keepGoing = over = busy = false;
+  $('gover').hidden = true; showScore(); spawn(); spawn(); save();
+}
+/* the game is kept after every move, so it is still there after a reload or when the phone closes the page */
+function save(){ try { localStorage.setItem('game2048', JSON.stringify(over ? null : snapshot())); } catch (e) {} }
+function load(){
+  try {
+    const s = JSON.parse(localStorage.getItem('game2048'));
+    if (!s || !Array.isArray(s.cells) || s.cells.length < 2 || s.cells.length > 16 || !s.cells.every(([v, r, c]) => v >= 2 && r >= 0 && r < N && c >= 0 && c < N)) return false;
+    nextId = 1; hist = []; busy = false; restore(s); if (won) keepGoing = true; check(); return true;
+  } catch (e) { return false; }
 }
 
 // dir: 0 up, 1 right, 2 down, 3 left
 function move(dir){
-  if (over || busy) return;
+  if (over) return;
+  if (busy){ if (queued.length < 3) queued.push(dir); return; }                       // pressed while the tiles still slide: played right after, never lost
   const before = snapshot();
   const dr = [-1, 0, 1, 0][dir], dc = [0, 1, 0, -1][dir];
   const order = [...Array(N).keys()]; if (dir === 1 || dir === 2) order.reverse();
@@ -69,7 +79,8 @@ function move(dir){
   setTimeout(() => {
     dying.forEach(t => t.el.remove()); tiles = tiles.filter(t => !t.gone);
     tiles.forEach(t => { if (t.merged){ paint(t, 'pop'); delete t.merged; } });
-    spawn(); busy = false; check();
+    spawn(); busy = false; check(); save();
+    if ($('gover').hidden){ if (queued.length) move(queued.shift()); } else queued = [];
   }, MOVE_MS);
 }
 
@@ -88,7 +99,7 @@ function check(){
   }
 }
 
-function undo(){ if (busy || !hist.length) return; restore(hist.pop()); }
+function undo(){ if (busy || !hist.length) return; restore(hist.pop()); save(); }
 
 const KEYS = {ArrowUp: 0, w: 0, W: 0, ArrowRight: 1, d: 1, D: 1, ArrowDown: 2, s: 2, S: 2, ArrowLeft: 3, a: 3, A: 3};
 document.addEventListener('keydown', e => {
@@ -98,15 +109,16 @@ document.addEventListener('keydown', e => {
 });
 let tx, ty;
 const board = $('gboard');
-board.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive: true});
-board.addEventListener('touchend', e => {
-  const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+let swiped = false;
+board.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; swiped = false; }, {passive: true});
+board.addEventListener('touchmove', e => {                 // moves as soon as the swipe is clear, not when the finger lifts; one move per swipe
+  e.preventDefault(); if (swiped) return;
+  const dx = e.touches[0].clientX - tx, dy = e.touches[0].clientY - ty;
   if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
-  Math.abs(dx) > Math.abs(dy) ? move(dx > 0 ? 1 : 3) : move(dy > 0 ? 2 : 0);
-});
-board.addEventListener('touchmove', e => e.preventDefault(), {passive: false});
+  swiped = true; Math.abs(dx) > Math.abs(dy) ? move(dx > 0 ? 1 : 3) : move(dy > 0 ? 2 : 0);
+}, {passive: false});
 $('gnew').onclick = $('gagain').onclick = newGame;
 $('gundo').onclick = undo;
-$('gkeep').onclick = () => { keepGoing = true; $('gover').hidden = true; };
+$('gkeep').onclick = () => { keepGoing = true; $('gover').hidden = true; save(); };
 
-newGame();
+if (!load()) newGame();

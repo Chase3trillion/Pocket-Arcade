@@ -484,7 +484,7 @@ function rotPoint(p, b, d, th, vec){
 /* ---------- the block: a pitch-black body with an iridescent sheen that ripples over every face ---------- */
 let frameNow = 0;
 const loadImg = src => { const i = new Image(); i.src = src; return i; };
-const IMG = {cracks: loadImg('img/cracks.png'), marble: loadImg('img/marble.jpg'), gold: loadImg('img/gold.jpg'), clouds: loadImg('img/clouds.jpg')};
+const IMG = {cracks: loadImg('img/cracks.webp'), marble: loadImg('img/marble.webp'), gold: loadImg('img/gold.webp'), clouds: loadImg('img/clouds.jpg')};
 const ready = im => im && im.complete && im.naturalWidth > 0;
 function greyed(src){                                                        // the beige cracked-stone picture, turned marble grey
   const c = document.createElement('canvas'); c.width = src.naturalWidth || src.width; c.height = src.naturalHeight || src.height;

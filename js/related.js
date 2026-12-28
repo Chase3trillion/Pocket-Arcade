@@ -3,6 +3,14 @@
    New game? Add a line here, and add it to a few other games' lists. */
 (function(){
 var cs = document.currentScript, vs = document.createElement('script'); vs.src = cs && cs.src ? cs.src.replace(/related\.js.*$/, 'visits.js') : 'js/visits.js'; document.head.appendChild(vs); // counts visits, see visits.js
+/* Games played with keys: Space and the arrows must never scroll the page away from under the player (found Dec 2026: Space in Snake jumped
+   the page 600 pixels). Only while the game is on screen, and never while typing or on a button or link. Runs after the game's own keys. */
+var KEYGAMES = ' 2048 snake impossible marauders bricks rally coreball colourgate stickbridge zigzag perfectstop terd sodajet scribble chase quickdraw stackfall scavenger asteroidz bombit skyshield pacific sokoban minotaur glimmer reaction speedtests aim wobblywaiter dropfour sliding ';
+if (KEYGAMES.indexOf(' ' + (location.pathname.split('/').pop() || '').replace('.html', '') + ' ') >= 0) addEventListener('keydown', function(e){
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || !/^( |ArrowUp|ArrowDown|ArrowLeft|ArrowRight)$/.test(e.key)) return;
+  if (e.target.closest && e.target.closest('input,textarea,select,button,a,summary,[contenteditable]')) return;
+  if (scrollY < 260) e.preventDefault();
+});
 var GAMES = {
   'reaction':      ['Reaction Time Test', 'reaction-card.svg', '#4dffa0', ['speedtests', 'aim', 'quickdraw', 'perfectstop']],
   'snake':         ['Snake', 'snake-card.png', '#5eead4', ['scavenger', 'bricks', 'marauders', 'zigzag']],

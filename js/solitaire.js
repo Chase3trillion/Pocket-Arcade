@@ -354,11 +354,25 @@ function hud(){
   $('solundo').disabled = !hist.length || won;
   $('sold1').classList.toggle('on', drawN === 1); $('sold3').classList.toggle('on', drawN === 3);
   $('solmode').textContent = drawN === 1 ? 'Draw 1' : 'Draw 3';
+  if (!busy) saveGame();
 }
 const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 let msgT = 0;
+/* the game is kept after every move (and its last 60 undo steps), so a reload or a closed page loses nothing */
+function saveGame(){ try { localStorage.setItem('solGame', JSON.stringify(won || busy || !moves ? null : {g: JSON.parse(snapshot()), secs, drawN, hist: hist.slice(-60)})); } catch (e) {} }
+function resume(){
+  try {
+    const s = JSON.parse(localStorage.getItem('solGame')); if (!s || !s.g || s.drawN !== drawN) return false;
+    const g = s.g.S, all = [...g.stock, ...g.waste, ...g.found.flat(), ...g.tab.flat()];
+    if (all.length !== 52 || new Set(all).size !== 52 || g.tab.length !== 7 || g.found.length !== 4) return false;
+    S.stock = g.stock; S.waste = g.waste; S.found = g.found; S.tab = g.tab; score = s.g.score; moves = s.g.moves; secs = s.secs | 0;
+    hist = Array.isArray(s.hist) ? s.hist : []; won = busy = false; counted = true; timerOn = true;
+    C.forEach((c, i) => { c.el.classList.add('instant'); setFace(c, !!s.g.up[i]); }); layout(); void board.offsetWidth; C.forEach(c => c.el.classList.remove('instant'));
+    hud(); msg('Welcome back! Your last game is still here.'); after(); return true;
+  } catch (e) { return false; }
+}
 function msg(t){ $('solmsg').textContent = t; clearTimeout(msgT); if (t) msgT = setTimeout(() => { $('solmsg').textContent = ''; }, 4000); }
-setInterval(() => { if (timerOn && !won && !document.hidden){ secs++; $('soltime').textContent = fmt(secs); } }, 1000);
+setInterval(() => { if (timerOn && !won && !document.hidden){ secs++; $('soltime').textContent = fmt(secs); if (secs % 5 === 0) saveGame(); } }, 1000);
 
 /* ================= deal ================= */
 function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -538,6 +552,6 @@ function size(){
 }
 window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(size, 60); });
 
-setSoundBtn(); size(); deal();
+setSoundBtn(); size(); if (!resume()) deal();
 window.SOL = {S, C, G: () => G, deal, win, canPlace, doMove, where, FACE, BACK, faceSVG, BACK_SVG};   // for testing and the homepage card maker
 })();

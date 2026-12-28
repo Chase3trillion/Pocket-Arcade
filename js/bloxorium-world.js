@@ -1,6 +1,6 @@
 /* ================= Bloxorium: the Shattered Isles (world map) =================
    Two parts: MAPW = the ground you can roll on (plain data, also used by the flat fallback map in bloxorium.js),
-   and make3D() = the picture, drawn with three.js. No picture files are needed except img/gold.jpg for the beaten wells
+   and make3D() = the picture, drawn with three.js. No picture files are needed except img/gold.webp for the beaten wells
    (a painted gold is used when the page is opened as a file).
    Story: the Great Well tore the world into twelve islands and left 144 small wells behind. Every well you fill turns to gold and gives back its light. */
 const BXWORLD = (() => {
@@ -304,7 +304,7 @@ function make3D(canvas, api){
   /* ---------- wells: dark swirling holes until you beat them, then a plate of gold with a pillar of light ---------- */
   const goldC = cnv(256, 256, (g, w, h) => { const q = g.createLinearGradient(0, 0, w, h); q.addColorStop(0, '#f7d874'); q.addColorStop(.35, '#c99a2e'); q.addColorStop(.6, '#f1c95a'); q.addColorStop(1, '#a87718'); g.fillStyle = q; g.fillRect(0, 0, w, h); for (let i = 0; i < 700; i++){ g.fillStyle = `rgba(${Math.random() < .5 ? '255,240,170' : '110,70,5'},.07)`; g.fillRect(Math.random() * w, Math.random() * h, 20 + Math.random() * 60, 1); } });
   const goldT = new T.CanvasTexture(goldC), gi = new Image(); goldT.colorSpace = T.NoColorSpace;
-  gi.onload = () => { try { const k = gi.naturalWidth / 900, t = cnv(256, 256, (g, w, h) => g.drawImage(gi, 30 * k, 320 * k, 400 * k, 400 * k, 0, 0, w, h)); t.getContext('2d').getImageData(0, 0, 1, 1); goldT.image = t; goldT.needsUpdate = true; } catch (e) {} }; gi.src = 'img/gold.jpg';
+  gi.onload = () => { try { const k = gi.naturalWidth / 900, t = cnv(256, 256, (g, w, h) => g.drawImage(gi, 30 * k, 320 * k, 400 * k, 400 * k, 0, 0, w, h)); t.getContext('2d').getImageData(0, 0, 1, 1); goldT.image = t; goldT.needsUpdate = true; } catch (e) {} }; gi.src = 'img/gold.webp';
   const drawNums = () => cnv(1536, 1536, (g, w) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, w); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 15; g.font = '800 74px "Baloo 2", "Arial Rounded MT Bold", sans-serif'; for (let n = 0; n < 144; n++){ const x = n % 12 * 128 + 64, y = (n / 12 | 0) * 128 + 69; g.strokeStyle = '#0f0'; g.strokeText(n + 1, x, y); g.fillStyle = '#ff0'; g.fillText(n + 1, x, y); } });      // red = the number, green = the number and a dark edge round it
   const numT = new T.CanvasTexture(drawNums()); numT.colorSpace = T.NoColorSpace; numT.anisotropy = 8; numT.flipY = false; if (document.fonts && document.fonts.load) document.fonts.load('800 74px "Baloo 2"').then(() => { numT.image = drawNums(); numT.needsUpdate = true; }).catch(() => {});
   const N = MAPW.pads.size, padPos = [], aNum = new Float32Array(N), aLit = new Float32Array(N), aCol = new Float32Array(N * 3), aPos = new Float32Array(N * 3); let pi = 0; const padIdx = {};

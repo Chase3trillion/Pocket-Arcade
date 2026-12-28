@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 const cv = $('sc'), cx = cv.getContext('2d'), N = 20, S = cv.width / N, STEP = 100;   // the snake moves one square every 100 ms
 const FRAME = 1000 / 20;                                                               // the picture is redrawn 20 times a second
 let daily = false, rand = Math.random;
-let body, prev, dir, queue, food, score, state = 'idle', best = 0, acc = 0, last = 0, lastDraw = -1e9, msg = '';
+let overAt = 0, body, prev, dir, queue, food, score, state = 'idle', best = 0, acc = 0, last = 0, lastDraw = -1e9, msg = '';
 
 try { best = +localStorage.getItem('snakeBest') || 0 } catch (e) {}
 $('sb').textContent = best;
@@ -50,7 +50,7 @@ function tick(){
 }
 
 function over(){
-  state = 'over'; prev = body.map(b => ({...b}));
+  state = 'over'; overAt = performance.now(); prev = body.map(b => ({...b}));
   if (score > best){
     best = score; $('sb').textContent = best;
     try { localStorage.setItem('snakeBest', best) } catch (e) {}
@@ -88,7 +88,7 @@ function loop(now){
 /* quick presses are queued and played in order, one per square, so up-then-left works even when pressed almost together.
    Each press is checked against the last queued direction (not the current one), so it isn't wrongly thrown away as a reversal. */
 function turn(dx, dy){
-  if (state === 'over') reset();
+  if (state === 'over'){ if (performance.now() - overAt < 450) return; reset(); }   // a turn pressed just as you crash must not wipe the score away
   if (state === 'idle'){ state = 'play'; msg = ''; acc = 0; }
   const ref = queue.length ? queue[queue.length - 1] : dir;
   if ((dx === ref.x && dy === ref.y) || (dx === -ref.x && dy === -ref.y)) return;   // same way, or straight back into yourself
@@ -106,12 +106,15 @@ document.addEventListener('keydown', e => {
 document.querySelectorAll('.pad button').forEach(b =>
   b.onclick = () => turn(...b.dataset.d.split(',').map(Number)));
 
+/* the snake turns while the finger is still moving (not when it lets go), and one long stroke can make several turns */
 let tx, ty;
-cv.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; });
-cv.addEventListener('touchend', e => {
-  const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
-  if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+cv.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive: true});
+cv.addEventListener('touchmove', e => {
+  e.preventDefault();
+  const dx = e.touches[0].clientX - tx, dy = e.touches[0].clientY - ty;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
   Math.abs(dx) > Math.abs(dy) ? turn(dx > 0 ? 1 : -1, 0) : turn(0, dy > 0 ? 1 : -1);
-});
+  tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+}, {passive: false});
 
 reset(); requestAnimationFrame(t => { last = t; loop(t); });

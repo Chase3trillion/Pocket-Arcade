@@ -5,6 +5,31 @@
    On a computer this file does nothing except define PHV as the plain window height. */
 (function(){
 'use strict';
+/* ---------- one mute for the whole site: a game muted in the office stays quiet in the next game too ----------
+   Every game keeps its own setting (aimMute, bxMute...). Before the game's script runs, its setting is made the same as the last choice
+   made anywhere (paQuiet); when any game saves its setting, that becomes the choice for all. New game: add its key here. Bloxorium's and
+   Bomb-it's music have their own buttons and are left alone. '1'/'0' keys first, then true/false keys, then the odd ones. */
+(function(){
+  const pg = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
+  const A = {aim: 'aimMute', anagram: 'anMute', asteroidz: 'azMute', 'battle-brigade': 'bsMute', bloxorium: 'bxMute', bricks: 'bbMute', 'chess-bots': 'chessMute', chess: 'chessMute', chimp: 'chimpMute', colourgate: 'cgMute', coreball: 'cbMute',
+    crossword: 'cwMute', cryptoquote: 'cyMute', dontpressthebutton: 'fnMute', wobblywaiter: 'fnMute', realorfake: 'fnMute', dropfour: 'dfMute', ebonykeys: 'ekMute', flipside: 'fsMute', hangman: 'hmMute', impossible: 'tgiMute', matrix: 'pxMute',
+    minotaur: 'mtMute', movies: 'mvMute', nextnum: 'wnMute', numbers: 'nmMute', pacific: 'pa-mute', pattern: 'pmMute', perfectstop: 'psMute', rally: 'nrMute', reaction: 'spdMute', speedtests: 'spdMute', sequence: 'sqMute', skyshield: 'skyMute', solitaire: 'solMute',
+    spelling: 'sbMute', stackfall: 'sfMute', stickbridge: 'stbMute', stickmanofgod: 'sogMute', stroop: 'sxMute', wordsmith: 'wwrMute', zigzag: 'zzMute', party: 'pgMute', werewolf: 'pgMute', bingo: 'pgMute', dontsayit: 'pgMute', charades: 'pgMute', surveysays: 'pgMute',
+    categories: 'pgMute', neverhaveiever: 'pgMute', wouldyourather: 'pgMute', verbal: 'vmMute', wordless: 'wlMute', terd: 'terdMute', whoami: 'gmMute'};
+  const B = {ballpark: 'bpMute', bombit: 'fzMute', capitals: 'cqMute', chase: 'crMute', chickenarmy: 'cpMute', chrono: 'chbMute', classictrivia: 'ctMute', detective: 'dtMute', findcountry: 'wmMute', findstate: 'fuMute', geotrivia: 'gtMute', glimmer: 'gmMute', go: 'goMute',
+    headbands: 'hbMute', hitthenumber: 'hnMute', marauders: 'marMute', mathcrossword: 'mxMute', mathtest: 'mmMute', motomania: 'moMute', namecountry: 'ncMute', punchline: 'npMute', quickdraw: 'qdMute', scavenger: 'ssMute', scribble: 'ddMute', sodajet: 'sjMute', suguru: 'sgMute',
+    'geography-quizzes': 'tqMute', 'history-quizzes': 'tqMute', 'movie-quizzes': 'tqMute', 'music-quizzes': 'tqMute', 'sports-quizzes': 'tqMute', 'science-quizzes': 'tqMute', tower: 'thMute', vault: 'vcMute', flags: 'fwMute', stateflags: 'sfMute'};
+  const O = {apocalypseyesterday: ['ayMute', '1', ''], pipes: ['ppMute', '1', '0'], legionofarrows: ['loaMute', '1', '0']};
+  const [key, on, off] = A[pg] ? [A[pg], '1', '0'] : B[pg] ? [B[pg], 'true', 'false'] : O[pg] || [];
+  if (!key) return;
+  try {
+    const want = localStorage.getItem('paQuiet'), quiet = v => v !== null && /^(1|true|"1")$/.test(v);
+    if (want !== null) localStorage.setItem(key, want === '1' ? on : off);
+    const keep = () => { try { const v = localStorage.getItem(key); if (v !== null) localStorage.setItem('paQuiet', quiet(v) ? '1' : '0'); } catch (e) {} };
+    let last = localStorage.getItem(key); const look = () => { const v = localStorage.getItem(key); if (v !== last){ last = v; keep(); } };
+    ['click', 'keyup', 'pointerup', 'change'].forEach(t => addEventListener(t, () => setTimeout(look, 30), true)); addEventListener('pagehide', look);
+  } catch (e) {}
+})();
 const q = new URLSearchParams(location.search).get('phone') === '1';
 const touch = q || matchMedia('(pointer:coarse)').matches || (navigator.maxTouchPoints > 1 && matchMedia('(hover:none)').matches);
 const phone = touch && Math.min(screen.width, screen.height) < 600;
@@ -66,7 +91,7 @@ if (phone){
       need.set(box, Math.max(need.get(box), sum + parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) + 8)); }
     for (const [box, n] of need){ const was = box.style.minHeight; box.style.minHeight = ''; const grow = n > box.clientHeight + 2; if (grow) box.style.minHeight = Math.ceil(n + box.offsetHeight - box.clientHeight) + 'px'; box.classList.toggle('ph-grown', grow); if (was !== box.style.minHeight && !grow && wide() && window.PHSHOW) setTimeout(PHSHOW, 60); } };
   const grows = !/^(bloxorium|mathcrossword|hitthenumber|chickenarmy|motomania|chrono)$/.test(page);
-  if (!grows){ const see = () => root.classList.toggle('ph-menu', ps.some(p => p.offsetHeight > 0)); for (const p of ps) new MutationObserver(see).observe(p, {attributes: true, childList: true}); see(); }
+  if (!grows){ const see = () => root.classList.toggle('ph-menu', ps.some(p => p.offsetHeight > 0)); for (const p of ps) new MutationObserver(see).observe(p, {attributes: true, childList: true}); see(); addEventListener('resize', see); }
   if (ps.length && grows){ let t = 0; const later = () => { if (!t) t = setTimeout(() => { t = 0; fitP(); }, 30); };
     const mo = new MutationObserver(later); for (const p of ps) mo.observe(p, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'style']}); addEventListener('resize', later); addEventListener('load', later); if (document.fonts) document.fonts.ready.then(later); later(); }
 }
@@ -155,7 +180,7 @@ if (phone){
   addEventListener('load', () => setTimeout(show, 150));
   if (SIDE.includes(page) && anchor){     // these are too small to read upright: ask for sideways first
     const c = el('ph-ask'); c.innerHTML = '<b>⟳</b><p>This game is made for a wide screen.<br>Turn your phone sideways to play.</p><small>Nothing happens? Turn off the rotation lock on your phone.</small><button type="button">Play upright anyway</button>';
-    c.querySelector('button').onclick = () => { c.remove(); root.classList.remove('ph-asking'); }; root.classList.add('ph-asking'); anchor.before(c);
+    c.querySelector('button').onclick = () => { c.remove(); root.classList.remove('ph-asking'); /* the menu under it counts as open from now on */ dispatchEvent(new Event('resize')); }; root.classList.add('ph-asking'); anchor.before(c);
   }
   if (WIDE.includes(page)) addEventListener('DOMContentLoaded', () => { const g = pad || game(); if (!g) return; const t = el('ph-turn', '⟳ Turn your phone sideways for a bigger game'); g.after(t); });
 }

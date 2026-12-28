@@ -26,7 +26,10 @@ window.PA = (() => {
   function untilNext(){ const d = new Date(), m = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d, mins = Math.ceil(m / 6e4); return `${(mins / 60) | 0}h ${pad(mins % 60)}m`; }
   const SITE = 'https://thinklabarcade.com/';
   function copy(text){
-    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).catch(() => byHand(text));
+    return byHand(text);
+  }
+  function byHand(text){                                     // browsers that say no to the clipboard
     const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove(); return Promise.resolve();
   }

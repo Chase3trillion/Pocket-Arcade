@@ -23,7 +23,8 @@ const LEVELS = [
   [8, 8, false, 'Iguazu Falls, Argentina/Brazil',  'Mayra Villas Boas & Francisco Zamulko', 'CC BY-SA 4.0', 'File:Cataratas_do_Iguaçu_-_Vista_de_cima_alt.jpg'],
 ];
 const NL = LEVELS.length;
-const photo = n => `img/slide/${String(n + 1).padStart(2, '0')}.jpg`;
+const photo = n => `img/slide/${String(n + 1).padStart(2, '0')}.webp`;          // the big picture, loaded only for the level being played
+const small = n => `img/slide/${String(n + 1).padStart(2, '0')}-s.webp`;        // for the level cards
 const $ = id => document.getElementById(id);
 
 /* ---------- saved progress ---------- */
@@ -43,7 +44,7 @@ function showLevels(){
   $('sdone').textContent = `${done}/${NL}`;
   $('levels').innerHTML = LEVELS.map((L, i) => {
     const locked = i > done, b = best[i + 1];
-    return `<button class="sp-card${locked ? ' locked' : ''}${i < done ? ' solved' : ''}" data-i="${i}" ${locked ? 'disabled' : ''} style="--pic:url('${photo(i)}')">
+    return `<button class="sp-card${locked ? ' locked' : ''}${i < done ? ' solved' : ''}" data-i="${i}" ${locked ? 'disabled' : ''} style="--pic:url('${small(i)}')">
       <span class="sp-num">${i + 1}</span><span class="sp-size">${L[0]}×${L[1]}${L[2] ? '' : ' · no numbers'}</span>
       <span class="sp-name">${locked ? '🔒 Locked' : L[3]}</span>${b ? `<span class="sp-best">Best ${fmt(b.time)} · ${b.moves} moves</span>` : ''}</button>`;
   }).join('');
@@ -75,6 +76,8 @@ const solved = () => grid.every((t, i) => t === i);
 
 function build(){
   shuffle(); moves = 0; t0 = tEnd = 0; won = false;
+  const s = get('slideGame', null);                                   // a level left half done is still there when you come back
+  if (s && s.lvl === lvl && Array.isArray(s.grid) && s.grid.length === R * C && new Set(s.grid).size === R * C && s.grid.every(t => t >= 0 && t < R * C)){ grid = s.grid; gap = grid.indexOf(R * C - 1); moves = s.moves | 0; t0 = performance.now() - (s.ms || 1); }
   const board = $('board'); board.classList.remove('done'); board.innerHTML = '';
   size();
   tiles = [];
@@ -124,10 +127,12 @@ function slideFrom(p){
   const step = pr === gr ? (pc > gc ? 1 : -1) : (pr > gr ? C : -C);
   if (!t0) t0 = performance.now();
   while (gap !== p){ const nx = gap + step; grid[gap] = grid[nx]; grid[nx] = R * C - 1; gap = nx; moves++; }
-  paint(); ui();
+  paint(); ui(); keepLevel();
   if (solved()) win();
   return true;
 }
+function keepLevel(){ put('slideGame', won || solved() || !t0 ? null : {lvl, grid, moves, ms: Math.round(performance.now() - t0)}); }
+addEventListener('pagehide', () => { if (t0 && !won && tiles) keepLevel(); });
 const clickTile = t => slideFrom(grid.indexOf(t));
 // arrow keys move the tile that sits on that side of the gap toward it
 function key(d){
@@ -173,12 +178,13 @@ document.addEventListener('keydown', e => {
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (KEYS[k]){ e.preventDefault(); key(KEYS[k]); }
   else if (k === 'p'){ peek(true); }
-  else if (k === 'r') start(lvl);
+  else if (k === 'r') fresh();
   else if (k === 'Escape') showLevels();
   else if ((k === 'Enter' || k === ' ') && won && !$('swin').hidden){ e.preventDefault(); if (lvl < NL - 1) start(lvl + 1); else showLevels(); }
 });
 document.addEventListener('keyup', e => { if (e.key.toLowerCase() === 'p') peek(false); });
-$('sshuffle').onclick = () => start(lvl);
+const fresh = () => { put('slideGame', null); start(lvl); };                          // a new shuffle of the same picture
+$('sshuffle').onclick = fresh;
 $('slevels').onclick = showLevels;
 
 showLevels();

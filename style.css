@@ -912,7 +912,7 @@ h1.spd-logo{background:none;color:#ffd23f}
 .bmaphead .bkicker{margin:0;font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:#ffb05c}
 .bmaphead .bprog{color:#ffd36e;font-weight:700;margin:2px 0 0}
 .bisles{display:grid;grid-template-columns:repeat(5,1fr);gap:26px 16px;padding:14px 4px 8px}
-.bisle{position:relative;border-radius:22px 26px 20px 24px;padding:10px 10px 12px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.18)),url(img/marble.jpg) center/cover;color:#1d2130;box-shadow:0 18px 22px -10px rgba(0,0,0,.6),inset 0 -6px 0 rgba(60,64,78,.35),inset 0 2px 0 rgba(255,255,255,.7);animation:bfloat 6s ease-in-out infinite;animation-delay:calc(var(--i) * -.7s)}
+.bisle{position:relative;border-radius:22px 26px 20px 24px;padding:10px 10px 12px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.18)),url(img/marble.webp) center/cover;color:#1d2130;box-shadow:0 18px 22px -10px rgba(0,0,0,.6),inset 0 -6px 0 rgba(60,64,78,.35),inset 0 2px 0 rgba(255,255,255,.7);animation:bfloat 6s ease-in-out infinite;animation-delay:calc(var(--i) * -.7s)}
 .bisle:nth-child(even){margin-top:22px}
 .bisle::after{content:"";position:absolute;left:14%;right:14%;bottom:-16px;height:16px;border-radius:0 0 50% 50%;background:linear-gradient(180deg,rgba(90,92,104,.9),rgba(90,92,104,0));z-index:-1}
 .bisle.full{box-shadow:0 18px 22px -10px rgba(0,0,0,.6),0 0 0 2px #e3b341,0 0 18px rgba(255,200,80,.55),inset 0 -6px 0 rgba(60,64,78,.35)}
@@ -923,7 +923,7 @@ h1.spd-logo{background:none;color:#ffd23f}
 .bstones{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .bstone{aspect-ratio:1;border-radius:9px;border:0;font:800 .9rem/1 inherit;cursor:pointer;position:relative;transition:transform .12s}
 .bstone.open{background:#0b0b10;color:#fff;box-shadow:0 0 0 2px transparent;background-image:linear-gradient(#0b0b10,#0b0b10),conic-gradient(from var(--a,0deg),#ff7ad9,#ffd36e,#7cf2ff,#a98bff,#ff7ad9);background-origin:border-box;background-clip:padding-box,border-box;border:2px solid transparent;animation:bspin 4s linear infinite}
-.bstone.done{background:linear-gradient(180deg,rgba(255,240,190,.35),rgba(120,80,0,.25)),url(img/gold.jpg) 8% 45%/320%;color:#3b2600;box-shadow:inset 0 -2px 0 rgba(90,60,0,.5),0 1px 2px rgba(0,0,0,.4)}
+.bstone.done{background:linear-gradient(180deg,rgba(255,240,190,.35),rgba(120,80,0,.25)),url(img/gold.webp) 8% 45%/320%;color:#3b2600;box-shadow:inset 0 -2px 0 rgba(90,60,0,.5),0 1px 2px rgba(0,0,0,.4)}
 .bstone.locked{background:rgba(40,44,58,.28);color:rgba(30,34,46,.45);cursor:default;box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
 .bstone.here{outline:2px solid #ff9a3c;outline-offset:2px}
 .bstone:not(:disabled):hover{transform:translateY(-2px) scale(1.07)}
@@ -933,7 +933,7 @@ h1.spd-logo{background:none;color:#ffd23f}
 .bx-info{display:grid;grid-template-columns:1fr 1fr;width:auto;max-width:1000px;margin:16px auto 0;align-items:start}
 @media (max-width:820px){.bisles{grid-template-columns:repeat(2,1fr)}.bisle:nth-child(even){margin-top:0}.bx-info{grid-template-columns:1fr}}
 .bisles{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
-.bisle{background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(236,238,244,.5)),url(img/marble.jpg) center/cover}
+.bisle{background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(236,238,244,.5)),url(img/marble.webp) center/cover}
 .bstones{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 .bstone{font-size:.82rem;padding:0;min-width:0}
 
@@ -6427,3 +6427,17 @@ main:has(#sk3) .sk-tip.sk-under{font-size:.9rem;max-width:98%;padding:7px 14px}m
 .game.pic.dpb{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(36,62,57,.98) 0%,rgba(36,62,57,.95) 40%,rgba(36,62,57,0) 52%),url("dontpressthebutton-card.webp") center top/cover no-repeat}
 
 @media (max-width:760px){.ay-barr{display:flex;flex-wrap:wrap}}
+
+/* ---------- Dec 28, 2026: whole-site tune-up ---------- */
+/* phones: a finger that holds, drags or taps on these games must not drag the page along (the browser also cut the hold short) */
+.touch #bbcv,.touch #aimcv,.touch #loacv,.touch #pscv,.touch #zzcv,.touch #stbcv,.touch #cgcv,.touch #cbcv,.touch #skycv,.touch #sfcv,.touch #fzcv,.touch #aycv,.touch #thcv,.touch #wwcv,.touch #tdcv,.touch #ddcv,.touch #sjcv,.touch #ekcv,.touch #sk3{touch-action:none}
+/* help boxes under a game were squeezed to two thin strips when nothing set their width */
+#bplayout>.gi-side,#cplayout.stack>.gi-side{width:min(760px,calc(100vw - 32px))}
+@media (max-width:1560px){.th-page .gi-layout>.gi-side{width:min(760px,calc(100vw - 32px))}}
+/* AI Overlord held upright: the title and shop menus are taller than the picture, so the box grows and the menu scrolls inside it */
+.ph-tall.ph-menu .chb-screen{min-height:min(560px,calc(100svh - 90px))}
+.ph-tall.ph-menu .chb-menu{align-items:safe center;overflow:auto}
+/* AI Overlord on a phone: the game first, the help boxes under it */
+.phone .chb-side{order:2}
+/* homepage: a card's picture is fetched when the card gets near the screen (index.html switches this on; without scripts every picture just loads) */
+.lz .shelf .game.pic:not(.near){background-image:none!important}
