@@ -6394,3 +6394,6 @@ main:has(#sk3) .sk-tip.sk-under{font-size:.9rem;max-width:98%;padding:7px 14px}m
 .ay-screen.ay-fill{position:fixed;inset:0;width:100vw;height:100dvh;aspect-ratio:auto;z-index:9999;box-shadow:none}html:has(.ay-fill){overflow:hidden}
 /* Apocalypse Yesterday card: the third-floor corridor */
 .game.pic.ayc{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(20,10,8,.97) 0%,rgba(20,10,8,.88) 32%,rgba(20,10,8,.62) 45%,rgba(20,10,8,0) 64%),url("apocalypseyesterday-card.webp") center 92%/auto 135% no-repeat}
+
+/* ===== Party Games: homepage card (the game itself: partygames.css) ===== */
+.game.pic.ptg{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(10,40,46,.98) 0%,rgba(10,40,46,.92) 38%,rgba(10,40,46,0) 58%),url("partygames-card.webp") center top/cover no-repeat}

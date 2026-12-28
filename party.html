@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Party Games: five games to play with friends | ThinkLab Arcade</title>
+<meta name="description" content="Free party games for 3 to 10 friends. Put the game on one big screen, join with your phones and play Fake Answer, Trivia Showdown, Who's the Faker, Finish the Joke and Most Likely To. The host decides the rounds and the rules. No app, no account.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="partygames.css">
+</head>
+<body class="pg-page">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="pg-logo">Party Games<small>3 to 10 players</small></h1>
+    <div class="stats"><button class="btn" id="pgsound">Sound: on</button></div>
+  </div>
+  <section class="pg" id="pg">
+    <div class="pg-stage in r-house" id="pgstage">
+      <div class="pg-back" id="pgback"></div>
+      <div class="pg-hud" id="pghud"></div>
+      <div class="pg-clock" id="pgclock" role="timer" hidden><b></b></div>
+      <div class="pg-main" id="pgmain" aria-live="polite"></div>
+      <div class="pg-who" id="pgwho" hidden></div>
+      <div class="pg-setup" id="pgsetup" role="dialog" aria-label="Plan the night" hidden></div>
+      <p class="pg-note" id="pgnote" role="status" hidden></p>
+    </div>
+    <aside class="pg-demo" id="pgdemo" aria-label="Your phone" hidden><div></div></aside>
+    <div class="pg-ctl" id="pgctl" hidden><button class="btn" id="pgpause">Pause</button><button class="btn" id="pgskip">Skip</button><button class="btn" id="pgfull">Full screen</button><button class="btn" id="pgquit">Close the room</button></div>
+  </section>
+  <div id="pgphone" hidden></div>
+  <section class="pg-help">
+    <details class="gi-box" style="--ac:#ffd23f">
+      <summary>How to play</summary>
+      <ul>
+        <li>You need <b>3 to 10 people</b>, one <b>big screen</b> (a computer, or a TV with a browser) and a <b>phone</b> for everybody.</li>
+        <li>On the big screen, press <b>Start a party here</b>. A room code appears.</li>
+        <li>On your phone, scan the square or go to <b>thinklabarcade.com/party</b> and type the code. No app and no account.</li>
+        <li>The first one in is the <b>party leader</b> and can start, pause and skip from their phone.</li>
+        <li>Lost your connection? Join again with the same phone and you keep your points.</li>
+        <li>Not enough people? <b>Add a robot</b>. Playing over a video call? Share the big screen, and in Who's the Faker use only "Type an answer".</li>
+      </ul>
+    </details>
+    <details class="gi-box" style="--ac:#ff6f9f">
+      <summary>Make it your own</summary>
+      <ul>
+        <li><b>Change the plan</b> lets the host pick the games, the order, and 1 to 10 rounds of each.</li>
+        <li>Every game has its own rules to change: points, topics, sabotage, how long you may argue, and more.</li>
+        <li>Write <b>your own questions</b> about your friends in Most Likely To and Finish the Joke. Guests can send in some too while you wait.</li>
+        <li><b>Family friendly</b> is on by default. Turn it off for cheekier questions.</li>
+        <li>Your plan is remembered on this device for the next party.</li>
+      </ul>
+    </details>
+  </section>
+</main>
+<script src="js/phone.js"></script>
+<script src="js/classictrivia-data.js"></script>
+<script src="js/geotrivia-data.js"></script>
+<script src="js/party/content.js"></script>
+<script src="js/party/art.js"></script>
+<script src="js/party/sound.js"></script>
+<script src="js/party/net.js"></script>
+<script src="js/party/phone.js"></script>
+<script src="js/party/games.js"></script>
+<script src="js/party/host.js"></script>
+<script>PGGO();</script>
+<script src="js/related.js"></script>
+</body>
+</html>
