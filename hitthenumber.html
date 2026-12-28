@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hit the Number: free number puzzle game | ThinkLab Arcade</title>
+<meta name="description" content="Free number puzzle: join the number tiles with plus, minus, times and divide to hit the target. Five new numbers every day, a race against the clock and four levels with no clock.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="hn-page">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="hn-logo">Hit the Number</h1>
+    <div class="stats"><button class="btn" id="hnsound">Sound: on</button></div>
+  </div>
+  <section class="stage">
+    <div class="gi-layout" id="hnlayout">
+      <aside class="gi-side">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Make the big number on the sign out of the number tiles.</li>
+            <li>Tap a tile, tap <b>+ − × ÷</b>, then tap another tile. The two become one new tile with the answer.</li>
+            <li>Each tile can be used once. You don't have to use them all.</li>
+            <li>Only whole numbers above zero: 3 − 8 and 7 ÷ 2 are not allowed.</li>
+            <li>The tower shows how close each answer is. The little flag marks your closest one. Land on the number exactly and the bell rings.</li>
+            <li><b>Today's five:</b> the same five numbers for everyone, one try each. An exact hit gives full points, within 5 gives half, within 10 a quarter (press <b>Take</b> to settle for it).</li>
+            <li><b>Beat the clock:</b> you start with 90 seconds. Every exact hit adds time, and the numbers get harder. Skipping costs 5 seconds.</li>
+            <li><b>Take your time:</b> no clock. Can you also do it in the fewest steps?</li>
+            <li>Keys: <b>Q W E R T Y</b> pick tiles, <b>+ - * /</b> pick the sign, <b>Backspace</b> undoes, <b>P</b> pauses the clock, <b>M</b> mutes.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Get near first, then fix the rest. For 431, start with 50 × 8 = 400 and look for 31.</li>
+            <li>Look for a times sum that lands just over the number too, and take the extra away.</li>
+            <li>Make a better times tile: with 25 and a target near 300, build a 12.</li>
+            <li>If the number ends in 0 or 5, a 5, 10 or 25 usually does the heavy lifting.</li>
+            <li>One away? See if two spare tiles can make a 1, like 4 − 3 or 6 ÷ 6.</li>
+            <li>Against the clock, being 2 away and moving on can beat hunting for perfect.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="hn-stage" id="hnstage">
+          <canvas id="hncv" aria-hidden="true"></canvas>
+          <div class="hn-play">
+            <div class="hn-hud" id="hnhud"><button type="button" class="hn-quit" id="hnquit">Menu</button><div><span id="hnA">Level</span> <b id="hnAv"></b></div><div><span id="hnB">Points</span> <b id="hnBv">0</b></div></div>
+            <div class="hn-sign"><span>Make</span><b id="hntarget">0</b></div>
+            <p class="hn-msg" id="hnmsg" aria-live="polite"></p>
+            <div class="hn-tiles" id="hntiles"></div>
+            <div class="hn-ops" id="hnops"><button type="button" class="hn-op" data-op="+" aria-label="plus">+</button><button type="button" class="hn-op" data-op="-" aria-label="minus">−</button><button type="button" class="hn-op" data-op="*" aria-label="times">×</button><button type="button" class="hn-op" data-op="/" aria-label="divide">÷</button></div>
+            <div class="hn-act"><button type="button" id="hnundo">Undo</button><button type="button" id="hnreset">Start over</button><button type="button" id="hntake">Take it</button><button type="button" id="hnskip">Skip</button></div>
+            <div class="hn-tape" id="hntape"></div>
+          </div>
+          <div class="hn-panel" id="hnpanel"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/daily.js"></script>
+<script src="js/hitnumber-levels.js"></script>
+<script src="js/hitnumber.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
