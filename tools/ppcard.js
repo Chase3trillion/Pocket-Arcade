@@ -1,34 +1,18 @@
-/* Renders pipes-card.png (480x768) from the real game graphics. Run inside pipes.html (after load):
-   const s = document.createElement('script'); s.src = 'tools/ppcard.js?' + Date.now(); document.head.appendChild(s); */
+/* Renders pipes-card.png (960x1536) from the real game graphics of The Plumbers Puzzle. Run inside pipes.html in a big window (about 1800x1000, devicePixelRatio 2):
+   const s = document.createElement('script'); s.src = 'tools/ppcard.js'; document.head.appendChild(s);   then tools/shrinkcard.js makes the .webp */
 (async () => {
   const W8 = ms => new Promise(r => setTimeout(r, ms));
-  document.getElementById('ppgo') && document.getElementById('ppgo').click();
-  await W8(300);
-  PP.hook(h => {
-    const b = h.board;
-    for (let y = 0; y < 7; y++) for (let x = 0; x < 10; x++) b[y][x] = null;
-    const P = {H: [[3, 1]], V: [[0, 2]], NE: [[0, 1]], ES: [[1, 2]], SW: [[2, 3]], WN: [[3, 0]], X: [[0, 2], [3, 1]]};
-    const put = (x, y, t) => b[y][x] = {t, fills: P[t].map(() => null)};
-    b[1][1] = {t: 'S', dir: 1, fills: [{e: -1, p: 1}]};
-    put(2, 1, 'H'); b[1][2].fills[0] = {e: 3, p: 1};
-    put(3, 1, 'SW'); b[1][3].fills[0] = {e: 3, p: 1};
-    put(3, 2, 'X'); b[2][3].fills[0] = {e: 0, p: 1};
-    put(3, 3, 'WN'); b[3][3].fills[0] = {e: 0, p: 1};
-    put(2, 3, 'NE'); b[3][2].fills[0] = {e: 1, p: 1};
-    put(2, 2, 'ES'); b[2][2].fills[0] = {e: 2, p: .62};
-    put(4, 2, 'H'); put(0, 0, 'ES'); put(0, 2, 'V'); put(1, 3, 'H'); put(4, 4, 'SW'); put(1, 5, 'X'); put(3, 5, 'V'); put(0, 6, 'NE');
-    b[4][1] = {t: 'B'};
-    h.setCur({x: 2, y: 2, k: 0, xit: 1});
-    h.setPhase('flow'); h.clear(); h.freeze(true);
-  });
-  // re-draw the background so the block shows
-  window.dispatchEvent(new Event('resize'));
-  await W8(400);
-  const {cv, C, Q, dpr} = PP.hook(h => h);
-  const out = document.createElement('canvas'); out.width = 960; out.height = 1536;
-  const g = out.getContext('2d');
-  const sw = 4.375 * C * dpr, sh = 7 * C * dpr;
-  g.drawImage(cv, Q * dpr, 0, sw, sh, 0, 0, 960, 1536);
+  const rows = ['bjdbj', 'ibica', 'cajxd', 'iIbab', '#cjdi', 'bjjia', 'caibd'];
+  const cells = rows.join('').split('').map(z => { const q = z.toLowerCase(); return z === '#' ? {k: '#'} : 'ij'.includes(q) ? {k: 'I', r: 'ij'.indexOf(q), a: 0, lock: z !== q} : q === 'x' ? {k: 'X', r: 0, a: 0} : {k: 'L', r: 'abcd'.indexOf(q), a: 0}; });
+  const set = (x, y, k, r) => Object.assign(cells[y * 5 + x], {k, r, a: 0, lock: false});
+  // the run of water: valve (row 1) > right > down > left > down > right, then an open end
+  set(0, 1, 'I', 1); set(1, 1, 'I', 1); set(2, 1, 'L', 2); set(2, 2, 'I', 0); set(2, 3, 'L', 3); set(1, 3, 'L', 1); set(1, 4, 'L', 0); set(2, 4, 'I', 1);
+  const path = [[0, 1, 3, 1], [1, 1, 3, 1], [2, 1, 3, 2], [2, 2, 0, 2], [2, 3, 0, 3], [1, 3, 1, 2]].map(([x, y, a, b]) => ({x, y, a, b}));
+  document.fonts && await document.fonts.ready;
+  PP.hook(h => h.set({board: {w: 5, h: 7, cells, valve: {x: -1, y: 1, d: 1}, tank: {x: 5, y: 5, d: 3}, turned: false}, phase: 'flow', path, flow: 5.7, won: true}));
+  PP.hook(h => h.freeze(true)); await W8(400);
+  const {cv, C, dpr} = PP.hook(h => h), out = document.createElement('canvas'); out.width = 960; out.height = 1536;
+  const sw = 4.65 * C * dpr; out.getContext('2d').drawImage(cv, 0, 0, sw, sw * 1.6, 0, 0, 960, 1536);
   await fetch('/__save?name=pipes-card.png', {method: 'POST', body: await new Promise(r => out.toBlob(r))});
   window.PPCARD = 'saved';
 })();

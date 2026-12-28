@@ -103,7 +103,7 @@ const PADS = {
   chrono: {help: 'left stick runs, push it up to jump and down to crouch. Right stick aims and fires. Hold Wake beside a pod.', after: '#chbscreen', left: 'stick', right: 'stick', top: [['Jump', 'w', 'sm main'], ['Wake', 'e', 'sm'], ['Reload', 'r', 'sm'], ['Grenade', 'g', 'sm'], ['Gun', 'fn:gun', 'sm'], ['Gear', 'f', 'sm'], ['Slow', 'Shift', 'sm'], P]},
   visitinghours: {help: 'left stick walks, a finger on the picture looks around, hold Use to buy, open and repair.', after: '#vihscreen', left: 'stick', right: [['Aim', 'fn:aim'], ['Use', 'e', 'main'], ['Reload', 'r'], ['FIRE', 'fn:fire', 'big']], top: [['Bedpan', 'v', 'sm'], ['Shove', 'f', 'sm'], ['Cake', 'g', 'sm'], ['Teddy', 't', 'sm'], ['Gun', 'q', 'sm'], ['Turn', 'c', 'sm'], ['Jump', ' ', 'sm'], P]}
 };
-const WIDE = ['stickmanofgod', 'scavenger', 'impossible', 'motomania', 'asteroidz', 'chrono', 'visitinghours', 'chase', 'scribble', 'sodajet', 'quickdraw', 'legionofarrows', 'bombit', 'skyshield', 'pipes', 'findcountry', 'findstate', 'capitals', 'chickenarmy'];
+const WIDE = ['stickmanofgod', 'scavenger', 'impossible', 'motomania', 'asteroidz', 'chrono', 'visitinghours', 'chase', 'scribble', 'sodajet', 'quickdraw', 'legionofarrows', 'bombit', 'skyshield', 'findcountry', 'findstate', 'capitals', 'chickenarmy'];
 const SIDE = ['motomania', 'chrono', 'visitinghours'];
 const FN = window.PADFN = {};     // a game may add functions here: PADFN.left(x, y, held), PADFN.right(...), PADFN.rocket(held)...
 let anchor = null, pad = null;

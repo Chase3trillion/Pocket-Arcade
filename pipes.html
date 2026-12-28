@@ -7,15 +7,15 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pipe Panic: lay the pipes before the ooze flows | ThinkLab Arcade</title>
-<meta name="description" content="Free pipe-laying puzzle game in your browser: place copper pipe pieces to build a long pipeline before the glowing ooze starts flowing. Don't let it spill!">
+<title>The Plumbers Puzzle: turn the pipes before the valve gives way | ThinkLab Arcade</title>
+<meta name="description" content="Free pipe puzzle game in your browser: every pipe is already there, turn them to join the gate valve to the tank before the valve gives way and the water floods everything. 50 levels.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main class="wide">
   <div class="bar">
     <a class="btn" href="index.html">Back to games</a>
-    <h1 class="pp-logo">Pipe Panic</h1>
+    <h1 class="pp-logo">The Plumbers Puzzle</h1>
     <div class="stats"><button class="btn" id="ppsound">Sound: on</button></div>
   </div>
 
@@ -25,42 +25,39 @@
         <details class="gi-box">
           <summary>How to play</summary>
           <ul>
-            <li>Green ooze is about to flow out of the <b>tank</b>. The pressure gauge shows how long you have.</li>
-            <li>Click a square to lay the <b>next pipe</b> from the rack on the left (the one at the bottom, marked NEXT). You can't turn pipes, so use them where they fit.</li>
-            <li>Build a pipeline from the tank's outlet. The ooze follows the pipes until it reaches an open end, then it <b>spills</b>.</li>
-            <li>Fill at least the number of pipes shown in <b>Pipes to go</b> before it spills to clear the level.</li>
-            <li>Click a pipe again to <b>swap</b> it for the next one (costs 50 points). Pipes with ooze in them can't be swapped. Concrete blocks can't be built on.</li>
-            <li>If it spills too early you lose a <b>wrench</b> and try the level again. Lose all 3 and the game is over.</li>
-            <li><b>Space</b> (or the button under the board) starts the flow early, or makes it flow fast for double points. <b>M</b> turns the sound on or off.</li>
+            <li>All the pipes are already on the board, but they are lying the wrong way. <b>Click a pipe</b> to give it a quarter turn (right-click turns it back).</li>
+            <li>Join the <b>gate valve</b> (the red wheel) to the <b>tank</b> with one unbroken run of pipes. You don't need to use them all.</li>
+            <li>The moment they are joined, the valve <b>opens by itself</b> and the water runs safely into the tank.</li>
+            <li>The clock in the top right corner shows when the gate valve <b>gives way</b>. If the pipes aren't joined by then, the water comes anyway, spills everywhere, and you have to try the level again.</li>
+            <li><b>Concrete</b> blocks the way. <b>Crossover pipes</b> carry water straight across, both ways. <b>Rusted pipes</b> can't be turned.</li>
+            <li>Finish with half the time left for 3 stars, or a quarter for 2.</li>
+            <li class="pp-keys">Keys: arrows pick a pipe, Space turns it, R starts the level over, Esc shows all levels, M sound.</li>
           </ul>
         </details>
         <details class="gi-box">
           <summary>Strategy tips</summary>
           <ul>
-            <li>Start building straight from the <b>outlet</b> of the tank, then keep a few squares ahead of the ooze.</li>
-            <li>Pipes you can't use right now? Park them somewhere <b>out of the way</b> where they might fit later, instead of swapping.</li>
-            <li><b>Cross pipes</b> are worth a lot: when the ooze goes through both ways you get <b>+500</b>. Plan a loop that comes back through one!</li>
-            <li>Snake back and forth in long rows: it uses lots of pipes in a small space.</li>
-            <li>Pipes left unused at the end cost a few points, so don't spam them.</li>
-            <li>Once you've reached the goal, press <b>Space</b> for fast flow: every pipe after that is worth double.</li>
+            <li>Don't turn anything yet. First look for a route: a <b>straight</b> pipe always carries on, a <b>bend</b> always turns the corner.</li>
+            <li>Work from <b>both ends</b>. There are often only one or two ways into the tank.</li>
+            <li>Straight pipes near the edge often lead nowhere, so cross those squares off first.</li>
+            <li>A <b>rusted</b> pipe tells you a lot: it only fits a route that comes in through one of its two openings.</li>
+            <li>Crossover pipes never need turning.</li>
           </ul>
         </details>
       </aside>
       <div class="gi-main">
         <div class="pp-wrap" id="ppwrap">
-          <div class="pp-hud">
-            <div><span>Level</span><b id="pplvl">1</b></div>
-            <div><span>Score</span><b id="ppscore">0</b></div>
-            <div><span>Pipes to go</span><b id="ppneed">0</b></div>
-            <div class="pp-r"><span>Wrenches</span><b class="pp-lives" id="pplives"></b></div>
-          </div>
           <div class="pp-stage" id="ppstage">
-            <canvas id="ppcv"></canvas>
+            <div class="pp-hud">
+              <div class="pp-lv">Level <b id="pplvl">1</b></div>
+              <div class="pp-clock" id="ppclock"><span>Gate Valve gives way in...</span><b id="pptime">0:00</b></div>
+            </div>
+            <div class="pp-board"><canvas id="ppcv"></canvas></div>
             <div class="pp-panel" id="pppanel"></div>
           </div>
           <div class="pp-foot">
-            <div class="pp-timer"><span id="pptlabel">&nbsp;</span><div class="pp-tbar"><i id="pptbar"></i></div></div>
-            <button class="btn pp-flow" id="ppflow" disabled>Start the flow</button>
+            <button class="btn" id="pplevels">All levels</button>
+            <button class="btn" id="ppredo">Start over</button>
           </div>
         </div>
       </div>
