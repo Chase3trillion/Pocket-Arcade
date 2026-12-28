@@ -6,6 +6,14 @@ const K = {
   icearrows: [{ice: 3, arrows: 2}], holearrows: [{holes: 1, arrows: 2}], iceholearrows: [{ice: 3, holes: 1, arrows: 2}], holegates: [{holes: 1, plates: 1, gates: 1}], arrowgates: [{arrows: 2, plates: 1, gates: 1}],
   iceholes: [{ice: 4, holes: 1}], icegates: [{ice: 4, plates: 1, gates: 1}], iceholegates: [{ice: 3, holes: 1, plates: 1, gates: 1}], all: [{ice: 3, holes: 1, arrows: 2, plates: 1, gates: 1}]};
 module.exports = {K};
+/* every kind of tile has to make a real difference (owner, Dec 28, 2026), the same idea as worth.js but quick enough for the search */
+const plain = necessity;
+necessity = (g, spec, r) => {
+  let bad = plain(g, spec, r); if (bad) return bad; const m = spec.mech || {}, without = (cs, by) => { const h = clone(g); h.t = h.t.map(row => row.map(c => cs.includes(c) ? by : c)); return solveG(h, spec.cap || 1e5); };
+  const saved = cs => { const q = without(cs, ' '); return q.capped ? 0 : q.pushes < 0 ? 99 : r.pushes - q.pushes + (r.moves - q.moves) / 6; };
+  if (m.ice && saved('~') < 3) bad++; if (m.arrows && saved('^v<>') < 4) bad++; if (m.plates && saved('gp') < 4) bad++; if (m.holes && without('_', '#').pushes >= 0) bad++;
+  return bad;
+};
 if (require.main === module){
   const [, , out, seed, secs, only] = process.argv, rnd = rng(+seed * 104729 + 11), end = Date.now() + secs * 1000, names = only ? only.split(',') : Object.keys(K), pick = a => a[Math.floor(rnd() * a.length)];
   for (let n = 0; Date.now() < end; n++){
