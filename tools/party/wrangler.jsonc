@@ -1,5 +1,5 @@
 {
-  // Party Games rooms. Cloudflare builds and deploys this folder by itself from GitHub (README.md). The name must stay "party".
+  // Party Games rooms. Uploaded by hand or through the connector, not by a push (README.md). The name must stay "party".
   "name": "party",
   "main": "worker.js",
   "compatibility_date": "2026-06-01",

@@ -2,14 +2,13 @@
 
 Passes messages between the big screen and the phones in Party Games. It keeps no names, answers or scores, only the key of an open room, and wipes that when the party is over.
 
-## One-time set-up on Cloudflare (free plan)
+## How it is set up on Cloudflare (free plan)
 
-1. Cloudflare dashboard, **Workers & Pages**, **Create**, **Import a repository** (it may be called "Connect to Git"). Connect GitHub and allow only the Pocket-Arcade repository.
-2. Pick the repository. Name: `party`. Production branch: `main`. Under the advanced settings, **Root directory**: `tools/party`. Leave the build command empty; the deploy command stays `npx wrangler deploy`.
-3. Press **Deploy**. The address party.thinklabarcade.com is made by itself, because it stands in `wrangler.jsonc`.
-4. Check: https://party.thinklabarcade.com should say "ThinkLab Arcade party rooms".
+Set up on Dec 28, 2026 through Claude's Cloudflare connector: Worker `party`, address party.thinklabarcade.com, workers.dev address and logs off. https://party.thinklabarcade.com says "ThinkLab Arcade party rooms" when it runs.
 
-After that, every push to main that changes this folder is deployed by itself.
+**A push to GitHub does not update it.** When `worker.js` changes, upload it again: through the connector (PUT `workers/scripts/party` with the settings from `wrangler.jsonc`, but without the `migrations` part, because `v1` is already done), or with `npx wrangler deploy` in this folder. New games and rules on the pages need no change here.
+
+To test locally: `npx wrangler dev --var DEV:1` in this folder, then open the page on localhost with `?server=local`.
 
 ## Limits
 
