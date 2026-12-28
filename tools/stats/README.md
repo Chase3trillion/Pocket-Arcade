@@ -10,7 +10,7 @@ What is stored: day, level, its board, won or not, seconds, moves, falls, and th
 2. Find **Workers & Pages**, create a Worker called `plays` (the "Hello World" one), then **Edit code**: replace everything with the contents of `worker.js` and press Deploy.
 3. In the Worker's settings, add a **binding**: type D1 database, variable name `DB`, database `plays`.
 4. In the Worker's settings, add a **secret** called `READ_KEY`: any long password you make up. Never put it in this repository or in a chat.
-5. Give Claude the Worker's address (it ends in `workers.dev`). Claude puts it in `STATS_URL` in `js/bloxorium.js`, adds a line about it to the game page, and publishes.
+5. In the Worker's **Domains** tab add the custom domain `plays.thinklabarcade.com`: the game sends there (`STATS_URL` in `js/bloxorium.js`), so the `workers.dev` address stays out of the code. Turn **Logs** off in the Worker's settings.
 (Cloudflare moves its menus now and then; the names above may differ a little.)
 
 ## Using the answers

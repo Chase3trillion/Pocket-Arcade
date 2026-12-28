@@ -1346,7 +1346,7 @@ function logSave(){ try { localStorage.setItem('bxLog', JSON.stringify(LOG)); } 
 /* play records (owner's friend asked, Dec 27, 2026): one record per try, so we can see where people get stuck. Per roll: piece, direction, tenths of a second of thinking, ! = it fell.
    Nothing about the player is kept: no name, no number, no cookie. The last 200 tries stay on this computer (bxRuns). When STATS_URL holds the address of our own collector
    (tools/stats/), each try is also sent there, only from the real site and not when the browser asks not to be tracked. The board itself goes along, so a level that is replaced later never mixes with the old one */
-const STATS_URL = '';
+const STATS_URL = 'https://plays.thinklabarcade.com/';
 const SENDING = !!STATS_URL && /(^|\.)thinklabarcade\.com$/.test(location.hostname) && !navigator.webdriver && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1';
 let RUN = null, runT = 0, triesHere = {};
 function recStep(d){
