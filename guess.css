@@ -1,4 +1,4 @@
-/* Guess My Person (guessmyperson.html, js/guess/). A tray of picture cards on a sunny table. */
+/* Who am I? (whoami.html, js/guess/). A tray of picture cards on a sunny table. */
 .gm-page{background:#ffcf5a;color:#1f2340;--gk:#1f2340}.gm-page .brand-think{color:#1f2340}.gm-page main{max-width:1320px}
 .gm-page p,.gm-page h2,.gm-page h3,.gm-page h4,.gm-page small{color:inherit}.gm-page h1{font:700 clamp(26px,4.6vw,42px)/1 Fredoka,system-ui,sans-serif;color:#1f2340;margin:0;text-shadow:none}
 .gm-page .bar .btn{background:#fff;color:#1f2340;border:3px solid #1f2340;border-radius:12px;box-shadow:0 4px 0 #1f2340}

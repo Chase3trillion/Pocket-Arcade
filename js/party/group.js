@@ -1,4 +1,4 @@
-/* Rooms for games where everybody plays on their own phone (Headbands, Guess My Person). One phone opens the room and runs the game (the host) and also plays.
+/* Rooms for games where everybody plays on their own phone (Headbands, Who am I?). One phone opens the room and runs the game (the host) and also plays.
    const R = PGGroup({page, max, act(p, m), view(p), show(v), joined(p), gone(p), save(), load(d), left(why)});
    Host: change the game, then R.sync(): every guest gets view(p) and draws it with show(v). Any guest: R.do(m) -> act(p, m) on the host.
    A guest is {k: number, name, face, on, bot}. The secret ids of phones never leave the host. If the host's page reloads, the room comes back (sessionStorage). */
@@ -44,7 +44,7 @@ function hello(id, m, p){
 function enter(c){
   if (C) C.stop(); let id = LS('pgMe'); if (!/^[a-z0-9]{24}/.test(id)){ id = PGN.secret() + PGN.secret().slice(0, 9); LS('pgMe', id); } code = c; const hi = () => C && C.send({t: 'hi', name, face, page: o.page});
   C = PGN.phone(c, id, {open(){ setTimeout(hi, 0); }, drop(){ if (live) note('Finding the room again…'); }, host(on){ if (on){ note(''); hi(); } else if (live) note('The phone that runs the room went away. Waiting for it…'); },
-    msg(m){ if (m.t === 'go'){ if (['party', 'headbands', 'guessmyperson'].includes(m.page)) location.href = m.page + '.html?go=1&r=' + c + (/server=local/.test(location.search) ? '&server=local' : ''); return; } if (m.t === 'no'){ C.stop(); C = null; return form(true, m.why, c); } if (m.t !== 's') return; pub = m.ps; meK = m.me; code = m.code; if (!live){ live = true; shut(); awake(); } note(''); o.show(m.g); },
+    msg(m){ if (m.t === 'go'){ if (['party', 'headbands', 'whoami'].includes(m.page)) location.href = m.page + '.html?go=1&r=' + c + (/server=local/.test(location.search) ? '&server=local' : ''); return; } if (m.t === 'no'){ C.stop(); C = null; return form(true, m.why, c); } if (m.t !== 's') return; pub = m.ps; meK = m.me; code = m.code; if (!live){ live = true; shut(); awake(); } note(''); o.show(m.g); },
     dead(x){ C = null; const why = {4002: 'There is no room with that code. Check the letters.', 4003: 'That room is full.', 4004: 'You were taken out of this room.', 4005: 'You opened the room in another tab. Play there, or join again here.', 4006: 'The room was closed. Thanks for playing!'}[x] || 'I can\'t reach that room. Check your internet and try again.'; if (live){ done(why); } else form(true, why, c); }});
 }
 const r = (new URLSearchParams(location.search).get('r') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); R.auto = () => { if (R.resume()) return true; if (r){ form(true, '', r); if (name && /[?&]go=1/.test(location.search)) enter(r); return true; } return false; };

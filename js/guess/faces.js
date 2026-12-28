@@ -1,4 +1,4 @@
-/* Guess My Person: every face, drawn in code in our own simple style. GMF.face(spec) -> SVG text.
+/* Who am I? every face, drawn in code in our own simple style. GMF.face(spec) -> SVG text.
    A person: "p <skin 0-5 or #colour> <hair> <hair colour> [extras...] [#clothes]". A creature: "c <colour> [extras...]". A robot: "r <colour> [extras...]".
    Boards with names from shows and games use these same general parts on purpose: no official pictures, logos or costume designs. */
 window.GMF = (() => {

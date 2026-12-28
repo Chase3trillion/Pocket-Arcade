@@ -1,4 +1,4 @@
-/* Guess My Person: the boards. Each: {id, name, bg: card colours, note, q: [[letter, question, group]], who: [[name, letters of every question whose answer is YES, face]]}.
+/* Who am I? the boards. Each: {id, name, bg: card colours, note, q: [[letter, question, group]], who: [[name, letters of every question whose answer is YES, face]]}.
    Every question must have a clear yes or no for every person: tools/guess/check.js checks the letters and that no two people have the same answers. Facts only; no questions that give away how a story ends.
    Boards with names get two more questions by themselves: first letter A to M, and more than one word. */
 window.GMT = (() => {
