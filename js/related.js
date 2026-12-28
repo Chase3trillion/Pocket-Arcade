@@ -11,7 +11,7 @@ var GAMES = {
   'pacific':       ['1945', 'pacific-card.webp', '#ffc93a', ['motomania', 'skyshield', 'marauders', 'asteroidz']],
   'chickenarmy':   ['Chicken Army', 'chickenarmy-card.webp', '#d8201c', ['hitthenumber', 'scribble', 'chase', 'legionofarrows']],
   'legionofarrows':   ['Legion of Arrows', 'legionofarrows-card.webp', '#c4281e', ['stickmanofgod', 'chickenarmy', 'quickdraw', 'skyshield']],
-  'skyshield':     ['Skyshield', 'skyshield-card.webp', '#5ff3ff', ['pacific', 'chrono', 'stickmanofgod', 'visitinghours']],
+  'skyshield':     ['Skyshield', 'skyshield-card.webp', '#5ff3ff', ['pacific', 'chrono', 'stickmanofgod', 'apocalypseyesterday']],
   'terd':          ['Crappy Terd', 'terd-card.webp', '#c98a52', ['colourgate', 'scribble', 'sodajet', 'chase']],
   'coreball':      ['Coreball', 'coreball-card.png', '#f2f7f5', ['perfectstop', 'colourgate', 'impossible', 'zigzag']],
   'bricks':        ['Brick Blitz', 'bricks-card.webp', '#3ec7ff', ['rally', 'marauders', 'asteroidz', 'bombit']],
@@ -80,7 +80,7 @@ var GAMES = {
   'scribble':      ['Duck n\' Dash', 'duckndash-card.png', '#ff9a5c', ['chase', 'zigzag', 'terd', 'sodajet']],
   'chase':         ['Chase n\' Race', 'chase-card.png', '#5fd4c4', ['scribble', 'impossible', 'terd', 'zigzag']],
   'sodajet':       ['Soda Jet', 'sodajet-card.webp', '#ff5f7e', ['scribble', 'terd', 'pacific', 'chase']],
-  'stickmanofgod':    ['Stickman of God', 'stickmanofgod-card.webp', '#d0342c', ['legionofarrows', 'chrono', 'visitinghours', 'scribble']],
+  'stickmanofgod':    ['Stickman of God', 'stickmanofgod-card.webp', '#d0342c', ['legionofarrows', 'chrono', 'apocalypseyesterday', 'scribble']],
   'vault':         ['Vault Cracker', 'vault-card.webp', '#e3b84c', ['wordless', 'battle-brigade', 'minesweeper', 'suguru']],
   'movie-quizzes': ['Movie Quizzes', 'movie-quizzes-card.webp', '#f3bd3a', ['movies', 'music-quizzes', 'history-quizzes', 'classictrivia']],
   'history-quizzes': ['History Quizzes', 'history-quizzes-card.webp', '#d9b15c', ['geography-quizzes', 'movie-quizzes', 'classictrivia', 'ballpark']],
@@ -93,9 +93,9 @@ var GAMES = {
   'ballpark':      ['Ballpark', 'ballpark-card.webp', '#ffc24a', ['classictrivia', 'geotrivia', 'science-quizzes', 'nextnum']],
   'impossible':    ['This. Game. Is. Impossible.', 'impossible-card.webp', '#ffb000', ['coreball', 'terd', 'colourgate', 'chase']],
   'motomania':     ['MotoMania', 'motomania-card.webp', '#ffb21f', ['bombit', 'rally', 'pacific', 'asteroidz']],
-  'visitinghours': ['Visiting Hours', 'visitinghours-card.webp', '#ff5a3c', ['stickmanofgod', 'chrono', 'skyshield', 'bombit']],
+  'apocalypseyesterday': ['Apocalypse Yesterday', 'apocalypseyesterday-card.webp', '#ff5a3c', ['stickmanofgod', 'chrono', 'skyshield', 'bombit']],
   'bombit':     ['Bomb-it', 'bombit-card.webp', '#ffd23a', ['motomania', 'minotaur', 'bricks', 'battle-brigade']],
-  'chrono':        ['AI Overlord', 'chrono-card.webp', '#38e8ff', ['stickmanofgod', 'visitinghours', 'skyshield', 'asteroidz']]
+  'chrono':        ['AI Overlord', 'chrono-card.webp', '#38e8ff', ['stickmanofgod', 'apocalypseyesterday', 'skyshield', 'asteroidz']]
 };
 var page = decodeURIComponent(location.pathname.split('/').pop() || '').replace(/\.html$/, '');
 var me = GAMES[page], main = document.querySelector('main');
