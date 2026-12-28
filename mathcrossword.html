@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math Crossword: free cross math puzzles online | ThinkLab Arcade</title>
+<meta name="description" content="Free math crossword puzzles: fill the gaps so every sum works, across and down. 200 puzzles from Easy to Expert and a new one every day. No guessing, every puzzle has exactly one solution.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@600;900&family=Gochi+Hand&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="mx-page">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="mx-logo">Math Crossword</h1>
+    <div class="stats"><button class="btn" id="mxsound">Sound: on</button></div>
+  </div>
+  <section class="stage">
+    <div class="gi-layout" id="mxlayout">
+      <aside class="gi-side">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Every line of squares is a sum. Fill the gaps so that <b>all the sums work, across and down</b>.</li>
+            <li>Your numbers are the pink ones. Each one is used exactly once (<b>×2</b> means you have two of them).</li>
+            <li>Drag a number onto a square. Or tap the number, then the square (the other way round works too).</li>
+            <li>Tap one of your numbers twice, or drag it off the board, to take it back.</li>
+            <li>A finished sum gets a red <b>tick</b>. A red <b>?</b> means the sum doesn't work.</li>
+            <li>A tick means the sum is right, but a number can still be needed somewhere else.</li>
+            <li><b>Hint</b> shows you where to look. Press it again to see the exact square. No hints earns an <b>A+</b>.</li>
+            <li>Every puzzle has exactly one solution and never needs guessing. The daily puzzle gets harder from Monday to Sunday.</li>
+            <li>Keys: <b>arrows</b> move, <b>type</b> the number, <b>Backspace</b> removes, <b>Z</b> undoes, <b>H</b> hint, <b>M</b> mutes.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Start with sums that have only one gap. Those are free.</li>
+            <li>Work backwards: for ? + 4 = 10, do 10 − 4. For ? × 3 = 18, do 18 ÷ 3.</li>
+            <li>Your biggest numbers are usually answers of + and × sums, or the start of − and ÷ sums.</li>
+            <li>Two gaps in one sum? Go through your numbers: often only one pair fits.</li>
+            <li>Squares where two sums cross are the best ones: the number has to work both ways.</li>
+            <li>Near the end, look at the numbers left over and ask where each one could go.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="mx-stage" id="mxstage">
+          <div class="mx-paper" id="mxpaper">
+            <div class="mx-head"><button type="button" id="mxmenu">Back</button><b id="mxname"></b><span id="mxtime">0:00</span></div>
+            <p class="mx-note" id="mxnote" aria-live="polite"></p>
+            <div class="mx-area"><div class="mx-board" id="mxboard"></div></div>
+          </div>
+          <div class="mx-side">
+            <div class="mx-tray" id="mxtray"></div>
+            <div class="mx-res" id="mxres"></div>
+            <div class="mx-act"><button type="button" class="mx-btn" id="mxundo">Undo</button><button type="button" class="mx-btn" id="mxclear">Clear</button><button type="button" class="mx-btn main" id="mxhint">Hint</button></div>
+          </div>
+          <div class="mx-panel" id="mxpanel"></div>
+          <div class="mx-n mx-ghost" id="mxghost" hidden></div>
+        </div>
+        <div class="dc-brag" id="mxbrag" hidden></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/daily.js"></script>
+<script src="js/mathcross-rules.js"></script>
+<script src="js/mathcross-levels.js"></script>
+<script src="js/mathcross.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
