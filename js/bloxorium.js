@@ -1082,7 +1082,7 @@ function openMap(){
   vis = {a: 0, b: 0, c: 0, d: 0}; status = 'play'; anim = null; pending = null; fallCell = null; selT = -1e9;
   walk = []; walkEnter = false; debris = null; sparks.length = 0; banner = null;
   $('bwin').hidden = true; 
-  BXLOOK.head(-1, 'World map', 'The Shattered Isles', M3 ? PHT('Roll onto any well to play it. Tap to travel, drag to look around, pinch to zoom.', 'Roll onto any well to play it: every level is open. Click to travel, drag to look around, hold and move to turn the view, scroll to zoom.') : 'Roll onto any well to play it: every level is open. Click a square to travel there.', `${DONE.size} of ${LEVELS.length} Completed${perfects() ? ` · ${perfects()} perfect` : ''}`);
+  BXLOOK.head(-1, 'World map', 'The Shattered Isles', M3 ? PHT('Roll onto any well to play it. Tap to travel, drag to look around, pinch to zoom.', 'Roll onto any well to play it: every level is open. Click to travel, drag to look around, press 1 or 2 to turn the view, scroll to zoom.') : 'Roll onto any well to play it: every level is open. Click a square to travel there.', `${DONE.size} of ${LEVELS.length} Completed${perfects() ? ` · ${perfects()} perfect` : ''}`);
   document.body.classList.add('bx-map');
   camAng = .32; setLight(camAng); camF = null; resize(); ui();
   BXMUSIC.play('map');
@@ -1177,7 +1177,7 @@ function fitView(ang, w, h){
   offX = w / 2 - (x0 + x1) / 2 * scale; offY = h / 2 - (y0 + y1) / 2 * scale;
   screenDirs(); return scale;
 }
-/* turning the view (Q and E, Shift + arrows, or dragging): the board and the light stay where they are and the camera circles round them.
+/* turning the view (1 and 2, or dragging): the board and the light stay where they are and the camera circles round them.
    Angle, zoom and centre are pulled to their new values by one and the same spring (no overshoot), so it speeds up and slows down gently,
    and pressing again half way just carries on. camAng = where the view comes to rest, VIEW = where it is right now */
 let turn = null, VIEW = null, ang0 = 0;
@@ -1773,11 +1773,11 @@ document.addEventListener('keydown', e => {
   if (inMap && M3 && M3.playing){ if (['Escape', 'Enter', ' '].includes(e.key)){ e.preventDefault(); M3.skip(); } return; }        // the ending is playing
   if (!$('bend').hidden){ if (e.key === 'Escape' || e.key === 'Enter'){ e.preventDefault(); $('bendmap').click(); } return; }
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-  if (KEYMAP[k] && e.shiftKey && 'LR'.includes(KEYMAP[k])){ e.preventDefault(); if (!e.repeat) turnView(KEYMAP[k] === 'L' ? -1 : 1); }
-  else if (KEYMAP[k]){ e.preventDefault(); act(way(KEYMAP[k])); }
+  const side = {Digit1: -1, Numpad1: -1, Digit2: 1, Numpad2: 1}[e.code] || {1: -1, 2: 1}[k];   // 1 and 2 turn the view, and nothing else does: Q, E and Shift sat too close to WASD (a stuck Shift even took left and right away)
+  if (KEYMAP[k]){ e.preventDefault(); act(way(KEYMAP[k])); }
   else if (k === 'Tab'){ e.preventDefault(); const ps = pieceIds(); select(ps.indexOf(ctl) + (e.shiftKey ? -1 : 1)); }
   else if (k === ' '){ e.preventDefault(); if (status === 'won' && !$('bwin').hidden) next(); else { const ps = pieceIds(); select(ps.indexOf(ctl) + 1); } }
-  else if (k === 'q' || k === 'e'){ e.preventDefault(); if (!e.repeat) turnView(k === 'q' ? -1 : 1); }
+  else if (side){ e.preventDefault(); if (!e.repeat) turnView(side); }
   else if (k === 'r' && !inMap) load(lvl);
   else if (k === 'v' && inMap && M3) M3.toggleView();
   else if (k === 'm') setMute(!muted);
