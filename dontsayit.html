@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffd400">
+<title>Don't Say It! The forbidden words party game | ThinkLab Arcade</title>
+<meta name="description" content="Free word guessing party game: get your team to say the word without using the five forbidden words. Two teams, everybody on their own phone or one phone for all. More than 200 cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="group.css">
+<link rel="stylesheet" href="groupgames.css">
+</head>
+<body class="gk-page gk-dontsayit" data-game="dontsayit">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html#party">Back to games</a>
+    <h1>Don't Say It!</h1>
+    <div class="stats"><button class="btn" id="gksound">Sound: on</button></div>
+  </div>
+
+  <section id="gkstage">
+    <div class="gk-home" id="gkhome">
+      <div id="gkart"></div>
+      <div>
+        <h2>Say anything. Except that.</h2>
+        <p>Get your team to guess the word at the top. The five words under it are forbidden, and the other team is watching with a buzzer in their hand.</p>
+        <div class="gk-start"><button class="gk-b big" id="gkopen">Play with friends</button><button class="gk-b alt" id="gkjoin">Join with a code</button><button class="gk-b alt" id="gkone">Play on one phone</button><button class="gk-b alt" id="gkbots">Practice with robots</button></div>
+      </div>
+    </div>
+    <div id="gkbox" hidden></div>
+  </section>
+
+  <div class="gk-help">
+    <details class="gi-box" open>
+      <summary>How to play</summary>
+      <ul>
+        <li>Two teams, or everybody for themselves. Play in a <b>room</b> with a phone each, or pass <b>one phone</b> round.</li>
+        <li>The player whose turn it is sees a <b>word and five forbidden words</b>. Describe the word so your friends say it out loud.</li>
+        <li>You can't say any of those words, or part of them. No spelling, no "sounds like", no pointing.</li>
+        <li><b>Got it</b> when somebody says it, <b>Pass</b> if you're stuck.</li>
+        <li>The other team sees the card too. If a forbidden word slips out, they hit the <b>buzzer</b> and the card is gone.</li>
+        <li>After each turn the host can correct a card that was counted wrong.</li>
+      </ul>
+    </details>
+    <details class="gi-box">
+      <summary>Strategy tips</summary>
+      <ul>
+        <li>Look at the forbidden words first, then talk.</li>
+        <li>Start a sentence and let them finish it: "On your birthday you blow out the…"</li>
+        <li>Use things you did together. No forbidden word can stop an inside joke.</li>
+        <li>Three forbidden words instead of five makes it a lot easier for younger players.</li>
+      </ul>
+    </details>
+  </div>
+</main>
+
+<script src="js/phone.js"></script>
+<script src="js/party/art.js"></script>
+<script src="js/party/net.js"></script>
+<script src="js/party/group.js"></script>
+<script src="js/party/sound.js"></script>
+<script src="js/group/art.js"></script>
+<script src="js/group/data-dontsayit.js"></script>
+<script src="js/group/kit.js"></script>
+<script src="js/group/turns.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>

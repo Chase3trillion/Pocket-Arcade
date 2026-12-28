@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3a1030">
+<title>Charades: 400 ideas, a timer and the scores on your phone | ThinkLab Arcade</title>
+<meta name="description" content="Free Charades online: about 400 things to act out, from movies and animals to jobs and really hard ones. Two teams with a timer and scores, on everybody's phones or with one phone for all.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Josefin+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="group.css">
+<link rel="stylesheet" href="groupgames.css">
+</head>
+<body class="gk-page gk-charades" data-game="charades">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html#party">Back to games</a>
+    <h1>Charades</h1>
+    <div class="stats"><button class="btn" id="gksound">Sound: on</button></div>
+  </div>
+
+  <section id="gkstage">
+    <div class="gk-home" id="gkhome">
+      <div id="gkart"></div>
+      <div>
+        <h2>Act it out. Not a sound!</h2>
+        <p>Your phone shows you what to act, your friends shout their guesses. The game keeps the time, the turns and the points.</p>
+        <div class="gk-start"><button class="gk-b big" id="gkopen">Play with friends</button><button class="gk-b alt" id="gkjoin">Join with a code</button><button class="gk-b alt" id="gkone">Play on one phone</button></div>
+      </div>
+    </div>
+    <div id="gkbox" hidden></div>
+  </section>
+
+  <div class="gk-help">
+    <details class="gi-box" open>
+      <summary>How to play</summary>
+      <ul>
+        <li>Choose what you want to act out: movies, animals, jobs, sports, famous people or the really hard ones.</li>
+        <li>Two teams, or everybody for themselves. Play in a <b>room</b> with a phone each, or pass <b>one phone</b> round.</li>
+        <li>When it's your turn, your phone shows the word. <b>Act it out</b> without talking or making a sound.</li>
+        <li>Somebody got it? Tap <b>Got it</b> and the next one comes. Stuck? <b>Pass.</b></li>
+        <li>The little lines show how many words it has. Hold up that many fingers.</li>
+      </ul>
+    </details>
+    <details class="gi-box">
+      <summary>Strategy tips</summary>
+      <ul>
+        <li>Tug your ear for "sounds like", and pull your hands apart for "longer word".</li>
+        <li>Movies: turn an old film camera. Songs: open your mouth wide. Books: open your hands.</li>
+        <li>Act the easy word first, not the first word.</li>
+        <li>Playing with children? Animals and "Things you do" work from about 5 years.</li>
+      </ul>
+    </details>
+  </div>
+</main>
+
+<script src="js/phone.js"></script>
+<script src="js/party/art.js"></script>
+<script src="js/party/net.js"></script>
+<script src="js/party/group.js"></script>
+<script src="js/party/sound.js"></script>
+<script src="js/group/art.js"></script>
+<script src="js/group/data-charades.js"></script>
+<script src="js/group/kit.js"></script>
+<script src="js/group/turns.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>

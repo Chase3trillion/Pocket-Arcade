@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f0641e">
+<title>Survey Says: guess the most popular answers | ThinkLab Arcade</title>
+<meta name="description" content="Free survey game for friends and family: guess the most popular answers, buzz first, three strikes and the other team can steal. Everybody plays on their own phone. Two teams or everybody at once.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="group.css">
+<link rel="stylesheet" href="groupgames.css">
+</head>
+<body class="gk-page gk-surveysays" data-game="surveysays">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html#party">Back to games</a>
+    <h1>Survey Says</h1>
+    <div class="stats"><button class="btn" id="gksound">Sound: on</button></div>
+  </div>
+
+  <section id="gkstage">
+    <div class="gk-home" id="gkhome">
+      <div id="gkart"></div>
+      <div>
+        <h2>Don't say what's right. Say what everybody says.</h2>
+        <p>A question comes up, and the most popular answers are hidden on the board. Buzz first, clear the board, and watch out: three strikes and the other team can steal the lot.</p>
+        <div class="gk-start"><button class="gk-b big" id="gkopen">Play with friends</button><button class="gk-b alt" id="gkjoin">Join with a code</button><button class="gk-b alt" id="gkbots">Practice with robots</button></div>
+      </div>
+    </div>
+    <div id="gkbox" hidden></div>
+  </section>
+
+  <div class="gk-help">
+    <details class="gi-box" open>
+      <summary>How to play</summary>
+      <ul>
+        <li><b>Two teams:</b> one player from each side goes to the buzzer. The first to buzz answers, then the other one can try to beat it.</li>
+        <li>The team with the better answer plays on, one after the other. Every answer on the board puts its points <b>in the pot</b>.</li>
+        <li>After <b>three strikes</b> the other team gets one answer. If it's up there, they steal the whole pot.</li>
+        <li><b>Everybody at once:</b> everybody types one answer, and you get the points it has on the board.</li>
+        <li>Small typing mistakes are fine. In "Everybody at once" the host can count an answer the game didn't understand.</li>
+        <li>Most points at the end wins. The last question counts double.</li>
+      </ul>
+    </details>
+    <details class="gi-box">
+      <summary>Strategy tips</summary>
+      <ul>
+        <li>Think of what your neighbour would say, not of the clever answer.</li>
+        <li>Short answers work best: "phone", not "I would look at my phone".</li>
+        <li>While the other team is playing, already agree on your steal.</li>
+      </ul>
+    </details>
+  </div>
+  <p class="gk-note">The questions, answers and points were made up by us. They are our best guess at what people would say, not a real survey.</p>
+</main>
+
+<script src="js/phone.js"></script>
+<script src="js/party/art.js"></script>
+<script src="js/party/net.js"></script>
+<script src="js/party/group.js"></script>
+<script src="js/party/sound.js"></script>
+<script src="js/group/art.js"></script>
+<script src="js/group/data-survey.js"></script>
+<script src="js/group/kit.js"></script>
+<script src="js/group/survey.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>

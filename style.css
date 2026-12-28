@@ -6412,3 +6412,13 @@ main:has(#sk3) .sk-tip.sk-under{font-size:.9rem;max-width:98%;padding:7px 14px}m
 /* ten category buttons: two rows of five; on phones "All games" is a row of its own */
 .cats-row{grid-template-columns:repeat(5,1fr);gap:12px}.cat{font-size:1rem}
 @media (max-width:760px){.cats-row{grid-template-columns:repeat(3,1fr);gap:9px}.cat{font-size:.88rem}.cat[data-f=all]{grid-column:1/-1;flex-direction:row;gap:8px;padding:9px}.cat[data-f=all] i{font-size:1.3rem;margin:0}}
+
+/* Homepage cards of the eight group games (js/group/) */
+.game.pic.wwf{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(15,17,41,.98) 0%,rgba(15,17,41,.95) 40%,rgba(15,17,41,0) 52%),url("werewolf-card.webp") center top/cover no-repeat}
+.game.pic.bgo{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(130,34,20,.98) 0%,rgba(130,34,20,.95) 40%,rgba(130,34,20,0) 52%),url("bingo-card.webp") center top/cover no-repeat}
+.game.pic.dsi{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(110,14,10,.98) 0%,rgba(110,14,10,.95) 40%,rgba(110,14,10,0) 52%),url("dontsayit-card.webp") center top/cover no-repeat}
+.game.pic.crd{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(58,16,48,.98) 0%,rgba(58,16,48,.95) 40%,rgba(58,16,48,0) 52%),url("charades-card.webp") center top/cover no-repeat}
+.game.pic.svs{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(96,26,14,.98) 0%,rgba(96,26,14,.95) 40%,rgba(96,26,14,0) 52%),url("surveysays-card.webp") center top/cover no-repeat}
+.game.pic.ctg{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(12,66,56,.98) 0%,rgba(12,66,56,.95) 40%,rgba(12,66,56,0) 52%),url("categories-card.webp") center top/cover no-repeat}
+.game.pic.nhi{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(128,44,16,.98) 0%,rgba(128,44,16,.95) 40%,rgba(128,44,16,0) 52%),url("neverhaveiever-card.webp") center top/cover no-repeat}
+.game.pic.wyr{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(18,42,98,.98) 0%,rgba(18,42,98,.95) 40%,rgba(18,42,98,0) 52%),url("wouldyourather-card.webp") center top/cover no-repeat}

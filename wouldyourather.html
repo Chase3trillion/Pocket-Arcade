@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffe9d6">
+<title>Would You Rather: vote on your phones with friends | ThinkLab Arcade</title>
+<meta name="description" content="Free Would You Rather game for friends: 140 questions in 7 packs, everybody chooses on their own phone, then guess what most people picked. Add your own questions or play on one phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Passion+One:wght@700&family=Mulish:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="group.css">
+<link rel="stylesheet" href="groupgames.css">
+</head>
+<body class="gk-page gk-wouldyourather" data-game="wouldyourather">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html#party">Back to games</a>
+    <h1>Would You Rather</h1>
+    <div class="stats"><button class="btn" id="gksound">Sound: on</button></div>
+  </div>
+
+  <section id="gkstage">
+    <div class="gk-home" id="gkhome">
+      <div id="gkart"></div>
+      <div>
+        <h2>You have to choose one.</h2>
+        <p>One duck as big as a horse, or a hundred horses as small as a duck? Everybody chooses on their own phone, then guesses what most of the others picked.</p>
+        <div class="gk-start"><button class="gk-b big" id="gkopen">Play with friends</button><button class="gk-b alt" id="gkjoin">Join with a code</button><button class="gk-b alt" id="gkone">Play on one phone</button><button class="gk-b alt" id="gkbots">Practice with robots</button></div>
+      </div>
+    </div>
+    <div id="gkbox" hidden></div>
+  </section>
+
+  <div class="gk-help">
+    <details class="gi-box" open>
+      <summary>How to play</summary>
+      <ul>
+        <li>Two choices come up. <b>Tap the one you would rather do.</b> You have to choose one!</li>
+        <li>Then guess: what will <b>most people</b> pick? If you're right, you get a point.</li>
+        <li>You see who chose what, and somebody has to explain themselves.</li>
+        <li>At the end the game shows who are <b>twins</b>, who are <b>opposites</b> and who was against everybody.</li>
+        <li><b>Add your own</b> questions in the room before the start.</li>
+      </ul>
+    </details>
+    <details class="gi-box">
+      <summary>Strategy tips</summary>
+      <ul>
+        <li>Guess with your head, choose with your heart: they don't have to be the same.</li>
+        <li>"The people here" makes questions about you, best when you know each other well.</li>
+        <li>With one phone: read it out loud, everybody points, tap what most of you picked.</li>
+      </ul>
+    </details>
+  </div>
+</main>
+
+<script src="js/phone.js"></script>
+<script src="js/party/art.js"></script>
+<script src="js/party/net.js"></script>
+<script src="js/party/group.js"></script>
+<script src="js/party/sound.js"></script>
+<script src="js/group/art.js"></script>
+<script src="js/group/data-would.js"></script>
+<script src="js/group/kit.js"></script>
+<script src="js/group/would.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>

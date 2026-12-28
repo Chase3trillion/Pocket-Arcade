@@ -26,7 +26,7 @@ const hi = () => C && C.send({t: 'hi', name, face, page: 'party'});
 /* ---------- messages from the big screen ---------- */
 function got(m){
   if (m.t === 'me'){ me = m; joined = true; const o = q('.pp-off'); o && o.remove(); return; }
-  if (m.t === 'go'){ if (['headbands', 'whoami'].includes(m.page)) location.href = m.page + '.html?go=1&r=' + code + (/server=local/.test(location.search) ? '&server=local' : ''); return; }
+  if (m.t === 'go'){ if (['headbands', 'whoami', 'werewolf', 'bingo', 'dontsayit', 'charades', 'surveysays', 'categories', 'neverhaveiever', 'wouldyourather'].includes(m.page)) location.href = m.page + '.html?go=1&r=' + code + (/server=local/.test(location.search) ? '&server=local' : ''); return; }
   if (m.t === 'no'){ C && C.stop(); C = null; return joinForm(m.why); }
   if (m.t === 'pts'){ if (me) me.pts = m.pts; const e = q('.pp-pts'); if (e) e.textContent = m.pts.toLocaleString('en-US'); return; }
   if (m.t === 'err'){ sent = false; const e = q('.pp-err'); if (e){ e.textContent = m.msg; e.hidden = false; } root.querySelectorAll('.pp-body button,.pp-body input,.pp-body textarea').forEach(b => { if (!b.dataset.x) b.disabled = false; }); buzz(60); return; }

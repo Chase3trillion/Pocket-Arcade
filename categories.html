@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2aa58e">
+<title>Categories: one letter, a list and answers nobody else has | ThinkLab Arcade</title>
+<meta name="description" content="Free categories word game with friends: one letter, a list of categories, and only the answers nobody else wrote score points. Everybody writes on their own phone. 2 to 14 players or practice with robots.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="group.css">
+<link rel="stylesheet" href="groupgames.css">
+</head>
+<body class="gk-page gk-categories" data-game="categories">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html#party">Back to games</a>
+    <h1>Categories</h1>
+    <div class="stats"><button class="btn" id="gksound">Sound: on</button></div>
+  </div>
+
+  <section id="gkstage">
+    <div class="gk-home" id="gkhome">
+      <div id="gkart"></div>
+      <div>
+        <h2>One letter. One list. Be different.</h2>
+        <p>Find an animal, a city and a bad excuse that all start with the same letter. If somebody else wrote the same thing, it's worth nothing.</p>
+        <div class="gk-start"><button class="gk-b big" id="gkopen">Play with friends</button><button class="gk-b alt" id="gkjoin">Join with a code</button><button class="gk-b alt" id="gkbots">Practice with robots</button></div>
+      </div>
+    </div>
+    <div id="gkbox" hidden></div>
+  </section>
+
+  <div class="gk-help">
+    <details class="gi-box" open>
+      <summary>How to play</summary>
+      <ul>
+        <li>Everybody gets the same <b>letter</b> and the same <b>list</b> of categories.</li>
+        <li>Write one answer for each category that <b>starts with the letter</b>. "The", "a" and "an" at the front don't count.</li>
+        <li>An answer nobody else wrote is worth <b>2 points</b>. The same answer as somebody else is worth nothing (the host can change that).</li>
+        <li>More words with the letter bring a <b>bonus</b>: "Big Brown Bear" is worth 4.</li>
+        <li>Then you look at the answers together. Tap one you don't agree with; if more than half of the others do too, it's out.</li>
+      </ul>
+    </details>
+    <details class="gi-box">
+      <summary>Strategy tips</summary>
+      <ul>
+        <li>The first thing you think of is the first thing everybody thinks of.</li>
+        <li>Names are great for bonus points, if your friends let them through.</li>
+        <li>Don't get stuck on one line. An empty line costs nothing.</li>
+        <li>Finished first? The others only have 15 seconds left.</li>
+      </ul>
+    </details>
+  </div>
+</main>
+
+<script src="js/phone.js"></script>
+<script src="js/party/art.js"></script>
+<script src="js/party/net.js"></script>
+<script src="js/party/group.js"></script>
+<script src="js/party/sound.js"></script>
+<script src="js/group/art.js"></script>
+<script src="js/group/data-categories.js"></script>
+<script src="js/group/kit.js"></script>
+<script src="js/group/categories.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
