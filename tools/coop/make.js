@@ -1,4 +1,4 @@
-/* Makes the 24 levels of Coop d'Etat: node tools/coop/make.js [seed] > js/coop-levels.js
+/* Makes the 24 levels of Chicken Army: node tools/coop/make.js [seed] > js/coop-levels.js
    Every level: a random road, kept only if the part of routes that win, the "always take the bigger number" player and the new idea of that level fit PLAN. `node tools/coop/make.js check` checks the levels in the game. */
 const R0 = require('../../js/coop-rules.js'), fs = require('fs'), path = require('path');
 const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -28,4 +28,4 @@ const out = PLAN.map(([name, rows, kinds, forks, share, greedy, must, hz], i) =>
   }
   return {name, n: b.L.n, rows: b.L.rows, boss: b.L.boss, hz: (hz || []).map(([r, k]) => [r, k, +((R() * 2 - 1) * (k === 'gap' ? 3.2 : 1)).toFixed(1)])};
 });
-console.log("/* The 24 levels of Coop d'Etat, made and checked by tools/coop/make.js */\nconst COOPL = [\n" + out.map(l => ' ' + JSON.stringify(l)).join(',\n') + '\n];');
+console.log("/* The 24 levels of Chicken Army, made and checked by tools/coop/make.js */\nconst COOPL = [\n" + out.map(l => ' ' + JSON.stringify(l)).join(',\n') + '\n];');

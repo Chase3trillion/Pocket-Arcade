@@ -5964,8 +5964,9 @@ body.bx-map #bundo,body.bx-map #brestart,body.bx-map #bprev,body.bx-map #bnext,b
 @media (prefers-reduced-motion:reduce){.loa-card{animation:none}}
 .game.pic.loa{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(18,11,8,.97) 0%,rgba(18,11,8,.9) 38%,rgba(18,11,8,0) 58%),url("legionofarrows-card.webp") center top/cover no-repeat}
 
-/* ===== Coop d'Etat (coop.html), prefix cp- ===== */
+/* ===== Chicken Army (chickenarmy.html), prefix cp- ===== */
 .cp-page .bar h1.cp-logo{font:900 3rem/1 "Passion One",Impact,sans-serif;color:#fff3d8;text-shadow:3px 3px 0 #d8201c}
+.cp-page .cp-logo small{display:block;font:700 1.15rem/1.1 Rubik,system-ui,sans-serif;color:#ffc52e;text-shadow:none;margin-top:.3rem}
 .cp-screen{position:relative;overflow:hidden;background:#cdeefc;border:4px solid #1b1210;border-radius:6px;box-shadow:0 0 0 4px #d8201c,0 14px 30px rgba(0,0,0,.45);margin:8px auto;font-family:Rubik,system-ui,sans-serif;color:#1b1210;user-select:none}
 .cp-screen canvas{display:block;width:100%;height:100%;touch-action:none}
 .cp-screen button{font-family:inherit;cursor:pointer}
@@ -6025,4 +6026,4 @@ body.bx-map #bundo,body.bx-map #brestart,body.bx-map #bprev,body.bx-map #bnext,b
 .cp-hats button{padding:.6em .4em;border:.16em solid #1b1210;background:#fff;color:#1b1210;font-weight:700;font-size:1em}.cp-hats button.on{background:#ffc52e}.cp-hats button:disabled{opacity:.5;cursor:default}.cp-hats small{display:block;font-weight:500}
 @media (max-width:699px){.cp-panel.menu{align-items:flex-start}.cp-post{width:100%;height:64%;padding:0 1.6em 2.5em;clip-path:polygon(0 0,100% 0,100% 88%,0 100%)}.cp-big{font-size:5em}.cp-post{font-size:.8em;height:66%}.cp-name{display:none}.cp-hud .cp-road{font-size:.8em}.cp-card.map{font-size:.84em}.cp-road.big{font-size:1em}.cp-farms button{min-width:0}.cp-flag{left:auto;right:.6em;top:4em}.cp-panel.side{padding:0;justify-content:center}.cp-farms,.cp-perks{grid-template-columns:1fr}.cp-farms button{padding:.55em 0}.cp-perks button{padding:.7em}.cp-card{padding:1.1em}.cp-card.map{flex-direction:column;gap:.8em}.cp-hats{grid-template-columns:1fr 1fr}.cp-panel:has(.won){align-items:flex-start;justify-content:center;padding:1em 0}.cp-page .bar h1.cp-logo{font-size:2.2rem}}
 @media (prefers-reduced-motion:reduce){.cp-stars b.on,.cp-say b{animation-duration:.01s}.cp-say b{animation:none}}
-.game.pic.cp{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(46,10,8,.97) 0%,rgba(46,10,8,.9) 38%,rgba(46,10,8,0) 58%),url("coop-card.webp") center top/cover no-repeat}
+.game.pic.cp{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(46,10,8,.97) 0%,rgba(46,10,8,.9) 38%,rgba(46,10,8,0) 58%),url("chickenarmy-card.webp") center top/cover no-repeat}

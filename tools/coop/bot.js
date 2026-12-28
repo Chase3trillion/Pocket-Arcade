@@ -1,4 +1,4 @@
-/* Plays Coop d'Etat by itself, with the game's own steps. Load in coop.html, then:
+/* Plays Chicken Army by itself, with the game's own steps. Load in chickenarmy.html, then:
    coopBot(level 0-23, {route, safe}) -> {win, left, lost, secs}; route '0110...' = which side of every row (default: the best one); safe: nothing can hurt the flock
    coopAll() plays every level twice: without dangers (must end with exactly the most birds possible) and with them, huddling and dodging like a careful player. */
 window.coopBot = (lv, o = {}) => {

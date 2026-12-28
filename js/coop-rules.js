@@ -1,4 +1,4 @@
-/* Coop d'Etat: the maths of the road (no drawing in here). Used by the game, and by tools/coop/make.js to make and check the levels.
+/* Chicken Army: the maths of the road (no drawing in here). Used by the game, and by tools/coop/make.js to make and check the levels.
    A level: {n: birds at the start, rows: [[way, way], ...], boss, hz: [[after row, kind, x], ...]}
    A way = the things you meet one after the other on that side: ['add', 12]. A row with ways of 2 or 3 things is a fork: you can't change sides until it ends. */
 const COOPR = (() => {

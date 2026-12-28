@@ -1,4 +1,4 @@
-/* Homepage card for Coop d'Etat. Load in coop.html (after the menu shows), then: await coopCard() -> a 720 x 1152 picture (canvas). Save it as coop-card.webp in the repo root. */
+/* Homepage card for Chicken Army. Load in chickenarmy.html (after the menu shows), then: await coopCard() -> a 720 x 1152 picture (canvas). Save it as chickenarmy-card.webp in the repo root. */
 window.coopCard = async () => {
   const G = COOP, S = G.S; G.setQuiet(true); G.wear(1); G.birds.length = 0; for (let i = 0; i < 230; i++){ const r = 5.2 * Math.sqrt((i + .5) / 230), a = i * 2.39996; G.birds.push({x: Math.cos(a) * r, d: S.d - 4.4 + Math.sin(a) * r, y: i % 9 === 4 ? .7 : 0, vy: 0, ph: i * 1.7, s: 1, k: 6}); }
   S.hud = 0; S.side = -1; const r = G.ren, c = document.createElement('canvas'); c.width = 720; c.height = 1152; r.setPixelRatio(1); r.setSize(720, 1152, false); G.cam.aspect = 720 / 1152; G.cam.updateProjectionMatrix();

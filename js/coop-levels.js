@@ -1,4 +1,4 @@
-/* The 24 levels of Coop d'Etat, made and checked by tools/coop/make.js */
+/* The 24 levels of Chicken Army, made and checked by tools/coop/make.js */
 const COOPL = [
  {"name":"Out of the Coop","n":7,"rows":[[[["mul",3]],[["add",3]]],[[["mul",2]],[["add",15]]],[[["mul",2]],[["add",30]]]],"boss":50,"hz":[]},
  {"name":"Fox Trot","n":15,"rows":[[[["fox",5]],[["add",6]]],[[["mul",2]],[["add",11]]],[[["mul",2]],[["add",30]]],[[["add",60]],[["mul",2]]]],"boss":110,"hz":[]},
