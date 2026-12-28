@@ -6422,3 +6422,6 @@ main:has(#sk3) .sk-tip.sk-under{font-size:.9rem;max-width:98%;padding:7px 14px}m
 .game.pic.ctg{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(12,66,56,.98) 0%,rgba(12,66,56,.95) 40%,rgba(12,66,56,0) 52%),url("categories-card.webp") center top/cover no-repeat}
 .game.pic.nhi{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(128,44,16,.98) 0%,rgba(128,44,16,.95) 40%,rgba(128,44,16,0) 52%),url("neverhaveiever-card.webp") center top/cover no-repeat}
 .game.pic.wyr{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(18,42,98,.98) 0%,rgba(18,42,98,.95) 40%,rgba(18,42,98,0) 52%),url("wouldyourather-card.webp") center top/cover no-repeat}
+.game.pic.wwt{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(58,13,24,.98) 0%,rgba(58,13,24,.95) 40%,rgba(58,13,24,0) 52%),url("wobblywaiter-card.webp") center top/cover no-repeat}
+.game.pic.rof{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(74,52,0,.98) 0%,rgba(74,52,0,.95) 40%,rgba(74,52,0,0) 52%),url("realorfake-card.webp") center top/cover no-repeat}
+.game.pic.dpb{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(36,62,57,.98) 0%,rgba(36,62,57,.95) 40%,rgba(36,62,57,0) 52%),url("dontpressthebutton-card.webp") center top/cover no-repeat}

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a0a12">
+<title>Wobbly Waiter: carry the food on legs that don't work | ThinkLab Arcade</title>
+<meta name="description" content="Free funny walking game: control a waiter's legs one thigh and one knee at a time and carry a tower of food across the world's longest restaurant. You will fall over.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="funny.css">
+</head>
+<body class="fn-page fn-ww">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html#fun">Back to games</a>
+    <h1>Wobbly Waiter</h1>
+    <div class="stats"><button class="btn" id="fnsound">Sound: on</button></div>
+  </div>
+
+  <section class="ww-box" id="wwbox">
+    <canvas id="wwcv" aria-label="A waiter with a tray of food, trying to walk"></canvas>
+    <div class="ww-panel" id="wwpanel"></div>
+  </section>
+  <div class="ww-keys" id="wwkeys">
+    <div><button class="ww-key" data-k="q" type="button"><b>Q</b><span>right thigh forward,<br>left thigh back</span></button><button class="ww-key" data-k="w" type="button"><b>W</b><span>left thigh forward,<br>right thigh back</span></button></div>
+    <div><button class="ww-key" data-k="o" type="button"><b>O</b><span>bend right knee,<br>straighten left</span></button><button class="ww-key" data-k="p" type="button"><b>P</b><span>bend left knee,<br>straighten right</span></button></div>
+  </div>
+
+  <div class="fn-help">
+    <details class="gi-box" open>
+      <summary>How to play</summary>
+      <ul>
+        <li>Get the food to <b>table nine</b>, 50 metres away, without falling over.</li>
+        <li><b>Q</b> and <b>W</b> swing the thighs. <b>O</b> and <b>P</b> bend and straighten the knees. On a phone, hold the four buttons.</li>
+        <li>Knees may touch the floor. If your head, back or bottom does, your shift is over.</li>
+        <li>Every plate still on the tray is money. Jerky steps throw them off.</li>
+        <li>Three pairs of shoes: <b>sensible shoes</b> help you stay up, <b>work shoes</b> help a little, <b>Dad's shoes</b> don't help at all.</li>
+        <li><b>R</b> starts again, <b>Esc</b> goes back to the shoes, <b>M</b> turns off the sound.</li>
+      </ul>
+    </details>
+    <details class="gi-box">
+      <summary>Strategy tips</summary>
+      <ul>
+        <li>Work in pairs: <b>Q with P</b>, then <b>W with O</b>, then back again, about half a second each.</li>
+        <li>Can't walk? A slow shuffle on one knee also counts. Nobody at table nine cares how you got there.</li>
+        <li>If you're tipping backwards, let go of everything for a moment.</li>
+        <li>Your best distance gets a little flag. The chalk outlines are just where you died.</li>
+      </ul>
+    </details>
+  </div>
+</main>
+
+<script src="js/phone.js"></script>
+<script src="js/funny/noise.js"></script>
+<script src="js/funny/waiter-body.js"></script>
+<script src="js/funny/waiter.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>

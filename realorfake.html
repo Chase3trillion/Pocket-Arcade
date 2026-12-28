@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffcf1f">
+<title>Real or Fake? Guess which weird facts are true | ThinkLab Arcade</title>
+<meta name="description" content="Free funny quiz: is that weird headline, law, animal fact or product real, or did we make it up? About 150 of them, and the true ones are the worst.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;600;700;800;900&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="funny.css">
+</head>
+<body class="fn-page fn-rf">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html#fun">Back to games</a>
+    <h1>Real or Fake?</h1>
+    <div class="stats"><button class="btn" id="fnsound">Sound: on</button></div>
+  </div>
+
+  <section class="rf-view" id="rfview" aria-live="polite"></section>
+
+  <div class="fn-help">
+    <details class="gi-box" open>
+      <summary>How to play</summary>
+      <ul>
+        <li>Read the clipping and decide: is it <b>real</b>, or did we make it up?</li>
+        <li><b>Ten questions</b> is a quick round. <b>Three strikes</b> goes on until you've been wrong three times.</li>
+        <li>Choose one subject, or everything at once.</li>
+        <li>On a computer: <b>R</b> or left arrow for real, <b>F</b> or right arrow for fake.</li>
+        <li>You get the ones you haven't seen before first.</li>
+      </ul>
+    </details>
+    <details class="gi-box">
+      <summary>Strategy tips</summary>
+      <ul>
+        <li>If it sounds too stupid to be true, it's probably from England.</li>
+        <li>Numbers and years don't prove a thing. We can type numbers too.</li>
+        <li>If the ending is a perfect joke, be careful. Real life is usually less tidy.</li>
+        <li>Everything marked real was looked up. If you don't believe it, search for it. That's what we did.</li>
+      </ul>
+    </details>
+  </div>
+</main>
+
+<script src="js/phone.js"></script>
+<script src="js/funny/noise.js"></script>
+<script src="js/funny/realfake-data.js"></script>
+<script src="js/funny/realfake.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>

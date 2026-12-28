@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f4f4a">
+<title>Don't Press the Button: a very stupid game | ThinkLab Arcade</title>
+<meta name="description" content="There is a button. Please don't press it. A free funny browser game about a button, a goose, the moon and a man called Gary who has done nothing wrong.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;600;700;800&family=Patrick+Hand&family=Rozha+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="funny.css">
+</head>
+<body class="fn-page fn-db">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html#fun">Back to games</a>
+    <h1>Don't Press the Button</h1>
+    <div class="stats"><button class="btn" id="fnsound">Sound: on</button></div>
+  </div>
+
+  <section class="db-wrap">
+    <div class="db-stage" id="dbstage"></div>
+    <aside class="db-side"><div class="db-count"><b id="dbn">0</b><span>times you were<br>asked not to</span></div><h2>Consequences so far</h2><ul id="dblog"></ul><button class="db-reset" id="dbreset" type="button">Start over</button></aside>
+  </section>
+
+  <div class="fn-help">
+    <details class="gi-box" open>
+      <summary>How to play</summary>
+      <ul>
+        <li>There is a <b>button</b>. Don't press it.</li>
+        <li>That's all of it.</li>
+        <li>If you do press it (you will), things happen. They're on the list, and they're your fault.</li>
+        <li>Your place is saved, so you can leave and come back and still not have learned anything.</li>
+        <li>There is a <b>good ending</b>. It's very easy to get. Almost nobody gets it.</li>
+      </ul>
+    </details>
+    <details class="gi-box">
+      <summary>Strategy tips</summary>
+      <ul>
+        <li>Don't press the button.</li>
+        <li>Be polite to Deborah.</li>
+        <li>If the moon speaks to you, let it finish.</li>
+        <li>Do not get attached to Gary.</li>
+      </ul>
+    </details>
+  </div>
+</main>
+
+<script src="js/phone.js"></script>
+<script src="js/funny/noise.js"></script>
+<script src="js/funny/button-art.js"></script>
+<script src="js/funny/button.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>

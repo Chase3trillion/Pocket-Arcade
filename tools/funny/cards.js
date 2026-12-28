@@ -1,0 +1,15 @@
+// Makes the homepage card pictures of the three funny games from the games themselves: node tools/funny/cards.js [folder] (needs Playwright)
+const {chromium} = require('playwright'), path = require('path'), fs = require('fs'), ROOT = path.join(__dirname, '../..'), OUT = process.argv[2] || ROOT;
+const SHOTS = {
+  wobblywaiter: ['#3a0d18', '#wwbox', '.ww-panel,#wwpanel{display:none!important}#wwbox{border:0!important;border-radius:0!important}', async p => { await p.evaluate(() => { WWG.start('easy'); const s = (k, t) => { for (const q of 'qwop') WWG.key(q, k.includes(q)); for (let i = 0; i < t * 60; i++) WWG.update(1 / 60); }; s('qo', .35); s('wp', .51); s('qo', .35); s('wp', .3); WWG.clean = 1; WWG.draw(); }); }],
+  realorfake: ['#ffcf1f', '#rfview', '#rfview{background:#ffcf1f;display:grid;place-items:center;padding:0 34px;box-sizing:border-box}.rf-clip{padding-bottom:120px}.rf-stamp{font-size:120px;right:4%;bottom:5%;animation:none!important}.rf-text{font-size:50px}', p => p.evaluate(() => { document.getElementById('rfview').innerHTML = '<div class="rf-clip tilt"><div class="rf-mast">Beast Weekly</div><p class="rf-text">Penguin promoted to Major General</p><div class="rf-stamp real">REAL</div></div>'; })],
+  dontpressthebutton: ['#5f7f75', '#dbstage', '.db-stage{border-radius:0!important}.db-window,.db-pin{display:none}.db-sign{width:62%!important;top:6%!important}.db-sign p{font-size:70px!important}#goose{left:2%!important;bottom:4%!important;max-width:none!important;width:200px!important;animation:none!important}.db-bub{font-size:24px}', p => p.evaluate(() => { document.getElementById('dbtext').textContent = 'Please don\'t.'; const c = document.getElementById('dbcast'); c.innerHTML = `<div class="db-actor still" id="goose">${DBA.goose('tie')}</div>`; })]
+};
+(async () => {
+  const b = await chromium.launch(); await Promise.all(Object.entries(SHOTS).map(async ([k, [low, sel, css, go]]) => {
+    const p = await b.newPage({viewport: {width: 1200, height: 900}}); await p.goto('file://' + path.join(ROOT, k + '.html')); await p.addStyleTag({content: css + `${sel}{position:fixed!important;left:0!important;top:0!important;width:720px!important;height:540px!important;min-height:0!important;max-width:none!important;margin:0!important;z-index:9999}`});
+    await p.evaluate(() => dispatchEvent(new Event('resize'))); await p.waitForTimeout(900); await go(p); await p.waitForTimeout(150); const png = (await p.screenshot({clip: {x: 0, y: 0, width: 720, height: 540}})).toString('base64');
+    const url = await p.evaluate(async ([s, low]) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = 720; c.height = 960; const g = c.getContext('2d'); g.fillStyle = low; g.fillRect(0, 0, 720, 960); g.drawImage(i, 0, 0); return c.toDataURL('image/webp', .84); }, [png, low]);
+    fs.writeFileSync(path.join(OUT, k + '-card.webp'), Buffer.from(url.split(',')[1], 'base64')); }));
+  await b.close();
+})();
