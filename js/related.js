@@ -2,6 +2,7 @@
    GAMES: page -> [name, card picture, accent colour, the 4 most related pages (hand-picked, best first)].
    New game? Add a line here, and add it to a few other games' lists. */
 (function(){
+var cs = document.currentScript, vs = document.createElement('script'); vs.src = cs && cs.src ? cs.src.replace(/related\.js.*$/, 'visits.js') : 'js/visits.js'; document.head.appendChild(vs); // counts visits, see visits.js
 var GAMES = {
   'reaction':      ['Reaction Time Test', 'reaction-card.svg', '#4dffa0', ['speedtests', 'aim', 'quickdraw', 'perfectstop']],
   'snake':         ['Snake', 'snake-card.png', '#5eead4', ['scavenger', 'bricks', 'marauders', 'zigzag']],

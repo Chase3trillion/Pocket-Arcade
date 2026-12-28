@@ -28,3 +28,13 @@ Another game can use the same collector without a change to `worker.js`: send `{
 
 The Bloxorium tool prints the levels that are too hard or too easy for their place, the positions where most people turn the wrong way, fall or stop to think.
 Anyone can send made-up tries to an open address like this, so look at the numbers before acting on them.
+
+## Which games are popular, and why (table `visits`)
+`js/visits.js` (on the homepage, and added to every game page by `js/related.js`) sends one record per page visit. Claude reads it through the owner's Cloudflare connector. Columns: `src` = `home:<category>`, `home:search`,
+`game:<page>` ("you might also like"), `web:<site>`, `direct`, `reload`; `secs` = seconds really there; `ins` = clicks, taps and keys; `ph` = phone or tablet; `back` = same device played it on an earlier day;
+`p` (homepage only, `g` = `index`) = categories opened | cards that were on the screen.
+
+    SELECT g, count(*) opened, round(avg(secs >= 20 AND ins >= 5) * 100) played, round(avg(secs) / 60.0, 1) minutes, round(avg(back) * 100) came_back FROM visits WHERE g <> 'index' AND src <> 'reload' GROUP BY g ORDER BY opened DESC
+
+Opened a lot but not played = a good card and a weak first minute. Rarely opened but long times and people coming back = a good game nobody finds. Compare opens with how often the card was on the screen before calling a game unpopular.
+The owner's own devices are left out after opening any page once with `?notme`.
