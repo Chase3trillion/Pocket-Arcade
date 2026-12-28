@@ -21,11 +21,12 @@ function enter(){
   C = PGN.phone(code, id, {open(){ C && hi(); setTimeout(hi, 0); }, msg: got, drop(){ if (joined) q('.pp-off') || root.insertAdjacentHTML('beforeend', '<div class="pp-off">Finding the party again…</div>'); }, host(on){ if (!on && joined) root.insertAdjacentHTML('beforeend', '<div class="pp-off">The big screen went away. Waiting for it…</div>'); else { const o = q('.pp-off'); o && o.remove(); if (on) hi(); } },
     dead(c){ C = null; joinForm({4001: '', 4002: 'There is no party with that code. Check the letters on the big screen.', 4003: 'That room is full.', 4004: 'The host asked you to leave this party.', 4005: 'You opened the party in another tab. Play there, or come in again here.', 4006: 'The party is over. Thanks for coming!'}[c] || 'I can\'t reach that room. Check your internet and try again.'); }});
 }
-const hi = () => C && C.send({t: 'hi', name, face});
+const hi = () => C && C.send({t: 'hi', name, face, page: 'party'});
 
 /* ---------- messages from the big screen ---------- */
 function got(m){
   if (m.t === 'me'){ me = m; joined = true; const o = q('.pp-off'); o && o.remove(); return; }
+  if (m.t === 'go'){ if (['headbands', 'guessmyperson'].includes(m.page)) location.href = m.page + '.html?go=1&r=' + code + (/server=local/.test(location.search) ? '&server=local' : ''); return; }
   if (m.t === 'no'){ C && C.stop(); C = null; return joinForm(m.why); }
   if (m.t === 'pts'){ if (me) me.pts = m.pts; const e = q('.pp-pts'); if (e) e.textContent = m.pts.toLocaleString('en-US'); return; }
   if (m.t === 'err'){ sent = false; const e = q('.pp-err'); if (e){ e.textContent = m.msg; e.hidden = false; } root.querySelectorAll('.pp-body button,.pp-body input,.pp-body textarea').forEach(b => { if (!b.dataset.x) b.disabled = false; }); buzz(60); return; }

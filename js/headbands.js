@@ -8,6 +8,7 @@ const ls = (k, d) => { try { const v = localStorage.getItem(k); return v === nul
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
 let time = ls('hbTime', 60), ctl = ls('hbCtl', TOUCH ? 'tilt' : 'tap'), mute = ls('hbMute', false), best = ls('hbBest', {}), seen = ls('hbSeen', {});
+let grp = null;                                                          // set by js/headbands-group.js while a group plays: {time, used, go(), word(w), ans(ok), end()}
 let deck = null, queue = [], log = [], word = '', st = 'menu', tEnd = 0, timer = 0, raf = 0;
 let tiltOK = false, lastOri = 0, s = 0, armed = false, steadyT = 0, lock = 0, wake = null, flashT = 0;
 
@@ -63,7 +64,7 @@ async function askTilt(){
 
 /* ---------- round ---------- */
 function pickWords(){
-  const seenL = seen[deck.id] || [];
+  const seenL = [...(seen[deck.id] || []), ...(grp ? grp.used : [])];
   let pool = deck.words.filter(w => !seenL.includes(w));
   if (pool.length < 25){ pool = deck.words.slice(); seen[deck.id] = []; }
   for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
@@ -78,7 +79,7 @@ async function begin(d){
   document.body.classList.add('hb-on');
   if (TOUCH){ try { await document.documentElement.requestFullscreen({navigationUI: 'hide'}); } catch (e) {} try { await screen.orientation.lock('landscape'); } catch (e) {} }
   try { wake = await navigator.wakeLock.request('screen'); } catch (e) { wake = null; }
-  $('hbtimer').textContent = time; $('hbcount').textContent = '0';
+  $('hbtimer').textContent = grp ? grp.time : time; $('hbcount').textContent = '0';
   if (mode === 'tilt'){
     setWord('Place on forehead', true); $('hbsub').innerHTML = 'Tilt <b>down</b> = got it &nbsp;·&nbsp; tilt <b>up</b> = pass';
     setTimeout(() => { if (st === 'ready' && !tiltOK){ L.classList.replace('tilt', 'tap'); readyTap('No tilt sensor found, so use the buttons.'); } }, 1400);
@@ -97,17 +98,18 @@ function countdown(){
   step();
 }
 function startPlay(){
-  st = 'play'; sfx.count(0); tEnd = performance.now() + time * 1000; armed = !isTilt() || Math.abs(s) < .35; lock = 0;
+  st = 'play'; sfx.count(0); tEnd = performance.now() + (grp ? grp.time : time) * 1000; if (grp) grp.go(); armed = !isTilt() || Math.abs(s) < .35; lock = 0;
   $('hblive').classList.remove('ready'); nextWord();
 }
 function nextWord(){
   if (!queue.length) queue = pickWords();
   word = queue.shift(); setWord(word); $('hbsub').textContent = '';
-  (seen[deck.id] = seen[deck.id] || []).push(word);
+  (seen[deck.id] = seen[deck.id] || []).push(word); if (grp) grp.word(word);
 }
 function answer(ok){
   if (st !== 'play' || performance.now() < lock) return;
-  log.push({w: word, ok}); $('hbcount').textContent = log.filter(x => x.ok).length;
+  if (!ok && grp && !grp.may()){ flash('No passes left', 'end', 700); lock = performance.now() + 700; armed = false; return; }
+  log.push({w: word, ok}); if (grp) grp.ans(ok); $('hbcount').textContent = log.filter(x => x.ok).length;
   ok ? (sfx.got(), buzz(60)) : (sfx.pass(), buzz([25, 40, 25]));
   flash(ok ? 'Correct!' : 'Pass', ok ? 'got' : 'pass', 650);
   lock = performance.now() + 650; armed = false;
@@ -122,9 +124,9 @@ function endRound(early){
   const wasPlay = st === 'play'; st = 'end';
   if (wasPlay && word && !early) log.push({w: word, ok: null});
   save('hbSeen', seen);
-  if (early && !wasPlay){ closeLive(); st = $('hbres').hidden ? 'menu' : 'results'; return; }
+  if (early && !wasPlay){ closeLive(); if (grp) return grp.end(true); st = $('hbres').hidden ? 'menu' : 'results'; return; }
   sfx.end(); buzz([80, 60, 160]); flash(early ? 'Stopped' : "Time's up!", 'end', 1400);
-  setTimeout(() => { closeLive(); results(); }, early ? 500 : 1400);
+  setTimeout(() => { closeLive(); if (grp) grp.end(false); else results(); }, early ? 500 : 1400);
 }
 function closeLive(){
   cancelAnimationFrame(raf); $('hblive').hidden = true; document.body.classList.remove('hb-on');
@@ -216,5 +218,5 @@ function fit(){
 }
 if (!TOUCH){ ctl = 'tap'; $('hbctl').hidden = true; }
 fit(); setSound(); drawMenu();
-window.HB = {DECKS, begin, answer, endRound, get S(){ return {st, deck: deck && deck.id, log, word, s}; }, setTilt(v){ s = v; tiltOK = true; lastOri = performance.now(); }};
+window.HB = {group(g){ grp = g; }, sfx, buzz, audio, DECKS, begin, answer, endRound, get S(){ return {st, deck: deck && deck.id, log, word, s}; }, setTilt(v){ s = v; tiltOK = true; lastOri = performance.now(); }};
 })();

@@ -58,7 +58,7 @@ function hello(id, m){
 function gone(id){ const p = byId(id); if (!p) return; p.on = false; if (G.state === 'lobby'){ G.players = G.players.filter(q => q !== p); PGS.play('leave'); return lobby(); } who(); if (G.q) check(G.q); }
 function kick(p){ G.players = G.players.filter(q => q !== p); if (G.q){ G.q.ps.delete(p); G.q.got.delete(p); } G.net.kick(p.id); if (G.state === 'lobby') lobby(); else { who(); if (G.q) check(G.q); } }
 function heard(id, m){
-  if (!m || typeof m !== 'object') return; if (m.t === 'hi') return hello(id, m); const p = byId(id); if (!p) return;
+  if (!m || typeof m !== 'object') return; if (m.t === 'hi') return m.page && m.page !== 'party' ? G.net.send(id, {t: 'go', page: 'party'}) : hello(id, m); const p = byId(id); if (!p) return;
   if (m.t === 'a'){ const q = G.q; if (!q || q.n !== m.n || !q.ps.has(p) || q.got.has(p) || G.paused) return; let a = m.a; if (q.kind === 'text'){ a = tame(clean(a, q.max)); if (!a) return G.net.send(id, {t: 'err', msg: 'Type something first.'}); } else { a = Number.isInteger(a) ? a : -1; const o = (p.v.o || []).find(o => o.i === a); if (!o || o.x) return G.net.send(id, {t: 'err', msg: 'Pick another one.'}); }
     const bad = q.check && q.check(p, a); if (typeof bad === 'string' && !q.over) return G.net.send(id, {t: 'err', msg: bad}); if (typeof bad === 'string') return; q.got.set(p, a); q.when.set(p, q.tot < 1e9 ? Math.max(0, q.left / q.tot) : .5); PGS.play('pop'); if (q.each) q.each(p, a); else view(p, {k: 'wait', h: 'Got it!', p: q.kind === 'text' ? '“' + a + '”' : 'Look at the big screen.', mood: 'win'}); who(); check(q); }
   else if (m.t === 'fakeit' && G.q && G.q.n === m.n && G.q.spare) G.net.send(id, {t: 'fill', text: G.q.spare(p)});

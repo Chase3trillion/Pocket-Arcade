@@ -13,11 +13,12 @@ function line(url, on){
   const wake = () => { if (!stop && document.visibilityState === 'visible' && (!ws || ws.readyState > 1)){ clearTimeout(t); go(); } }; document.addEventListener('visibilitychange', wake);
   return {send: o => { if (ws && ws.readyState === 1){ ws.send(JSON.stringify(o)); return true; } return false; }, stop(){ stop = true; clearTimeout(t); clearInterval(beat); document.removeEventListener('visibilitychange', wake); try { ws && ws.close(); } catch (e) {} }};
 }
-function host(on){                                                          // on: ready(code), nope(), join(id), left(id), msg(id, d), line(ok)
-  const locals = new Map(), key = secret(); let L = null, code = '', live = false, n = 0;
+function host(on, old){                                                          // on: ready(code), nope(), join(id), left(id), msg(id, d), line(ok)
+  const locals = new Map(), key = old && old.key || secret(); let L = null, code = '', again = old && old.code, live = false, n = 0;
   const H = {
     get code(){ return live ? code : ''; },
-    open(){ code = newCode(); let ever = false; L = line(`${URL_}?role=host&code=${code}&key=${key}`, {open(){ ever = live = true; on.ready(code); on.line && on.line(true); }, drop(){ if (!ever){ if (++n > 2){ L.stop(); on.nope(); } } else on.line && on.line(false); }, dead(c){ live = false; if (c === 4001 && ++n < 6) return H.open(); on.nope(); },
+    get key(){ return key; },
+    open(){ code = again || newCode(); again = ''; let ever = false; L = line(`${URL_}?role=host&code=${code}&key=${key}`, {open(){ ever = live = true; on.ready(code); on.line && on.line(true); }, drop(){ if (!ever){ if (++n > 2){ L.stop(); on.nope(); } } else on.line && on.line(false); }, dead(c){ live = false; if (c === 4001 && ++n < 6) return H.open(); on.nope(); },
       msg(o){ if (o.join) on.join(o.join); else if (o.left) on.left(o.left); else if (o.from) on.msg(o.from, o.d); }}); },
     send(id, d){ const l = locals.get(id); if (l){ setTimeout(() => l.msg && l.msg(d), 0); return; } if (L) L.send({to: id, d}); },
     kick(id){ if (locals.has(id)){ const l = locals.get(id); locals.delete(id); l.dead && l.dead(4004); on.left(id); } else if (L) L.send({kick: id}); },

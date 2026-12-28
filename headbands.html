@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="group.css">
 </head>
 <body class="hb-page">
 <main class="wide">
@@ -33,6 +34,7 @@
             <li>Got it? <b>Tilt the phone down</b> (screen to the floor). Stuck? <b>Tilt it up</b> to pass. Then bring it back upright for the next word.</li>
             <li>Get as many as you can before the clock runs out, then pass the phone on.</li>
             <li><b>No tilting?</b> Switch Controls to Tap: tap the right side for Got it, the left side to Pass.</li>
+            <li><b>In a room</b> everybody uses their own phone: friends see the word on their screens too, and turns and points go by themselves. On a video call, choose <b>On a call</b>: then only the friends see the word.</li>
             <li><b>On a computer:</b> the guesser sits with their back to the screen. Friends press <b>→ / Space</b> for Got it and <b>←</b> to Pass.</li>
           </ul>
         </details>
@@ -53,7 +55,8 @@
           <!-- menu -->
           <div class="hb-scr" id="hbmenu">
             <div class="hb-band" aria-hidden="true"></div>
-            <h2 class="hb-pick">Pick a deck</h2>
+            <div class="hb-room"><p><b>Playing with friends?</b> Open a room and everybody joins on their own phone. The game keeps the turns and the points.</p><div><button class="hb-btn" id="hbopen">Open a room</button><button class="hb-btn ghost" id="hbjoin">Join with a code</button></div></div>
+            <h2 class="hb-pick">Or pick a deck and play on this phone</h2>
             <div class="hb-decks" id="hbdecks"></div>
             <div class="hb-opts">
               <div class="hb-seg" id="hbtime" role="group" aria-label="Round time">
@@ -64,6 +67,8 @@
               </div>
             </div>
           </div>
+          <!-- group play: js/headbands-group.js -->
+          <div class="hb-scr" id="hbgroup" hidden></div>
           <!-- results -->
           <div class="hb-scr" id="hbres" hidden>
             <div class="hb-band" aria-hidden="true"></div>
@@ -99,6 +104,10 @@
 <script src="js/phone.js"></script>
 <script src="js/headbands-words.js"></script>
 <script src="js/headbands.js"></script>
+<script src="js/party/art.js"></script>
+<script src="js/party/net.js"></script>
+<script src="js/party/group.js"></script>
+<script src="js/headbands-group.js"></script>
 <script src="js/related.js"></script>
 </body>
 </html>

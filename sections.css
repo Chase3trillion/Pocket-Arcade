@@ -121,3 +121,14 @@ body[data-sec=fun]{--bg:#ffd23f;--panel:#fff;--ink:#1d1b26;--mute:#4d4322;--line
 [data-sec=fun] .cat{border-radius:0}[data-sec=fun] .cat em{background:#1d1b261a}
 [data-sec=fun] .hb-layer.far{opacity:.2}[data-sec=fun] .hb-layer.near{opacity:.26}
 @media (max-width:760px){[data-sec=geo] .sechead{padding:18px 14px 16px}[data-sec=geo] .sechead,[data-sec=geo] .shelf{margin-inline:0}}
+
+/* Party + Group Games: the garden at night, strings of lights over the heading, cards like printed photos. Straight cards, nothing moves on hover. */
+body[data-sec=party]{--bg:#0d3b45;--panel:#14525e;--ink:#fff6e0;--mute:#c4dcd9;--line:#2f7a80;--yellow:#ffc04d;--sf:"Bowlby One",Impact,sans-serif;background:radial-gradient(90% 60% at 50% 0,#c9583b 0,#7a3f55 30%,#0d3b45 72%) fixed #0d3b45}
+[data-sec=party] #homebg{display:none}
+[data-sec=party] .sechead{text-align:center;padding:74px 10px 6px}
+[data-sec=party] .sechead::before{content:"";position:absolute;left:0;right:0;top:0;height:66px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 66'%3E%3Cpath d='M0 6Q120 60 240 6' fill='none' stroke='%23231528' stroke-width='3'/%3E%3Cg stroke='%23231528' stroke-width='2.500'%3E%3Cellipse cx='30' cy='29' rx='7' ry='10' fill='%23ffd23f'/%3E%3Cellipse cx='75' cy='41' rx='7' ry='10' fill='%23ff7a59'/%3E%3Cellipse cx='120' cy='45' rx='7' ry='10' fill='%237ff0d2'/%3E%3Cellipse cx='165' cy='41' rx='7' ry='10' fill='%23ff9ec4'/%3E%3Cellipse cx='210' cy='29' rx='7' ry='10' fill='%23fff0b8'/%3E%3C/g%3E%3C/svg%3E") 50% 0/240px 66px repeat-x}
+[data-sec=party] .sechead h2{font-family:var(--sf);font-size:clamp(1.9rem,5.6vw,3.6rem);color:#fff6e0;text-shadow:0 5px 0 #231528}[data-sec=party] .sechead p{color:#ffe9c4}
+[data-sec=party] .shelf .game{border:9px solid #fff6e0;border-radius:4px;box-shadow:0 10px 22px #0008}
+[data-sec=party] .shelf .game:hover{transform:none;box-shadow:0 0 0 5px #ffc04d,0 10px 22px #0008}
+[data-sec=party] .game h2{font-size:1.22rem;line-height:1.1;margin-bottom:6px}[data-sec=party] .shelf .game b{border-radius:6px;background:#ffc04d;color:#231528;font-family:var(--sf);font-weight:400}
+[data-sec=party] .cat{border-radius:12px;border-color:#fff6e0;box-shadow:none}[data-sec=party] .cat.on{transform:none}
