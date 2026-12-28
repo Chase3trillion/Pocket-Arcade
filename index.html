@@ -387,13 +387,11 @@
     if (shelf) arrange(f);
     headings(f === 'trivia');
     look(f);
-    var n = 0;
-    cards.forEach(function(c){
-      var keep = f === 'all' || (' ' + c.dataset.cat + ' ').indexOf(' ' + f + ' ') >= 0;
-      c.hidden = !keep; c.classList.remove('pop');
-      if (keep && anim){ void c.offsetWidth; c.style.animationDelay = (n++ * 40) + 'ms'; c.classList.add('pop'); }
-    });
+    /* Cards pop in the order they stand on the page, top row first, and all within a third of a second. */
+    var now = shelf ? [].slice.call(shelf.querySelectorAll('.game')) : [], shown = now.filter(function(c){ var on = inCat(c, f); c.hidden = !on; c.classList.remove('pop'); return on; });
+    if (anim && shelf){ void shelf.offsetWidth; shown.forEach(function(c, i){ c.style.animationDelay = Math.min(i, 9) * 20 + 'ms'; c.classList.add('pop'); }); }
   }
+  function inCat(c, f){ return f === 'all' || (' ' + c.dataset.cat + ' ').indexOf(' ' + f + ' ') >= 0; }
   btns.forEach(function(b){ b.addEventListener('click', function(){
     if (find && find.value){ find.value = ''; none.hidden = true; }
     var f = b.dataset.f; history.replaceState(null, '', f === 'all' ? location.pathname + location.search : '#' + f); show(f, true);
