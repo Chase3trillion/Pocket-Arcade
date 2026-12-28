@@ -1,7 +1,7 @@
 # Play collector (Cloudflare)
 
 The website is only files, so it has nowhere to store what players do. `worker.js` is a very small program that runs in the owner's own Cloudflare account
-(where the domain already is) and writes every Bloxorium try into a database there. Until it is set up, tries stay on each player's own computer and nothing is sent.
+(where the domain already is) and writes every Bloxorium and Sokoban try into a database there (tables `plays` = Bloxorium, `tries` = every other game). Until it is set up, tries stay on each player's own computer and nothing is sent.
 
 What is stored: day, level, its board, won or not, seconds, moves, falls, and the rolls with thinking times. Not stored: name, internet address, browser, or anything that says who played.
 
@@ -16,8 +16,15 @@ What is stored: day, level, its board, won or not, seconds, moves, falls, and th
 ## Using the answers
 Get the tries (5000 at a time, `?after=ID` for the next lot) and let the tool replay them on each level's own graph:
 
-    curl -H "Authorization: Bearer YOUR_READ_KEY" https://ADDRESS/plays > plays.json
+    curl -H "Authorization: Bearer YOUR_READ_KEY" https://plays.thinklabarcade.com/plays > plays.json
     node ../bloxorium/plays.js plays.json
 
-It prints the levels that are too hard or too easy for their place, the positions where most people turn the wrong way, fall or stop to think.
+For Sokoban:
+
+    curl -H "Authorization: Bearer YOUR_READ_KEY" "https://plays.thinklabarcade.com/tries?g=sokoban" > tries.json
+    node ../sokoban/plays.js tries.json
+
+Another game can use the same collector without a change to `worker.js`: send `{v: 2, g: 'page-name', n, b, min, win, again, nth, secs, moves, x, p}` like `recEnd` in `tools/sokoban/game.js`.
+
+The Bloxorium tool prints the levels that are too hard or too easy for their place, the positions where most people turn the wrong way, fall or stop to think.
 Anyone can send made-up tries to an open address like this, so look at the numbers before acting on them.

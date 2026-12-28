@@ -45,8 +45,28 @@ let lvl = 0, L, st, W, H, inside, land = 0, face = 'down', steps = 0, moves = 0,
 let undoSnap = null, undosLeft = 1, won = false, t0 = 0, tEnd = 0, anim = null, walkT = 0, from = null, winT = 0;
 function setMode(m){ mode = m; document.querySelector('main').dataset.mode = m; if (WORLD) WORLD.run(m !== 'level'); }
 
+/* ---------- play records ----------
+   One record per try, sent to our own collector (tools/stats/), so we can see which levels are too hard or too easy and where people get stuck. Nothing about the player: no name, no number, no cookie.
+   Only from the real site, and not when the browser asks not to be tracked. p = the steps (u d l r, z = undo), with tenths of a second in front of a step that took a second or more of thinking.
+   The board goes along, so a level that is replaced later never mixes with the old one. Read them with tools/sokoban/plays.js */
+const STATS_URL = 'https://plays.thinklabarcade.com/';
+const SENDING = /(^|\.)thinklabarcade\.com$/.test(location.hostname) && !navigator.webdriver && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1';
+let RUN = null, runT = 0; const triesHere = {};
+function recStep(c){
+  const t = performance.now(); if (!RUN){ triesHere[lvl] = (triesHere[lvl] || 0) + 1; RUN = {again: isDone(lvl) ? 1 : 0, nth: triesHere[lvl], x: 0, p: ''}; runT = t; }
+  const w = Math.min(9999, Math.round((t - runT) / 100)); runT = t; if (c === 'z') RUN.x++;
+  if (RUN.p.length < 7000) RUN.p += (w >= 10 ? w : '') + c;
+}
+function recEnd(win){
+  const r = RUN; RUN = null; if (!r || !SENDING) return;
+  const o = {v: 2, g: 'sokoban', n: lvl, b: LEVELS[lvl].join('/'), min: MIN_MOVES[lvl] || 0, win: win ? 1 : 0, again: r.again, nth: r.nth, secs: Math.round(((win ? tEnd : performance.now()) - t0) / 1000), moves, x: r.x, p: r.p};
+  try { navigator.sendBeacon(STATS_URL, JSON.stringify(o)); } catch (e) {}
+}
+addEventListener('pagehide', () => recEnd(false));
+
 /* ---------- a level ---------- */
 function load(n){
+  recEnd(false);
   lvl = n; L = compileS(LEVELS[n]); W = L.W; H = L.H; st = initialS(L); land = landOf(n); TH = LANDS[land];
   const fresh = mode !== 'level'; setMode('level');
   face = 'down'; steps = moves = pushes = 0; undoSnap = null; undosLeft = 1; won = false; t0 = tEnd = winT = 0; anim = from = null;
@@ -143,6 +163,7 @@ function move(d){
   const r = stepS(L, st, d);
   if (!r) return draw();
   if (!t0) t0 = performance.now();
+  recStep(d[0]);
   if (r.push){
     undoSnap = {st, face: was, moves, pushes, steps}; pushes++;
     const dist = cellDist(r.from, r.to);
@@ -150,7 +171,7 @@ function move(d){
   }
   from = {p: p0, t: performance.now()}; st = r.st; moves++; steps++;
   $('stip').hidden = true;
-  if (wonS(L, st)){ won = true; tEnd = performance.now(); winT = tEnd + (anim ? anim.dur : 0); setTimeout(showWin, (anim ? anim.dur : 0) + 750); }
+  if (wonS(L, st)){ won = true; tEnd = performance.now(); recEnd(true); winT = tEnd + (anim ? anim.dur : 0); setTimeout(showWin, (anim ? anim.dur : 0) + 750); }
   ui(); draw();
 }
 const cellDist = (a, b) => Math.abs(a % W - b % W) + Math.abs(Math.floor(a / W) - Math.floor(b / W));
@@ -158,7 +179,7 @@ const cellDist = (a, b) => Math.abs(a % W - b % W) + Math.abs(Math.floor(a / W) 
 /* one undo per try: it takes back the last crate push */
 function undo(){
   if (mode !== 'level' || won || !undoSnap || undosLeft < 1) return;
-  ({st, face, moves, pushes, steps} = undoSnap); undoSnap = null; undosLeft--; anim = from = null;
+  recStep('z'); ({st, face, moves, pushes, steps} = undoSnap); undoSnap = null; undosLeft--; anim = from = null;
   ui(); draw();
 }
 const restart = () => { if (mode === 'level') load(lvl); };
@@ -227,6 +248,7 @@ let lastDraw = 0;
 /* ---------- the world map (js/sokoban-world.js) ---------- */
 let WORLD = null;
 function toMap(){
+  recEnd(false);
   won = false; anim = from = null; $('swin').hidden = true; $('stip').hidden = true; $('stitle').hidden = true;
   setMode('map'); fit(); ui(); spot(WORLD.here());
 }
