@@ -6213,7 +6213,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 .phone .vih-screen{width:min(calc(100vw - 20px),calc((100svh - 12px)*1.7778))}
 .ph-land:has(.vih-fill) .ph-pad{z-index:10000}
 .vih-screen.vih-fill{height:100dvh}
-.touch :is(.tgi-keys,.ob-keys,.qd-keys,.cw-kbd){display:none!important}     /* keyboard help is no use on a touch screen */
+.touch :is(.tgi-keys,.ob-keys,.qd-keys){display:none!important}     /* keyboard help is no use on a touch screen */
 .ph-tall .an-found{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px}
 .ph-tall .bs-ranks{grid-template-columns:repeat(2,1fr);gap:8px}.ph-tall .bs-panel{align-items:flex-start}.ph-tall .bs-card{max-width:100%;box-sizing:border-box}
 .ph-tall .tgi-card,.ph-tall .sog-card{padding:1.2em 1em;max-width:100%;box-sizing:border-box}
@@ -6241,3 +6241,33 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 .ph-land .sf-pad.on button{width:47px}
 .ph-land .stage>.pad{position:fixed;z-index:30;right:max(10px,env(safe-area-inset-right));bottom:10px;opacity:.88;grid-template-columns:repeat(3,60px);grid-template-rows:repeat(2,58px);gap:6px}
 .ph-land .stage:has(#sk) .row{position:fixed;z-index:30;left:max(8px,env(safe-area-inset-left));bottom:10px;flex-direction:column;align-items:stretch;gap:6px}
+.ph-tall .hm-keys{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:12px}.ph-tall .hm-keys>:not(button){display:contents}.ph-tall .hm-key.hm-key{height:46px;max-width:none;font-size:1.5rem}
+.ph-tall .mm-hud{padding:10px 10px 0;gap:6px}.ph-tall .mm-hud div{min-width:0;flex:1;padding:4px 6px}
+.phone .th-ar{min-width:38px;min-height:36px}
+.phone .wm-top{flex-wrap:wrap;justify-content:center;gap:6px}
+.phone .ct-play{grid-template-columns:minmax(0,1fr)}.phone .ct-board .ct-row{flex-wrap:wrap}.phone .ct-pips{gap:3px;flex-wrap:wrap}
+.ph-tall .gt-stamps{flex-wrap:wrap;justify-content:center}
+.ph-tall .dt-ask{flex-wrap:wrap}.ph-tall .dt-ask input{flex:1 1 130px;min-width:0}
+.phone input[type=checkbox]{width:22px;height:22px}
+.ph-tall .vc-door{flex-direction:column;gap:12px}.ph-tall .vc-right{width:100%}
+.ph-tall .spd-chips{gap:5px!important;max-width:100%}.ph-tall .spd-chips span{min-width:0!important;flex:1 1 0;padding-left:4px;padding-right:4px}
+.touch #cwkbd{font-size:16px}
+.ph-tall .hm-top{gap:6px;margin-bottom:8px}.ph-tall .hm-top .hm-seg button{padding:4px 10px;font-size:.88rem}.ph-tall .hm-sel{padding:4px 8px}
+.ph-tall .hm-board.hm-board{padding:10px 10px 22px;gap:4px}.ph-tall .hm-draw.hm-draw{width:122px;height:150px}.ph-tall .hm-cat{margin:0 0 4px;font-size:1.2rem}.ph-tall .hm-word{min-height:46px;margin-bottom:8px;gap:6px 7px}.ph-tall .hm-info p{margin:0 0 4px}
+.ph-tall .vc-wheel{display:none}.ph-tall .vc-panel{align-items:flex-start}
+.ph-tall .sb-hud{gap:6px;flex-wrap:wrap}
+.ph-land .g48wrap .gboard,.ph-land .bgboard{width:min(100%,calc(100vh - 78px));width:min(100%,calc(100dvh - 78px));margin-left:auto;margin-right:auto}
+.ph-land #mg{width:100%;max-width:640px;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));justify-content:center}
+.ph-land :is(.fs-panel.on,.go-panel.on){position:fixed;z-index:60;border-radius:0;overflow:auto;align-items:safe center;padding:10px;background:rgba(8,18,24,.94)}
+.ph-land .ek-over{position:fixed;z-index:60;border-radius:0;overflow:auto;justify-content:safe center}
+.ph-tall .bx-page .stage{gap:10px}.ph-tall .bx-page .dpad{order:1;grid-template-columns:repeat(3,76px);grid-template-rows:repeat(2,60px)}.ph-tall .bx-page .dpad button{height:60px}
+.ph-tall .bx-page .stage>.row{order:2}.ph-tall .bx-page .bx-info{order:3}
+.phone .bx-head{min-height:0;margin-bottom:8px;padding-top:8px;padding-bottom:calc(8px + var(--dh,0px))}.phone .bx-head #bhint{font-size:.9rem;line-height:1.25;margin-top:2px}.ph-tall .bx-em{display:none}
+.ph-land .bx-page .dpad{position:fixed;z-index:30;right:max(10px,env(safe-area-inset-right));bottom:10px;opacity:.85;grid-template-columns:repeat(3,60px)}
+.dpad button.down{background:var(--line)}
+.phone .bx-logo i.well{flex:none}.phone .bar h1.bx-logo{font-size:min(1.25rem,4.6vw)}.phone .bx-logo{gap:2px!important}
+.phone .cq-page{overflow-x:clip}.phone .cq-rose{right:4px}.touch .vc-cnote{display:none}
+@media (max-width:389px){.ph-tall .fs-pl{gap:5px;padding-left:6px;padding-right:6px;min-width:0}.ph-tall .fs-pl *{letter-spacing:0}}
+.touch .mo-page{overflow-x:clip}
+.hint.tc{display:none}.touch .hint.tc.map-only{display:block}.touch .hint.kb{display:none!important}
+.tq-science .gi-box summary{color:#fff}

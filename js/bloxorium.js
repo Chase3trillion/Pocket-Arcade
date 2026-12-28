@@ -178,7 +178,7 @@ const IDEAS = [
   {name: 'Backwards bridges', text: 'A bridge with a double rim works backwards: it is there until something rests on the plate of its colour. A dashed outline shows where a missing bridge will be.'},
   {name: 'Twin wells', text: 'Twin wells are barred with light, and a whole obelisk just stands on top. Split it on the ÷ tile, then lay both halves over the two wells at the same time.'},
   {name: 'Wells and switches', text: 'Twin wells again, and now other parts stand between you and them. Find out what has to be ready before you split.', mix: 1},
-  {name: 'Two obelisks', text: 'Two obelisks, two wells. Press Space or Tab to switch. They get in each other’s way, they can climb on each other, and the first one home turns its well into floor.'},
+  {name: 'Two obelisks', text: 'Two obelisks, two wells. ' + PHT('Tap one', 'Press Space or Tab') + ' to switch. They get in each other’s way, they can climb on each other, and the first one home turns its well into floor.'},
   {name: 'Two and a bridge', text: 'Two obelisks that need each other: while one waits on a plate or a switch, the way is open for the other.', mix: 1},
   {name: 'The tall pillar', text: 'The yellow pillar is three cubes long. Lying down it takes up three tiles in a row, and standing in a socket it still sticks out one step high.'},
   {name: 'Pillar and plates', text: 'The tall pillar meets plates, bridges and blocks. Lying down it is long enough to do more than one job.', mix: 1},
@@ -1082,7 +1082,7 @@ function openMap(){
   vis = {a: 0, b: 0, c: 0, d: 0}; status = 'play'; anim = null; pending = null; fallCell = null; selT = -1e9;
   walk = []; walkEnter = false; debris = null; sparks.length = 0; banner = null;
   $('bwin').hidden = true; 
-  BXLOOK.head(-1, 'World map', 'The Shattered Isles', M3 ? 'Roll onto any well to play it: every level is open. Click to travel, drag to look around, hold and move to turn the view, scroll to zoom.' : 'Roll onto any well to play it: every level is open. Click a square to travel there.', `${DONE.size} of ${LEVELS.length} Completed${perfects() ? ` · ${perfects()} perfect` : ''}`);
+  BXLOOK.head(-1, 'World map', 'The Shattered Isles', M3 ? PHT('Roll onto any well to play it. Tap to travel, drag to look around, pinch to zoom.', 'Roll onto any well to play it: every level is open. Click to travel, drag to look around, hold and move to turn the view, scroll to zoom.') : 'Roll onto any well to play it: every level is open. Click a square to travel there.', `${DONE.size} of ${LEVELS.length} Completed${perfects() ? ` · ${perfects()} perfect` : ''}`);
   document.body.classList.add('bx-map');
   camAng = .32; setLight(camAng); camF = null; resize(); ui();
   BXMUSIC.play('map');
@@ -1135,7 +1135,7 @@ function ui(){
   $('brestart').disabled = inMap; $('bmapbtn').disabled = inMap; $('bdaily').classList.toggle('done', !!dayBest()); $('bdaily').textContent = dayBest() ? 'Daily puzzle ✓' : 'Daily puzzle'; $('bdaily').disabled = !inMap && lvl < 0; $('bview').hidden = !inMap || !M3; $('bstory').hidden = !inMap || !ENDED;
 }
 function resize(){
-  const w = Math.min(cv.parentElement.clientWidth || 900, 1000), h = Math.round(w * 0.62), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.min(cv.parentElement.clientWidth || 900, 1000), sh = document.documentElement.clientHeight, h = PH.tall() ? Math.round(Math.max(w * .62, Math.min(w * 1.05, sh - 378))) : PH.wide() ? Math.min(Math.round(w * .62), sh - 12) : Math.round(w * 0.62), dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cx.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0);
   cv.dataset.w = w; cv.dataset.h = h; if (M3) M3.resize(w, h);
   if (tile){ turn = null; fitView(camAng, w, h); }
@@ -1172,7 +1172,8 @@ function fitView(ang, w, h){
       const p = P3(x + dx, y + dy, z); x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]);
     }
   }
-  scale = Math.min(95, (w - 90) / (x1 - x0), (h - 70) / (y1 - y0));
+  w -= PH.wide() ? 190 : 0;                                           // a phone held sideways: the arrows lie over the right corner, so the board keeps left of them
+  scale = Math.min(95, (w - (PH.tall() ? 40 : 90)) / (x1 - x0), (h - (PH.phone ? 40 : 70)) / (y1 - y0));
   offX = w / 2 - (x0 + x1) / 2 * scale; offY = h / 2 - (y0 + y1) / 2 * scale;
   screenDirs(); return scale;
 }
@@ -1784,7 +1785,10 @@ document.addEventListener('keydown', e => {
   else if (k === 'Escape' && !inMap) openMap();
   else if (k === 'Enter' && status === 'won' && !$('bwin').hidden){ e.preventDefault(); next(); }
 });
-document.querySelectorAll('.dpad button').forEach(b => b.onclick = () => act(way(b.dataset.d)));
+document.querySelectorAll('.dpad button').forEach(b => {
+  b.onclick = () => act(way(b.dataset.d));
+  if (PH.touch) b.addEventListener('touchstart', e => { e.preventDefault(); b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 120); act(way(b.dataset.d)); }, {passive: false});      // thumbs: straight away, and never a double-tap zoom
+});
 $('brestart').onclick = () => load(lvl); $('bnext').onclick = next; $('bprev').onclick = prev;
 $('bwinnext').onclick = next; $('bwinredo').onclick = () => load(lvl); $('bwinmap').onclick = openMap; $('bmapbtn').onclick = openMap;
 $('bsound').onclick = () => setMute(!muted); setMute(muted);

@@ -25,7 +25,7 @@ Static browser-games site in plain HTML, CSS and JavaScript (no build step, no f
 - Bloxorium: `js/bloxorium.js` is edited directly; its 100 levels are made, checked and written in by the Node tools in `tools/bloxorium/` (see its README).
 - In older notes below, files made by a tool and saved through `/__save` land in `.preview/` (scratch); the tools themselves are in `tools/`.
 ## Goal and how the owner works
-- Goal: many cool, easy, fun games that feel great to play. Desktop first; phones matter less for now (don't break them, but don't prioritize them).
+- Goal: many cool, easy, fun games that feel great to play. **Phones matter** (the owner changed their mind on Dec 28, 2026: every game should work seamlessly on people's phones; a few that just aren't phone games are OK). Computers must not change because of it.
 - The owner names a game (sometimes with a description); Claude builds it, adds its homepage card and sitemap line, and publishes it.
 - The owner then plays it and sends a big list of changes, mostly about graphics, visual design and "feel" (animation, polish, juice). Treat look and feel as the top priority, not an afterthought.
 - **Graphic/visual design changes (and new games, cards, art) need the owner's approval before they go live.** Build them locally, show the owner screenshots and/or open the local page in the browser pane, and push only after they approve. Commit locally meanwhile; don't push unapproved visuals.
@@ -49,6 +49,13 @@ Static browser-games site in plain HTML, CSS and JavaScript (no build step, no f
 - Never overwrite `style.css`; only append to it. Overwriting it caused a bug before.
 - Games must work when opened by double-clicking the file: nothing that needs a server (no fetch of local files, no ES modules).
 - Polished, simple look. Check the result visually before delivering.
+
+- **Phones** (Dec 2026): `js/phone.js` is on every page, loaded right before the game's own first script (new games need it too), and the block "PHONES" at the end of `style.css` goes with it. On a touch screen it adds `touch`, `phone` (small screens), `ph-tall` / `ph-land` to `<html>`; on computers it only defines the helpers and changes nothing.
+  - Helpers: `PH.touch`, `PH.phone`, `PH.tall()`, `PH.wide()`; `PHT(touchText, keyboardText)` for wording; `PHV(n) - n` instead of `innerHeight - n` when a game sizes itself (on computers PHV is just innerHeight). bricks, chase, impossible and scribble have their own local `PH`: use `window.PH` there.
+  - It stops double-tap zoom (the owner's complaint about the arrows), makes pad buttons act the moment they are touched, puts the header on one row, lets a game box grow until its menu fits, scrolls the game into view when the phone is sideways, and turns "click" into "tap" in page and canvas text (word games: only in the help boxes).
+  - `PADS` = on-screen controls for keyboard games (stickmanofgod, scavenger, marauders, impossible, motomania, asteroidz, chrono, visitinghours): they press the real keys or call `PADFN`. `WIDE` = games that show "Turn your phone sideways for a bigger game". `SIDE` (motomania, chrono, visitinghours) = asks for sideways first, with "Play upright anyway".
+  - Rules: nothing wider than 360 px, text inputs at least 16 px (or iPhones zoom in), arrows right under the game upright and in the bottom corners sideways, never covering a menu. `?phone=1` forces touch mode on a computer. MotoMania gives gas by itself on touch. Bloxorium's map has pinch to zoom.
+  - Tested only in simulated phones (Chromium), never in a real iPhone's Safari.
 
 ## Game decisions to keep
 - **Snake:** black background, neon-green snake with yellow head, bright red food, 50% larger than original, ~10% faster than original; game-over text must fit.

@@ -41,10 +41,25 @@ document.querySelectorAll('.pad button').forEach(b => {
   b.addEventListener('touchend', end); b.addEventListener('touchcancel', end);
 });
 
+/* ---------- wording: on a touch screen "click" reads "tap", in the page and in text drawn on a canvas ---------- */
+const same = (w, t) => w === w.toUpperCase() ? t.toUpperCase() : /^[A-Z]/.test(w) ? t[0].toUpperCase() + t.slice(1) : t;
+const say = t => t.replace(/\bpress (?:space|enter|esc|p)(?: or tab)?(?:,? or click| \(or click it\))/gi, m => same(m.slice(0, 5) === 'PRESS' ? 'PRESS' : m[0], /it\)/.test(m) ? 'tap it' : 'tap'))
+  .replace(/\bright[- ]click/gi, m => same(m, 'press and hold')).replace(/\bmouse to move\b/gi, m => same(m[0] + 'x', 'slide to move'))
+  .replace(/\b(click)(s|ing|ed)?\b(?! speed)/gi, (m, w, e) => { const l = (e || '').toLowerCase(); return same(m, l === 's' ? 'taps' : l === 'ing' ? 'tapping' : l === 'ed' ? 'tapped' : 'tap'); });
+const words = /^(typing|spelling|verbal|wordless|wordsmith|boggle|anagram|crossword|cryptoquote|punchline|quiz-credits|quiz.*|classictrivia|chrono)$/.test(page);      // games about words: only their help boxes
+{
+  const has = /click|mouse to move/i;
+  const fix = n => { if (n.nodeType === 3){ if (has.test(n.data) && !/^(H1|TITLE|SCRIPT|STYLE)$/.test(n.parentNode ? n.parentNode.tagName : '')){ const t = say(n.data); if (t !== n.data) n.data = t; } } else if (n.nodeType === 1 && has.test(n.textContent)) for (const c of [...n.childNodes]) fix(c); };
+  const main = document.querySelector('main') || document.body; if (words){ if (page !== 'chrono') document.querySelectorAll('details').forEach(fix); } else { fix(main);
+  new MutationObserver(l => { for (const m of l){ if (m.type === 'characterData') fix(m.target); else for (const n of m.addedNodes) fix(n); } }).observe(main, {childList: true, subtree: true, characterData: true});
+  for (const k of ['fillText', 'strokeText', 'measureText']){ const o = CanvasRenderingContext2D.prototype[k]; CanvasRenderingContext2D.prototype[k] = function(t, ...r){ return o.call(this, typeof t === 'string' && has.test(t) ? say(t) : t, ...r); }; } }
+}
+
 /* ---------- menus and results lying over a short picture: the picture grows until the whole menu fits ---------- */
 if (phone){
   const ps = [...document.querySelectorAll('main [class*="-panel"],main [class*="-over"],main [class*="-menu"]')].filter(e => e.offsetParent !== undefined && getComputedStyle(e).position === 'absolute' && e.parentElement);
-  const fitP = () => { const need = new Map(); root.classList.toggle('ph-menu', ps.some(p => p.offsetHeight > 0 && !p.hidden && p.children.length && getComputedStyle(p).visibility !== 'hidden'));
+  const fitP = () => { const need = new Map(); const was0 = root.classList.contains('ph-menu'), m0 = ps.some(p => p.offsetHeight > 0 && !p.hidden && p.children.length && getComputedStyle(p).visibility !== 'hidden'); root.classList.toggle('ph-menu', m0);
+    if (was0 && !m0) setTimeout(() => { if (wide()) window.PHSHOW && PHSHOW(); else if (scrollY > 40) scrollTo(0, 0); }, 40);      // the long menu is gone: back up to the game
     for (const p of ps){ const box = p.parentElement; if (!need.has(box)) need.set(box, 0); if (p.hidden || !p.offsetHeight || !p.children.length) continue;
       const s = getComputedStyle(p); let a = 1e9, b = -1e9, sum = 0; const col = s.flexDirection === 'column' || s.display !== 'flex';
       for (const c of p.children){ const cs = getComputedStyle(c); if (cs.position === 'absolute' || cs.display === 'none') continue; const mt = parseFloat(cs.marginTop) || 0, mb = parseFloat(cs.marginBottom) || 0, h = Math.max(c.offsetHeight, c.scrollHeight + 4) + mt + mb; sum = col ? sum + h + (parseFloat(s.rowGap) || 0) : Math.max(sum, h); }

@@ -471,6 +471,11 @@ function make3D(canvas, api){
     if (c) api.travel(c[0], c[1]);
   });
   canvas.addEventListener('wheel', e => { e.preventDefault(); if (end) return; endIntro(); zoomTo = Math.max(0, Math.min(1, zoomTo + Math.sign(e.deltaY) * .09)); }, {passive: false});
+  /* two fingers on a phone: pinch to zoom */
+  let pinch = 0; const gap = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+  canvas.addEventListener('touchstart', e => { if (e.touches.length !== 2 || end) return; if (drag){ clearTimeout(drag.t); drag = null; spin.hidden = true; } endIntro(); pinch = gap(e); noClick = true; }, {passive: true});
+  canvas.addEventListener('touchmove', e => { if (!pinch || e.touches.length !== 2) return; const g = gap(e); zoomTo = Math.max(0, Math.min(1, zoomTo + (pinch - g) * .004)); pinch = g; }, {passive: true});
+  canvas.addEventListener('touchend', () => { pinch = 0; }, {passive: true});
   const WAY = 'URDL';                                                        // the arrow keys go by what you see, whichever way the view is turned
   const dir = d => WAY[(WAY.indexOf(d) + Math.round((rotTo + YAW * .3) / (Math.PI / 2)) % 4 + 4) % 4];
 
