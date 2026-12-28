@@ -6425,3 +6425,5 @@ main:has(#sk3) .sk-tip.sk-under{font-size:.9rem;max-width:98%;padding:7px 14px}m
 .game.pic.wwt{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(58,13,24,.98) 0%,rgba(58,13,24,.95) 40%,rgba(58,13,24,0) 52%),url("wobblywaiter-card.webp") center top/cover no-repeat}
 .game.pic.rof{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(74,52,0,.98) 0%,rgba(74,52,0,.95) 40%,rgba(74,52,0,0) 52%),url("realorfake-card.webp") center top/cover no-repeat}
 .game.pic.dpb{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(36,62,57,.98) 0%,rgba(36,62,57,.95) 40%,rgba(36,62,57,0) 52%),url("dontpressthebutton-card.webp") center top/cover no-repeat}
+
+@media (max-width:760px){.ay-barr{display:flex;flex-wrap:wrap}}
