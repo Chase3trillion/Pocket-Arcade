@@ -1,18 +1,22 @@
 const $ = id => document.getElementById(id);
 const cv = $('sk'), cv3 = $('sk3'), NL = LEVELS.length;
 /* fewest moves that can solve each level (exhaustive search, tools/sokoban/make.js moves) */
-const MIN_MOVES = [2, 16, 11, 28, 27, 18, 37, 30, 54, 52, 38, 60, 20, 27, 50, 38, 41, 50, 39, 64, 60, 37, 55, 66, 14, 12, 18, 20, 25, 35, 31, 34, 45, 35, 70, 68, 8, 12, 18, 27, 25, 29, 61, 72, 53, 67, 117, 86, 14, 12, 42, 34, 31, 41, 38, 46, 70, 85, 66, 84, 15, 28, 30, 31, 57, 48, 30, 67, 36, 26, 58, 134, 29, 63, 40, 39, 46, 39, 42, 70, 120, 95, 115, 79, 15, 37, 75, 35, 51, 47, 66, 77, 119, 98, 82, 92, 27, 94, 19, 62, 38, 40, 74, 69, 71, 68, 102, 94, 28, 57, 37, 53, 66, 86, 68, 100, 92, 101, 88, 115, 39, 52, 54, 63, 68, 89, 32, 148, 84, 137, 130, 171, 54, 41, 65, 61, 116, 85, 116, 161, 66, 152, 199, 170];
+const MIN_MOVES = [2, 18, 50, 37, 55, 61, 77, 64, 65, 83, 90, 66, 107, 104, 152, 134, 104, 116, 64, 117, 86, 77, 116, 68, 84, 149, 97, 100, 72, 127, 95, 94, 89, 35, 70, 68, 8, 12, 18, 27, 25, 29, 61, 72, 53, 67, 70, 53, 14, 12, 42, 34, 31, 41, 38, 46, 70, 85, 66, 87, 15, 28, 30, 31, 57, 48, 30, 67, 36, 26, 58, 77, 29, 63, 40, 39, 46, 39, 42, 70, 120, 93, 115, 79, 15, 37, 75, 35, 51, 47, 66, 77, 46, 98, 82, 92, 27, 15, 19, 62, 38, 40, 74, 69, 71, 68, 111, 94, 28, 57, 37, 53, 66, 62, 31, 63, 92, 101, 88, 115, 39, 52, 54, 63, 68, 87, 32, 148, 84, 137, 130, 171, 54, 41, 65, 73, 102, 85, 116, 161, 156, 179, 199, 170];
 /* before Dec 28, 2026 there were 100 levels in another order: OLD_NEW[old - 1] = the level's number now, 0 = replaced */
-const OLD_NEW = [1, 6, 18, 22, 23, 136, 0, 0, 0, 0, 0, 141, 0, 0, 142, 72, 0, 0, 48, 47, 107, 0, 137, 115, 60, 0, 93, 116, 114, 0, 82, 98, 126, 118, 0, 0, 81, 138, 0, 108, 0, 0, 83, 0, 119, 0, 0, 96, 0, 0, 0, 0, 0, 0, 0, 0, 129, 0, 130, 0, 0, 128, 0, 0, 139, 0, 0, 0, 120, 0, 0, 0, 0, 0, 0, 131, 0, 0, 140, 0, 0, 0, 0, 0, 0, 0, 132, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 143, 144];
+const OLD_NEW = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 118, 0, 0, 81, 138, 0, 108, 0, 0, 83, 0, 119, 0, 0, 96, 0, 0, 0, 0, 0, 107, 0, 0, 129, 0, 130, 0, 0, 128, 0, 0, 139, 0, 0, 0, 120, 0, 0, 0, 0, 0, 0, 131, 0, 0, 140, 0, 0, 0, 0, 0, 0, 0, 132, 0, 0, 0, 0, 0, 0, 142, 0, 0, 0, 0, 143, 144];
+/* and for some hours that day levels 1-33 were others: TWO_NEW[number then - 1] = the number now */
+const TWO_NEW = [1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 4, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 20, 19, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 25, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 16, 73, 74, 75, 76, 77, 78, 79, 80, 81, 31, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 27, 94, 95, 96, 97, 32, 99, 100, 101, 102, 103, 104, 105, 106, 21, 108, 109, 110, 111, 112, 113, 29, 24, 28, 117, 118, 119, 120, 121, 122, 123, 124, 125, 33, 127, 128, 129, 130, 131, 132, 133, 134, 135, 6, 23, 138, 139, 140, 12, 15, 143, 144];
 
 /* ---------- saved progress ---------- */
 const load_ = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
 const save_ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-let doneSet = load_('sokobanDone2', null), best = load_('sokobanBest2', null);      // finished levels (numbers from 1); best time, moves, pushes per level
-if (!Array.isArray(doneSet)){                                                       // first visit with the 144 levels: bring the old wins over
-  const n = load_('sokobanDone', 0) || 0, ob = load_('sokobanBest', {}) || {}; doneSet = []; best = {};
-  OLD_NEW.forEach((k, i) => { if (!k) return; if (i < n || ob[i + 1]) doneSet.push(k); if (ob[i + 1]) best[k] = ob[i + 1]; });
-  save_('sokobanDone2', doneSet); save_('sokobanBest2', best);
+let doneSet = load_('sokobanDone3', null), best = load_('sokobanBest3', null);      // finished levels (numbers from 1); best time, moves, pushes per level
+if (!Array.isArray(doneSet)){                                                       // first visit with this order of levels: bring the earlier wins over
+  const won = new Set(), two = load_('sokobanDone2', []), tb = load_('sokobanBest2', {}) || {}, n = load_('sokobanDone', 0) || 0, ob = load_('sokobanBest', {}) || {}; best = {};
+  const bring = (k, b) => { if (!k) return; won.add(k); if (b) best[k] = b; };
+  OLD_NEW.forEach((k, i) => { if (i < n || ob[i + 1]) bring(k, ob[i + 1]); });
+  TWO_NEW.forEach((k, i) => { if (Array.isArray(two) && two.includes(i + 1)) bring(k, tb[i + 1]); });
+  doneSet = [...won]; save_('sokobanDone3', doneSet); save_('sokobanBest3', best);
 }
 doneSet = new Set(doneSet); best = best || {};
 const isDone = i => doneSet.has(i + 1);                                              // i counts from 0
@@ -163,9 +167,9 @@ function showWin(){
   if (b.time === undefined || time < b.time){ b.time = time; nb.time = 1; }
   if (b.moves === undefined || moves < b.moves){ b.moves = moves; nb.moves = 1; }
   if (b.pushes === undefined || pushes < b.pushes){ b.pushes = pushes; nb.pushes = 1; }
-  best[k] = b; save_('sokobanBest2', best);
+  best[k] = b; save_('sokobanBest3', best);
   const first = !doneSet.has(k);
-  if (first){ doneSet.add(k); save_('sokobanDone2', [...doneSet]); if (WORLD) WORLD.won(lvl); }
+  if (first){ doneSet.add(k); save_('sokobanDone3', [...doneSet]); if (WORLD) WORLD.won(lvl); }
   const tag = f => nb[f] && !first ? ' <i>best!</i>' : '', all = doneSet.size === NL, sect = landDone(land) === PERS, next = lvl < NL - 1;
   $('swin').innerHTML = `<div class="sk-card"><h2>${first && all ? 'You finished every level!' : first && sect ? `${TH.name} is golden!` : `Level ${k} complete!`}</h2>
     <ul><li>Time <b>${fmt(time)}</b>${tag('time')}</li><li>Moves <b>${moves}</b>${tag('moves')}</li><li>Pushes <b>${pushes}</b>${tag('pushes')}</li></ul>
