@@ -1,4 +1,4 @@
-/* How far do different players get in the Long March? node tools/coop/march.js [games] [player]
+/* How far do different players get in the Endless March? node tools/coop/march.js [games] [player]
    best = always the best route; ahead = looks 3 rows ahead (what the screen shows); big = always the bigger number; dice = random */
 const R = require('../../js/coop-rules.js'), N = +process.argv[2] || 30, key = m => m.brood ? {brood: m.brood} : {};
 const real = (op, m) => op[0] === 'fox' ? ['fox', R.foxes(op[1], m)] : op[0] === 'add' && m.grain || op[0] === 'sub' && m.thick ? [op[0], Math.abs(R.once(500, op, m) - 500)] : op;

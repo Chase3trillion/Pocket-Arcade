@@ -4,7 +4,7 @@
 const COOPR = (() => {
   const CAP = 999, GROW = 1.17, half = n => Math.ceil(n / 2), flip = n => +String(n).split('').reverse().join('');
   const SIGN = {add: 1, sub: 1, mul: 1, div: 1, par: 1, rev: 1};
-  /* s = {n birds, nest birds waiting on eggs, egg 1 = the next sign counts twice}; m = perks of the Long March */
+  /* s = {n birds, nest birds waiting on eggs, egg 1 = the next sign counts twice}; m = perks of the Endless March */
   function once(n, [k, v], m){
     if (k === 'add') return n + (m.grain ? Math.round(v * (1 + .3 * m.grain)) : v);
     if (k === 'sub') return Math.max(0, n - (m.thick ? Math.round(v / (1 + m.thick)) : v));
@@ -68,7 +68,7 @@ const COOPR = (() => {
     for (let i = L.rows.length - 1; i >= 0; i--){ const c = [0, 0], U = new Map(); for (const [k, s] of lv[i]){ const v = L.rows[i].map(w => { const r = way(s, w, {}); return r ? V.get(key(r)) || 0 : 0; }); if (v[0] !== v[1]) c[v[0] > v[1] ? 0 : 1]++; U.set(k, Math.max(...v)); } out.unshift(Math.min(...c) / Math.max(1, c[0] + c[1])); V = U; }
     return out;
   }
-  /* a farm of the Long March: made on the spot. k = 1, 2, 3 ... */
+  /* a farm of the Endless March: made on the spot. k = 1, 2, 3 ... */
   function farm(k, R){
     const kinds = {add: 4, mul: 2, sub: 1.4, div: 1, fox: 2.2}; if (k > 1) kinds.par = 1.2; if (k > 3) kinds.nest = .7; if (k > 4) kinds.egg = .7; if (k > 6) kinds.rev = .9;
     const o = {rows: k < 3 ? 4 : k < 8 ? 5 : 6, kinds, forks: k < 3 ? 0 : .28, share: Math.max(.08, .8 - k * .07), start: 12, max: 500, top: 30}; let b = null;
