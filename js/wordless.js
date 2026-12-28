@@ -169,7 +169,7 @@ function finish(){
   s.played++;
   if (won){ s.won++; s.streak++; s.max = Math.max(s.max, s.streak); s.dist[guesses.length - 1]++; }
   else s.streak = 0;
-  localStorage.setItem('wlStats', JSON.stringify(stats));
+  localStorage.setItem('wlStats', JSON.stringify(stats)); if (mode === 'daily') TL_DONE();
   const r = guesses.length - 1;
   if (won){
     toast(PRAISE[r], 2000); SND.win();

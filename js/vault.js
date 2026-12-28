@@ -442,7 +442,7 @@ function lostCard(){
 function showPanel(kind, html){ panel = kind; const p = $('vcpanel'); p.innerHTML = html; p.className = 'vc-panel on ' + kind; }
 function hidePanel(){ panel = null; $('vcpanel').className = 'vc-panel'; $('vcres').classList.remove('on'); }
 function dailySave(){ const d = store.get('vcDaily', null); return d && d.day === dayNum() ? d : null; }
-function saveDaily(){ if (G.daily) store.set('vcDaily', {day: G.day, g: G.guesses, t0: G.t0, time: G.time, hints: G.hints, over: G.over, won: G.won}); }
+function saveDaily(){ if (G.daily && G.over) TL_DONE(); if (G.daily) store.set('vcDaily', {day: G.day, g: G.guesses, t0: G.t0, time: G.time, hints: G.hints, over: G.over, won: G.won}); }
 function showMenu(){
   if (G && G.over && G.won) $('vcres').classList.remove('on');
   const d = dailySave(), day = dayNum();

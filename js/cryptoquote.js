@@ -194,7 +194,7 @@ function checkWin(){
   let newBest = false;
   if (!hinted.length && (best[lv] == null || secs < best[lv])){ best[lv] = Math.max(1, Math.round(secs)); newBest = true; keep('cyBest', best); }
   stat.solved++;
-  if (mode === 'daily'){ didDay[lv] = day; keep('cyDays', didDay); if (stat.last !== day){ stat.streak = stat.last === day - 1 ? stat.streak + 1 : 1; stat.max = Math.max(stat.max, stat.streak); stat.last = day; } }
+  if (mode === 'daily'){ TL_DONE(); didDay[lv] = day; keep('cyDays', didDay); if (stat.last !== day){ stat.streak = stat.last === day - 1 ? stat.streak + 1 : 1; stat.max = Math.max(stat.max, stat.streak); stat.last = day; } }
   keep('cyStats', stat); save(); build(); paint();
   // the message decodes itself, letter by letter
   cells.forEach(c => { c.el.firstChild.textContent = ''; c.el.classList.remove('ok'); });

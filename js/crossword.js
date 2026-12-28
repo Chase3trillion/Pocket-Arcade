@@ -293,6 +293,7 @@ function checkWin(revealedAll){
     const d = days[ed] || (days[ed] = {}), v = helped ? -1 : Math.round(elapsed);
     if (d[day] === undefined || (d[day] < 0 && v >= 0)) d[day] = v;
     put_('cwDays', days);
+    if (mode === 'daily') TL_DONE();
     if (mode === 'daily' && daily.last !== day){ daily.streak = daily.last === day - 1 ? daily.streak + 1 : 1; daily.max = Math.max(daily.max, daily.streak); daily.solved++; daily.last = day; put_('cwDailyStats', daily); }
   }
   build(); paint();

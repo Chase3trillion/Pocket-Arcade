@@ -235,6 +235,7 @@ let DAILY = null;
 function today(){ const no = PA.day(), wd = no % 7, L = BX_DAILY[(no % BX_DAILY.length + BX_DAILY.length) % BX_DAILY.length]; if (!DAILY || DAILY.no !== no) DAILY = {no, def: L, mood: ['A gentle Monday', 'Tuesday stroll', 'Midweek puzzle', 'Thursday twist', 'Friday test', 'Tough Saturday', 'Sunday challenge'][wd], date: new Date().toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})}; return DAILY; }
 const dayBest = () => BXDAYS[PA.day()] || 0;
 function dayWon(m){                                                          // saves today's result and says how many days in a row you have played
+  if (window.TL_DONE) TL_DONE();
   const n = DAILY.no; BXDAYS[n] = Math.min(BXDAYS[n] || 1e9, m); try { localStorage.setItem('bxDays', JSON.stringify(BXDAYS)); } catch (e) {} let s = 0; while (BXDAYS[n - s]) s++; return s;
 }
 const PARTS = [['F', 'cracked tiles'], ['h', 'a stone block'], ['Q', 'the great square'], ['H', 'the tall pillar'], ['#', 'stone steps'], ['O', 'sockets'], ['T', 'the split'], ['P', 'portals'], ['W', 'loose planks'], ['*', 'star shards'], ['M', 'an echo'], ['uv', 'switches'], ['AB', 'backwards bridges'], ['abcd', 'bridges']];

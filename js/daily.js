@@ -21,6 +21,7 @@ window.PA = (() => {
     const isBest = r.best == null || (lower ? score < r.best : score > r.best);
     if (isBest) r.best = score;
     A[game] = r; try { localStorage.setItem('paDaily', JSON.stringify(A)); } catch (e) {}
+    if (window.TL_DONE) TL_DONE();
     return {best: r.best, tries: r.tries, isBest};
   }
   function untilNext(){ const d = new Date(), m = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d, mins = Math.ceil(m / 6e4); return `${(mins / 60) | 0}h ${pad(mins % 60)}m`; }
@@ -39,9 +40,10 @@ window.PA = (() => {
     const full = line + ' ' + SITE + page;
     el.innerHTML = `<span class="dc-line">${esc(line)}</span><button type="button" class="dc-copy">Copy</button>`;
     el.hidden = false; el.classList.remove('dc-in'); void el.offsetWidth; el.classList.add('dc-in');
-    const b = el.querySelector('.dc-copy');
+    const b = el.querySelector('.dc-copy'), send = window.PH && PH.touch && navigator.share;      // phones: their own share menu (messages, WhatsApp...) instead of Copy
+    if (send) b.textContent = 'Share';
     b.addEventListener('pointerdown', e => e.stopPropagation());
-    b.addEventListener('click', e => { e.stopPropagation(); copy(full).then(() => { b.textContent = 'Copied!'; b.classList.add('ok'); setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('ok'); }, 1600); }); b.blur(); });
+    b.addEventListener('click', e => { e.stopPropagation(); if (send){ navigator.share({text: line, url: SITE + page}).catch(() => {}); return b.blur(); } copy(full).then(() => { b.textContent = 'Copied!'; b.classList.add('ok'); setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('ok'); }, 1600); }); b.blur(); });
   }
   function unbrag(el){ if (el) el.hidden = true; }
   /* size a game screen (logical W x H) as big as fits, with the info boxes beside it or under it; returns canvas px per unit */

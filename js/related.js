@@ -11,6 +11,12 @@ if (KEYGAMES.indexOf(' ' + (location.pathname.split('/').pop() || '').replace('.
   if (e.target.closest && e.target.closest('input,textarea,select,button,a,summary,[contenteditable]')) return;
   if (scrollY < 260) e.preventDefault();
 });
+/* A game calls TL_DONE() when today's daily puzzle is finished: ticks it off on the homepage and keeps the "days in a row" count (js/today.js). */
+window.TL_DONE = function(g){ try {
+  var k = function(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }, n = new Date(), y = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1), t = JSON.parse(localStorage.tlDays || '{}');
+  if (t.d !== k(n)) t = {d: k(n), g: [], s: t.d === k(y) ? (t.s || 0) + 1 : 1, b: t.b || 0};
+  g = g || (location.pathname.split('/').pop() || '').replace('.html', ''); if (t.g.indexOf(g) < 0) t.g.push(g); t.b = Math.max(t.b || 0, t.s); localStorage.tlDays = JSON.stringify(t);
+} catch (e) {} };
 var GAMES = {
   'reaction':      ['Reaction Time Test', 'reaction-card.svg', '#4dffa0', ['speedtests', 'aim', 'quickdraw', 'perfectstop']],
   'snake':         ['Snake', 'snake-card.png', '#5eead4', ['scavenger', 'bricks', 'marauders', 'zigzag']],
@@ -77,7 +83,7 @@ var GAMES = {
   'sliding':       ['Sliding Puzzle', 'sliding-card.webp', '#7cc4ff', ['gridlock', '2048', 'tower', 'sokoban']],
   'minesweeper':   ['Mineswiffer', 'minesweeper-card.svg', '#ffa133', ['sudoku', 'suguru', 'battle-brigade', 'vault']],
   'dropfour':      ['Kinect-4', 'dropfour-card.webp', '#ff7b86', ['tictactoe', 'flipside', 'go', 'chess-bots']],
-  'tictactoe':     ['Tic-Tac-Toe', '', '#ffd23f', ['dropfour', 'flipside', 'battle-brigade', 'chess-bots']],
+  'tictactoe':     ['Tic-Tac-Toe', 'tictactoe-card.webp', '#ffd23f', ['dropfour', 'flipside', 'battle-brigade', 'chess-bots']],
   'speedtests':    ['Speed Tests', 'clickspeed-card.svg', '#ff6b8b', ['reaction', 'aim', 'ebonykeys', 'typing']],
   'solitaire':     ['Solitaire', 'solitaire-card.webp', '#3a93ff', ['memory', 'minesweeper', 'sudoku', 'chess']],
   'chess':         ['Chess Puzzles', 'chess-card.webp', '#e0bd78', ['chess-bots', 'go', 'flipside', 'minotaur']],
@@ -122,6 +128,9 @@ var GAMES = {
 var page = decodeURIComponent(location.pathname.split('/').pop() || '').replace(/\.html$/, '');
 var me = GAMES[page], main = document.querySelector('main');
 if (!me || !main) return;
+
+/* The last games opened, for "Keep playing" on the homepage (js/today.js). Kept only in this browser. */
+try { var rl = JSON.parse(localStorage.tlRecent || '[]').filter(function(x){ return x[0] !== page; }); rl.unshift([page, me[0], me[1], me[2]]); localStorage.tlRecent = JSON.stringify(rl.slice(0, 12)); } catch (e) {}
 
 var esc = function(s){ return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
 var sec = document.createElement('section');

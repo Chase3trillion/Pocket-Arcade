@@ -16,7 +16,10 @@
 <meta property="og:title" content="ThinkLab Arcade: free games you can play in your browser">
 <meta property="og:description" content="Play free browser games like Snake, Sokoban, Sudoku, Bloxorium and a typing speed test. No download or sign-up needed.">
 <meta property="og:url" content="https://thinklabarcade.com/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://thinklabarcade.com/img/share/index.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <!-- /share -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Press+Start+2P&family=IBM+Plex+Mono:wght@600&family=Marcellus&family=Fredoka:wght@600;700&family=Abril+Fatface&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Bungee&family=Bowlby+One&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -38,6 +41,7 @@
     </span>
   </h1>
   <p class="lead">Quick games that run right in your browser. Pick one and play.</p>
+  <div class="td" id="today"></div>
 
   <nav class="cats" id="cats" aria-label="Game categories">
     <span class="cats-h">Categories</span>
@@ -123,9 +127,8 @@
     <a class="game pic dfr" style="--c:#ff7b86" href="dropfour.html" data-cat="strategy fun">
       <div class="txt"><h2>Kinect-4</h2><ul><li>Drop your discs</li><li>Line up four in a row</li><li>Beat a friend or the computer</li></ul><b>Play</b></div>
     </a>
-    <a class="game" style="--c:var(--yellow)" href="tictactoe.html" data-cat="strategy fun">
-      <div class="art" aria-hidden="true">❌⭕</div>
-      <div class="txt"><h2>Tic-Tac-Toe</h2><p>Beat the computer or play a friend.</p><b>Play</b></div>
+    <a class="game pic ttt" style="--c:#7cb8ff" href="tictactoe.html" data-cat="strategy fun">
+      <div class="txt"><h2>Tic-Tac-Toe</h2><ul><li>Three in a row wins</li><li>Three computer levels, one never loses</li><li>Or play a friend</li></ul><b>Play</b></div>
     </a>
     <a class="game pic bgl" style="--c:#43d9bd" href="boggle.html" data-cat="word">
       <div class="txt"><h2>Boggle</h2><p>Connect neighbouring letters to spell words. Four board sizes, from 4x4 up to 7x7.</p><b>Play</b></div>
@@ -375,9 +378,10 @@
     </a>
   </div>
 
-  <footer>Built with plain HTML, CSS and JavaScript. We count which games get played and for how long, to make better ones. Never who you are.</footer>
+  <footer>Built with plain HTML, CSS and JavaScript. We count which games get played and for how long, to make better ones. Never who you are. <a href="about.html">About and privacy</a></footer>
 </main>
 <script src="js/phone.js"></script>
+<script src="js/today.js"></script>
 <script>
 /* Category buttons: show only the games tagged with that category (data-cat on each card). Choice kept in the address (#puzzle etc.). */
 (function(){
