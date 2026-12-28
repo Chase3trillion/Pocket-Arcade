@@ -176,7 +176,7 @@ function flushPen(){
   arena.dataset.ph = R.phase;
   const p = R.phase;
   center.innerHTML =
-    p === 'idle' ? `<div class="spd-ico big">${ICON.react}</div><h3>When the box turns <em class="g">green</em>, click as fast as you can!</h3><p class="spd-cta">Click anywhere here to start</p><p class="spd-sub">or press Space · ${TRIES} tries</p>` :
+    p === 'idle' ? `<div class="spd-ico big">${ICON.react}</div><h3>When the box turns <em class="g">green</em>, click as fast as you can!</h3><p class="spd-cta">Click anywhere here to start</p><p class="spd-sub">${PHT('', 'or press Space · ')}${TRIES} tries</p>` :
     p === 'wait' ? `<h3 class="spd-huge">Wait for green<span class="spd-dots"><i>.</i><i>.</i><i>.</i></span></h3><p class="spd-sub">Don't click yet!</p>` :
     p === 'go' ? `<h3 class="spd-huge spd-go">CLICK!</h3>` :
     p === 'early' ? `<h3 class="spd-huge">Too soon!</h3>${R.tries.length ? '' : `<p class="spd-sub spd-warn">After your first try, this costs +${PENALTY} ms on each of your times</p>`}<p class="spd-cta">Click to try that one again</p>` :

@@ -182,7 +182,7 @@ function layout(){
   BX = M; BY = TB + M; W = BW * u + 2 * M; H = TB + BH * u + 2 * M;
 }
 function size(){
-  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const vw = document.documentElement.clientWidth, vh = PHV(190, 20);
   dpr = Math.min(3, window.devicePixelRatio || 1);
   const base = 64, bw = BW * base + base * .44, bh = BH * base + base * 1.54;     // css size at u = 64
   let s = Math.min(1.15, (vh - 190) / bh), stack = false;

@@ -502,7 +502,7 @@ setMute(muted);
 
 /* ---------- size and loop ---------- */
 function size(){
-  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const vw = document.documentElement.clientWidth, vh = PHV(140);
   let s = Math.min(1.25, (vh - 140) / GH), stack = false;
   if ((vw - GW * s) / 2 < 294){
     const s2 = (vw - 588) / GW;

@@ -228,7 +228,7 @@ function frame(now){
 
 /* ---------- size: the screen as big as fits, info boxes on the left (or underneath) ---------- */
 function size(){
-  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const vw = document.documentElement.clientWidth, vh = PHV(240, 90);
   let h = Math.max(300, Math.min(900, vh - 240)), w = h * 2 / 3;
   if (w + 6 > vw - 32){ w = vw - 38; h = w * 1.5; }
   w = Math.round(w); h = Math.round(w * 1.5);

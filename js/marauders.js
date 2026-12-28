@@ -457,7 +457,7 @@ function drawTitle(){
       text(s.slice(0, n), 84, y);
     });
   }
-  if (modeT > 270 && Math.floor(t / 32) % 2 === 0) ctext('PRESS SPACE TO PLAY', 210);
+  if (modeT > 270 && Math.floor(t / 32) % 2 === 0) ctext(PHT('TAP TO PLAY', 'PRESS SPACE TO PLAY'), 210);
 }
 function drawGame(){
   // shields
@@ -548,10 +548,10 @@ glow.addEventListener('touchend', () => { keys = {}; });
 /* ---------- size: as big as fits, game always in the middle ---------- */
 function size(){
   const main = document.querySelector('main');
-  const availW = Math.min(main.clientWidth, window.innerWidth - 40) - 44;
-  const availH = window.innerHeight - 170;
+  const availW = Math.min(main.clientWidth, window.innerWidth - (PH.phone ? 4 : 40)) - (PH.phone ? 20 : 44);
+  const availH = PHV(170, 40, 175) - 170;
   let s = Math.min(availH / H, availW / W, 3.5);
-  s = Math.max(1.25, Math.floor(s * 4) / 4);
+  s = PH.phone ? s : Math.max(1.25, Math.floor(s * 4) / 4);
   for (const c of [cv, glow]){ c.style.width = W * s + 'px'; c.style.height = H * s + 'px'; }
   $('mrcab').style.setProperty('--px', s + 'px');
   const fw = W * s + 44, room = (document.documentElement.clientWidth - fw) / 2;

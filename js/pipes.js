@@ -600,7 +600,7 @@ document.addEventListener('keydown', e => {
 
 /* ---------- layout ---------- */
 function size(){
-  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const vw = document.documentElement.clientWidth, vh = PHV(270, 20);
   const unitsW = COLS + 1.6;
   let c = Math.min(76, Math.floor((vh - 270) / ROWS));
   let stack = false;

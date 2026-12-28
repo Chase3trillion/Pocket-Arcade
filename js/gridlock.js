@@ -392,7 +392,7 @@ $('gllevels').addEventListener('click', e => {
 // ---------------------------------------------------------------- board
 const board = $('glboard');
 function size(){
-  const W = Math.min(560, board.parentElement.clientWidth || 560, window.innerHeight - 230);
+  const W = Math.min(560, board.parentElement.clientWidth || 560, PHV(230, 70) - 230);
   const s = Math.max(240, W);
   cell = Math.floor(s / 6.6); pad = Math.round(cell * .3);
   board.style.width = board.style.height = (cell * 6 + pad * 2) + 'px';

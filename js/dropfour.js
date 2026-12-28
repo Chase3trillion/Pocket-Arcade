@@ -412,9 +412,9 @@ $('dfsound').addEventListener('click', e => { toggleMute(); e.currentTarget.blur
 
 function size(){
   const main = document.querySelector('main');
-  const availH = Math.max(360, window.innerHeight - 290);
+  const availH = Math.max(PH.wide() ? 200 : 360, PHV(290, 70) - 290);
   const maxW = Math.min(main.clientWidth, window.innerWidth - 32);
-  let s = Math.min(1, availH / H, maxW / W); s = Math.max(.5, s);
+  let s = Math.min(1, availH / H, maxW / W); s = Math.max(PH.phone ? .3 : .5, s);
   const cw = W * s, ch = H * s;
   cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
   const dpr = window.devicePixelRatio || 1;

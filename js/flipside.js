@@ -339,7 +339,7 @@ document.addEventListener('keydown', e => {
 
 /* ---------- layout ---------- */
 function size(){
-  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const vw = document.documentElement.clientWidth, vh = PHV(250, 90);
   let cs = Math.floor(Math.min(84, (vh - 250) / 8.9));
   let stack = false;
   if ((vw - cs * 8.9) / 2 < 294){

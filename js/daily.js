@@ -43,7 +43,7 @@ window.PA = (() => {
   function unbrag(el){ if (el) el.hidden = true; }
   /* size a game screen (logical W x H) as big as fits, with the info boxes beside it or under it; returns canvas px per unit */
   function fit(o){
-    const vw = document.documentElement.clientWidth, vh = window.innerHeight, SIDE = 250 + 28 + 16, ar = o.W / o.H;
+    const vw = document.documentElement.clientWidth, vh = PHV(o.top || 175, 10), SIDE = 250 + 28 + 16, ar = o.W / o.H;
     let h = Math.min(o.maxH || 820, vh - (o.top || 175)), w = h * ar, stack = false;
     if ((vw - w) / 2 < SIDE){ const w2 = vw - 2 * SIDE; if (w2 >= (o.minW || 420)){ w = w2; } else { stack = true; w = Math.min(w, vw - 40); } h = w / ar; }
     w = Math.round(Math.max(260, w)); h = Math.round(w / ar);

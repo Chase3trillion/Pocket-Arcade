@@ -789,7 +789,7 @@ function drawTitle(){
   drawCentered(IMG.edger[2], 186, 140); drawCentered(IMG.roam[(frame >> 4) & 1], 206, 140); rainbow('= DANGER', 216, 137, 1, '#8dff9c');
   crain('< LEVEL ' + pad(pick + 1, 2) + ' >', 162, 2);
   rainbow('ARROWS: MOVE   SPACE: FIRE', (W - twidth('ARROWS: MOVE   SPACE: FIRE')) / 2, 186, 1, '#9aa8ff');
-  if (Math.floor(frame / 30) % 2 === 0) crain('PRESS SPACE TO START', 204, 1, '#ffe14a');
+  if (Math.floor(frame / 30) % 2 === 0) crain(PHT('TAP TO START', 'PRESS SPACE TO START'), 204, 1, '#ffe14a');
   rainbow('HI-SCORE ' + pad(hi, 6), (W - twidth('HI-SCORE ' + pad(hi, 6))) / 2, 222, 1, '#ffffff');
 }
 
@@ -830,10 +830,10 @@ setMute(muted);
 /* ---------- size: as big as fits, game always in the middle ---------- */
 function size(){
   const main = document.querySelector('main');
-  const availW = Math.min(main.clientWidth, window.innerWidth - 40) - 44;
-  const availH = window.innerHeight - 170;
+  const availW = Math.min(main.clientWidth, window.innerWidth - (PH.phone ? 4 : 40)) - (PH.phone ? 20 : 44);
+  const availH = PHV(170, 40, 175) - 170;
   let s = Math.min(availH / H, availW / W, 3.5);
-  s = Math.max(1.25, Math.floor(s * 4) / 4);
+  s = PH.phone ? s : Math.max(1.25, Math.floor(s * 4) / 4);
   for (const c of [cv, glow]){ c.style.width = W * s + 'px'; c.style.height = H * s + 'px'; }
   $('sscab').style.setProperty('--px', s + 'px');
   const fw = W * s + 44, room = (document.documentElement.clientWidth - fw) / 2;

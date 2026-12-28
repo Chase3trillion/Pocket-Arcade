@@ -167,7 +167,7 @@ function newGame(){
 function size(){
   const mainW = document.querySelector('main').clientWidth;
   const avail = Math.min(mainW, window.innerWidth - 40) - 40;
-  let cs = Math.floor(Math.min(40, avail / W, (window.innerHeight - 330) / H));
+  let cs = Math.floor(Math.min(40, avail / W, (PHV(330, 120, 200) - 330) / H));
   cs = Math.max(cs, 22);
   board.style.setProperty('--cs', cs + 'px');
   board.style.setProperty('--b', Math.max(2, Math.round(cs * .1)) + 'px');

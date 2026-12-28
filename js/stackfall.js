@@ -226,7 +226,7 @@ function layout(){
 }
 let bg = null, sprites = {};
 function size(){
-  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const vw = document.documentElement.clientWidth, vh = PHV(290, 66, 230);
   const touch = matchMedia('(pointer: coarse)').matches;
   dpr = Math.min(3, window.devicePixelRatio || 1);
   const baseW = 22 * 30, baseH = 21 * 30, padH = touch ? 290 : 200;   // the size at u = 30 (css px)

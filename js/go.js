@@ -83,7 +83,7 @@ makeWorker();
 let dpr = 1, cell = 30, M = 30, S = 300;
 function size(){
   if (!G) return;
-  const vw = document.documentElement.clientWidth, vh = window.innerHeight, N = G.N;
+  const vw = document.documentElement.clientWidth, vh = PHV(290, 110), N = G.N;
   dpr = Math.min(3, window.devicePixelRatio || 1);
   let css = Math.min(680, Math.max(280, vh - 290)), stack = false;
   if ((vw - css) / 2 < 290){ const s2 = vw - 600; if (s2 >= 420) css = Math.min(css, s2); else { stack = true; css = Math.min(css, vw - 24); } }

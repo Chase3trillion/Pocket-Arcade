@@ -324,6 +324,7 @@ function killShip(){
   lives--; respawnT = lives > 0 ? 150 : 110;
 }
 function update(){
+  if (mode === 'play') thumbs();
   frameN++;
   for (const t of TWINKLE) t.p += .05 * t.s;
   if (mode === 'title' || mode === 'loading'){
@@ -607,8 +608,8 @@ function drawTitle(){
   glowText('A THINKLAB ARCADE SPACE SHOOTER', W / 2, H / 2 - 88, 15, '#8fc9ff', 'rgba(40,150,255,.6)', 'center', 500);
   drawShip(W / 2, H / 2 - 10, -Math.PI / 2 + Math.sin(frameN * .03) * .25, 1, true, 1.6);
   const pulse = .55 + .45 * Math.sin(frameN * .08);
-  cx.globalAlpha = pulse; glowText('PRESS ENTER OR CLICK TO PLAY', W / 2, H / 2 + 66, 24, '#ffffff', 'rgba(40,150,255,.95)', 'center', 700); cx.globalAlpha = 1;
-  const rows = [['MOUSE', 'AIM'], ['W / S', 'FORWARD / BACK'], ['A / D', 'SLIDE LEFT / RIGHT'], ['SPACE', 'FIRE'], ['F', 'WARP'], ['CLICK', 'ROCKET (WHEN CHARGED)'], ['P', 'PAUSE']];
+  cx.globalAlpha = pulse; glowText(PHT('TAP TO PLAY', 'PRESS ENTER OR CLICK TO PLAY'), W / 2, H / 2 + 66, 24, '#ffffff', 'rgba(40,150,255,.95)', 'center', 700); cx.globalAlpha = 1;
+  const rows = window.PH && PH.touch ? [['LEFT STICK', 'FLY'], ['RIGHT STICK', 'AIM + FIRE'], ['ROCKET', 'WHEN CHARGED'], ['WARP', 'JUMP AWAY']] : [['MOUSE', 'AIM'], ['W / S', 'FORWARD / BACK'], ['A / D', 'SLIDE LEFT / RIGHT'], ['SPACE', 'FIRE'], ['F', 'WARP'], ['CLICK', 'ROCKET (WHEN CHARGED)'], ['P', 'PAUSE']];
   rows.forEach(([k, v], i) => { glowText(k, W / 2 - 14, H / 2 + 118 + i * 24, 15, '#7fd4ff', 'rgba(40,150,255,.5)', 'right', 700); glowText(v, W / 2 + 14, H / 2 + 118 + i * 24, 15, '#c9e6ff', 'rgba(40,150,255,.4)', 'left', 500); });
   if (high) glowText('HIGH SCORE  ' + high, W / 2, H - 30, 16, '#2aa3ff', 'rgba(30,140,255,.8)', 'center', 700);
 }
@@ -621,7 +622,7 @@ function drawOver(){
   glowText('WAVE ' + wave, W / 2, H / 2 + 30, 18, '#8fc9ff', 'rgba(30,140,255,.6)', 'center', 500);
   if (newHigh){ cx.globalAlpha = k * (.6 + .4 * Math.sin(frameN * .15)); glowText('NEW HIGH SCORE!', W / 2, H / 2 + 72, 26, '#ffd35a', 'rgba(255,170,40,.9)', 'center', 900); cx.globalAlpha = k; }
   else glowText('HIGH SCORE  ' + high, W / 2, H / 2 + 72, 18, '#8fc9ff', 'rgba(30,140,255,.6)', 'center', 500);
-  if (overT > 70){ cx.globalAlpha = .55 + .45 * Math.sin(frameN * .08); glowText('PRESS ENTER OR CLICK TO PLAY AGAIN', W / 2, H / 2 + 140, 20, '#ffffff', 'rgba(40,150,255,.95)', 'center', 700); }
+  if (overT > 70){ cx.globalAlpha = .55 + .45 * Math.sin(frameN * .08); glowText(PHT('TAP TO PLAY AGAIN', 'PRESS ENTER OR CLICK TO PLAY AGAIN'), W / 2, H / 2 + 140, 20, '#ffffff', 'rgba(40,150,255,.95)', 'center', 700); }
   cx.globalAlpha = 1;
 }
 
@@ -648,9 +649,24 @@ document.addEventListener('pointermove', e => {
   const r = cv.getBoundingClientRect(); mouse.x = (e.clientX - r.left) / r.width * W; mouse.y = (e.clientY - r.top) / r.height * H; mouse.on = true;
 });
 cv.addEventListener('pointerdown', e => {
+  { const r = cv.getBoundingClientRect(); mouse.x = (e.clientX - r.left) / r.width * W; mouse.y = (e.clientY - r.top) / r.height * H; mouse.on = true; }     // a finger has no hover: aim where it lands
   if (mode === 'play' && !paused){ e.preventDefault(); if (e.button === 0) tap.click = true; }
 });
 cv.addEventListener('contextmenu', e => e.preventDefault());
+/* phones: two thumb sticks (js/phone.js). Left flies, right aims and fires; without the right one the ship points where it flies. */
+const TS = {l: null, r: null, used: false};
+if (window.PADFN){
+  PADFN.left = (x, y, on) => { TS.l = on && Math.hypot(x, y) > .22 ? [x, y] : null; TS.used = true; if (on) begin(); };
+  PADFN.right = (x, y, on) => { TS.r = on && Math.hypot(x, y) > .22 ? [x, y] : null; TS.used = true; if (on) begin(); };
+  PADFN.rocket = on => { if (on && mode === 'play') tap.click = true; };
+}
+function thumbs(){
+  if (!TS.used) return;
+  if (ship.hyper > 0){ const v = TS.l || TS.r; if (v){ mouse.x = clamp(mouse.x + v[0] * 9, 20, W - 20); mouse.y = clamp(mouse.y + v[1] * 9, 20, H - 20); } keys.fire = keys.up = keys.down = keys.left = keys.right = false; return; }
+  const a = TS.r || TS.l; if (a){ const m = Math.hypot(a[0], a[1]); mouse.x = ship.x + a[0] / m * 260; mouse.y = ship.y + a[1] / m * 260; mouse.on = true; }
+  keys.fire = !!TS.r; keys.up = keys.down = keys.left = keys.right = false;
+  if (TS.l){ const d = Math.atan2(TS.l[1], TS.l[0]) - Math.atan2(mouse.y - ship.y, mouse.x - ship.x), c = Math.cos(d), s = Math.sin(d); keys.up = c > .38; keys.down = c < -.38; keys.right = s > .38; keys.left = s < -.38; }
+}
 function begin(){ if (mode === 'title' || (mode === 'over' && overT > 70)){ ac(); newGame(); } }
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -667,7 +683,7 @@ cv.addEventListener('pointerdown', () => begin());
 
 /* ================= sizing ================= */
 function size(){
-  const vw = document.documentElement.clientWidth, availH = Math.max(380, window.innerHeight - 120);
+  const vw = document.documentElement.clientWidth, availH = Math.max(PH.phone ? 200 : 380, PHV(120) - 120);
   let s = Math.min((vw - 32) / W, availH / H, 1.1);
   const sSide = (vw - 2 * (250 + 28 + 20)) / W;     // leave room for the info boxes on the left when that still gives a good-sized game
   if (sSide >= .72) s = Math.min(s, sSide);

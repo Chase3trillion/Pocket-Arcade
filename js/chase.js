@@ -510,7 +510,7 @@ $('crretry').addEventListener('click', () => { if (S.st === 'play' || S.st === '
 /* ---------- loop ---------- */
 function fit(){
   const vw = document.documentElement.clientWidth;
-  const w = Math.max(300, Math.min(960, vw - 24, (innerHeight - 170) * 2));
+  const w = Math.max(300, Math.min(960, vw - 24, (PHV(170, 12) - 170) * 2));
   const dpr = Math.min(2, devicePixelRatio || 1);
   $('crwrap').style.width = w + 'px'; cv.style.width = w + 'px'; cv.style.height = w / 2 + 'px';
   cv.width = Math.round(w * dpr); cv.height = Math.round(w / 2 * dpr); scale = cv.width / W;

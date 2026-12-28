@@ -1569,7 +1569,7 @@ function load(n){
 // make the board about 25% bigger than its natural size, but never bigger than the window
 function fit(){
   const room = Math.min(cv.parentElement.parentElement.clientWidth || 880, 960);
-  const w = Math.min(cv.width * 1.25, room, Math.max(320, window.innerHeight - 200) * cv.width / cv.height);
+  const w = Math.min(cv.width * 1.25, room, Math.max(PH.wide() ? 220 : 320, PHV(200, 14, 260) - 200) * cv.width / cv.height);
   cv.style.width = Math.round(w) + 'px';
 }
 window.addEventListener('resize', fit);
@@ -2116,7 +2116,7 @@ function drawMap(){
   cx.restore();
   // the level you're standing on, shown under the map
   const i = walk ? -1 : nodeAt(mapAt[0], mapAt[1]), b = best[i + 1];
-  const html = i < 0 ? '&nbsp;' : `Level ${i + 1}` + (b ? ` <span>Best: ${fmt(b.time)}, ${b.moves} moves, ${b.pushes} pushes</span>` : '') + ' <em>Press Enter to play</em>';
+  const html = i < 0 ? '&nbsp;' : `Level ${i + 1}` + (b ? ` <span>Best: ${fmt(b.time)}, ${b.moves} moves, ${b.pushes} pushes</span>` : '') + ' ' + PHT('<em>Tap it to play</em>', '<em>Press Enter to play</em>');
   if ($('snode').innerHTML !== html) $('snode').innerHTML = html;
 }
 

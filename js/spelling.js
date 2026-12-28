@@ -88,12 +88,12 @@ function next(){
   $('sbpos').textContent = S.word.pos; $('sbdt').textContent = S.word.def;
   const d = $('sbdef'); d.classList.remove('in'); void d.offsetWidth; d.classList.add('in');
   msg('Listen…');
-  setTimeout(() => say(S.word.w, false, () => { if (S.phase === 'listen'){ S.phase = 'spell'; S.running = true; msg('Type the word, then press Enter'); } }), 350);
+  setTimeout(() => say(S.word.w, false, () => { if (S.phase === 'listen'){ S.phase = 'spell'; S.running = true; msg(PHT('Type the word, then press go', 'Type the word, then press Enter')); } }), 350);
 }
 function again(slow){
   if (!S || (S.phase !== 'spell' && S.phase !== 'listen')) return;
   const b = slow ? $('sbslow') : $('sbsay'); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
-  say(S.word.w, slow, () => { if (S.phase === 'listen'){ S.phase = 'spell'; S.running = true; msg('Type the word, then press Enter'); } });
+  say(S.word.w, slow, () => { if (S.phase === 'listen'){ S.phase = 'spell'; S.running = true; msg(PHT('Type the word, then press go', 'Type the word, then press Enter')); } });
   $('sbinput').focus();
 }
 function submit(){

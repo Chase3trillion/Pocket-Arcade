@@ -1453,7 +1453,7 @@ function controls(){
       <div class="sog-grp"><div class="sog-row3"><span class="sog-key ghost"></span>${key('↑', 'Jump')}<span class="sog-key ghost"></span></div>
       <div class="sog-row3">${key('←', 'Run')}${key('↓', 'Dodge')}${key('→', 'Run')}</div></div>
     </div>
-    <div class="sog-note">Press a move <b>while running</b> for a new attack (running grab = flip-over throw). Q, W and E are slow-motion moves and use <b>faith</b>. Hold <b>F</b> to block; block just as a hit lands to <b>parry</b>.</div>
+    ${PHT('<div class="sog-note touch">Arrows run, <b>▲</b> jumps, <b>▼</b> dodges.<br><b>Punch, Kick, Grab</b>: press one while running for a new attack.<br><b>Fists, Skull, Whirl</b> are slow-motion moves and use <b>faith</b>.<br>Hold <b>Block</b>. Block just as a hit lands to <b>parry</b>.</div>', '')}<div class="sog-note keys">Press a move <b>while running</b> for a new attack (running grab = flip-over throw). Q, W and E are slow-motion moves and use <b>faith</b>. Hold <b>F</b> to block; block just as a hit lands to <b>parry</b>.</div>
     <button class="sog-btn" id="soggo">Begin</button><button class="sog-btn ghost" id="sogstory">Story</button>
     ${best.score ? `<div class="sog-best">Best: <b>${best.score.toLocaleString()}</b> · wave ${best.wave}</div>` : ''}</div>`);
   $('soggo').onclick = () => { ac(); newGame(); };
@@ -1482,7 +1482,7 @@ $('sogsound').onclick = e => { toggleMute(); e.currentTarget.blur(); };
 
 /* ---------- layout and loop ---------- */
 function size(){
-  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const vw = document.documentElement.clientWidth, vh = PHV(140);
   let s = Math.min(1.35, (vh - 140) / GH), stack = false;
   if ((vw - GW * s) / 2 < 294){
     const s2 = (vw - 588) / GW;

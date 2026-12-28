@@ -46,7 +46,7 @@ setSound();
 /* ---------- size ---------- */
 let W = 880, H = 528, DPR = 1, BG = null;
 function size(){
-  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const vw = document.documentElement.clientWidth, vh = PHV(150);
   let w = Math.min(980, vw - 32);
   const room = (vw - w) / 2, stack = room < 250 + 28 + 16 && vw - 2 * (250 + 28 + 16) < 620;
   if (!stack) w = Math.min(w, vw - 2 * (250 + 28 + 16));

@@ -649,7 +649,7 @@ function hud(){
   if (S.wind){ const x = W / 2, y = boss ? 82 : 66, l = S.wind * .7; cx.strokeStyle = 'rgba(14,8,5,.9)'; cx.lineCap = 'round'; const A = () => { cx.beginPath(); cx.moveTo(x - l, y); cx.lineTo(x + l, y); cx.moveTo(x + l - Math.sign(l) * 9, y - 7); cx.lineTo(x + l, y); cx.lineTo(x + l - Math.sign(l) * 9, y + 7); cx.stroke(); }; cx.lineWidth = 9; A(); cx.strokeStyle = '#bfeaff'; cx.lineWidth = 4; A(); label('WIND', x, y + 24, 15, '#bfeaff'); }
   if (S.trip || S.blast) label(S.trip ? `Triple x${S.trip}` : `Fire x${S.blast}`, 20, 84, 24, S.trip ? '#9be7ff' : '#ffb03a', 'left');
   if (S.sayT > 0){ cx.globalAlpha = Math.min(1, S.sayT, (4.2 - S.sayT) * 4); label(S.d.n, W / 2, 150, 50, '#fff'); label(S.d.say, W / 2, 188, 23, '#ffe9c4'); cx.globalAlpha = 1; }
-  if ((S.i === 0 || S.i === 3) && !S.end && S.shots < 3 && S.sayT <= 0){ const T = S.i ? ['Arrow keys aim', 'Hold SPACE to pull, let go to shoot', 'Aim ahead of the runners and a bit above'] : ['UP / DOWN aims', 'Hold SPACE to pull, let go to shoot', 'LEFT / RIGHT runs, W jumps']; T.forEach((s, i) => label(s, W / 2, 140 + i * 34, 27, i === 1 ? '#ffe27a' : '#fff')); }
+  if ((S.i === 0 || S.i === 3) && !S.end && S.shots < 3 && S.sayT <= 0){ const T = S.i ? ['Arrow keys aim', 'Hold SPACE to pull, let go to shoot', 'Aim ahead of the runners and a bit above'] : PHT(['▲ ▼ aims', 'Hold PULL, let go to shoot', '◀ ▶ runs, JUMP jumps'], ['UP / DOWN aims', 'Hold SPACE to pull, let go to shoot', 'LEFT / RIGHT runs, W jumps']); T.forEach((s, i) => label(s, W / 2, 140 + i * 34, 27, i === 1 ? '#ffe27a' : '#fff')); }
 }
 
 /* ---------- size, start ---------- */

@@ -771,7 +771,7 @@ $('tdbest').textContent = best; setSoundBtn();
 
 function size(){
   const main = document.querySelector('main');
-  const availH = Math.max(420, window.innerHeight - 225);
+  const availH = Math.max(PH.wide() ? 240 : 420, PHV(225, 16) - 225);
   let ch = Math.min(availH, 760), cw = ch * W / H;
   const maxW = Math.min(main.clientWidth, window.innerWidth - 32) - 8;
   if (cw > maxW){ cw = maxW; ch = cw * H / W; }

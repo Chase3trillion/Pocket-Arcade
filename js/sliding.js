@@ -89,7 +89,7 @@ function build(){
 // tile size: fit the board to the window, then crop the photo to the board's shape (like "cover")
 function size(){
   const room = Math.min($('board').parentElement.parentElement.clientWidth || 900, 900);
-  const maxH = Math.max(300, window.innerHeight - 300);
+  const maxH = Math.max(PH.wide() ? 230 : 300, PHV(300, 90) - 300);
   ts = Math.floor(Math.min(room / C, maxH / R)); bw = ts * C; bh = ts * R;
   const b = $('board'); b.style.width = bw + 'px'; b.style.height = bh + 'px';
   const sc = Math.max(bw / img.w, bh / img.h), iw = img.w * sc, ih = img.h * sc, ox = (iw - bw) / 2, oy = (ih - bh) / 2;

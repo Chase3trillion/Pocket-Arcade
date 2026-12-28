@@ -260,7 +260,7 @@ function frame(t){
 /* ---------- sizing ---------- */
 function size(){
   const vw = document.documentElement.clientWidth;
-  const h = Math.max(420, Math.min(660, innerHeight - 200)), w = Math.min(Math.round(h * .66), vw - 64);
+  const h = Math.max(PH.wide() ? 260 : 420, Math.min(660, PHV(200, 14) - 200)), w = Math.min(Math.round(h * .66), vw - 64);
   W = w; H = Math.round(w / .66 > h ? h : w / .66); RH = H / VIS;
   dpr = Math.min(2, devicePixelRatio || 1);
   cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);

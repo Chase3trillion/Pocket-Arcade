@@ -435,7 +435,7 @@ function draw(){
   }
   if (phase === 'serve' && !banner){
     ctx.save(); ctx.globalAlpha = .55 + .35 * Math.sin(time * 4); ctx.textAlign = 'center'; ctx.font = '800 18px "Baloo 2",sans-serif'; ctx.fillStyle = '#dff6ff';
-    ctx.fillText('Click or press Space to launch', GW / 2, 440); ctx.restore();
+    ctx.fillText(PHT('Tap to launch', 'Click or press Space to launch'), GW / 2, 440); ctx.restore();
   }
   if (phase === 'paused'){
     ctx.fillStyle = 'rgba(5,8,25,.6)'; ctx.fillRect(0, 0, GW, GH);
@@ -565,7 +565,7 @@ window.addEventListener('blur', () => { keys = {}; if (phase === 'play' || phase
 
 /* ---------- layout ---------- */
 function size(){
-  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const vw = document.documentElement.clientWidth, vh = PHV(200);
   let s = Math.min(1.25, (vh - 200) / GH);
   let stack = false;
   if ((vw - GW * s) / 2 < 294){

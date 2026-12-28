@@ -351,7 +351,7 @@ cv.addEventListener('pointercancel', e => { delete owner[e.pointerId]; });
 
 /* ---------- layout ---------- */
 function size(){
-  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const vw = document.documentElement.clientWidth, vh = PH.wide() ? PHV(130, 12) : PHV(96);
   portrait = vw < 760 && vh > vw * 1.1;
   let w, h;
   if (portrait){

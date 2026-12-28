@@ -169,7 +169,7 @@ function toggleMute(){ muted = !muted; localStorage.setItem('solMute', muted ? '
 let G = {};
 function metrics(){
   const bw = board.clientWidth;
-  let cw = Math.min(bw / 8.1, (window.innerHeight - 215) / 6.95, 104);
+  let cw = Math.min(bw / 8.1, (PHV(215, 60) - 215) / 6.95, 104);
   cw = Math.max(cw, 44);
   const ch = cw * 1.4, gap = cw * .16, x0 = (bw - (7 * cw + 6 * gap)) / 2, top = gap * 1.1, ty = top + ch + gap * 1.5;
   const bh = Math.round(ty + ch * 3.55);

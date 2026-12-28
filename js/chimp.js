@@ -61,7 +61,7 @@ let count = 0, next = 1, strikes = 0, lives = 3, level = 0, cells = [], hideT = 
 
 /* ---------- layout ---------- */
 function size(){
-  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const vw = document.documentElement.clientWidth, vh = PHV(200, 60);
   const m = MODES[mode || 'classic'];
   let w = Math.min(820, vw - 32);
   const room = (vw - w) / 2, stack = room < 250 + 28 + 16 && vw - 2 * (250 + 28 + 16) < 560;

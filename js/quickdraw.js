@@ -349,7 +349,7 @@ function weed(t){
 
 /* ---------- size ---------- */
 function size(){
-  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const vw = document.documentElement.clientWidth, vh = PHV(190, 14);
   const SIDE = 250 + 28 + 16;
   let w = Math.min(960, (vh - 190) * 16 / 9), stack = false;
   if ((vw - w) / 2 < SIDE){ const w2 = vw - 2 * SIDE; if (w2 >= 620) w = w2; else { stack = true; w = Math.min(w, vw - 40); } }

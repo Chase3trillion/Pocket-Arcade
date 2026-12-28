@@ -666,7 +666,7 @@ $('skysound').onclick = e => { toggleMute(); e.currentTarget.blur(); };
 
 /* ---------- layout and loop ---------- */
 function size(){
-  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const vw = document.documentElement.clientWidth, vh = PHV(150);
   let s = Math.min(1.3, (vh - 150) / GH), stack = false;
   if ((vw - GW * s) / 2 < 294){
     const s2 = (vw - 588) / GW;

@@ -343,6 +343,7 @@ function readInput(pi){
     o.gas = keys.ArrowUp || keys.KeyW ? 1 : 0; o.brake = keys.ArrowDown || keys.KeyS ? 1 : 0;
     o.drift = !!(keys.Space || keys.ShiftLeft || keys.ShiftRight); o.item = !!(keys.KeyX || keys.KeyE || keys.ControlLeft || keys.ControlRight);
     for (const p of pads()) padInput(p, o);
+    if (window.PH && PH.touch && !o.brake && (raceT >= 0 || o.drift)) o.gas = 1;   // phones: the gas is always on (hold DRIFT just before GO for the rocket start)
   } else if (pi === 0){
     o.steer = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); o.gas = keys.KeyW ? 1 : 0; o.brake = keys.KeyS ? 1 : 0;
     o.drift = !!(keys.ShiftLeft || keys.Space); o.item = !!(keys.KeyQ || keys.KeyE || keys.ControlLeft);
@@ -1344,7 +1345,7 @@ function hud(){
     const c = Math.ceil(-raceT), lit = c <= 3 ? 4 - c : 0;
     for (let i = 0; i < 3; i++){ const x = W / 2 - 30 + i * 24; g.fillStyle = OUT; g.fillRect(x - 1, 39, 14, 14); g.fillStyle = i < lit ? '#ff3a30' : '#40303a'; g.fillRect(x, 40, 12, 12); if (i < lit){ g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x + 2, 42, 4, 3); } }
     if (c <= 3) txt(String(c), W / 2, 66, '#fff', 24, 'center');
-    txt('PRESS ↑ JUST BEFORE GO FOR A ROCKET START', W / 2, 104, '#fff', 6, 'center');
+    txt(PHT('HOLD DRIFT JUST BEFORE GO FOR A ROCKET START', 'PRESS ↑ JUST BEFORE GO FOR A ROCKET START'), W / 2, 104, '#fff', 6, 'center');
   }
   if (allFin() && race.resT > 2.2) results();
   if (paused && !menu) txt('PAUSED', W / 2, H / 2 - 10, '#ffd34a', 16, 'center');
@@ -1579,6 +1580,7 @@ function fit(){
   let avail = Math.min(innerWidth - 32 - (wide ? (side.offsetWidth + 24) * 2 + (tune.hidden ? 0 : tune.offsetWidth + 24) : 0), 1440);
   let availH = innerHeight - box.getBoundingClientRect().top + scrollY - 24;
   let s = Math.max(1, Math.min(avail / W, Math.max(availH, 300) / H));
+  if (window.PH && PH.phone) s = Math.min((innerWidth - (PH.wide() ? 12 : 16)) / W, (PHV(100, 6) - 100) / H);
   if (s > 2) s = Math.floor(s * 2) / 2;
   cv.style.width = Math.round(W * s) + 'px'; cv.style.height = Math.round(H * s) + 'px';
   void r;
@@ -3252,7 +3254,7 @@ function show(name){
   if (!name){ MENU.innerHTML = ''; return; }
   let h = '';
   if (name === 'title') h = `<div class="mo-m mo-title"><div class="mo-logo">MOTO<b>MANIA</b></div>
-    <button class="mo-opt mo-go" data-go="start">PRESS ENTER</button><div class="mo-sub">(Play with keyboard or controller)</div></div>`;
+    <button class="mo-opt mo-go" data-go="start">${PHT("START", "PRESS ENTER")}</button><div class="mo-sub">${PHT("", "(Play with keyboard or controller)")}</div></div>`;
   else if (name === 'mode') h = `<div class="mo-m"><div class="mo-head">SELECT MODE</div>
     <div class="mo-pls"><button class="mo-opt mo-pl ${NP === 1 ? 'sel' : ''}" data-go="np" data-v="1">1 PLAYER</button><button class="mo-opt mo-pl ${NP === 2 ? 'sel' : ''}" data-go="np" data-v="2">2 PLAYERS · SPLIT SCREEN</button></div>
     <div class="mo-bars">

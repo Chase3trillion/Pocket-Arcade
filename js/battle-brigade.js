@@ -507,17 +507,19 @@ function frame(now){
     v.fx.forEach(p => { if (p.vx != null){ p.vy += (p.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt; } if (p.vr) p.r += p.vr * dt; });
   }
   drawBoard('me', t); drawBoard('foe', t);
+  $('bswrap').classList.toggle('placing', phase === 'place');      // on a phone your own board comes first while you place ships
   requestAnimationFrame(frame);
 }
 function size(){
-  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const vw = document.documentElement.clientWidth, vh = PHV(330, 120);
   const gap = 34;
   let c = Math.floor(Math.min((vw - 48 - gap) / 2 - 30, vh - 330) / 10.6);
-  c = Math.max(22, Math.min(46, c));
+  const one = PH.tall(); if (one) c = Math.floor((vw - 24) / 10.6);      // a phone held upright: one board above the other
+  c = Math.max(PH.phone ? 15 : 22, Math.min(46, c));
   C = c; M = Math.round(C * .62); SZ = M + N * C + 6;
   dpr = Math.min(2, window.devicePixelRatio || 1);
   for (const cv of [meC, foeC]){ cv.width = Math.round(SZ * dpr); cv.height = Math.round(SZ * dpr); cv.style.width = SZ + 'px'; cv.style.height = SZ + 'px'; }
-  const w = SZ * 2 + gap;
+  const w = one ? SZ : SZ * 2 + gap; $('bswrap').classList.toggle('one', one);
   const stack = (vw - w) / 2 < 250 + 28 + 16;
   $('bslayout').classList.toggle('stack', stack);
   $('bsside').style.width = stack ? Math.min(Math.max(w, 300), 760) + 'px' : '';

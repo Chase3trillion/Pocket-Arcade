@@ -125,7 +125,7 @@ document.addEventListener('keydown', e => {
 
 /* ---------- layout ---------- */
 function size(){
-  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const vw = document.documentElement.clientWidth, vh = PHV(230, 80);
   let w = Math.max(280, Math.min(560, vw - 32, vh - 230));
   const room = (vw - w) / 2, stack = room < 250 + 28 + 16;
   $('pmlayout').classList.toggle('stack', stack);

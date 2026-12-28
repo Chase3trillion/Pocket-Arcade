@@ -249,7 +249,7 @@ document.addEventListener('keydown', e => {
 
 /* ---------- layout ---------- */
 function size(){
-  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const vw = document.documentElement.clientWidth, vh = PHV(490, 200, 260);
   let t = Math.floor(Math.min(64, (vh - 490) / 6.6));
   t = Math.max(40, t);
   t = Math.max(34, Math.min(t, Math.floor((vw - 60 - (LEN - 1) * 8) / LEN)));

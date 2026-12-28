@@ -478,7 +478,7 @@ function draw(){
   }
   if (S.banner){ const a = Math.min(1, S.banner.t * 3), sc = 1 + Math.max(0, S.banner.t - 1.1) * 1.5; cx.save(); cx.globalAlpha = a; cx.translate(W / 2, 170); cx.scale(sc, sc); txt(S.banner.txt, 0, 0, 52, '#ffd23f', 'center'); cx.restore(); }
   if (S.st === 'menu') drawMenu();
-  if (S.st === 'pause'){ cx.fillStyle = 'rgba(20,10,40,.55)'; cx.fillRect(0, 0, W, H); txt('PAUSED', W / 2, 220, 60, '#fff', 'center'); txt('Click or press Space to carry on', W / 2, 270, 22, '#cdb8ff', 'center', 'Titan One', null); }
+  if (S.st === 'pause'){ cx.fillStyle = 'rgba(20,10,40,.55)'; cx.fillRect(0, 0, W, H); txt('PAUSED', W / 2, 220, 60, '#fff', 'center'); txt(PHT('Tap to carry on', 'Click or press Space to carry on'), W / 2, 270, 22, '#cdb8ff', 'center', 'Titan One', null); }
   if (S.st === 'over') drawOver();
 }
 function drawMenu(){
@@ -487,7 +487,7 @@ function drawMenu(){
   txt('SODA JET', 0, 0, 92, '#ff5f7e', 'center'); cx.restore();
   txt('Shake it up. Hold on tight.', W / 2, 196, 24, '#bff9ff', 'center', 'Titan One', null);
   const b = Math.sin(S.t * 4) * .5 + .5;
-  txt('HOLD SPACE, CLICK OR TAP TO FLY', W / 2, 300, 28 + b * 3, '#ffd23f', 'center');
+  txt(PHT('HOLD TO FLY', 'HOLD SPACE, CLICK OR TAP TO FLY'), W / 2, 300, 28 + b * 3, '#ffd23f', 'center');
   txt('Best ' + best + ' m   ·   ' + caps + ' caps collected   ·   ' + runs + ' runs', W / 2, 350, 20, '#cdb8ff', 'center', 'Titan One', null);
 }
 function drawOver(){
@@ -530,7 +530,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden){ held
 
 function fit(){
   const vw = document.documentElement.clientWidth;
-  const w = Math.max(300, Math.min(960, vw - 24, (innerHeight - 130) * 2));
+  const w = Math.max(300, Math.min(960, vw - 24, (PHV(130) - 130) * 2));
   const dpr = Math.min(2, devicePixelRatio || 1);
   $('sjwrap').style.width = w + 'px'; cv.style.width = w + 'px'; cv.style.height = w / 2 + 'px';
   cv.width = Math.round(w * dpr); cv.height = Math.round(w / 2 * dpr); scale = cv.width / W;

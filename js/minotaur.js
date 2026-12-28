@@ -404,7 +404,7 @@ document.addEventListener('visibilitychange', () => { lastT = performance.now();
 /* ---------- drawing ---------- */
 let T = 40, dpr = 1, W = 0, H = 0, stat = null, neon = NEON[0];
 function layout(){
-  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const vw = document.documentElement.clientWidth, vh = PHV(300, 90);
   const w = Math.min(780, vw - 24);
   $('mtwrap').style.width = w + 'px';
   const stack = (vw - w) / 2 < 278;
@@ -412,7 +412,7 @@ function layout(){
   $('mtside').style.width = stack ? Math.min(Math.max(w, 300), 640) + 'px' : '';
   if (!lv || screen !== 'play') return;
   const cols = lv.g[0].length, rows = lv.g.length;
-  const maxH = Math.max(280, vh - 300);
+  const maxH = Math.max(PH.wide() ? 180 : 280, vh - 300);
   T = Math.max(16, Math.min(60, Math.floor(Math.min((w - 40) / cols, maxH / rows) / 2) * 2));
   dpr = Math.min(2, window.devicePixelRatio || 1);
   W = cols * T; H = rows * T;

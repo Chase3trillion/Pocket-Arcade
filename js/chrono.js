@@ -168,6 +168,15 @@ addEventListener('mousemove', mpos);
 cv.addEventListener('mousedown', e => { mpos(e); audio(); if (e.button === 0) mouse.down = true; if (e.button === 2) pressed.add('Grenade'); e.preventDefault(); });
 addEventListener('mouseup', e => { if (e.button === 0) mouse.down = false; });
 cv.addEventListener('contextmenu', e => e.preventDefault());
+/* phones: two thumb sticks (js/phone.js). Left runs, up jumps, down crouches; right aims and fires. */
+const TS = {used: false, on: false, x: 1, y: 0, run: 0};
+if (window.PADFN){
+  const set = (k, on) => { if (on){ if (!keys.has(k)) pressed.add(k); keys.add(k); } else keys.delete(k); };
+  PADFN.left = (x, y, on) => { TS.used = true; set('KeyA', on && x < -.35); set('KeyD', on && x > .35); set('KeyS', on && y > .7 && Math.abs(x) < .6); set('KeyW', on && y < -.62); TS.run = on && Math.abs(x) > .35 ? Math.sign(x) : 0; };
+  PADFN.right = (x, y, on) => { TS.used = true; const m = Math.hypot(x, y); TS.on = on; if (m > .2){ TS.x = x / m; TS.y = y / m; } mouse.down = on && m > .2; if (on) audio(); };
+  PADFN.gun = on => { if (on && state === 'play') switchGun((P.gun + 1) % P.gs.length); };
+}
+function thumbs(){ if (!TS.used) return; if (!TS.on && TS.run){ TS.x = TS.run; TS.y = 0; } mouse.x = P.x - cam.x + TS.x * 250; mouse.y = P.y - 40 - cam.y + TS.y * 250; }
 cv.addEventListener('wheel', e => { if (state !== 'play') return; e.preventDefault(); switchGun((P.gun + (e.deltaY > 0 ? 1 : -1) + P.gs.length) % P.gs.length); }, {passive: false});
 
 /* ------------------------------------------------------------------ sound ------------------------------------------------------------------ */
@@ -2227,7 +2236,7 @@ function title(){
     '<p>Your pod failed. You are Kade Rivers, the first sleeper to wake in eleven years. The Waking, the last humans awake, gave you a suit, a gun and one job: <b>wake them all</b>.</p><p class="chb-warn">AXIOM will talk to you the whole way. Don\'t listen.</p></div>' +
     (has ? '<button class="chb-go" id="chbcont">CONTINUE</button><button class="chb-go alt" id="chbnew">NEW GAME</button><div class="chb-small">Sectors cleared: ' + Math.min(SAVE.lvl, LEVELS.length) + ' of ' + LEVELS.length + ' · ⚙ ' + SAVE.sal.toLocaleString() + ' salvage</div>' + humBar(awakeTotal(SAVE))
          : '<button class="chb-go" id="chbstart">START</button>') +
-    '<button class="chb-go alt small" id="chbopt">OPTIONS</button><div class="chb-small">A D run · W jump (again in the air = double jump) · R reload · mouse aim and shoot · Shift slows time · ' + DF().name + '</div></div>';
+    '<button class="chb-go alt small" id="chbopt">OPTIONS</button><div class="chb-small">' + PHT('', 'A D run · W jump (again in the air = double jump) · R reload · mouse aim and shoot · Shift slows time · ') + DF().name + '</div></div>';
   document.getElementById('chbopt').onclick = () => openOptions(title);
   if (has){ document.getElementById('chbcont').onclick = () => openArmory('weapons');
     const nb = document.getElementById('chbnew'); nb.onclick = () => { if (!nb.dataset.sure){ nb.dataset.sure = 1; nb.textContent = 'ERASE PROGRESS?'; return; } SAVE = newSave(); store('chbSave', SAVE); goLevel(0); }; }
@@ -2343,7 +2352,7 @@ function update(){
   const tsW = lerp(1, .28, slowA), tsP = lerp(1, .62, slowA * (P.dead ? 0 : 1));
   const dtW = STEP * tsW, dtP = STEP * tsP;
   time += dtW; if (!P.dead) levelT += STEP;
-  updPlayer(dtP); pressed.clear();
+  thumbs(); updPlayer(dtP); pressed.clear();
   for (const e of enemies){ const c = e.dead ? null : centerOf(e); updEnemy(e, c ? dtW * slowF(c[0], c[1]) : dtW); }
   updBullets(dtW);
   updHaz(dtW);
