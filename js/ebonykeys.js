@@ -57,6 +57,9 @@ let mode = 'classic', st = 'menu', rows = [], next = 0, scroll = -1, speed = 0, 
 let fail = null, ripples = [], lastT = 0, shake = 0;
 try { mode = localStorage.getItem('ekMode') || 'classic'; $('eksong').value = localStorage.getItem('ekSong') || 'random'; } catch (e) {}
 
+/* Arcade: rows a second after n rows have gone by. It counts rows that scrolled past, not taps, so tapping ahead doesn't speed it up. Climbs gently and ever slower: 2.2 at the start, 3 after 50 (about 20 s), 3.7 after 100, 4.7 after 200, 5.4 after 300, 6.4 after 500 */
+const pace = n => Math.min(10, 2.2 + 5.8 * n / (n + 330) + n * .0015);
+
 function addRow(){
   const prev = rows.length ? rows[rows.length - 1].lane : -1, prev2 = rows.length > 1 ? rows[rows.length - 2].lane : -2;
   let l; do { l = Math.floor(Math.random() * LANES); } while (l === prev && (l === prev2 || Math.random() < .55));
@@ -64,7 +67,7 @@ function addRow(){
 }
 function fill(){ const need = mode === 'classic' ? CLASSIC_N : next + VIS + 3; while (rows.length < need) addRow(); }
 function reset(){
-  rows = []; next = 0; scroll = -1; speed = 2.6; t0 = tEnd = 0; fail = null; ripples = [];
+  rows = []; next = 0; scroll = -1; speed = pace(0); t0 = tEnd = 0; fail = null; ripples = [];
   const pick = $('eksong').value; song = pick === 'random' ? Object.keys(SONGS)[Math.floor(Math.random() * 5)] : pick;
   notes = SONGS[song].split(' ');
   fill(); st = 'ready';
@@ -92,7 +95,6 @@ function hitTile(){
   ripples.push({row: next, lane: r.lane, t: now()});
   next++;
   if (mode === 'classic' && next >= CLASSIC_N) return finish(true);
-  if (mode === 'arcade') speed = Math.min(10.5, 2.6 + next * .045);
   fill();
 }
 function lose(row, lane, missed){
@@ -117,7 +119,7 @@ function finish(won){
     title = mode === 'zen' ? (was === 'fail' ? 'Wrong key!' : "Time's up!") : (fail && fail.missed ? 'Missed one!' : 'Wrong key!');
     big = sc + '<small>keys</small>';
     better = sc > (best[mode] || 0);
-    const t = mode === 'zen' ? [40, 65, 90, 115] : [30, 80, 150, 250], i = t.filter(x => sc >= x).length;
+    const t = mode === 'zen' ? [40, 65, 90, 115] : [50, 120, 220, 350], i = t.filter(x => sc >= x).length;
     rank = ['Chopsticks', 'Piano student', 'Pianist', 'Maestro', 'Concert virtuoso'][i];
   }
   if (better && sc){ best[mode] = sc; try { localStorage.setItem('ekBest', JSON.stringify(best)); } catch (e) {} }
@@ -163,7 +165,7 @@ $('eksound').addEventListener('click', () => { mute = !mute; try { localStorage.
 /* ---------- update + draw ---------- */
 function update(dt){
   if (mode === 'arcade' && st === 'play'){
-    scroll += speed * dt;
+    speed = pace(Math.max(0, scroll + 1)); scroll += speed * dt;
     if (next - scroll < -1.02) lose(next, rows[next].lane, true);   // a key slid off the bottom
   } else if (st === 'fail' && fail.missed){
     scroll += (fail.row - .5 - scroll) * Math.min(1, dt * 9);          // roll back so the missed key shows
@@ -271,5 +273,5 @@ function size(){
 }
 addEventListener('resize', size); size();
 setSound(); menu(); requestAnimationFrame(frame);
-window.EK = {start, menu, press, step(dt){ update(dt); draw(); }, get S(){ return {mode, st, next, rows, scroll, song}; }, finish};
+window.EK = {start, menu, press, step(dt){ update(dt); draw(); }, get S(){ return {mode, st, next, rows, scroll, speed, song}; }, finish};
 })();
