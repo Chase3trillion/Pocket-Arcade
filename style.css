@@ -6301,3 +6301,12 @@ main:has(#sk3){max-width:1280px}
 .ph-tall .stage:has(#sk3){display:flex;flex-direction:column;align-items:center}.ph-tall .sk-tip.sk-under{order:9;font-size:.95rem}
 .ph-tall .sk-whole{font-size:.9rem;right:8px;top:8px;padding:8px 10px 6px}
 .game.pic.skb{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(10,22,32,.96) 0%,rgba(10,22,32,.72) 34%,rgba(10,22,32,.05) 62%),url("sokoban-card.webp") center top/cover no-repeat}
+/* Japanese brush lettering for everything in the game (owner, Dec 28, 2026) */
+main:has(#sk3) :is(.bar,.stage),main:has(#sk3) :is(.bar,.stage) :is(h1,h2,p,b,strong,span,button,a,li,em,i,div){font-family:"Shojumaru","Baloo 2",serif;font-weight:400;font-synthesis:none}
+main:has(#sk3) .pad button{font-family:inherit}main:has(#sk3) .bar h1{letter-spacing:.04em}
+main:has(#sk3) .hint{line-height:1.5}main:has(#sk3) .stats{font-size:.92rem}
+.sk-title .sub{max-width:33em;line-height:1.55;padding:0 16px}
+.sk-land{position:absolute;left:0;right:0;top:12px;pointer-events:none;text-align:center;line-height:1.15;font-size:clamp(1.2rem,2.7vw,2.1rem);color:#fff;text-shadow:0 0 3px #1b1030,2px 2px 0 #1b1030,-2px 2px 0 #1b1030,2px -2px 0 #1b1030,-2px -2px 0 #1b1030,0 4px 0 #1b1030}
+.sk-land span{display:block;font-size:.55em;margin-top:.25em;color:#ffe3ec}.sk-land.gold{color:#ffd23f}[data-mode=title] .sk-land{display:none}
+.ph-tall .sk-land{text-align:left;padding-left:10px;right:110px;font-size:1.15rem}
+main:has(#sk3) .sk-tip.sk-under{font-size:.9rem;max-width:98%;padding:7px 14px}main:has(#sk3) .hint{font-size:.88rem}

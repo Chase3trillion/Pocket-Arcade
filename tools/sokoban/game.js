@@ -226,11 +226,16 @@ function toMap(){
 /* the line under the map: the level you are standing at */
 function spot(i, r){
   const b = best[i + 1], tap = window.PH && PH.touch;
-  const html = i >= 0 ? `Level ${i + 1}` + (b ? ` <span>Best: ${fmt(b.time)}, ${b.moves} moves, ${b.pushes} pushes</span>` : '') + ` <em id="sgo">${tap ? 'Tap here to play' : 'Press Enter to play'}</em>` : r >= 0 ? `${LANDS[r].name} <span>Levels ${r * PERS + 1}-${(r + 1) * PERS} · ${landDone(r)} Completed</span>` : '&nbsp;';
+  const html = i >= 0 ? `Level ${i + 1}` + (b ? ` <span>Best: ${fmt(b.time)}, ${b.moves} moves, ${b.pushes} pushes</span>` : '') + ` <em id="sgo">${tap ? 'Tap here to play' : 'Press Enter to play'}</em>` : r >= 0 ? '<span>Walk onto a number to play that level</span>' : '&nbsp;';
   if ($('snode').innerHTML !== html) $('snode').innerHTML = html;
 }
 $('snode').onclick = () => { const i = WORLD.here(); if (mode === 'map' && i >= 0) load(i); };
-WORLD = SKWORLD(cv3, {isDone, landDone, NL, enter: i => { if (mode === 'map') load(i); }, spot, whole: v => { $('swhole').textContent = v ? 'Go back' : 'Whole map'; }, start: Math.max(0, Math.min(NL - 1, load_('sokobanAt', [...Array(NL).keys()].find(i => !isDone(i)) || 0))), save: i => save_('sokobanAt', i)});
+/* the name of the land you are looking at: always on the screen, however far you zoom in */
+function landSign(r){
+  const n = r < 0 ? 0 : landDone(r), html = r < 0 ? '' : `${LANDS[r].name}<span>Levels ${r * PERS + 1}-${(r + 1) * PERS} · ${n} Completed</span>`;
+  if (landSign.now === html) return; landSign.now = html; $('sland').innerHTML = html; $('sland').className = 'sk-land map-only' + (n === PERS ? ' gold' : '');
+}
+WORLD = SKWORLD(cv3, {isDone, landDone, NL, enter: i => { if (mode === 'map') load(i); }, spot, land: landSign, whole: v => { $('swhole').textContent = v ? 'Go back' : 'Whole map'; }, start: Math.max(0, Math.min(NL - 1, load_('sokobanAt', [...Array(NL).keys()].find(i => !isDone(i)) || 0))), save: i => save_('sokobanAt', i)});
 
 /* ---------- controls ---------- */
 const KEYS = {ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down', ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right'};
@@ -256,3 +261,4 @@ cv.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - 
 
 /* the opening screen sits over the map */
 setMode('title'); fit(); ui();
+if (document.fonts) document.fonts.load('20px "Shojumaru"').then(() => { fit(); if (mode === 'level') draw(); }, () => {});

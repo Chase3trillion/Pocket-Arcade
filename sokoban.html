@@ -9,6 +9,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Play Sokoban online for free | ThinkLab Arcade</title>
 <meta name="description" content="Play the classic Sokoban crate-pushing puzzle free in your browser. Walk a 3D Japanese world map: 12 lands and 144 levels, from the classics to ice, holes, one-way tiles and gates. Every level is open.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shojumaru&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -26,10 +27,11 @@
       <canvas id="sk3" class="skw3" aria-label="Sokoban world map"></canvas>
       <canvas id="sk" class="lvl-only" width="540" height="540" aria-label="Sokoban game board"></canvas>
       <button class="sk-whole map-only" id="swhole">Whole map</button>
+      <div class="sk-land map-only" id="sland"></div>
       <div class="sk-ov sk-title" id="stitle">
         <p class="jp">倉庫番</p>
         <h2>SOKOBAN</h2>
-        <p class="sub">Push every crate home. 12 lands, 144 levels.</p>
+        <p class="sub">The legendary Japanese puzzle game. Use your spatial reasoning ability to relocate every crate to its rightful position. 144 Levels.</p>
         <button class="sk-play" id="splay">Play</button>
       </div>
       <div class="sk-ov sk-win" id="swin" hidden></div>
@@ -48,8 +50,8 @@
       <button class="r" data-d="right" aria-label="Right">▶</button>
     </div>
     <p class="hint lvl-only kb">Push every crate onto a red X. Arrow keys or WASD to move, R to restart, Esc for the map. You get one undo per try (Z): it takes back your last push.</p>
-    <p class="hint map-only tc">Tap a crate to play its level. Drag to look around, pinch to zoom. Every level is open.</p>
-    <p class="hint map-only kb">Every level is open: click a crate to play it, or walk there with the arrow keys and press Enter. Drag to look around, mouse wheel to zoom, V for the whole map.</p>
+    <p class="hint map-only tc">Tap a number to walk there, tap it again to play. Drag to look around, pinch to zoom. Every level is open.</p>
+    <p class="hint map-only kb">Every level is open: walk onto a number with the arrow keys (or click it) and press Enter to play. Drag to look around, mouse wheel to zoom, V for the whole map.</p>
   </div>
 </main>
 <script src="js/phone.js"></script>
