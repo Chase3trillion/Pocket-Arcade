@@ -6271,3 +6271,17 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 .touch .mo-page{overflow-x:clip}
 .hint.tc{display:none}.touch .hint.tc.map-only{display:block}.touch .hint.kb{display:none!important}
 .tq-science .gi-box summary{color:#fff}
+.ph-story .ph-pad :is(.ph-left,.ph-right),.ph-story .ph-pad .ph-top>button:not(:last-child){visibility:hidden}
+.ph-tall .hm-draw.hm-draw{justify-self:start}
+.ph-tall .hm-wrap{display:flex;flex-direction:column}.ph-tall .hm-wrap>.hm-top{order:5;margin:14px 0 0;justify-content:center}.ph-tall .hm-draw.hm-draw{height:128px;width:104px}
+.ph-tall .hm-slot{height:44px}.ph-tall .hm-key.hm-key{height:42px}.ph-tall .hm-keys{gap:6px}.ph-tall .hm-info p{display:inline-block;margin:0 8px 2px}
+/* phones held upright: what you play with (letters, numbers, answers) shares one screen with the game */
+.ph-tall .wl-wrap{display:flex;flex-direction:column}.ph-tall .wl-wrap>.wl-top{order:5;margin:14px 0 0;justify-content:center}.ph-tall .wl-stage{padding:10px 0}.ph-tall .wl-keys{margin-top:10px;gap:5px}.ph-tall .wl-key.wl-key{height:45px;min-height:0}
+.ph-tall .mm-stage{min-height:0}.ph-tall .mm-play{padding-top:0}.ph-tall .mm-sum{min-height:0;margin:0;padding:4px 0}.ph-tall .mm-ans{height:62px;font-size:44px;margin-top:4px}.ph-tall .mm-fix{min-height:22px;margin:4px 0 0;font-size:1rem}.ph-tall .mm-hist{margin-top:4px}.ph-tall .mm-stage.playing .mm-pad{margin-top:6px;gap:7px}.ph-tall .mm-pad button{height:46px}.ph-tall .mm-pad .wide{height:38px}
+.ph-tall .ct-left{grid-template-columns:104px minmax(0,1fr);gap:10px}.ph-tall .ct-wheelbox{width:104px;height:104px}.ph-tall .ct-hub{width:40px;height:40px;margin:-20px 0 0 -20px;font-size:.6rem}.ph-tall .ct-play{gap:12px}.ph-tall .ct-inner{padding:8px 12px}.ph-tall .ct-card .ct-q{min-height:70px;padding:10px 16px}.ph-tall .ct-answers{gap:7px;margin-top:10px}.ph-tall .ct-ans{min-height:50px;padding-top:7px;padding-bottom:7px}
+.ph-tall .sdwrap{gap:8px}.ph-tall .sdwrap #sd-best{display:none}.ph-tall .sdleft{gap:8px}.ph-tall .sdleft>*{order:3}.ph-tall .sdleft>.sdboard{order:0}.ph-tall .sdleft>.sdpad{order:1}.ph-tall .sdleft .sdmsg:empty{display:none}.ph-tall .sdleft>.sdtools .btn{padding-left:11px;padding-right:11px}
+.ph-tall .cy-lamps{position:sticky;bottom:0;z-index:8;background:#1c1d1e;padding:8px 4px;margin-left:-4px;margin-right:-4px;box-shadow:0 -6px 14px rgba(0,0,0,.45)}
+.ph-tall .vc-pal.vc-pal{grid-template-columns:repeat(6,1fr);gap:5px}.ph-tall .vc-pg svg.vc-gem{width:100%;height:42px}.ph-tall .vc-pg.vc-pg{height:62px;min-height:0;aspect-ratio:auto;padding:4px 2px}
+.ph-tall .px-card{padding:10px;width:min(100%,300px);margin-left:auto;margin-right:auto}
+.ph-tall .vc-row,.ph-tall .vc-code{padding-top:1px;padding-bottom:1px}.ph-tall .vc-left{gap:4px}.ph-tall .vc-right{gap:8px}.ph-tall .vc-door{padding-top:12px;padding-bottom:10px;gap:8px}
+.ph-tall .ct-answers{grid-template-columns:1fr 1fr}.ph-tall .ct-ans{padding-left:8px;padding-right:8px;gap:8px;font-size:1rem}

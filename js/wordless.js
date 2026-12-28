@@ -252,6 +252,7 @@ function size(){
   const vw = document.documentElement.clientWidth, vh = PHV(490, 200, 260);
   let t = Math.floor(Math.min(64, (vh - 490) / 6.6));
   t = Math.max(40, t);
+  if (PH.tall()) t = Math.min(64, Math.floor((document.documentElement.clientHeight - 346) / 6));      // on a phone the grid and the letter keys share one screen
   t = Math.max(34, Math.min(t, Math.floor((vw - 60 - (LEN - 1) * 8) / LEN)));
   const w = Math.max(t * LEN + (LEN - 1) * 8, 630);
   const stack = (vw - w) / 2 < 294;

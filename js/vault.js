@@ -500,8 +500,8 @@ function fit(){
   $('vclayout').classList.toggle('stack', stack);
   $('vcside').style.width = stack ? Math.min(620, vw - 32) + 'px' : '';
   const aw = stack ? vw - 24 : vw - 2 * side, top = wrap.getBoundingClientRect().top + window.scrollY;
-  const ah = window.PH && PH.tall() ? 9999 : PHV(Math.min(top, 140) + 18, 14) - Math.min(top, 140) - 18;
-  const k = Math.max(.45, Math.min(1.15, aw / w0, ah / h0));
+  const ah = window.PH && PH.tall() ? document.documentElement.clientHeight - 66 : PHV(Math.min(top, 140) + 18, 14) - Math.min(top, 140) - 18;
+  const k = Math.max(window.PH && PH.tall() ? .7 : .45, Math.min(1.15, aw / w0, ah / h0));
   wrap.style.zoom = k.toFixed(3);
 }
 window.addEventListener('resize', fit);

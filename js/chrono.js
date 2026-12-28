@@ -2741,6 +2741,7 @@ function storyAdvance(skip){
 }
 addEventListener('keydown', e => { if (state !== 'story') return; if (e.code === 'Escape') storyAdvance(true); else if (['Space', 'Enter', 'KeyE', 'ArrowRight'].includes(e.code)){ e.preventDefault(); storyAdvance(false); } });
 cv.addEventListener('mousedown', () => { if (state === 'story') storyAdvance(false); });
+if (PH.touch) setInterval(() => document.documentElement.classList.toggle('ph-story', state === 'story'), 120);      // story scenes: only the pause button stays (it skips)
 let lastTick = 0;
 function updStory(dt){ const pn = STORY.p[STORY.i]; STORY.t += dt; const was = Math.floor(STORY.ch); STORY.ch = Math.min(pn[1].length, STORY.ch + dt * 42); if (Math.floor(STORY.ch) > was && time - lastTick > .075 && pn[1][was] !== ' '){ lastTick = time; sfx.tick && sfx.tick(); } }
 // ---- the pictures (960x540 space, t = seconds into the panel) ----
@@ -2848,7 +2849,7 @@ function drawStory(){
   const words = txt.split(' '), lines = []; let ln = ''; for (const w of words){ if (c.measureText(ln + w).width > W - 140 && ln){ lines.push(ln); ln = ''; } ln += w + ' '; } lines.push(ln);
   lines.forEach((l, i) => c.fillText(l, 70, H - 92 + i * 28));
   c.font = '500 12px "Chakra Petch", monospace'; c.fillStyle = 'rgba(255,255,255,' + (STORY.ch >= pn[1].length ? .45 + .3 * Math.sin(time * 4) : .25) + ')'; c.textAlign = 'right';
-  c.fillText((STORY.i + 1) + ' / ' + STORY.p.length + '   ·   SPACE / CLICK NEXT   ·   ESC SKIP', W - 30, 28); c.textAlign = 'left';
+  c.fillText((STORY.i + 1) + ' / ' + STORY.p.length + PHT('   ·   TAP FOR NEXT   ·   ❚❚ SKIPS', '   ·   SPACE / CLICK NEXT   ·   ESC SKIP'), W - PHT(110, 30), 28); c.textAlign = 'left';
 }
 
 /* ------------------------------------------------------------------ main loop ------------------------------------------------------------------ */
