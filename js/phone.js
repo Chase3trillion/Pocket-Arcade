@@ -29,7 +29,7 @@ const TYPE = 'input,textarea,select,a,summary,[contenteditable]';
 let lastT = 0, lastB = null;
 document.addEventListener('touchend', e => {      // a quick second tap on the same button: press it ourselves, so the phone never sees a double tap
   const b = e.target.closest && e.target.closest('button'), t = Date.now();
-  if (b && b === lastB && t - lastT < 400 && e.cancelable && !b.disabled && !e.defaultPrevented){ e.preventDefault(); b.click(); }
+  if (b && !b.closest('.pad') && b === lastB && t - lastT < 400 && e.cancelable && !b.disabled && !e.defaultPrevented){ e.preventDefault(); b.click(); }
   lastB = b; lastT = t;
 }, {passive: false});
 document.addEventListener('gesturestart', e => { if (e.target.closest && e.target.closest('canvas,.pad,.ph-pad')) e.preventDefault(); }, {passive: false});
