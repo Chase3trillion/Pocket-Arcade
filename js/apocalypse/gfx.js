@@ -171,7 +171,7 @@ void main(){ float az = (u.x - .5) * 6.28318, el = (u.y - .5) * 3.14159; vec3 d 
   if (d.y < 0.) c = mix(c, vec3(.018, .02, .022) + c * .1, smoothstep(0., -.06, d.y)); gl_FragColor = vec4(min(c, vec3(60.)), 1.); }`;
 G.initSky = (ren, lite) => {
   const w = lite ? 384 : 1024, rt = new T.WebGLRenderTarget(w, w / 2, {type: T.HalfFloatType, depthBuffer: false, wrapS: T.RepeatWrapping, minFilter: T.LinearFilter, magFilter: T.LinearFilter}); rt.texture.mapping = T.EquirectangularReflectionMapping;
-  const su = {sun: {value: new T.Vector3(-.62, .075, -.78).normalize()}, time: {value: 0}, cover: {value: .62}, storm: {value: 0}}, m = pass(SKY, su, {OCT: lite ? 3 : 5, STP: lite ? 10 : 26}); G.sun = su.sun.value; G.skyU = su;
+  const su = {sun: {value: new T.Vector3(-.42, .16, .89).normalize()}, time: {value: 0}, cover: {value: .62}, storm: {value: 0}}, m = pass(SKY, su, {OCT: lite ? 3 : 5, STP: lite ? 10 : 26}); G.sun = su.sun.value; G.skyU = su;
   run(ren, m, rt); const pm = new T.PMREMGenerator(ren); G.env = pm.fromEquirectangular(rt.texture).texture; pm.dispose(); ren.setRenderTarget(null);
   let col = 0; const N = lite ? 96 : 48; G.skyTick = t => { su.time.value = t; quad.material = m; ren.setRenderTarget(rt); rt.scissorTest = true; rt.scissor.set(Math.floor(col * w / N), 0, Math.ceil(w / N), w / 2); const ac = ren.autoClear; ren.autoClear = false; ren.render(qs, qc); ren.autoClear = ac; rt.scissorTest = false; col = (col + 1) % N; ren.setRenderTarget(null); };
   const du = {map: {value: rt.texture}, sun: {value: G.sun}, bolt: {value: 0}, bd: {value: new T.Vector3(0, .3, -1)}, k: {value: 1}}; G.domeU = du;

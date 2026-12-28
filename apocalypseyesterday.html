@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apocalypse Yesterday: first-person zombie shooter in a military hospital | ThinkLab Arcade</title>
+<meta name="description" content="Apocalypse Yesterday: a free first-person zombie survival shooter in your browser. Fight up from the boiler room of a military hospital to the roof, round after round, with guns, axes and a lift that takes its time.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Press+Start+2P&family=Special+Elite&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="ay-body">
+<main class="ay-page">
+  <div class="ay-barr">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="ay-h1">Apocalypse Yesterday</h1>
+    <div class="ay-btns"><button class="btn" id="ayfull">Full screen</button><button class="btn" id="aysound" title="Sound on/off (M)">Sound: on</button></div>
+  </div>
+  <div class="ay-wrap">
+    <div class="ay-screen" id="ayscreen">
+      <canvas id="aycv"></canvas>
+      <div class="ay-fade" id="ayfade"></div>
+      <div class="ay-hud" id="ayhud" hidden></div>
+      <div class="ay-menu" id="aymenu"></div>
+    </div>
+    <aside class="gi-side ay-side" style="--ac:#d8332a">
+      <details class="gi-box" open>
+        <summary>How to play</summary>
+        <ul>
+          <li>Survive as many <b>rounds</b> as you can, or get out: find the <b>3 radio tubes</b>, take them to the radio on the roof and hold out until the helicopter comes.</li>
+          <li><b>W A S D</b> move, <b>mouse</b> looks, <b>click</b> shoots, <b>right-click</b> aims, <b>R</b> reloads.</li>
+          <li>Hold <b>Shift</b> to sprint until the yellow bar runs out. <b>Space</b> jumps, and climbs over beds, tables and crates if you run at them.</li>
+          <li><b>C</b> crouches. While sprinting it <b>slides</b>, and a slide knocks the dead off their feet.</li>
+          <li>Doors cost points to open, but every door, new room, new floor and thing you find pays points back.</li>
+          <li><b>Melee weapons</b> (bats, axes, frying pans) lie around for free. A kill by hand pays double, heals you, gives your breath back and fills the <b>Rampage</b> bar. Press <b>Z</b> when it is full.</li>
+          <li><b>V</b> hits with your melee weapon, <b>3</b> holds it. <b>F</b> shoves, <b>G</b> throws a grenade, <b>X</b> spins you right round, <b>T</b> is the torch.</li>
+          <li>Hold <b>E</b> at a broken window to nail the planks back.</li>
+          <li>Turn the <b>power</b> on in the generator room: then the lift, the vending machines and the armory work.</li>
+          <li>Keep out of reach for a few seconds and you heal.</li>
+        </ul>
+      </details>
+      <details class="gi-box">
+        <summary>Get good at it</summary>
+        <ul>
+          <li>Sprint, slide, jump out of the slide, and hold <b>Space</b> so you jump again the moment you land: you keep your speed.</li>
+          <li>A swing at full speed hits much harder than one standing still.</li>
+          <li>Keep killing without a long pause: the number on the left multiplies your <b>score</b>, up to 10 times. A bite costs you some of it.</li>
+          <li>Shoot the legs and they crawl. Shoot the head and they stop.</li>
+          <li>Soldiers wear helmets. The first head shot only knocks it off.</li>
+          <li>Burning boiler men leave fire behind. Fat green ones burst: hit them and get away.</li>
+          <li>Steam pipes, lightning and the edge of the roof kill the dead just as well as you do.</li>
+          <li>The Colonel charges in a straight line. Make him run into a wall, then hit him.</li>
+          <li>On the third floor the lights go out. They are faster in the dark, but their eyes show.</li>
+        </ul>
+      </details>
+    </aside>
+  </div>
+</main>
+<script src="js/phone.js"></script>
+<script src="js/three.min.js"></script>
+<script src="js/apocalypse/gfx.js?v=1"></script>
+<script src="js/apocalypse/build.js?v=1"></script>
+<script src="js/apocalypse/world.js?v=1"></script>
+<script src="js/apocalypse/fx.js?v=1"></script>
+<script src="js/apocalypse/zed.js?v=1"></script>
+<script src="js/apocalypse/arms.js?v=1"></script>
+<script src="js/apocalypse/sound.js?v=1"></script>
+<script src="js/apocalypse/game.js?v=1"></script>
+<script src="js/apocalypse/ui.js?v=1"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
