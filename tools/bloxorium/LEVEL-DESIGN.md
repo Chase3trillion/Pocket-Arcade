@@ -22,6 +22,11 @@ The graphics are fine. The problems to solve are what has to get better.
    without filler, flat stretches or sudden jumps.
 6. **Something people have not played before.**
 7. **One new thing at a time**, introduced gently.
+8. **Simple is often better.** Few moving parts and a small floor can still be a real challenge. Don't add pieces or floor to make a
+   level harder; look for a better idea.
+9. **No redundancy.** The player never does something only to undo it. The owner's example: the obelisk rolls onto a ÷ tile, splits, and
+   all there is to do is stand on it again to join it. "That just makes the player go 'wtf, ok i guess'."
+10. **A promise to the player holds in every level**, and it tells WHAT is needed, never HOW or WHEN (see "Things the player can count on").
 
 How 3 and 5 fit together: the floor may show WHERE things happen. The challenge is working out HOW and IN WHAT ORDER: which way the
 obelisk must lie, which piece goes first, what a block is for. A level where following the floor is enough has no puzzle in it.
@@ -39,16 +44,28 @@ decided what the player was meant to work out.
 
 The old check `worth()` ("every obstacle must matter") proves that an obstacle is NEEDED, not that it is INTERESTING.
 
+### Redundancy in the ÷ levels (shortest solution found by the solver, Dec 29, 2026)
+22 levels have ÷ tiles. In **49, 53, 73 and 74** the obelisk splits, rolls one square away and straight back, and is joined again on the same
+tile: nothing has changed. In **50, 52, 56, 58 and 128** it is joined again after 2 or 3 rolls: look at each by hand, being split may do too
+little. In **75 and 78** it splits and drops into the twin wells with the very next roll. The old check only asked whether the level can be
+solved without ÷ tiles, so all of these passed. These are the first to replace.
+
+**The test for every change of state** (split, bridge out, portal, piece moved): what can the player do now that they could not do before,
+and do they do it before it is undone? If nothing, the step is redundant. Rolling back the same way is fine when something really changed
+in between (a bridge opened, a plug fell in).
+
 ## How to make a level
 1. **Look for a surprise in the rules.** Play with one or two pieces and look for a moment where the obvious plan fails for ONE clear
    reason. The computer may search for such moments; it does not decide which are good.
 2. **Write the idea down first**, in this form:
    *"You'd think you should ___, but ___, so you have to ___."*
    No sentence, no level. Two levels with the same sentence: keep the better one, unless the second is a real twist on the first.
-3. **Build the smallest clear board around it.** Everything on it serves the idea or helps to see it.
-4. **Check for shortcuts.** Every solution, not only the shortest, must use the idea. If one gets round it, fix the board or drop the level.
-5. **Judge it** with the list below.
-6. **Let people play it** before it goes live. Throwing levels away is normal.
+3. **Build the smallest clear board around it.** Everything on it serves the idea or helps to see it. Then take parts away, one at a time,
+   until the idea breaks; put the last one back.
+4. **Walk through the solution** and give every step a reason. Steps that only undo an earlier one mean: redesign.
+5. **Check for shortcuts.** Every solution, not only the shortest, must use the idea. If one gets round it, fix the board or drop the level.
+6. **Judge it** with the list below.
+7. **Let people play it** before it goes live. Throwing levels away is normal.
 
 Within an island: **teach** the idea simply, **twist** it, then **combine** it with ideas from earlier islands.
 
@@ -71,6 +88,8 @@ Verdict:      keep / change / drop, and why
 - Does the player use the obstacle (as a step, bridge, weight, plug, or by timing it) and not just shove it aside?
 - Is it different from the levels around it?
 - Does the solution feel clever afterwards, not like luck or a chore?
+- Could the same idea work with fewer parts or less floor? Then make it that way.
+- Does any step only undo an earlier one? Then it fails.
 
 **B. Fairness (a person decides)**
 - Can a player point at something on the board and reason from it?
@@ -79,6 +98,8 @@ Verdict:      keep / change / drop, and why
 
 **C. Computer checks (they can fail a level, never pass one)**
 - It can be solved, and every solution uses the idea.
+- No redundant steps: nothing splits, moves or opens only to be put back unused.
+- A small floor or a short solution is never a reason to reject a level.
 - Random rolling seldom wins. Proposed limit after the first three levels: under 10% within 60 rolls. Try it on real levels first.
 - Dead ends are allowed when the player can see what went wrong. A level that is lost long before anyone could notice is unfair.
 - Moves, number of shortest solutions and choke points (the friend's numbers in `README.md`) are kept as information. They do not
@@ -109,7 +130,7 @@ for finding the solution. Each idea below is a promise the game always keeps, so
 | 4 | **The start is a clue.** A piece starts where its first job can be worked out, never at random. | "Why does it start here?" |
 | 5 | **The island's idea is always used.** The line above the board names it. | "Where can I use the new thing?" |
 
-Limits: a promise must hold in every level, or players stop trusting it. It may say WHAT is needed, never HOW or WHEN; that part stays the
+Limits (**decided**, the owner agreed Dec 29, 2026): a promise must hold in every level, or players stop trusting it. It may say WHAT is needed, never HOW or WHEN; that part stays the
 puzzle. So 1 works best when a piece has two jobs, or a job that is not the obvious one. Boards with decoy parts (kinds ending in D) break 1.
 
 ## Still open (the owner has not decided)
@@ -127,4 +148,5 @@ puzzle. So 1 works best when a piece has two jobs, or a job that is not the obvi
 | Dec 27, 2026 | 58 levels replaced, every obstacle must be needed (`worth()`) | owner: a second block only had to tip over once, spikes were never in the way |
 | Dec 27, 2026 | 21 levels replaced, limits on moves, solutions and choke points | the owner's friend asked for measured difficulty |
 | Dec 29, 2026 | This file. Ideas come first, computer checks second, people decide | owner: many levels are still too easy and their challenge feels pointless; the process itself had to change |
+| Dec 29, 2026 | Simple boards are welcome; steps that only undo something are not allowed | owner: small levels can be hard too, and pointless steps (split, then join again) confuse the player |
 | Dec 29, 2026 | The floor stays a clue; hiding the way was dropped as a goal | owner: players need something logical to work from, or they just feel stuck |
