@@ -107,6 +107,14 @@ solved without ÷ tiles, so all of these passed. These are the first to replace.
 and do they do it before it is undone? If nothing, the step is redundant. Rolling back the same way is fine when something really changed
 in between (a bridge opened, a plug fell in).
 
+### What only the split obelisk can do (use one of these, or don't use the split tile)
+1. Its middle needs no floor: it walks on two rails, or falls across a gap.
+2. It is in two places: one half on a plate, the other on that plate's bridge. Make the WHOLE lane plates, or rolling back breaks it in a way nobody can foresee.
+3. It is three long, so it comes down on tiles the whole obelisk always steps past.
+4. It is too long for a portal and can stand on one.
+5. It climbs two steps that stand two apart, and only both halves together go through twin wells.
+Its beam may never pass through a stone or a step (`beam()` in `ideas/gen.js`).
+
 ## How to make a level
 1. **Look for a surprise in the rules.** Play with one or two pieces and look for a moment where the obvious plan fails for ONE clear
    reason. The computer may search for such moments; it does not decide which are good.
@@ -201,7 +209,7 @@ puzzle. So 1 works best when a piece has two jobs, or a job that is not the obvi
 
 ## Still open (the owner has not decided)
 - Which of the promises under "Things the player can count on" become fixed rules.
-- Whether the nine trial levels (made Dec 29, 2026, see `TRIALS.md`) are better, and whether the long well and the blue obelisk
+- Whether the trial levels (first nine made Dec 29, 2026, see `TRIALS.md`) are better, and whether the long well and the blue obelisk
   join the game. They stay off the live site until the owner says so.
 - Having fewer, better levels (about 50 was suggested) in place of 144.
 - Outside tools: looked at Dec 29, 2026. "Claude Code Game Studios" is a set of roles and checklists, Unreal an engine for 3D games whose
@@ -224,3 +232,4 @@ puzzle. So 1 works best when a piece has two jobs, or a job that is not the obvi
 | Dec 29, 2026 | Red block dropped | owner: "take away the idea of the pink block and it falling off" |
 | Dec 29, 2026 | The steep view was dropped for Bloxpath's exact camera, one fixed side, thin boards | owner: the steep one "does not look good either", it must look exactly like those games |
 | Dec 29, 2026 | The new view went into the real game, all 144 levels and the daily puzzle, a bit closer in | owner approved it on the trial page |
+| Dec 29, 2026 | Ten new split levels on the trial page, for 49, 50, 53, 56, 58, 73-75, 78 and 128 (52 gets One Step Off) | owner asked to replace the weak levels; in the old ones the split changed little or nothing |

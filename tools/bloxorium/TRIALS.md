@@ -56,5 +56,24 @@ The long well and the blue obelisk are only in `ideas/newrules.js`, their looks 
 
 **Round 5 (same nine levels):** Bloxpath's camera, boards turned or mirrored to suit it, thin boards. Verdict: "yes this view looks good, use it, but zoom in on the playing area a little bit more". Done, in the game too.
 
+**Round 6 (levels 10 to 19 on the trial page, shown Dec 29, 2026):** replacements for the 11 weakest split levels (owner: "Replace weak levels"). Boards, checks and
+solutions: `node ideas/picks.js`. No level can be won without its idea, every split tile, plate, bridge, plank, portal, step and socket is needed, and nothing is split and joined on
+the same tile. One exception: the first plate of level 12 is only there so that a half can't land on a missing bridge.
+| Trial | For level | Name | What the split is for | Moves (old level) | Random | No way back |
+|---|---|---|---|---|---|---|
+| 10 | 49 | Two Rails | straddles the gap between two rows (easy, first meeting) | 8 (12) | 28% | none |
+| 11 | 50 | Stepping Stones | falls across gaps, loose bits become a loop | 14 (10) | 10% | none |
+| 4 | 52 | One Step Off (round 1, the owner likes it) | changes its length | 14 (17) | 10% | none |
+| 12 | 53 | Two Places at Once | one half holds the plates, the other walks the bridge | 17 (17) | 5% | none |
+| 13 | 56 | Too Long for the Door | a split piece can stand on a portal without being taken | 16 (12) | 8% | none |
+| 14 | 58 | Once Through, Once Past | leave by the portal, come back and stand on it again | 20 (13) | 1% | none |
+| 15 | 73 | Three Tiles Long | needs room to turn before it fits the twin wells | 13 (11) | 8% | none |
+| 16 | 74 | Over the Wall | climbs two steps at once | 15 (13) | 4% | none |
+| 17 | 75 | Bars Underfoot | whole, it walks over the barred wells to reach the split tile | 18 (16) | 4% | none |
+| 18 | 78 | The Missing Rail | the stone fills a socket and becomes floor for the second half | 20 (13) | 0.5% | none |
+| 19 | 128 | The Plank You Broke | stands with a half on each side of the hole a plank left | 17 (17) | 2% | 5% |
+
+Verdict: (waiting). Before they go into the game: the portal plaque has to say that a split obelisk isn't taken, and level 78's idea is called "Wells and switches" but has no switch.
+
 **Tools** (`ideas/`): `node gen.js jam 3 45` searches 45 s for boards of one idea (list `IDEA`: `tag` marks the move the idea is about, `need` the conditions; seed 3),
 `node top.js jam 6 14` prints the best 6 of at most 14 moves, `node show.js 'row/row/...'` any board with its solution. `python3 trial.py` builds the private trial page in `ideas/site/`.
