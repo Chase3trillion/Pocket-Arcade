@@ -105,7 +105,7 @@ body[data-sec=geo] .sechead{text-align:center;padding:24px 30px 22px;background:
 body[data-sec=geo] .game h2{font-size:1.7rem;line-height:1.05;margin-bottom:6px}[data-sec=geo] .shelf .game b{border-radius:0;background:#f3e7c8;color:#3b2712;font-family:var(--sf);font-weight:400;border:1px solid #3b2712}
 [data-sec=geo] .cat{border-radius:0;border:1px solid #3b2712;box-shadow:inset 0 0 0 3px #f3e7c8,inset 0 0 0 4px #a98a57}[data-sec=geo] .cat:hover{transform:none;box-shadow:inset 0 0 0 3px #f3e7c8,inset 0 0 0 4px #9c3a26}body[data-sec=geo] .cat.on{background:#9c3a26;color:#fbf1d9;transform:none;box-shadow:inset 0 0 0 3px #9c3a26,inset 0 0 0 4px #f3e7c8}[data-sec=geo] .cat em{background:#3b271218}[data-sec=geo] .cat.on em{background:#fff3}
 
-/* Just for fun lol: bright and simple. Owner: not goofy, cards square and straight. */
+/* Just for fun: bright and simple. Owner: not goofy, cards square and straight. */
 body[data-sec=fun]{--bg:#ffd23f;--panel:#fff;--ink:#1d1b26;--mute:#4d4322;--line:#e0b200;--yellow:#ff4f7b;--sf:"Fredoka",system-ui,sans-serif;--sw:600;background:#ffd23f}
 [data-sec=fun] .sechead h2{font-family:var(--sf);font-weight:700;letter-spacing:-.01em}[data-sec=fun] .sechead p{color:#4d4322;font-weight:700}
 [data-sec=fun] .shelf .game{border:3px solid #1d1b26;border-radius:0;box-shadow:7px 7px 0 #1d1b26}

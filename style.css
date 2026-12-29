@@ -6598,3 +6598,4 @@ footer a{color:inherit}
 .cat[data-f=all] b{font-size:2.05rem;line-height:.98;font-weight:800;letter-spacing:-.01em}
 @media (max-width:760px){.cat img{width:54px;height:54px}.cat[data-f=all]{padding:7px 9px}.cat[data-f=all] b{font-size:1.75rem}}
 @media (prefers-reduced-motion:reduce){.cat img{transition:none}.cat:hover img{transform:none}}
+.cat[data-f=fun] img{width:148px;max-width:100%;object-fit:contain}.cat[data-f=fun] i{max-width:100%}@media (max-width:760px){.cat[data-f=fun] img{width:96px}}
