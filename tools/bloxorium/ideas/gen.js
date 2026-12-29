@@ -2,7 +2,7 @@ const {R,graph,dist,path,mash,OPP}=require('./lib.js'),fs=require('fs');
 let seed=+process.argv[3]||1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,ri=n=>Math.floor(rnd()*n),pick=a=>a[ri(a.length)];
 const has=(rows,c)=>rows.join('').split(c).length-1,sub=(rows,a,b)=>rows.map(r=>r.replace(new RegExp('['+a+']','g'),b));
 const ob=st=>st.p.find(q=>q[0]==='o'||q[0]==='r');
-const solv=(rows,ban)=>{const G=graph(rows,null,4000);if(!G)return true;return dist(G,ban||(()=>true))[0]<Infinity};
+var solv=(rows,ban)=>{const G=graph(rows,null,4000);if(!G)return true;return dist(G,ban||(()=>true))[0]<Infinity};
 const jobs=c=>(rows,G)=>{if(!has(rows,c))return[0,0,0,0,0];const D=dist(G),p=path(G,D);let early=0,sw=0;G.S.forEach((s,i)=>{if(D[i]===Infinity&&s.p.some(q=>q[0]==='h'&&q[4]===-2))early=1});for(let i=1;i<p.length;i++)if(p[i][4].who!==p[i-1][4].who)sw++;
  return[!solv(sub(rows,'O',' ')),!solv(sub(rows,c,' ')),dist(G,x=>G.L.start.find(w=>w[5]===x[4].who)[0]!=='h')[0]===Infinity,early,sw>=3]};
 const byId=(G,id)=>G.L.start.find(w=>w[5]===id)[0];
@@ -16,7 +16,37 @@ const wide=h=>({W:6,H:5,tiles:'......',must:'SL'+h,long:1,len:[8,14],
   need(rows,G){const D=dist(G);if(!h)return[fat(rows)<=5];const p=path(G,D);return[dist(G,x=>byId(G,x[4].who)!=='h')[0]===Infinity,p.filter(x=>byId(G,x[4].who)==='h').length>=2,(()=>{const s=graph(sub(rows,'h','.'),null,4000);return !s||dist(s)[0]===Infinity||dist(s)[0]<=D[0]-3})(),fat(rows)<=6]}});
 const without=(rows,c)=>{const s=graph(sub(rows,c,'.'),null,4000);return s?dist(s)[0]:99};
 const nodead=D=>D.filter(x=>x===Infinity).length<D.length*.03;
+/* the split obelisk (r: cube, gap, cube): what only it can do. Every board: no beam through a stone or a step, every split tile needed, it walks a while split */
+const mid=q=>q[0]!=='r'||q[1]===0?null:q[1]===1?[q[2]+1,q[3]]:[q[2],q[3]+1];
+const beam=G=>G.S.every(s=>s.p.every(q=>{const m=mid(q);return !m||G.L.tile.get(m+'')!=='#'&&!s.p.some(w=>w!==q&&R.vox(...w).some(v=>v[0]===m[0]&&v[1]===m[1]&&v[2]===q[4]))}));
+const rOf=r=>r.st&&r.st.p.find(q=>q[5]===r.who&&q[0]==='r');
+const hole=(L,st,m)=>R.groundTop(L,R.bridgeBits(L,st.p,st.f),m[0],m[1])<0;
+const strad=(L,s,j,d,r)=>{const q=rOf(r);return !!q&&q[1]!==0&&hole(L,r.st,mid(q))};
+const homeStrad=(L,s,j,d,r)=>!!(r.home&&r.home.length===2);
+const splitRun=(G,p)=>{let n=0,best=0;for(const x of p){if(G.S[x[0]].p.some(q=>q[0]==='r'))best=Math.max(best,++n);else n=0}return best};
+const never=(G)=>dist(G,x=>!x[3])[0]===Infinity;
+const base=(rows,G,run=4,dead=.05)=>{const D=dist(G),p=path(G,D);return[beam(G),each(rows,'T','.'),splitRun(G,p)>=run,D.filter(x=>x===Infinity).length<D.length*dead,fat(rows)<=5]};
+const on=(L,q,c)=>R.bottoms(...q).some(b=>L.tile.get(b[0]+','+b[1])===c);
 const IDEA={
+ rails:{W:8,H:5,tiles:'......',must:'SGTT',len:[8,12],tag:(L,s,j,d,r)=>strad(L,s,j,d,r)&&s.p[j][1]!==0,need:(rows,G)=>[...base(rows,G),never(G),path(G,dist(G)).filter(x=>x[3]).length>=3]},
+ rail0:{W:7,H:5,tiles:'......',must:'SGTT',len:[6,8],tag:(L,s,j,d,r)=>strad(L,s,j,d,r)&&s.p[j][1]!==0,need:(rows,G)=>[...base(rows,G,3),never(G),path(G,dist(G)).filter(x=>x[3]).length>=2,dist(G)[0]<=8]},
+ longstep:{W:9,H:5,tiles:'......',must:'SGTT',len:[9,14],tag:(L,s,j,d,r)=>strad(L,s,j,d,r)&&s.p[j][1]===0,need:(rows,G)=>[...base(rows,G,3),never(G),path(G,dist(G)).filter(x=>x[3]).length>=2]},
+ twoplaces:{seed:['.111.','','..aa.','T   .','.S ..','.. GT'],W:7,H:6,tiles:'.....11aa',must:'SGTT',len:[11,18],tag:(L,s,j,d,r)=>{const q=rOf(r);return !!q&&q[1]!==0&&on(L,q,'1')&&on(L,q,'a')},
+  need:(rows,G)=>[...base(rows,G),never(G),!odd(rows,G),each(rows,'1','.'),each(rows,'a',' '),has(rows,'a')<=2&&has(rows,'1')<=3]},
+ portwalk:{W:7,H:5,tiles:'......',must:'SGTTPP',len:[10,16],tag:(L,s,j,d,r)=>{const q=rOf(r);return !!q&&q[1]===0&&on(L,q,'P')},
+  need:(rows,G)=>[...base(rows,G,3),never(G),dist(G,x=>!x[4].port)[0]===Infinity]},
+ portmix:{W:8,H:5,tiles:'......',must:'SGTTPP',len:[13,20],tag:strad,
+  need:(rows,G)=>[...base(rows,G,4),never(G),dist(G,x=>!x[4].port)[0]===Infinity,dist(G,x=>{const q=rOf(x[4]);return !(q&&q[1]===0&&on(G.L,q,'P'))})[0]===Infinity,path(G,dist(G)).filter(x=>x[4].port).length===1]},
+ twin1:{W:7,H:5,tiles:'......',must:'SGGT',len:[9,13],need:(rows,G)=>[...base(rows,G,6)]},
+ bars:{W:7,H:5,tiles:'......',must:'SGGT',len:[11,17],tag:(L,s,j,d,r)=>{const q=r.st&&r.st.p.find(w=>w[5]===r.who);return !!q&&q[0]==='o'&&on(L,q,'G')},need:(rows,G)=>[...base(rows,G,5),never(G)]},
+ twinplug:{W:7,H:5,tiles:'......',must:'SGGThO',len:[13,20],tag:(L,s,j,d,r)=>{const q=rOf(r);return !!q&&on(L,q,'O')},
+  need:(rows,G)=>[...base(rows,G,4,.35),never(G),path(G,dist(G)).filter(x=>byId(G,x[4].who)==='h').length>=3]},
+ twinplate:{W:7,H:5,tiles:'......1a',must:'SGGTh',len:[13,22],
+  need:(rows,G)=>[...base(rows,G,4,.1),has(rows,'a')>0&&has(rows,'1')>0,has(rows,'a')<=3&&has(rows,'1')<=2,!odd(rows,G),each(rows,'1','.'),each(rows,'a',' '),!solv(sub(rows,'h','.')),path(G,dist(G)).filter(x=>byId(G,x[4].who)==='h').length>=3]},
+ twinstep:{seed:['  # #','.... .','.ST.','  G G'],W:7,H:5,tiles:'.....###',must:'SGGT',len:[11,18],tag:(L,s,j,d,r)=>{const q=rOf(r);return !!q&&q[4]===1},
+  need:(rows,G)=>[...base(rows,G,4,.15),never(G),has(rows,'#')>1&&has(rows,'#')<=5]},
+ fallen:{W:7,H:5,tiles:'......W',must:'SGTT',len:[10,17],tag:(L,s,j,d,r)=>{const q=rOf(r);if(!q||q[1]===0)return false;const m=mid(q);return L.tile.get(m+'')==='W'&&hole(L,r.st,m)},
+  need:(rows,G)=>[...base(rows,G,3,.7),never(G),has(rows,'W')<=3,each(rows,'W',' ')]},
  inway:{W:8,H:5,tiles:'......',must:'ShG',len:[14,26],
   need(rows,G){const D=dist(G),p=path(G,D),n=p.filter(x=>byId(G,x[4].who)==='h').length,w=without(rows,'h');return[w<=D[0]-8,w<=9,n>=2&&n<=7,nodead(D),fat(rows)<=6]}},
  ownb:{W:7,H:5,tiles:'......',must:'SsGg',len:[12,24],
@@ -93,7 +123,7 @@ const IDEA={
 const J=IDEA[process.argv[2]];
 const blank=()=>Array.from({length:J.H},()=>Array(J.W).fill(' '));
 const rowsOf=g=>{let r=g.map(x=>x.join('').replace(/ +$/,''));while(r.length&&!r[0])r.shift();while(r.length&&!r[r.length-1])r.pop();const m=Math.min(...r.filter(Boolean).map(x=>x.search(/\S/)));r=r.map(x=>x.slice(m));if(J.long)r=r.map(x=>x.replace(/L./,'LL').replace(/L$/,'LL').replace('LLL','LL'));if(J.iso){const w=Math.max(r[0].length,r[1]?r[1].length:0,0)+1;r[0]=r[0].padEnd(w)+'P'}return r};
-function rand(){const g=blank();for(let y=0;y<J.H;y++)for(let x=0;x<J.W;x++)if(rnd()<.55)g[y][x]=pick(J.tiles);for(const c of J.must){let x,y;do{x=ri(J.W);y=ri(J.H)}while(J.must.includes(g[y][x]));g[y][x]=c}return g}
+function rand(){const g=blank();if(J.seed&&rnd()<.7){J.seed.forEach((r,y)=>[...r].forEach((c,x)=>g[y][x]=c));return g}for(let y=0;y<J.H;y++)for(let x=0;x<J.W;x++)if(rnd()<.55)g[y][x]=pick(J.tiles);for(const c of J.must){let x,y;do{x=ri(J.W);y=ri(J.H)}while(J.must.includes(g[y][x]));g[y][x]=c}return g}
 function mut(g0){const g=g0.map(r=>r.slice());for(let n=1+ri(3);n--;){const x=ri(J.W),y=ri(J.H),c=g[y][x];if(J.must.includes(c)){const X=ri(J.W),Y=ri(J.H);{const o=g[Y][X];g[Y][X]=c;g[y][x]=o}}else g[y][x]=rnd()<.45?' ':pick(J.tiles)}return g}
 function valid(rows){try{const L=R.compile({rows}),s=R.initial(L);if(rows.join('').split('Q').length>1){const q=s.p.find(w=>w[0]==='q');for(const [x,y] of [[0,0],[1,0],[0,1],[1,1]])if(R.groundTop(L,R.bridgeBits(L,s.p,0),q[2]+x,q[3]+y)!==0)return false;const v=new Set(R.vox('q',0,q[2],q[3],0).map(String));for(const w of s.p)if(w!==q&&v.has([w[2],w[3],0]+''))return false}return true}catch(e){return false}}
 function fit(g){const rows=rowsOf(g);if(!valid(rows))return{f:-99};const G=graph(rows,J.tag,3000);if(!G)return{f:-60};const D=dist(G),tiles=rows.join('').replace(/ /g,'').length;if(D[0]===Infinity)return{f:-40+Math.min(8,G.S.length/20),rows};
@@ -104,4 +134,4 @@ const parts={};const best=new Map(),end=Date.now()+(+process.argv[4]||45)*1000;
 while(Date.now()<end){let g=rand(),c=fit(g);for(let k=0;k<4000&&Date.now()<end;k++){const h=mut(g),e=(()=>{const e=fit(h);if(e.part&&(!parts[e.part]||parts[e.part].f<e.f))parts[e.part]=e;return e})(),T=2*(1-k/4000)+.15;if(e.f>=c.f||rnd()<Math.exp((e.f-c.f)/T)){g=h;c=e;if(c.ok&&c.l>=J.len[0]&&(c.m<.3||process.argv[2]==='meetq'))best.set(c.rows.join('/'),c)}}}
 const o=[...best.values()].sort((a,b)=>b.f-a.f);fs.writeFileSync(`p_${process.argv[2]}_${process.argv[3]}.json`,JSON.stringify(o.slice(0,400)));console.log(process.argv[2],o.length,o.slice(0,3).map(c=>c.rows.join('/')+' l'+c.l+' m'+c.m.toFixed(3)+' t'+c.tiles).join('  '));
 
-if(!o.length)for(const k in parts)console.log(k,parts[k].f.toFixed(1),parts[k].rows.join('/'));
+if(!o.length)for(const k of Object.keys(parts).sort((a,b)=>parts[b].f-parts[a].f).slice(0,6))console.log(k,parts[k].f.toFixed(1),parts[k].rows.join('/'));

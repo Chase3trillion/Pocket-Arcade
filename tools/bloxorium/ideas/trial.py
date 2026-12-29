@@ -20,6 +20,26 @@ L=[
   idea="You'd think you just push past the stone, but there is only room for both of you if it waits in the right spot. Alone the obelisk would be home in no time. The puzzle is where the stone should stand, and when."),
  dict(rows=[' G...', '  S.s', 'g....', '  .'],min=23,look=8,name='To Each Their Own',text=None,
   idea="You'd think you take them home one after the other, but they are in each other's way, so one has to step aside, and only to a place it can still get back from."),
+ dict(rows=['T.TS.G', '...', '', '...'],min=8,look=4,name='Two Rails',text='Stand on a ÷ tile and the obelisk splits into two cubes joined by a beam. It rolls as one piece, three tiles long, and its middle needs no floor. Stand on ÷ again to join it back up. Only a whole obelisk fits the well.',
+  idea="You'd think those two thin rows are no use, because neither goes anywhere. But split, the obelisk stands on both at once with nothing under its middle."),
+ dict(rows=['  ..', '   G..', '. TT.S', '. .. .'],min=14,look=4,name='Stepping Stones',text='Split, the obelisk is three tiles long and its middle needs no floor. Only a whole obelisk fits the well.',
+  idea="You'd think the gaps cut the floor into useless bits, but split you fall right across a gap, so the bits become a loop that turns you round."),
+ dict(rows=['.a..', '', '111TT', '.G.S'],min=17,look=4,name='Two Places at Once',text='A bridge is out only while something rests on a plate of its colour. It has to be out already when you roll onto it.',
+  idea="You'd think you need a friend to stay behind on the plate, but split you are in two places at once: one half walks along the plates and keeps the bridge out under the other half."),
+ dict(rows=['P....', 'GSP.TT', '', '..'],min=16,look=4,name='Too Long for the Door',text='Stand upright on a portal and you come out of the other one. A split obelisk is too long for it and just walks over.',
+  idea="You'd think you can't get past the portal, because it takes you away every time you stand on it. Split, it can't take you. But in the end you need it, so you have to be whole again."),
+ dict(rows=['.T...SP', '   . .T', '    G..', '     ..', '    .P'],min=20,look=4,name='Once Through, Once Past',text='Stand upright on a portal and you come out of the other one. A split obelisk is too long for it and just walks over.',
+  idea="You'd think the portal is only there to leave by. You do leave by it, but then you have to come back and stand on it a second time without being taken along."),
+ dict(rows=['G.G.', '....', '.   ', 'S...', 'T'],min=13,look=6,name='Three Tiles Long',text='Twin wells are barred with light, and a whole obelisk just stands on top. Split it on ÷, then lay one half over each well at the same time.',
+  idea="You'd think splitting is the hard part, but a piece three tiles long needs room to turn. You have to come at the wells from the right side."),
+ dict(rows=['  # #.', '  G.G.', ' S...', '   ...', 'T....'],min=15,look=6,name='Over the Wall',text='Twin wells need both halves at once. Dark stones are one step high: a piece standing upright can tip up onto them.',
+  idea="You'd think the wall is in the way, but its two blocks stand exactly as far apart as your two halves. You climb up on both and come down into both wells."),
+ dict(rows=['  .S', '   G', '  ..', '..TG', '....'],min=18,look=6,name='Bars Underfoot',text='Twin wells are barred with light, and a whole obelisk just stands on top. Only the two halves of a split one go through.',
+  idea="You'd think the wells are only the finish, but whole, you can stand on their bars, and that is the only way to the ÷ tile. So you walk over the finish first."),
+ dict(rows=['G', '...S', 'G', '..O.', '...T.h'],min=20,look=6,name='The Missing Rail',text=None,
+  idea="You'd think the stone is in your way. But your second half has nothing to stand on where the hole is, so the stone has to become its floor. And it only gets there if you step aside at the right moment."),
+ dict(rows=['...T.T', '....', '.W', 'G.S.'],min=17,look=10,name='The Plank You Broke',text='A wooden plank holds you once. The moment you leave it, it drops away.',
+  idea="You'd think losing the plank cuts off your way back, but split you can stand with one half on each side of the hole."),
 ]
 js=open(S+'js/bloxorium.js').read()
 def r(a,b,n=1):
@@ -32,6 +52,7 @@ for l in L:
     elif l['name']=='The Lonely Portal': l['t']="'Stand upright on a portal and you come out of the other one. While something is on one portal, the other one is shut: just plain floor. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'"
     elif l['name']=='In the Way': l['t']="'You can move the stone block too, but it has no well of its own. Only the obelisk has to get home. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'"
     elif l['name']=='To Each Their Own': l['t']="'Two obelisks, two wells. The blue one only fits the blue well, the black one only fits the orange well. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'"
+    elif l['name']=='The Missing Rail': l['t']="'Twin wells need both halves at once. A socket is a hole two deep: stand the stone block up in it and it becomes solid floor. You can move the stone block too. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'"
     elif l['name']=='A Leg Up': l['t']="'Both obelisks have to get home, in either well. A piece standing upright can tip over onto something one step higher, even onto the other obelisk. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'"
     else: l['t']=json.dumps(l['text'],ensure_ascii=False)
 js=js[:i]+'const LEVELS = [\n'+',\n'.join(' {rows: %s, min: %d, look: %d, name: %s, idea: %s, text: () => %s}'%(json.dumps(l['rows']),l['min'],l['look'],json.dumps(l['name']),json.dumps(l['idea'],ensure_ascii=False),l['t']) for l in L)+'\n];'+js[j:]
@@ -42,7 +63,7 @@ i=js.index("  else { const sec = SECTIONS[n / PER | 0], idea = ideaOf(n)");j=js.
 js=js[:i]+"  else { document.querySelectorAll('.trial-pick button').forEach(b => { b.classList.toggle('on', +b.dataset.t === n); b.onclick = () => { load(+b.dataset.t); b.blur(); }; }); BXLOOK.head(def.look, `Trial ${n + 1}`, def.name, def.text(), ''); banner = null; }\n"+js[j:]
 r("BXMUSIC.play(n < 0 ? DAILY.no % 12 : n / PER | 0)","BXMUSIC.play(def.look)")
 r("function openMap(){\n","function openMap(){\n  return load(0);\n")
-r("today(); openMap(); if (location.hash === '#daily') load(-1);","today(); load(Math.max(0, Math.min(LEVELS.length, parseInt(location.hash.slice(1), 10) || 1) - 1));")
+r("today(); openMap(); if (location.hash === '#daily') load(-1);","today(); load(Math.max(0, Math.min(LEVELS.length, parseInt(location.hash.slice(1), 10) || 10) - 1));")
 # a portal closes for everyone to see while something is on the other one
 r("function markerPort(x, y, now){\n  const c = [x + .5, y + .5],","function markerPort(x, y, now){\n  if (portShut(x, y)) return drawShut(x, y);\n  const c = [x + .5, y + .5],")
 r("/* a portal: a gold-rimmed ring",'''const portShut = (x, y) => { const o = LV.ports.find(c => c[0] !== x || c[1] !== y); return !!o && state.p.some(q => vox(q[0], q[1], q[2], q[3], q[4]).some(v => v[0] === o[0] && v[1] === o[1] && v[2] < 2)); };
@@ -63,14 +84,14 @@ main=re.sub(r'\s*<a class="btn" href="index.html">.*?</a>','\n    <span></span>'
 main=re.sub(r'<aside.*?</aside>','',main,flags=re.S)
 for b in ('bmapbtn','bview','bdaily','bstory','bwinmap'): main=re.sub(r'(<button class="btn") id="%s"( hidden)?>'%b,r'\1 id="%s" hidden style="display:none">'%b,main)
 main=main.replace('<p class="sk-min" id="bwinmin"></p>','<p class="sk-min" id="bwinmin"></p>\n          <details class="gi-box" id="bideabox"><summary>Show the idea behind this level</summary><p id="bidea"></p></details>')
-pick=''.join('%s<button type="button" class="btn" data-t="%d">%d</button>'%('<span>First five:</span>' if i==0 else '<span>New:</span>' if i==5 else '',i,i+1) for i in range(len(L)))
+pick=''.join('%s<button type="button" class="btn" data-t="%d">%d</button>'%('<span>First nine:</span>' if i==0 else '<span>New:</span>' if i==9 else '',i,i+1) for i in range(len(L)))
 main=main.replace('</main>','  <nav class="trial-pick" aria-label="Choose a trial level">'+pick+'''</nav>
-  <p class="trial-note">Nine trial levels, private to you. Arrow keys roll the piece, 1 and 2 turn the view, R starts over. On a phone, use the arrows under the board. After each win, say how you solved it, then open the idea behind the level.</p>
+  <p class="trial-note">19 trial levels, private to you. Arrow keys roll the piece, 1 and 2 turn the view, R starts over. On a phone, use the arrows under the board. After each win, say how you solved it, then open the idea behind the level.</p>
 </main>''')
 html='''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Bloxorium: nine trial levels</title>
-<meta name="claude:search" content="Nine trial levels for Bloxorium, a rolling-block puzzle game. Roll the obelisk onto the glowing well using plates, switches, a great square, split tiles and a portal. Each level reveals the idea behind it after a win.">
+<title>Bloxorium: 19 trial levels</title>
+<meta name="claude:search" content="19 trial levels for Bloxorium, a rolling-block puzzle game. Roll the obelisk onto the glowing well using plates, switches, a great square, split tiles and a portal. Each level reveals the idea behind it after a win.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Marcellus&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -91,12 +112,12 @@ if 'site' in sys.argv:
     shutil.copy(O+'js/bloxorium.js',S+'js/bloxorium-trial.js')
     p=open(O+'index.html').read()
     p=re.sub(r'<meta name="claude:search"[^>]*>','''<meta name="robots" content="noindex">
-<meta name="description" content="Nine new Bloxorium puzzles to try out. Tell us which ones made you think.">
-<meta property="og:title" content="Bloxorium: nine trial levels">
-<meta property="og:description" content="Nine new Bloxorium puzzles to try out. Tell us which ones made you think.">
+<meta name="description" content="New Bloxorium puzzles to try out. Tell us which ones made you think.">
+<meta property="og:title" content="Bloxorium: 19 trial levels">
+<meta property="og:description" content="New Bloxorium puzzles to try out. Tell us which ones made you think.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thinklabarcade.com/bloxorium-trial.html">
 '''+'\n'.join(re.findall(r'<meta (?:property="og:image[^>]*|name="twitter:(?:card|image)[^>]*)>',h))+'\n<link rel="icon" href="favicon.ico" sizes="48x48">',p)
-    p=p.replace('<span></span>','<a class="btn" href="index.html">Back to games</a>',1).replace('js/bloxorium.js"','js/bloxorium-trial.js?v=6"')
-    p=re.sub(r'<p class="trial-note">.*?</p>','<p class="trial-note">Nine trial levels: 6 to 9 are the newest. Arrow keys roll the piece, 1 and 2 turn the view, R starts over. On a phone, use the arrows under the board. After each win, say how you solved it, then open the idea behind the level. When you are done, press Copy play report and send it to whoever gave you this link.</p>',p)
+    p=p.replace('<span></span>','<a class="btn" href="index.html">Back to games</a>',1).replace('js/bloxorium.js"','js/bloxorium-trial.js?v=7"')
+    p=re.sub(r'<p class="trial-note">.*?</p>','<p class="trial-note">19 trial levels: 10 to 19 are the newest, and they all use the split obelisk. Arrow keys roll the piece, 1 and 2 turn the view, R starts over. On a phone, use the arrows under the board. After each win, say how you solved it, then open the idea behind the level. When you are done, press Copy play report and send it to whoever gave you this link.</p>',p)
     open(S+'bloxorium-trial.html','w').write(p)
