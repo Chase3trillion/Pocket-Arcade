@@ -37,9 +37,29 @@ The graphics are fine. The problems to solve are what has to get better.
    avoided. The owner's example: nobody can guess that a portal stops working while something stands on the other end; landing on top of
    the stone or under it would be just as reasonable.
 13. **No free undo.** If repeating the last move twice puts everything right again, there is nothing to plan and nothing to work around.
+14. **Meet it before you need it** (Dec 29, 2026, after a friend of the owner, new to this kind of game, got stuck on The Great Square without
+   knowing the square could move). A new piece first gets an easy level where the only thing to learn is that it moves and what it does.
+   Real problem solving with it comes after that. The plaque says which pieces the player can move.
 
 How 3 and 5 fit together: the floor may show WHERE things happen. The challenge is working out HOW and IN WHAT ORDER: which way the
 obelisk must lie, which piece goes first, what a block is for. A level where following the floor is enough has no puzzle in it.
+
+## Lessons from three levels the owner finds interesting (Bloxpath, seen Dec 29, 2026)
+Three pictures, read off by eye and solved with a small program; lessons only, no board is copied. Each has just two blocks on a plain floor.
+
+| Picture | Tiles | Shortest | One block alone | Times you switch blocks | Positions with no way back |
+|---|---|---|---|---|---|
+| two blocks, two wells at opposite ends | 22 to 24 (two tiles are hidden) | 31 to 43 | not measured | 4 to 17 | none |
+| two rooms, a corridor one tile wide, the other block standing in it | 25 | 27 | 8, straight ahead | 2 | none |
+| a narrow winding floor, both blocks at the start | 17 | 35 | 16 | 9 | none |
+
+1. **The second block IS the puzzle.** Alone, the walk is easy and the player can see that. One block in the way turns 8 moves into 27, though
+   that block itself moves only 3 times. The question is where it should wait.
+2. **No way to ruin it.** A wrong turn costs moves, never the level, so players keep trying ideas instead of starting over. A trap has to
+   earn its place.
+3. **No special tiles.** The width of the floor is the obstacle: a corridor can't be passed, a room is the only place to turn or wait.
+4. **The goal's shape is information.** A long well says "arrive lying down, along this line", so the player can work backwards from it.
+5. **Long is fine when it is one idea.** 27 to 43 moves, much of it walking. Our limit of 14 for the trials was a choice, not a rule.
 
 ## What was wrong with the old method (measured Dec 29, 2026, all 144 levels)
 Boards were changed at random and kept when a simulated player needed many moves. That measures wandering, not thinking. Nobody had
@@ -158,7 +178,8 @@ puzzle. So 1 works best when a piece has two jobs, or a job that is not the obvi
 
 ## Still open (the owner has not decided)
 - Which of the promises under "Things the player can count on" become fixed rules.
-- Whether the five trial levels (made Dec 29, 2026, see `TRIALS.md`) are better. They stay off the live site until the owner says so.
+- Whether the ten trial levels (made Dec 29, 2026, see `TRIALS.md`) are better, and whether the red block, the long well and the blue
+  obelisk join the game. They stay off the live site until the owner says so.
 - Having fewer, better levels (about 50 was suggested) in place of 144.
 - Outside tools: looked at Dec 29, 2026. "Claude Code Game Studios" is a set of roles and checklists, Unreal an engine for 3D games whose
   generator places scenery. Nothing was found in either that designs puzzles. Worth borrowing: a separate, critical look at every level.
@@ -174,3 +195,5 @@ puzzle. So 1 works best when a piece has two jobs, or a job that is not the obvi
 | Dec 29, 2026 | Simple boards are welcome; steps that only undo something are not allowed | owner: small levels can be hard too, and pointless steps (split, then join again) confuse the player |
 | Dec 29, 2026 | Logic instead of trial and error, no free undo | owner played the trial: the shut portal could not be worked out, switches are undone by repeating a move |
 | Dec 29, 2026 | The floor stays a clue; hiding the way was dropped as a goal | owner: players need something logical to work from, or they just feel stuck |
+| Dec 29, 2026 | A new piece gets an easy level first; plaques name the pieces that can move | a newcomer did not know the great square could move |
+| Dec 29, 2026 | Search aims at "easy alone, hard together" with no dead ends; new test pieces: red block, long well, blue obelisk | the owner's idea for the red block and the three Bloxpath levels the owner likes |

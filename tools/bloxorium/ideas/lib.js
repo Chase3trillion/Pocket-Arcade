@@ -1,4 +1,6 @@
-const R=require('../rules.js');
+const fs=require('fs'),src=fs.readFileSync(__dirname+'/../../../js/bloxorium.js','utf8'),old=require('../rules.js');
+const body=require('./newrules.js')(src.slice(src.indexOf('/* @@RULES-START'),src.indexOf('/* @@RULES-END')));
+const R=new Function(body+'\nreturn {K, K3, compile, initial, move, solve, stKey, bridgeBits, groundTop, vox, bottoms, LEN};')();R.gameLevels=old.gameLevels;
 const OPP={U:'D',D:'U',L:'R',R:'L'};
 // one full graph; every roll may carry the tag of the idea
 function graph(rows,tag,cap=5000){const L=R.compile({rows}),S=[R.initial(L)],id=new Map([[R.stKey(S[0]),0]]),E=[];

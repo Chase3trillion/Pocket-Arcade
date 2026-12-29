@@ -30,8 +30,22 @@ What 3 and 4 share: everything is visible, every roll is predictable, and the ha
 | 2 | The Last Plank | `.../...WW/.W.G./  S` | new: the only way into the well is over the plank beside it, so turn round on the other two and save that one for last. Probably the hardest (score 7.0, the others 4.3-5.1): a wasted plank loses the level | 14 | 0.1% |
 | 5 | The Lonely Portal | same board | a portal closes visibly while something is on the other one; the plaque says so | 14 | 2% |
 
-Friends can play them on the unlisted page `bloxorium-trial.html` (`python3 trial.py site` makes it; delete it and `js/bloxorium-trial.js` when the trial is over).
-Verdict on round 2: (waiting)
+Friends can play them on the unlisted page `bloxorium-trial.html` (`python3 trial.py site` makes it, `#7` at the end of the address opens level 7; delete it and `js/bloxorium-trial.js` when the trial is over).
+**Owner's verdict on round 2 (Dec 29, 2026):** all five "make a lot more sense now" and the direction is good. The owner's friend, new to this kind
+of game, could not solve 3: he did not know that the square can be moved, and once told, still could not work it out. For the owner it was a proper puzzle.
+So level 3 is a good puzzle in the wrong place: the square needs an easy level of its own first.
+
+**Round 3 (levels 6 to 10, same page, first shown Dec 29, 2026)**: five different things. Every plaque says which pieces can be moved.
+| | Level | Board | What is new | Idea | Moves | Random | Positions with no way back |
+|---|---|---|---|---|---|---|---|
+| 6 | Lie Down | `..../..LL/..S` | a long well (LL): the obelisk must end up lying in it | lying or standing depends on where you last turned | 9 | 23% (meant as an easy first meeting) | none |
+| 7 | The Red Block | `..R/../.G#S` | the owner's red block (R): may fall without penalty, but then it is gone | bridge over the well first, then a lid you must drop off the edge. Can't be won without it, nor without losing it | 9 | 0.2% | 8% |
+| 8 | A Leg Up | `.S./..S/##G/  G` | two obelisks that need each other | one lies down as a step for the other | 14 | 1.4% | 21% |
+| 9 | In the Way | `../.G./.hS/....` | nothing: one stone, 12 tiles | 6 moves without the stone, 22 with it. Where should it wait, and when? | 22 | 0% | none |
+| 10 | To Each Their Own | `  g/G ./.S../.../.s.` | the blue obelisk (s) and its own well (g) | 9 and 8 moves alone, 23 together: they are in each other's way | 23 | 0.1% | none |
+
+The new rules are only in `ideas/newrules.js`, their looks in `ideas/trial_new.py`; the live game does not have them.
+Verdict on round 3: (waiting)
 
 **Tools** (`ideas/`): `node gen.js jam 3 45` searches 45 s for boards of one idea (list `IDEA`: `tag` marks the move the idea is about, `need` the conditions; seed 3),
 `node top.js jam 6 14` prints the best 6 of at most 14 moves, `node show.js 'row/row/...'` any board with its solution. `python3 trial.py` builds the private trial page in `ideas/site/`.
