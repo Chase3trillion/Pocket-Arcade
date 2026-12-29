@@ -109,18 +109,19 @@ function pointAt(s, t){
   if (s.k === 'l') return [s.ax + (s.bx - s.ax) * t, s.ay + (s.by - s.ay) * t];
   const a = s.a0 + s.da * t; return [s.cx + Math.cos(a) * s.r, s.cy + Math.sin(a) * s.r];
 }
+const PIPE = .25, BORE = .185;                // how wide a pipe and the water in it are, in squares: slim, with thin walls (owner)
 function tube(s, mat){
-  const TW = C * .4;
+  const TW = C * PIPE;
   ctx.save();
   ctx.shadowColor = 'rgba(0,10,25,.55)'; ctx.shadowBlur = C * .12 * dpr; ctx.shadowOffsetX = C * .04 * dpr; ctx.shadowOffsetY = C * .08 * dpr;
   bandPath(s, TW, 0, 1); ctx.fillStyle = bandGrad(s, TW, mat || COPPER); ctx.fill();
   ctx.restore();
-  bandPath(s, C * .2, 0, 1); ctx.fillStyle = bandGrad(s, C * .2, GLASS); ctx.fill();   // the window along the top of the pipe
+  bandPath(s, C * BORE, 0, 1); ctx.fillStyle = bandGrad(s, C * BORE, GLASS); ctx.fill();   // the window along the top of the pipe
 }
-function shine(s){ ctx.save(); ctx.globalAlpha = .22; bandPath(s, C * .04, .04, .96); ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore(); }
+function shine(s){ ctx.save(); ctx.globalAlpha = .22; bandPath(s, C * .03, .04, .96); ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore(); }
 function fill(s, stops, w){ ctx.save(); ctx.shadowColor = 'rgba(60,170,255,.9)'; ctx.shadowBlur = C * .12 * dpr; bandPath(s, w, 0, 1); ctx.fillStyle = bandGrad(s, w, stops); ctx.fill(); ctx.restore(); }
 function flange(px, py, d){
-  const FW = C * .54, FD = C * .1;
+  const FW = C * .32, FD = C * .055;
   ctx.save();
   ctx.translate(px + DX[d] * (C / 2 - FD / 2), py + DY[d] * (C / 2 - FD / 2)); ctx.rotate(Math.atan2(DY[d], DX[d]));
   ctx.shadowColor = 'rgba(0,10,25,.5)'; ctx.shadowBlur = C * .07 * dpr; ctx.shadowOffsetX = C * .02 * dpr; ctx.shadowOffsetY = C * .04 * dpr;
@@ -128,12 +129,7 @@ function flange(px, py, d){
   BRASS.forEach(([o, c]) => g.addColorStop(o, c));
   ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(-FD / 2, -FW / 2, FD, FW, C * .025); ctx.fill();
   ctx.shadowColor = 'transparent'; ctx.strokeStyle = 'rgba(30,20,4,.6)'; ctx.lineWidth = Math.max(.8, C * .012); ctx.stroke();
-  for (const sy of [-FW * .37, FW * .37]) bolt(0, sy, C * .026);
   ctx.restore();
-}
-function bolt(x, y, r){
-  const g = ctx.createRadialGradient(x - r * .3, y - r * .3, 0, x, y, r); g.addColorStop(0, '#fff'); g.addColorStop(.5, '#a59b86'); g.addColorStop(1, '#332c20');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
 }
 function rnd(s){ s >>>= 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
@@ -148,8 +144,8 @@ function sprites(){
     else if (ds.length === 1) segs.push(stub(ds[0]));
     else { const side = ds.find(d => !ds.includes((d + 2) % 4)), l = ds.filter(d => d !== side); segs.push(stub(side), seg(mid, mid, l[0], l[1])); }
     segs.forEach(s => tube(s));
-    if (segs.length > 1){ bandPath(segs[0], C * .2, 0, 1); ctx.fillStyle = bandGrad(segs[0], C * .2, GLASS); ctx.fill(); }
-    if (w) segs.forEach(s => fill(s, WATER, C * .17));
+    if (segs.length > 1){ bandPath(segs[0], C * BORE, 0, 1); ctx.fillStyle = bandGrad(segs[0], C * BORE, GLASS); ctx.fill(); }
+    if (w) segs.forEach(s => fill(s, WATER, C * BORE));
     segs.forEach(shine); ds.forEach(d => flange(mid, mid, d));
     if (ds.length === 1) tank(mid, mid, w);
     SPR[m + '_' + w] = c;
@@ -157,11 +153,10 @@ function sprites(){
   ctx = main;
 }
 function tank(px, py, w){                    // a little round tank with a window
-  const R = C * .33, r = R * .7;
+  const R = C * .26, r = R * .78;
   ctx.save(); ctx.shadowColor = 'rgba(0,10,25,.6)'; ctx.shadowBlur = C * .12 * dpr; ctx.shadowOffsetX = C * .04 * dpr; ctx.shadowOffsetY = C * .07 * dpr;
   let g = ctx.createLinearGradient(px - R, py - R, px + R, py + R); g.addColorStop(0, '#f4f8fb'); g.addColorStop(.45, '#a9b6c1'); g.addColorStop(1, '#4b5966');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, R, 0, 7); ctx.fill(); ctx.restore();
-  for (let i = 0; i < 8; i++){ const a = i * Math.PI / 4 + .39; bolt(px + Math.cos(a) * R * .86, py + Math.sin(a) * R * .86, C * .02); }
   ctx.save(); ctx.beginPath(); ctx.arc(px, py, r, 0, 7); ctx.clip();
   g = ctx.createLinearGradient(px, py - r, px, py + r);
   if (w){ g.addColorStop(0, '#a5e2ff'); g.addColorStop(.3, '#2f9fff'); g.addColorStop(1, '#0b56b4'); } else { g.addColorStop(0, '#0c1a28'); g.addColorStop(1, '#22384c'); }
@@ -185,17 +180,16 @@ function buildBg(){
     b.restore();
     b.strokeStyle = 'rgba(16,38,58,.75)'; b.lineWidth = 1.6; b.strokeRect(X + .5, Y + .5, C - 1, C - 1);
     b.strokeStyle = 'rgba(255,255,255,.28)'; b.lineWidth = 1; b.beginPath(); b.moveTo(X + 2, Y + C - 3); b.lineTo(X + 2, Y + 2); b.lineTo(X + C - 3, Y + 2); b.stroke();
-    for (const [sx, sy] of [[.1, .1], [.9, .1], [.1, .9], [.9, .9]]){ b.fillStyle = 'rgba(20,40,60,.55)'; b.beginPath(); b.arc(X + sx * C, Y + sy * C, C * .025, 0, 7); b.fill(); }
   }
   b.strokeStyle = 'rgba(8,24,40,.8)'; b.lineWidth = 3; b.strokeRect(OX, OY, B.w * C, B.h * C);
 }
 
 /* ---------- the gate valve ---------- */
 function handwheel(x, y, a){
-  const R = C * .36;
+  const R = C * .29;
   ctx.save(); ctx.translate(x, y);
   ctx.shadowColor = 'rgba(0,10,25,.6)'; ctx.shadowBlur = C * .1 * dpr; ctx.shadowOffsetX = C * .05 * dpr; ctx.shadowOffsetY = C * .1 * dpr;
-  ctx.save(); ctx.rotate(a); ctx.strokeStyle = '#a31510'; ctx.lineWidth = C * .07; ctx.lineCap = 'round';
+  ctx.save(); ctx.rotate(a); ctx.strokeStyle = '#a31510'; ctx.lineWidth = C * .055; ctx.lineCap = 'round';
   for (let i = 0; i < 5; i++){ const t = i * Math.PI * 2 / 5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(t) * R * .84, Math.sin(t) * R * .84); ctx.stroke(); }
   ctx.shadowColor = 'transparent'; ctx.strokeStyle = 'rgba(255,150,130,.55)'; ctx.lineWidth = C * .022;
   for (let i = 0; i < 5; i++){ const t = i * Math.PI * 2 / 5; ctx.beginPath(); ctx.moveTo(Math.cos(t) * R * .3, Math.sin(t) * R * .3); ctx.lineTo(Math.cos(t) * R * .8, Math.sin(t) * R * .8); ctx.stroke(); }
@@ -271,9 +265,10 @@ function step(dt){
 function draw(now){
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (bg) ctx.drawImage(bg, 0, 0, W, H);
-  B.cells.forEach((c, i) => {                  // pinned down: a dark plate with four brass bolts
+  B.cells.forEach((c, i) => {                  // bolted down: a dark plate with a brass rim
     if (!c.pin) return; const X = OX + i % B.w * C, Y = OY + (i / B.w | 0) * C;
     ctx.fillStyle = 'rgba(12,42,70,.62)'; ctx.fillRect(X + 1.5, Y + 1.5, C - 3, C - 3);
+    ctx.strokeStyle = '#d3aa45'; ctx.lineWidth = Math.max(1.5, C * .03); ctx.strokeRect(X + C * .05, Y + C * .05, C * .9, C * .9);
   });
   if (phase === 'play') for (const [q, col] of [[hover, 'rgba(255,255,255,.28)'], [cursor, 'rgba(255,225,90,.5)']]) if (q){ ctx.fillStyle = col; ctx.fillRect(OX + q.x * C + 1, OY + q.y * C + 1, C - 2, C - 2); }
   const S = C * 1.3;
@@ -289,7 +284,6 @@ function draw(now){
       ctx.fillStyle = 'rgba(240,252,255,.9)'; for (const d of arms(c.m)){ const t = (now / 300 + c.dep * .3) % 1 * .5; ctx.beginPath(); ctx.arc(px + DX[d] * C * t, py + DY[d] * C * t, C * .03, 0, 7); ctx.fill(); }
     }
   });
-  B.cells.forEach((c, i) => { if (c.pin) for (const sx of [.12, .88]) for (const sy of [.12, .88]) bolt(OX + (i % B.w + sx) * C, OY + ((i / B.w | 0) + sy) * C, C * .055); });
   drawValve(now);
   drawFlood(now);
   if (wheelOff && wheelOff.y < H + C) handwheel(wheelOff.x, wheelOff.y, wheelOff.a);
