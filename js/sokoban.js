@@ -2306,10 +2306,16 @@ const TIPS = [
 ];
 const seenTip = new Set(load_('sokobanTips', []));
 function tipFor(n){
-  const text = LEVELS[n].join(''), out = [];
+  const text = rowsOf(n).join(''), out = [];
   TIPS.forEach(([ch, html], k) => { if ([...ch].some(c => text.includes(c)) && !seenTip.has(k)) out.push(k); });
   if (!out.length) return ''; out.forEach(k => seenTip.add(k)); save_('sokobanTips', [...seenTip]); return out.map(k => TIPS[k][1]).join('<br>');
 }
+
+/* ---------- the daily challenge: level number -1, its own boards (js/sokoban-daily.js), gentle on Mondays and hard on Sundays, the same for everybody ---------- */
+let DAY = null;
+function today(){ const no = PA.day(), n = SK_DAILY.length, d = SK_DAILY[(no % n + n) % n]; if (!DAY || DAY.no !== no) DAY = {no, rows: d.rows, min: d.min, land: (no * 5 % 12 + 12) % 12}; return DAY; }
+const rowsOf = n => n < 0 ? DAY.rows : LEVELS[n], minOf = n => n < 0 ? DAY.min : MIN_MOVES[n] || 0, dayBest = () => PA.today('sokoban').best;
+const again = () => lvl < 0 ? dayBest() != null : isDone(lvl);
 
 /* ---------- state ---------- */
 let mode = 'title';                                  // 'title', 'map' or 'level'
@@ -2325,13 +2331,13 @@ const STATS_URL = 'https://plays.thinklabarcade.com/';
 const SENDING = /(^|\.)thinklabarcade\.com$/.test(location.hostname) && !navigator.webdriver && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1';
 let RUN = null, runT = 0; const triesHere = {};
 function recStep(c){
-  const t = performance.now(); if (!RUN){ triesHere[lvl] = (triesHere[lvl] || 0) + 1; RUN = {again: isDone(lvl) ? 1 : 0, nth: triesHere[lvl], x: 0, p: ''}; runT = t; }
+  const t = performance.now(); if (!RUN){ triesHere[lvl] = (triesHere[lvl] || 0) + 1; RUN = {again: again() ? 1 : 0, nth: triesHere[lvl], x: 0, p: ''}; runT = t; }
   const w = Math.min(9999, Math.round((t - runT) / 100)); runT = t; if (c === 'z') RUN.x++;
   if (RUN.p.length < 7000) RUN.p += (w >= 10 ? w : '') + c;
 }
 function recEnd(win){
   const r = RUN; RUN = null; if (!r || !SENDING) return;
-  const o = {v: 2, g: 'sokoban', n: lvl, b: LEVELS[lvl].join('/'), min: MIN_MOVES[lvl] || 0, win: win ? 1 : 0, again: r.again, nth: r.nth, secs: Math.round(((win ? tEnd : performance.now()) - t0) / 1000), moves, x: r.x, p: r.p};
+  const o = {v: 2, g: 'sokoban', n: lvl, b: rowsOf(lvl).join('/'), min: minOf(lvl), win: win ? 1 : 0, again: r.again, nth: r.nth, secs: Math.round(((win ? tEnd : performance.now()) - t0) / 1000), moves, x: r.x, p: r.p};
   try { navigator.sendBeacon(STATS_URL, JSON.stringify(o)); } catch (e) {}
 }
 addEventListener('pagehide', () => recEnd(false));
@@ -2339,7 +2345,7 @@ addEventListener('pagehide', () => recEnd(false));
 /* ---------- a level ---------- */
 function load(n){
   recEnd(false);
-  lvl = n; L = compileS(LEVELS[n]); W = L.W; H = L.H; st = initialS(L); land = landOf(n); TH = LANDS[land];
+  if (n < 0) today(); lvl = n; L = compileS(rowsOf(n)); W = L.W; H = L.H; st = initialS(L); land = n < 0 ? DAY.land : landOf(n); TH = LANDS[land];
   const fresh = mode !== 'level'; setMode('level');
   face = 'down'; steps = moves = pushes = 0; undoSnap = null; undosLeft = 1; won = false; t0 = tEnd = winT = 0; anim = from = null;
   inside = new Uint8Array(W * H);                    // everything the player could ever reach is ground; the rest is the land outside
@@ -2347,7 +2353,7 @@ function load(n){
   for (let h = 0; h < q.length; h++) for (const d in SDIR){ const m = nextCell(L, q[h], d); if (m >= 0 && !inside[m] && L.t[m] !== '#'){ inside[m] = 1; q.push(m); } }
   $('swin').hidden = true; $('stitle').hidden = true;
   const tip = tipFor(n); $('stip').innerHTML = tip; $('stip').hidden = !tip;
-  fit(); ui(); draw(); if (WORLD) WORLD.at(n);
+  fit(); ui(); draw(); if (WORLD && n >= 0) WORLD.at(n);
   if (fresh && window.PH && PH.touch) try { cv.scrollIntoView({block: 'nearest'}); } catch (e) {}
 }
 
@@ -2380,12 +2386,12 @@ function paintBack(){
   back = document.createElement('canvas'); back.width = VW * 16; back.height = VH * 16; const keep = cx; cx = back.getContext('2d'); movers = [];
   const used = new Set(), key = (x, y) => x + ',' + y, items = [], out = (x, y) => (x < 0 || y < 0 || x >= VW || y >= VH || isOut(x, y)) && !used.has(key(x, y));
   for (let y = 0; y < VH; y++) for (let x = 0; x < VW; x++) if (isOut(x, y)) outside(x, y);
-  const R = (a, b, c) => hash(a + lvl * 31, b, c), take = (x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) used.add(key(x + i, y + j)); };
+  const look = lvl < 0 ? 200 + mod(DAY.no, 360) : lvl, R = (a, b, c) => hash(a + look * 31, b, c), take = (x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) used.add(key(x + i, y + j)); };
   /* the big ones first: they may stick out over the edge of the picture, never over the board */
   const spots = []; for (let y = -3; y < VH; y++) for (let x = -3; x < VW; x++) spots.push([x, y]); spots.sort((a, b) => R(a[0], a[1], 5) - R(b[0], b[1], 5));
   let bigs = 0; const count = {};
   for (let k = 0; k < 9; k++){
-    const n = TH.big[(k + lvl) % TH.big.length], s = SPR[n], w = Math.ceil(s.w / 16), h = Math.ceil(s.h / 16); if ((count[n] || 0) > (s.w > 34 ? 0 : 2) || bigs > 6) continue;
+    const n = TH.big[(k + look) % TH.big.length], s = SPR[n], w = Math.ceil(s.w / 16), h = Math.ceil(s.h / 16); if ((count[n] || 0) > (s.w > 34 ? 0 : 2) || bigs > 6) continue;
     const spot = spots.find(([x, y]) => { const vis = Math.max(0, Math.min(x + w, VW) - Math.max(x, 0)) * Math.max(0, Math.min(y + h, VH) - Math.max(y, 0)); if (vis < w * h * .68) return false; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (!out(x + i, y + j)) return false; return true; });
     if (spot){ take(spot[0], spot[1], w, h); items.push({n, x: spot[0] * 16 + Math.round((w * 16 - s.w) / 2), y: (spot[1] + h) * 16 - s.h - 1}); bigs++; count[n] = (count[n] || 0) + 1; }
   }
@@ -2459,6 +2465,7 @@ const restart = () => { if (mode === 'level') load(lvl); };
 const fmt = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function showWin(){
   if (mode !== 'level' || !won || !$('swin').hidden) return;
+  if (lvl < 0) return dayWin();
   const time = tEnd - t0, k = lvl + 1, b = best[k] || {}, nb = {};
   if (b.time === undefined || time < b.time){ b.time = time; nb.time = 1; }
   if (b.moves === undefined || moves < b.moves){ b.moves = moves; nb.moves = 1; }
@@ -2476,8 +2483,18 @@ function showWin(){
   ui();
 }
 
+function dayWin(){
+  const r = PA.record('sokoban', moves, true), min = DAY.min;
+  $('swin').innerHTML = `<div class="sk-card sk-dayc"><h2>Daily Challenge complete!</h2>
+    <ul><li>Time <b>${fmt(tEnd - t0)}</b></li><li>Moves <b>${moves}</b>${r.isBest && r.tries > 1 ? ' <i>best!</i>' : ''}</li><li>Pushes <b>${pushes}</b></li></ul>
+    <p class="sk-min">(Least moves possible: ${min})<br>New one in ${PA.untilNext()}</p><div class="dc-brag" hidden></div>
+    <div class="row"><button class="btn" id="swagain">Try again</button><button class="btn go" id="swmap">All levels</button></div></div>`;
+  $('swin').hidden = false; $('swmap').onclick = toMap; $('swagain').onclick = restart;
+  PA.brag($('swin').querySelector('.dc-brag'), `Sokoban Daily Challenge ${DAY.no}: solved in ${moves} moves${moves <= min ? ', a perfect score' : ` (least possible: ${min})`}. Can you beat it?`, 'sokoban.html#daily'); ui();
+}
+
 function ui(){
-  $('sl').textContent = `${lvl + 1}/${NL}`; $('sm').textContent = moves; $('sp').textContent = pushes;
+  $('slw').textContent = lvl < 0 ? 'Daily' : 'Level'; $('sl').textContent = lvl < 0 ? `#${DAY.no}` : `${lvl + 1}/${NL}`; for (const id of ['sdaily', 'sdaily2']) $(id).textContent = 'Daily Challenge' + (dayBest() != null ? ' ✓' : ''); $('sm').textContent = moves; $('sp').textContent = pushes;
   $('stime').textContent = fmt(t0 ? (won ? tEnd : performance.now()) - t0 : 0);
   $('sdone').textContent = `${doneSet.size}/${NL}`;
   $('sundo').textContent = `Undo (${undosLeft})`; $('sundo').disabled = won || !undoSnap || undosLeft < 1;
@@ -2543,23 +2560,23 @@ const KEYS = {ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down', ArrowLeft: '
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-  if (mode === 'title'){ if (k === 'Enter' || k === ' '){ e.preventDefault(); toMap(); } return; }
+  if (mode === 'title'){ if ((k === 'Enter' || k === ' ') && e.target.id !== 'sdaily2'){ e.preventDefault(); toMap(); } return; }
   if (KEYS[k]){ e.preventDefault(); if (mode === 'map'){ if (!e.repeat) WORLD.hold(KEYS[k], true); } else move(KEYS[k]); return; }
   if (e.target.tagName === 'BUTTON' && (k === 'Enter' || k === ' ') && mode === 'map') e.target.blur();
   if (mode === 'map'){ if (k === 'Enter' || k === ' '){ e.preventDefault(); if (WORLD.here() >= 0) load(WORLD.here()); } else if (k === 'v') WORLD.whole(); return; }
   if (k === 'z' || k === 'Backspace'){ e.preventDefault(); undo(); }
   else if (k === 'r') restart();
   else if (k === 'Escape' || k === 'm') toMap();
-  else if ((k === 'Enter' || k === ' ') && won && !$('swin').hidden){ e.preventDefault(); if (lvl < NL - 1) load(lvl + 1); else toMap(); }
+  else if ((k === 'Enter' || k === ' ') && won && !$('swin').hidden){ e.preventDefault(); if (lvl >= 0 && lvl < NL - 1) load(lvl + 1); else toMap(); }
 });
 document.addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (KEYS[k]) WORLD.hold(KEYS[k], false); });
 window.addEventListener('blur', () => WORLD.hold(null));
 document.querySelectorAll('.pad button').forEach(b => b.onclick = () => move(b.dataset.d));
-$('sundo').onclick = undo; $('srestart').onclick = restart; $('smap').onclick = toMap; $('splay').onclick = toMap; $('swhole').onclick = () => { WORLD.whole(); $('swhole').blur(); };
+$('sundo').onclick = undo; $('srestart').onclick = restart; $('smap').onclick = toMap; $('splay').onclick = toMap; $('sdaily').onclick = $('sdaily2').onclick = e => { e.currentTarget.blur(); load(-1); }; $('swhole').onclick = () => { WORLD.whole(); $('swhole').blur(); };
 let tx, ty;                                                                // swiping on the board walks one step
 cv.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive: true});
 cv.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return; move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up')); });
 
 /* the opening screen sits over the map */
-setMode('title'); fit(); ui();
+setMode('title'); fit(); ui(); if (location.hash === '#daily') load(-1);
 if (document.fonts) document.fonts.load('20px "Shojumaru"').then(() => { fit(); if (mode === 'level') draw(); }, () => {});

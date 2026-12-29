@@ -432,5 +432,5 @@ document.addEventListener('keydown', e => {
 });
 
 window.BP = {G, CATS, parse, rate, fmt, buildGame, pair, start, choose, menu};
-menu();
+menu(); if (location.hash === '#daily' && PA.today('ballpark').best == null) start('daily');
 })();

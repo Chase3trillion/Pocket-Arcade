@@ -30,7 +30,7 @@
     <a class="btn" href="index.html">Back to games</a>
     <h1>Sokoban</h1>
     <div class="stats">
-      <span class="lvl-only">Level <strong id="sl">1/144</strong></span><span class="lvl-only">Time <strong id="stime">0:00</strong></span><span class="lvl-only">Moves <strong id="sm">0</strong></span><span class="lvl-only">Pushes <strong id="sp">0</strong></span>
+      <span class="lvl-only"><span id="slw">Level</span> <strong id="sl">1/144</strong></span><span class="lvl-only">Time <strong id="stime">0:00</strong></span><span class="lvl-only">Moves <strong id="sm">0</strong></span><span class="lvl-only">Pushes <strong id="sp">0</strong></span>
       <span class="map-only">Completed <strong id="sdone">0/144</strong></span>
     </div>
   </div>
@@ -39,12 +39,14 @@
       <canvas id="sk3" class="skw3" aria-label="Sokoban world map"></canvas>
       <canvas id="sk" class="lvl-only" width="540" height="540" aria-label="Sokoban game board"></canvas>
       <button class="sk-whole map-only" id="swhole">Whole map</button>
+      <button class="sk-whole sk-day map-only" id="sdaily">Daily Challenge</button>
       <div class="sk-land map-only" id="sland"></div>
       <div class="sk-ov sk-title" id="stitle">
         <p class="jp">倉庫番</p>
         <h2>SOKOBAN</h2>
         <p class="sub">The legendary Japanese puzzle game. Use your spatial reasoning ability to relocate every crate to its rightful position. 144 Levels.</p>
         <button class="sk-play" id="splay">Play</button>
+        <button class="sk-play day" id="sdaily2">Daily Challenge</button>
       </div>
       <div class="sk-ov sk-win" id="swin" hidden></div>
     </div>
@@ -69,6 +71,8 @@
 </main>
 <script src="js/phone.js"></script>
 <script src="js/three.min.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/sokoban-daily.js"></script>
 <script src="js/sokoban-world.js"></script>
 <script src="js/sokoban.js"></script>
 <script src="js/related.js"></script>

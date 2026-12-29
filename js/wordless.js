@@ -10,7 +10,7 @@ let ANSWERS = LISTS[LEN].answers, VALID = LISTS[LEN].valid;
 const PRAISE = ['Mind reader!', 'Brilliant!', 'Superb!', 'Nice one!', 'Solid!', 'Phew, just made it!'];
 
 let muted = localStorage.getItem('wlMute') === '1';
-let mode = localStorage.getItem('wlMode') === 'free' ? 'free' : 'daily';
+let mode = localStorage.getItem('wlMode') === 'free' && location.hash !== '#daily' ? 'free' : 'daily';
 let hard = localStorage.getItem('wlHard') === '1';
 let stats = {}; try { stats = JSON.parse(localStorage.getItem('wlStats') || '{}') || {}; } catch (e) {}
 

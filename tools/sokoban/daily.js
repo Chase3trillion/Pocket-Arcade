@@ -1,0 +1,22 @@
+/* The daily challenges of Sokoban: picks them out of what gentle.js made and writes js/sokoban-daily.js (26 weeks, then they start again).
+     node tools/sokoban/daily.js test PART OF IN.jsonl ... > OUT   keeps the good ones: solvable, every special tile matters (worth.js), not a level of the game (turned or mirrored neither), with the fewest moves
+     node tools/sokoban/daily.js pick OUT ...                      seven groups by difficulty (Monday the gentlest, Sunday the hardest), kinds mixed, no board twice
+     node tools/sokoban/daily.js check PART OF                     proves the file as it is */
+const fs = require('fs'), path = require('path'); require('./make.js'); const {think} = require('./think.js'), {worth} = require('./worth.js');
+const LV = new Function(fs.readFileSync(path.join(__dirname, 'levels.js'), 'utf8') + ';return LEVELS')(), FILE = path.join(__dirname, '../../js/sokoban-daily.js');
+/* the same board turned or mirrored has the same name */
+const turnC = {'^': '>', '>': 'v', v: '<', '<': '^'}, flipC = {'<': '>', '>': '<'}, trimmed = r => { let a = r.map(x => x.replace(/ +$/, '')); while (!a[0]) a.shift(); while (!a[a.length - 1]) a.pop(); const l = Math.min(...a.filter(x => x).map(x => x.search(/\S/))); a = a.map(x => x.slice(l)); const w = Math.max(...a.map(x => x.length)); return a.map(x => x.padEnd(w)); };
+const turn = r => Array.from({length: r[0].length}, (_, x) => Array.from({length: r.length}, (_, y) => { const c = r[r.length - 1 - y][x]; return turnC[c] || c; }).join('')), flip = r => r.map(x => [...x].reverse().map(c => flipC[c] || c).join(''));
+const name = rows => { let r = trimmed(rows), all = []; for (let i = 0; i < 4; i++){ all.push(r.join('\n'), flip(r).join('\n')); r = turn(r); } return all.sort()[0]; };
+const old = new Set(LV.map(name)), read = f => fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map(JSON.parse), [, , what, ...a] = process.argv;
+function good(rows){ if (old.has(name(rows))) return null; const w = worth(rows); if (w.bad || w.big || !(w.least > 0)) return null; const k = think(rows, 3e4, 300); if (k.luck > .06 || k.D < 55) return null; return {min: w.least, D: k.D, pushes: w.pushes, luck: k.luck}; }
+if (what === 'test'){ const [part, of, ...files] = a; files.flatMap(read).forEach((o, i) => { if (i % of != part) return; const g = good(o.rows); if (g) console.log(JSON.stringify({kind: o.kind, rows: trimmed(o.rows), ...g})); }); }
+if (what === 'pick'){
+  const seen = new Set(), l = a.flatMap(read).filter(o => { const n = name(o.rows); if (seen.has(n)) return false; seen.add(n); return true; }).sort((p, q) => p.D - q.D || p.min - q.min), W = 26, need = W * 7; if (l.length < need) throw new Error('only ' + l.length);
+  /* 182 spread evenly over the whole range, then in seven groups */
+  const take = Array.from({length: need}, (_, i) => l[Math.round(i * (l.length - 1) / (need - 1))]), days = Array.from({length: 7}, (_, d) => take.slice(d * W, (d + 1) * W)), out = []; let last = [];
+  for (let w = 0; w < W; w++) for (let d = 0; d < 7; d++){ const c = {}; days[d].forEach(o => { c[o.kind] = (c[o.kind] || 0) + 1; }); const o = days[d].slice().sort((p, q) => last.includes(p.kind) - last.includes(q.kind) || c[q.kind] - c[p.kind])[0]; days[d].splice(days[d].indexOf(o), 1); out.push(o); last = [...last, o.kind].slice(-3); }
+  fs.writeFileSync(FILE, `/* Sokoban: the daily challenges (${W} weeks, then they start again). Line 1 = a Monday, 2 = Tuesday ...; every week climbs from gentle to hard. min = fewest moves.\n   None of these boards is in the 144 levels. Made and picked by tools/sokoban/daily.js */\nconst SK_DAILY = [\n` + out.map(o => ` {min: ${o.min}, rows: ${JSON.stringify(o.rows)}},`).join('\n') + '\n];\n');
+  for (let d = 0; d < 7; d++){ const g = out.filter((_, i) => i % 7 === d), m = k => { const s = g.map(o => o[k]).sort((x, y) => x - y); return s[0] + '-' + s[13] + '-' + s[25]; }; console.log('MoTuWeThFrSaSu'.substr(d * 2, 2), 'D', m('D'), 'moves', m('min'), 'pushes', m('pushes')); }
+}
+if (what === 'check'){ const D = new Function(fs.readFileSync(FILE, 'utf8') + ';return SK_DAILY')(), [part = 0, of = 1] = a, names = D.map(o => name(o.rows)); let bad = 0; D.forEach((o, i) => { if (i % of != part) return; const g = good(o.rows); if (!g || g.min !== o.min || names.indexOf(names[i]) !== i){ bad++; console.log(i + 1, 'BAD', g); } }); console.log(D.length, 'boards, bad:', bad); }
