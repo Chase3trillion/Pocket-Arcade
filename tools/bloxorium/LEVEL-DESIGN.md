@@ -28,6 +28,10 @@ The graphics are fine. The problems to solve are what has to get better.
 9. **No redundancy.** The player never does something only to undo it. The owner's example: the obelisk rolls onto a ÷ tile, splits, and
    all there is to do is stand on it again to join it. "That just makes the player go 'wtf, ok i guess'."
 10. **A promise to the player holds in every level**, and it tells WHAT is needed, never HOW or WHEN (see "Things the player can count on").
+11. **Each obstacle asks for a solution the player has not needed before.** "Otherwise it's just a chore. These obstacles are what make the
+   levels different and is what keeps the game from just being the same thing over and over again. ... they are supposed to be interesting
+   and force the player to find a solution that they have not needed to find until then" (owner, Dec 29, 2026). So check every new
+   idea against the levels already in the game.
 
 How 3 and 5 fit together: the floor may show WHERE things happen. The challenge is working out HOW and IN WHAT ORDER: which way the
 obelisk must lie, which piece goes first, what a block is for. A level where following the floor is enough has no puzzle in it.
@@ -139,7 +143,7 @@ puzzle. So 1 works best when a piece has two jobs, or a job that is not the obvi
 
 ## Still open (the owner has not decided)
 - Which of the promises under "Things the player can count on" become fixed rules.
-- Making five trial levels this way, kept off the live site until the owner has played them.
+- Whether the five trial levels (made Dec 29, 2026, see `TRIALS.md`) are better. They stay off the live site until the owner says so.
 - Having fewer, better levels (about 50 was suggested) in place of 144.
 - Outside tools: looked at Dec 29, 2026. "Claude Code Game Studios" is a set of roles and checklists, Unreal an engine for 3D games whose
   generator places scenery. Nothing was found in either that designs puzzles. Worth borrowing: a separate, critical look at every level.

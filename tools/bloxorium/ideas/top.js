@@ -1,0 +1,3 @@
+const fs=require('fs');const [,,name,n=6,maxL=99,minM=0]=process.argv;let a=[];for(const f of fs.readdirSync('.'))if(f.startsWith('p_'+name+'_'))a.push(...JSON.parse(fs.readFileSync(f)));
+const seen=[];for(const c of a.filter(c=>c.l<=maxL&&c.m>=minM).sort((x,y)=>y.f-x.f)){const s=c.rows.join('/');const sim=seen.some(o=>{let d=0;const b=o.rows;for(let y=0;y<7;y++)for(let x=0;x<9;x++)if(((b[y]||'')[x]||' ')!==((c.rows[y]||'')[x]||' '))d++;return d<5});if(!sim)seen.push(c);if(seen.length>=n)break}
+require('child_process').execFileSync('node',['show.js',...seen.map(c=>c.rows.join('/'))],{stdio:'inherit'});
