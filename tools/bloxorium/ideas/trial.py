@@ -97,6 +97,6 @@ if 'site' in sys.argv:
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thinklabarcade.com/bloxorium-trial.html">
 '''+'\n'.join(re.findall(r'<meta (?:property="og:image[^>]*|name="twitter:(?:card|image)[^>]*)>',h))+'\n<link rel="icon" href="favicon.ico" sizes="48x48">',p)
-    p=p.replace('<span></span>','<a class="btn" href="index.html">Back to games</a>',1).replace('js/bloxorium.js"','js/bloxorium-trial.js?v=5"')
+    p=p.replace('<span></span>','<a class="btn" href="index.html">Back to games</a>',1).replace('js/bloxorium.js"','js/bloxorium-trial.js?v=6"')
     p=re.sub(r'<p class="trial-note">.*?</p>','<p class="trial-note">Nine trial levels: 6 to 9 are the newest. Arrow keys roll the piece, 1 and 2 turn the view, R starts over. On a phone, use the arrows under the board. After each win, say how you solved it, then open the idea behind the level. When you are done, press Copy play report and send it to whoever gave you this link.</p>',p)
     open(S+'bloxorium-trial.html','w').write(p)

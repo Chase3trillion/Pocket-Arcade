@@ -62,7 +62,9 @@ const cv = $('bx'); let cx = cv.getContext('2d');
 const DIRS = {R: [1, 0], L: [-1, 0], D: [0, 1], U: [0, -1]};
 const KEYMAP = {ArrowRight: 'R', d: 'R', ArrowLeft: 'L', a: 'L', ArrowDown: 'D', s: 'D', ArrowUp: 'U', w: 'U'};
 const GROUP_COLOR = {a: '#4dd0b8', b: '#ff7aa8', c: '#6aa8ff', d: '#8fd14f'};
-const EL = 37 * Math.PI / 180, SN = Math.sin(EL), CS = Math.cos(EL);   // camera elevation: 90 would be straight down
+const SIDE = 25 * Math.PI / 180;                                          // the view of the classic rolling-block games, measured from pictures (tools/bloxorium/ideas/camera.py): turned 25 degrees, tilted 37, no perspective
+let SN = Math.sin(37 * Math.PI / 180), CS = Math.cos(37 * Math.PI / 180);  // camera elevation: 90 would be straight down
+const tilt = deg => { SN = Math.sin(deg * Math.PI / 180); CS = Math.cos(deg * Math.PI / 180); };
 let YS = Math.sin(.3), YC = Math.cos(.3), LGT = [.45, .25, .85];       // camera turn (chosen per level) and the light, which turns with it
 const TH = 0.25;                                                         // tile thickness
 let sealV = 0, SF = 0; const goneT = new Map();                           // how closed the lid on the wells is, what the board remembers right now, when each plank dropped
@@ -706,7 +708,7 @@ function tileInfo(x, y, ch, now){
   return {x, y, ch, base, top, kind, slab, hidden, alpha, box: [x, y, slab || hidden ? top - TH : -COLD, x + 1, y + 1, top]};
 }
 const CRACKW = .1, deepFog = z => { const u = Math.max(0, Math.min(1, (-1.6 - z) / 4)); return u * u * (3 - 2 * u); };   // how far things that fall have sunk into the clouds (0..1)
-const FOG0 = -.3, FOG1 = -1.75;                                             // the columns start to thin out just under the tiles and are gone, into the clouds, by FOG1
+const FOG0 = -.3, FOG1 = -1.75;                                            // thin boards: the stone is gone, into the clouds, about a tile and a half down, so a gap in the floor looks like a gap
 const fogAt = z => { const u = Math.max(0, Math.min(1, (FOG0 - z) / (FOG0 - FOG1))); return u * u * (3 - 2 * u); };
 /* one side of a tall column, painted once and kept: stone, shade, a little haze, and the slow fade to nothing (so its foot is never seen) */
 const SIDES = new Map(), SIDEH = 4.8;
@@ -1036,7 +1038,7 @@ function screenDirs(){
 /* point the camera from angle ang (radians, round the board) and zoom so the whole level fills the picture.
    On the world map the camera follows the obelisk instead */
 function fitView(ang, w, h){
-  YS = Math.sin(ang); YC = Math.cos(ang);
+  YS = Math.sin(ang); YC = Math.cos(ang); tilt(inMap ? 46 : 37);
   if (inMap){
     const q = state.p[0], fb = fullBox(q), tgt = [(fb[0] + fb[3]) / 2, (fb[1] + fb[4]) / 2];
     if (!camF) camF = tgt.slice();
@@ -1045,18 +1047,18 @@ function fitView(ang, w, h){
   }
   let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
   for (const k of tile.keys()){ const [x, y] = k.split(',').map(Number); a0 = Math.min(a0, x); a1 = Math.max(a1, x + 1); b0 = Math.min(b0, y); b1 = Math.max(b1, y + 1); }
-  CX = (a0 + a1) / 2; CY = (b0 + b1) / 2; DIST = 4000;
+  CX = (a0 + a1) / 2; CY = (b0 + b1) / 2; DIST = 4000;   // so far away that near and far look the same size
   cam = [CX - YS * DIST * CS, CY + YC * DIST * CS, DIST * SN];
   offX = 0; offY = 0; scale = 1;
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const zTop = LV.start.length > 1 || [...tile.values()].some(c => c === 'T' || c === '#') ? 3.1 : 2.1;
   for (const k of tile.keys()){
     const [x, y] = k.split(',').map(Number);
-    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) for (const z of [-1.2, zTop]){
+    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) for (const z of [-1, zTop]){
       const p = P3(x + dx, y + dy, z); x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]);
     }
   }
   w -= PH.wide() ? 190 : 0;                                           // a phone held sideways: the arrows lie over the right corner, so the board keeps left of them
-  scale = Math.min(Math.max(72, w * .086), (w - (PH.tall() ? 40 : 90)) / (x1 - x0), (h - (PH.phone ? 40 : 70)) / (y1 - y0));
+  scale = Math.min(Math.max(84, w * .104), (w - (PH.tall() ? 24 : 60)) / (x1 - x0), (h - (PH.phone ? 24 : 36)) / (y1 - y0));   // the owner wanted it a bit closer than the first version
   offX = w / 2 - (x0 + x1) / 2 * scale; offY = h / 2 - (y0 + y1) / 2 * scale;
   screenDirs(); return scale;
 }
@@ -1088,29 +1090,21 @@ function stepTurn(now){
   far = Math.abs(VIEW.a - turn.to.a) * 400 + Math.abs(VIEW.s - turn.to.s) + Math.abs(VIEW.x - turn.to.x) + Math.abs(VIEW.y - turn.to.y);
   if (far < .12 && !turn.free){ const V = turn.to; turn = null; VIEW = V; applyView(V); } else applyView(VIEW);
 }
-/* try eight camera angles and keep the one that shows the level biggest while hiding the fewest tiles behind steps and pieces */
+/* the angle is always the same; what is chosen per level is which of the four sides of the board faces you: the one where the steps, the pieces at the
+   start and an obelisk standing on any tile hide the least floor */
 function chooseCam(){
-  const w = +cv.dataset.w || 900, h = +cv.dataset.h || 560;
-  if (!inMap){ camAng = 25 * Math.PI / 180; return; }
-  let best = null;
-  for (let r = 0; r < 4; r++) for (const s of [1, -1]){
-    const ang = r * Math.PI / 2 + s * 20 * Math.PI / 180, sc = fitView(ang, w, h);
-    const occ = [];
-    for (const [k, ch] of tile) if (ch === '#'){ const [x, y] = k.split(',').map(Number); occ.push({c: k, b: [x, y, -COLD, x + 1, y + 1, 1]}); }
-    LV.start.forEach(q => occ.push({c: K(q[2], q[3]), b: fullBox(q)}));
-    occ.forEach(o => o.r = screenRect(o.b));
-    let hid = 0;
-    for (const [k, ch] of tile){
-      const [x, y] = k.split(',').map(Number), z = hAt(LV, x, y), wgt = ch === 'G' ? 8 : ch === '.' || ch === '#' ? 1 : 3;
-      for (const [u, v] of [[.5, .5], [.2, .2], [.8, .2], [.2, .8], [.8, .8]]){
-        const pb = [x + u, y + v, z, x + u, y + v, z], p = P3(x + u, y + v, z);
-        if (occ.some(o => o.c !== k && p[0] > o.r[0] && p[0] < o.r[2] && p[1] > o.r[1] && p[1] < o.r[3] && inHull(p, o.b) && order(pb, o.b) < 0)) hid += wgt / 5;
-      }
-    }
-    const score = sc - hid * 7 - (r === 0 ? 0 : .5);
-    if (!best || score > best.score) best = {ang, score};
+  if (inMap){ camAng = SIDE; return; }
+  const T = [...tile].map(([k, ch]) => { const [x, y] = k.split(',').map(Number); return {x, y, z: hAt(LV, x, y), w: ch === 'G' ? 3 : 1}; });
+  const steps = T.filter(t => t.z > 0).map(t => [t.x, t.y, 0, t.x + 1, t.y + 1, t.z]), start = LV.start.map(q => fullBox(q)); let best = null;
+  for (let r = 0; r < 4; r++){
+    const a = SIDE + r * Math.PI / 2, d = [-Math.sin(a) * CS, Math.cos(a) * CS, SN];
+    const hides = (b, p) => { let t0 = 1e-4, t1 = 1e9; for (let k = 0; k < 3; k++){ let u = (b[k] - p[k]) / d[k], v = (b[k + 3] - p[k]) / d[k]; if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); } return t0 < t1; };
+    const lost = (bs, t) => { let n = 0; for (const [u, v] of [[.5, .5], [.2, .2], [.8, .2], [.2, .8], [.8, .8]]) if (bs.some(b => hides(b, [t.x + u, t.y + v, t.z + .001]))) n += t.w / 5; return n; };
+    const on = (b, t) => t.x >= b[0] && t.x < b[3] && t.y >= b[1] && t.y < b[4];
+    let hid = 0; for (const t of T){ if (!start.some(b => on(b, t))) hid += lost(start.concat(steps), t) * .5; for (const o of T) if (o !== t) hid += lost([[o.x, o.y, o.z, o.x + 1, o.y + 1, o.z + 2]], t) / T.length; }
+    if (!best || hid < best.hid - .01) best = {hid, a};
   }
-  camAng = best.ang;
+  camAng = best.a;
 }
 function screenRect(b){
   let r = [1e9, 1e9, -1e9, -1e9];

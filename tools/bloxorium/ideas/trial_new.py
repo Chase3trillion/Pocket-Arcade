@@ -32,14 +32,6 @@ r("g.addColorStop(0, `rgba(255,${150 + 40 * w | 0},60,.95)`); g.addColorStop(.3,
 # a long well that is filled stays one piece too: only the outside edge is drawn
 r("const q = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]].map(p => [p[0], p[1], 0]);\n  polygon(q.map(p => PT(...p)), 'rgb(10,10,14)');\n  cx.lineWidth = 1.4; for (let i = 0; i < 4; i++){",
   "const q = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]].map(p => [p[0], p[1], 0]);\n  polygon(q.map(p => PT(...p)), 'rgb(10,10,14)', LV.long ? 'rgb(10,10,14)' : null);\n  cx.lineWidth = 1.4; for (let i = 0; i < 4; i++){\n    if (LV.long && LV.pits.includes(K(x + [0, 1, 0, -1][i], y + [-1, 0, 1, 0][i]))) continue;")
-# the view of Bloxpath, measured from the owner's three pictures (tools/bloxorium/ideas/camera.py): turned 25 degrees, tilted 37, no perspective, the same for every level
-r("const EL = 46 * Math.PI / 180","const EL = 37 * Math.PI / 180")
-r("DIST = 14 + Math.max(a1 - a0, b1 - b0) * 1.3;","DIST = 4000;")
-r("  scale = Math.min(95, ","  scale = Math.min(Math.max(72, w * .086), ")
-r("  let best = null;\n  for (let r = 0; r < 4; r++) for (const s of [1, -1]){\n    const ang","  if (!inMap){ camAng = 25 * Math.PI / 180; return; }\n  let best = null;\n  for (let r = 0; r < 4; r++) for (const s of [1, -1]){\n    const ang")
-# thin boards, as in both games: the stone fades away about a tile and a half down, so a gap in the floor looks like a gap
-r("const FOG0 = -.5, FOG1 = -4.6;","const FOG0 = -.3, FOG1 = -1.75;")
-r("Math.min(1, 1.6 / (zTop - zBot))","Math.min(1, 1.1 / (zTop - zBot))")
-r("for (const z of [-.45, zTop]){","for (const z of [-1.2, zTop]){")
+# the view (turned 25, tilted 37, no perspective, thin boards) is the game's own since Dec 29, 2026: nothing to change here
 # level 7 (the red block) was taken out: move what this browser remembers of the levels after it
 r("const logOf = n =>","try { if (!localStorage.getItem('bxTrialV4')){ localStorage.setItem('bxTrialV4', '1'); const old = LOG; LOG = {}; for (const n of Object.keys(old).map(Number)) if (n !== 6) LOG[n > 6 ? n - 1 : n] = old[n]; localStorage.setItem('bxTrialLog', JSON.stringify(LOG)); } } catch (e) {}\nconst logOf = n =>")

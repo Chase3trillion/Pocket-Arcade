@@ -46,7 +46,7 @@ The graphics are fine. The problems to solve are what has to get better.
 How 3 and 5 fit together: the floor may show WHERE things happen. The challenge is working out HOW and IN WHAT ORDER: which way the
 obelisk must lie, which piece goes first, what a block is for. A level where following the floor is enough has no puzzle in it.
 
-## The view: exactly Bloxpath's (trial page only, until the owner approves it for the game)
+## The view: exactly Bloxpath's (approved by the owner and in the game since Dec 29, 2026: "this view looks good, use it")
 Owner, Dec 29, 2026: "make our view look exactly like bloxpath and bloxorz". Measured from pictures (`ideas/camera.py`):
 
 | | Turned | Tilted | Perspective | Per level |
@@ -56,11 +56,12 @@ Owner, Dec 29, 2026: "make our view look exactly like bloxpath and bloxorz". Mea
 | ours until now | 20 | 46 | yes, close by | another side per level |
 | tried and rejected by the owner the same day | 22 | 59 | yes | another side per level |
 
-The trial page now has Bloxpath's numbers. The same board gives the same picture to within a pixel per tile. Why that angle works (our reading of it):
+The game has Bloxpath's angles, about a fifth closer in (owner: "zoom in on the playing area a little bit more"; `scale` in `fitView`). The same board gives the same picture to within a pixel per tile. Why that angle works (our reading of it):
 - **No perspective:** every tile and block has the same size everywhere, so distances can be counted and no block looms over the board.
 - **Low tilt:** a block's height is easy to see, so standing and lying can't be mixed up. Steeper hides less floor but flattens the blocks.
 - **Turned a little, not 45 degrees:** right on the keys is clearly right on the screen and down is clearly down, and three faces show.
-- **Never another side per level:** the player learns the directions once. So turn or mirror the BOARD to lie well, not the camera
+- **Always the same angle:** the player learns the directions once. Only which of its four sides a board shows is chosen by the game (`chooseCam`: the one
+  where pieces and steps hide the least floor), which is the same as laying the board another way round. For new levels lay the board well yourself
   (`node ideas/orient.js` lists the clearest of the eight ways).
 - **Thin boards:** the sides fade after about a tile and a half, so a gap in the floor looks like a gap.
 - **Long, narrow, open boards:** a standing block hides the 2 to 3 tiles straight behind it. In those games there is mostly nothing there. A compact
@@ -222,3 +223,4 @@ puzzle. So 1 works best when a piece has two jobs, or a job that is not the obvi
 | Dec 29, 2026 | New view on the trial page: steeper, further, best side per level, tiles shine through pieces | owner: the blocks hide the board, "you don't know where exactly" the tiles are |
 | Dec 29, 2026 | Red block dropped | owner: "take away the idea of the pink block and it falling off" |
 | Dec 29, 2026 | The steep view was dropped for Bloxpath's exact camera, one fixed side, thin boards | owner: the steep one "does not look good either", it must look exactly like those games |
+| Dec 29, 2026 | The new view went into the real game, all 144 levels and the daily puzzle, a bit closer in | owner approved it on the trial page |
