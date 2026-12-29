@@ -40,9 +40,22 @@ The graphics are fine. The problems to solve are what has to get better.
 14. **Meet it before you need it** (Dec 29, 2026, after a friend of the owner, new to this kind of game, got stuck on The Great Square without
    knowing the square could move). A new piece first gets an easy level where the only thing to learn is that it moves and what it does.
    Real problem solving with it comes after that. The plaque says which pieces the player can move.
+15. **The player can see the whole board** (Dec 29, 2026). Pieces that hide tiles leave the player "in the dark"; that is not difficulty.
+16. **No piece that may fall off** (Dec 29, 2026). The red block was the owner's idea, was tried, and was dropped by the owner.
 
 How 3 and 5 fit together: the floor may show WHERE things happen. The challenge is working out HOW and IN WHAT ORDER: which way the
 obelisk must lie, which piece goes first, what a block is for. A level where following the floor is enough has no puzzle in it.
+
+## The view (on the trial page only, until the owner approves it for the game)
+Measured over every position of the shortest solution, trial boards: the old camera (46 degrees, close by) hid 11 to 29% of the free floor, at
+worst 5 whole tiles at once. The new one hides 6 to 22%, at worst 2 tiles (1 on seven of the nine boards). What changed:
+- steeper (59 degrees) and twice as far away, a little smaller, so near pieces don't loom over the board;
+- each level is seen from the side that hides least over the whole solution, not only at the start (`node ideas/view.js`, then `view` in the
+  level, in degrees: a quarter turn plus or minus 22), with the long side of the board running left to right where possible;
+- the edges of tiles behind a piece shine faintly through it.
+
+The other game's camera is lower than ours (about 38 degrees), but its boards are long and narrow, so there is mostly nothing behind a block to
+hide. A compact board needs the steeper view. When choosing a level, prefer boards where at most one tile disappears.
 
 ## Lessons from three levels the owner finds interesting (Bloxpath, seen Dec 29, 2026)
 Three pictures, read off by eye and solved with a small program; lessons only, no board is copied. Each has just two blocks on a plain floor.
@@ -178,8 +191,8 @@ puzzle. So 1 works best when a piece has two jobs, or a job that is not the obvi
 
 ## Still open (the owner has not decided)
 - Which of the promises under "Things the player can count on" become fixed rules.
-- Whether the ten trial levels (made Dec 29, 2026, see `TRIALS.md`) are better, and whether the red block, the long well and the blue
-  obelisk join the game. They stay off the live site until the owner says so.
+- Whether the nine trial levels (made Dec 29, 2026, see `TRIALS.md`) are better, and whether the long well and the blue obelisk
+  join the game. They stay off the live site until the owner says so.
 - Having fewer, better levels (about 50 was suggested) in place of 144.
 - Outside tools: looked at Dec 29, 2026. "Claude Code Game Studios" is a set of roles and checklists, Unreal an engine for 3D games whose
   generator places scenery. Nothing was found in either that designs puzzles. Worth borrowing: a separate, critical look at every level.
@@ -197,3 +210,5 @@ puzzle. So 1 works best when a piece has two jobs, or a job that is not the obvi
 | Dec 29, 2026 | The floor stays a clue; hiding the way was dropped as a goal | owner: players need something logical to work from, or they just feel stuck |
 | Dec 29, 2026 | A new piece gets an easy level first; plaques name the pieces that can move | a newcomer did not know the great square could move |
 | Dec 29, 2026 | Search aims at "easy alone, hard together" with no dead ends; new test pieces: red block, long well, blue obelisk | the owner's idea for the red block and the three Bloxpath levels the owner likes |
+| Dec 29, 2026 | New view on the trial page: steeper, further, best side per level, tiles shine through pieces | owner: the blocks hide the board, "you don't know where exactly" the tiles are |
+| Dec 29, 2026 | Red block dropped | owner: "take away the idea of the pink block and it falling off" |

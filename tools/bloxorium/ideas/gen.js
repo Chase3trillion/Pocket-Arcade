@@ -11,11 +11,6 @@ const cut=rows=>{let sx,sy;rows.forEach((r,y)=>{const x=r.indexOf('S');if(x>=0){
 const fat=rows=>{let n=0;for(let y=1;y<rows.length;y++)for(let x=1;x<rows[y].length;x++)if([rows[y][x],rows[y][x-1],rows[y-1][x],rows[y-1][x-1]].every(c=>c&&c!==' '))n++;return n};
 // a fall the player can't make sense of: one half lands on a plate, the other on that plate's own missing bridge
 const odd=(rows,G)=>{for(const s of G.S)for(let j=0;j<s.p.length;j++)for(const d of 'UDLR'){const r=R.move(G.L,s,j,d);if(!r||r.kind!=='fall')continue;const q=r.st.p.find(w=>w[5]===r.who);if(!q||q[1]===0)continue;const c=R.bottoms(...q).map(c=>G.L.tile.get(c[0]+','+c[1]));if(c.includes('1')&&c.includes('a'))return true}return false};
-const red=(W,H,tiles,extra)=>({W,H,tiles,must:'SGR'+(extra||''),len:[8,14],
-  tag:(L,s,j,d,r)=>!!r.lost,
-  need(rows,G){const useful=dist(graph(sub(rows,'R','.'),null,4000)||G)[0]===Infinity&&dist(G,x=>byId(G,x[4].who)!=='e')[0]===Infinity;
-   const D=dist(G),p=path(G,D),n=p.findIndex(x=>x[4].lost),work=p.filter(x=>byId(G,x[4].who)==='e').length;let waste=0;G.S.forEach((s,i)=>{if(D[i]===Infinity&&!s.p.some(q=>q[0]==='e'))waste=1});
-   return[useful,dist(G,x=>!x[3])[0]===Infinity,n>=3,work>=3,waste,!odd(rows,G)]}});
 const over=(r,low,topOk)=>{const st=r.st;if(!st)return false;return st.p.some(o=>topOk(o)&&R.bottoms(...o).every(c=>st.p.some(q=>q!==o&&low(q)&&R.vox(...q).some(v=>v[0]===c[0]&&v[1]===c[1]&&v[2]===o[4]-1))))};
 const wide=h=>({W:6,H:5,tiles:'......',must:'SL'+h,long:1,len:[8,14],
   need(rows,G){const D=dist(G);if(!h)return[fat(rows)<=5];const p=path(G,D);return[dist(G,x=>byId(G,x[4].who)!=='h')[0]===Infinity,p.filter(x=>byId(G,x[4].who)==='h').length>=2,(()=>{const s=graph(sub(rows,'h','.'),null,4000);return !s||dist(s)[0]===Infinity||dist(s)[0]<=D[0]-3})(),fat(rows)<=6]}});
@@ -27,7 +22,6 @@ const IDEA={
  ownb:{W:7,H:5,tiles:'......',must:'SsGg',len:[12,24],
   need(rows,G){const D=dist(G),solo=(x,y)=>{const g=graph(rows.map(r=>r.replace(x,'.').replace(y,'.').replace('s','S').replace('g','G')),null,3000);return g?dist(g)[0]:99};
    return[solo('S','G')+solo('s','g')+5<=D[0],nodead(D),path(G,D).every(x=>!x[4].st||x[4].st.p.every(q=>q[4]===0)),fat(rows)<=6]}},
- redeasy:{...red(5,5,'....##'),len:[5,9]},redeasy1:{...red(5,5,'.....1a'),len:[6,10]},
  longe:{...wide(''),len:[5,9]},
  long:wide(''),longh:wide('h'),
  own:{W:7,H:5,tiles:'......',must:'SsGg',len:[9,15],
@@ -57,7 +51,6 @@ const IDEA={
  pair:{W:6,H:5,tiles:'....##',must:'SSGG',len:[8,14],
   tag:(L,s,j,d,r)=>over(r,q=>q[0]==='o',o=>o[0]==='o'),
   need(rows,G){return[dist(G,x=>!x[3])[0]===Infinity]}},
- redstep:red(6,5,'....###'),redplate:red(6,5,'....11aa'),
  meetq:{W:6,H:5,tiles:'....##',must:'SGQ',len:[4,8],tag:(L,s,j,d,r)=>{const o=ob(r.st),q=r.st.p.find(w=>w[0]==='q');if(!o||!q||o[1]===0||o[4]!==q[4]+1)return false;return true},
   need(rows,G){return[dist(G,x=>byId(G,x[4].who)!=='q')[0]===Infinity,dist(G,x=>!x[3])[0]===Infinity]}},
  door4:{W:6,H:5,tiles:'....1aa',must:'SG',len:[8,14],

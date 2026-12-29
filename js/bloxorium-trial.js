@@ -1,14 +1,13 @@
 const LEVELS = [
- {rows: ["1aG", "1.", "...", ".S.", "..."], min: 14, look: 5, name: "Left Holding the Door", idea: "You'd think you need something to leave behind on the plate, but you are all alone, so one half of the obelisk has to hold the next plate while the other half lies on the bridge.", text: () => "A bridge is out only while something rests on a plate of its colour. It has to be out already when you roll onto it."},
- {rows: ["...", "...WW", ".W.G.", "  S"], min: 14, look: 10, name: "The Last Plank", idea: "You'd think you can use any plank to turn round, but the only way into the well is over the plank beside it, so you turn round on the other two and save that one for last.", text: () => "A wooden plank holds you once. The moment you leave it, it drops away."},
- {rows: [" .", "Q.S", "...", "###G"], min: 14, look: 4, name: "The Great Square", idea: "You'd think the great square is in your way, but the ledge can't be climbed from the floor, so the square is your ramp. Lying flat it gets you up there, and up on its edge you can climb right over the top and come round the other way.", text: () => PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces. You can move the great square too: it tips up on its edge, rolls along and lies flat again. A piece standing upright can tip over onto something one step higher.'},
- {rows: [" ...T", "T...", " . .", " ..SG"], min: 14, look: 6, name: "One Step Off", idea: "You'd think you just need room to turn round, but there isn't any, so you change your length instead: a longer piece comes down on squares the whole obelisk always steps past.", text: () => "Stand on a ÷ tile and the obelisk splits into one longer piece. Stand on ÷ again to join it back up. Only a whole obelisk fits the well."},
- {rows: [".h. P", "..P", " ..", " G.", "  S"], min: 14, look: 11, name: "The Lonely Portal", idea: "You'd think the portal is the way out, but it leads to a tile you can never leave, so you send the stone through. It sits on the other end, the portal is jammed, and you can stand on it.", text: () => 'Stand upright on a portal and you come out of the other one. While something is on one portal, the other one is shut: just plain floor. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
- {rows: ["....", "..LL", "..S"], min: 9, look: 1, name: "Lie Down", idea: "You'd think you just roll up and over it, but whether you arrive lying or standing depends on where you last turned, so you make room first and come back along the right line.", text: () => "This well is two tiles long. The obelisk has to come to rest lying in it, covering both halves at once."},
- {rows: ["..R", "..", ".G#S"], min: 9, look: 2, name: "The Red Block", idea: "You'd think the red block is in your way, but you need it once: laid over the well it is your bridge from the step to the other side. After that it is a lid on your own well, so you roll it off the edge.", text: () => 'You can move the red block too. It may fall off the edge without ending the level, but then it is gone. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
- {rows: [".S.", "..S", "##G", "  G"], min: 14, look: 3, name: "A Leg Up", idea: "You'd think each obelisk looks after itself, but neither gets home alone: one has to lie down as a step so the other can climb over the ledge.", text: () => 'Both obelisks have to get home, in either well. A piece standing upright can tip over onto something one step higher, even onto the other obelisk. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
- {rows: ["..", ".G.", ".hS", "...."], min: 22, look: 7, name: "In the Way", idea: "You'd think you just push past the stone, but there is only room for both of you if it waits in the right spot. Alone the obelisk would be home in no time. The puzzle is where the stone should stand, and when.", text: () => 'You can move the stone block too, but it has no well of its own. Only the obelisk has to get home. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
- {rows: ["  g", "G .", ".S..", "...", ".s."], min: 23, look: 8, name: "To Each Their Own", idea: "You'd think you take them home one after the other, but they are in each other's way, so one has to step aside, and only to a place it can still get back from.", text: () => 'Two obelisks, two wells. The blue one only fits the blue well, the black one only fits the orange well. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'}
+ {rows: ["1aG", "1.", "...", ".S.", "..."], min: 14, look: 5, view: 248, name: "Left Holding the Door", idea: "You'd think you need something to leave behind on the plate, but you are all alone, so one half of the obelisk has to hold the next plate while the other half lies on the bridge.", text: () => "A bridge is out only while something rests on a plate of its colour. It has to be out already when you roll onto it."},
+ {rows: ["...", "...WW", ".W.G.", "  S"], min: 14, look: 10, view: 248, name: "The Last Plank", idea: "You'd think you can use any plank to turn round, but the only way into the well is over the plank beside it, so you turn round on the other two and save that one for last.", text: () => "A wooden plank holds you once. The moment you leave it, it drops away."},
+ {rows: [" .", "Q.S", "...", "###G"], min: 14, look: 4, view: 202, name: "The Great Square", idea: "You'd think the great square is in your way, but the ledge can't be climbed from the floor, so the square is your ramp. Lying flat it gets you up there, and up on its edge you can climb right over the top and come round the other way.", text: () => PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces. You can move the great square too: it tips up on its edge, rolls along and lies flat again. A piece standing upright can tip over onto something one step higher.'},
+ {rows: [" ...T", "T...", " . .", " ..SG"], min: 14, look: 6, view: 202, name: "One Step Off", idea: "You'd think you just need room to turn round, but there isn't any, so you change your length instead: a longer piece comes down on squares the whole obelisk always steps past.", text: () => "Stand on a ÷ tile and the obelisk splits into one longer piece. Stand on ÷ again to join it back up. Only a whole obelisk fits the well."},
+ {rows: [".h. P", "..P", " ..", " G.", "  S"], min: 14, look: 11, view: 68, name: "The Lonely Portal", idea: "You'd think the portal is the way out, but it leads to a tile you can never leave, so you send the stone through. It sits on the other end, the portal is jammed, and you can stand on it.", text: () => 'Stand upright on a portal and you come out of the other one. While something is on one portal, the other one is shut: just plain floor. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: ["....", "..LL", "..S"], min: 9, look: 1, view: 158, name: "Lie Down", idea: "You'd think you just roll up and over it, but whether you arrive lying or standing depends on where you last turned, so you make room first and come back along the right line.", text: () => "This well is two tiles long. The obelisk has to come to rest lying in it, covering both halves at once."},
+ {rows: [".S.", "..S", "##G", "  G"], min: 14, look: 3, view: 68, name: "A Leg Up", idea: "You'd think each obelisk looks after itself, but neither gets home alone: one has to lie down as a step so the other can climb over the ledge.", text: () => 'Both obelisks have to get home, in either well. A piece standing upright can tip over onto something one step higher, even onto the other obelisk. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: ["..", ".G.", ".hS", "...."], min: 22, look: 7, view: 68, name: "In the Way", idea: "You'd think you just push past the stone, but there is only room for both of you if it waits in the right spot. Alone the obelisk would be home in no time. The puzzle is where the stone should stand, and when.", text: () => 'You can move the stone block too, but it has no well of its own. Only the obelisk has to get home. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: ["  g", "G .", ".S..", "...", ".s."], min: 23, look: 8, view: 68, name: "To Each Their Own", idea: "You'd think you take them home one after the other, but they are in each other's way, so one has to step aside, and only to a place it can still get back from.", text: () => 'Two obelisks, two wells. The blue one only fits the blue well, the black one only fits the orange well. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'}
 ];
 
 
@@ -63,7 +62,7 @@ const cv = $('bx'); let cx = cv.getContext('2d');
 const DIRS = {R: [1, 0], L: [-1, 0], D: [0, 1], U: [0, -1]};
 const KEYMAP = {ArrowRight: 'R', d: 'R', ArrowLeft: 'L', a: 'L', ArrowDown: 'D', s: 'D', ArrowUp: 'U', w: 'U'};
 const GROUP_COLOR = {a: '#4dd0b8', b: '#ff7aa8', c: '#6aa8ff', d: '#8fd14f'};
-const EL = 46 * Math.PI / 180, SN = Math.sin(EL), CS = Math.cos(EL);   // camera elevation: 90 would be straight down
+const EL = 59 * Math.PI / 180, SN = Math.sin(EL), CS = Math.cos(EL);   // camera elevation: 90 would be straight down
 let YS = Math.sin(.3), YC = Math.cos(.3), LGT = [.45, .25, .85];       // camera turn (chosen per level) and the light, which turns with it
 const TH = 0.25;                                                         // tile thickness
 let sealV = 0, SF = 0; const goneT = new Map();                           // how closed the lid on the wells is, what the board remembers right now, when each plank dropped
@@ -134,10 +133,10 @@ function saveProgress(){ try { if (lvl < 0) return; localStorage.setItem('bxTria
    An obelisk that ends up standing in an empty socket breaks (it used to get stuck in there for good). */
 const K = (x, y) => x + ',' + y;
 const DIRV = {R: [1, 0], L: [-1, 0], D: [0, 1], U: [0, -1]};
-const LEN = {n: 2, e: 2, o: 2, h: 2, r: 3, c: 1, q: 2, l: 3, m: 2};          // 'c' = the single cube you roll around the world map
+const LEN = {n: 2, o: 2, h: 2, r: 3, c: 1, q: 2, l: 3, m: 2};          // 'c' = the single cube you roll around the world map
 const PLATE = {'1': 1, '2': 2, '3': 4, '4': 8, X: 1, Y: 2};
 const NOFLOOR = -99;
-const HERO = t => t !== 'e' && t !== 'h' && t !== 'q' && t !== 'l';      // the pieces that have to go down a pit
+const HERO = t => t !== 'h' && t !== 'q' && t !== 'l';      // the pieces that have to go down a pit
 const upright = q => q[0] === 'q' ? q[1] !== 0 : q[1] === 0;
 function rollP(n, o, x, y, d, t){
   if (t === 'q'){                                                // the great square
@@ -168,7 +167,7 @@ function compile(def){
   let id = 0;
   def.rows.forEach((r, y) => [...r].forEach((ch, x) => {
     if (ch === ' ') return;
-    const pc = {S: 'o', M: 'm', r: 'r', h: 'h', H: 'l', Q: 'q', R: 'e', s: 'n'}[ch];
+    const pc = {S: 'o', M: 'm', r: 'r', h: 'h', H: 'l', Q: 'q', s: 'n'}[ch];
     if (pc){ L.start.push([pc, 0, x, y, 0, id++]); ch = '.'; }
     if (ch === 'L'){ L.long = true; ch = 'G'; } if (ch === 'g'){ L.white = K(x, y); ch = 'G'; }
     L.tile.set(K(x, y), ch);
@@ -235,15 +234,6 @@ function move(L, st, i, d){
   return {...z, steps};
 }
 /* one roll of piece i. null: blocked (nothing happens). Otherwise {kind: 'ok'|'fall'|'win', st, who (piece id), ...events} */
-function lost(L, p, i, f, ev, b0){                                          // a red block is gone: no harm done, unless something else falls because of it
-  ev.lost = [...(ev.lost || []), p[i]]; p.splice(i, 1); return settleRed(L, p, f, ev) || {kind: 'ok', st: {p, f}, ...ev};
-}
-function settleRed(L, p, f, ev){                                                // whatever has nothing under it any more falls. null: nothing that matters did
-  for (let again = true; again;){ again = false; const b = bridgeBits(L, p, f);
-    for (let j = 0; j < p.length; j++){ const w = p[j]; if (restH(L, b, occOf(p, j), w[0], w[1], w[2], w[3], w[4]) === w[4]) continue;
-      if (w[0] !== 'e') return {kind: 'fall', st: {p, f}, ...ev, who: w[5]}; ev.lost = [...(ev.lost || []), w]; p.splice(j, 1); again = true; break; } }
-  return null;
-}
 function roll1(L, st, i, d){
   const q = st.p[i]; if (!q) return null;
   const [t, o, x, y, z, id] = q, b0 = bridgeBits(L, st.p, st.f), occ = occOf(st.p, i);
@@ -259,7 +249,7 @@ function roll1(L, st, i, d){
   if (H < 0 && HERO(t)) H = NOFLOOR;                               // an obelisk doesn't fit in a socket: it breaks
   const p = st.p.slice(), ev = {who: id, nz, rest: H};
   let f = st.f;
-  if (H === NOFLOOR){ p[i] = [t, r[0], r[1], r[2], nz, id]; if (t === 'e') return lost(L, p, i, f, ev, b0); return {kind: 'fall', st: {p, f}, ...ev}; }
+  if (H === NOFLOOR){ p[i] = [t, r[0], r[1], r[2], nz, id]; return {kind: 'fall', st: {p, f}, ...ev}; }
   let nq = [t, r[0], r[1], r[2], H, id];
   p[i] = nq;
   if (H !== nz) ev.drop = nz - H;
@@ -275,7 +265,7 @@ function roll1(L, st, i, d){
   }
   if (up && bt.length){
     const k = K(nq[2], nq[3]), ch = L.tile.get(k);
-    if (ch === 'F'){ if (t === 'e') return lost(L, p, i, f, {...ev, fragile: [nq[2], nq[3]]}, b0); return {kind: 'fall', st: {p, f}, ...ev, fragile: [nq[2], nq[3]]}; }
+    if (ch === 'F') return {kind: 'fall', st: {p, f}, ...ev, fragile: [nq[2], nq[3]]};
     if (ch === 'G' && !pitFull(L, f, k) && !sealed(L, f) && !L.twin && (!L.white || (t === 'n') === (k === L.white))){
       if (t !== 'o' && t !== 'm' && t !== 'n') return null;                      // only an obelisk fits down a pit
       p.splice(i, 1); ev.home = [[nq[2], nq[3]]]; f |= 1 << L.pits.indexOf(k);
@@ -293,8 +283,7 @@ function roll1(L, st, i, d){
   }
   /* bridges may have moved: anything left with nothing under it falls */
   const ns = {p, f}, b1 = bridgeBits(L, p, f);
-  if (b1 !== b0 && p.some(w => w[0] === 'e')){ const g = settleRed(L, p, f, ev); if (g) return g; }
-  else if (b1 !== b0){
+  if (b1 !== b0){
     for (let j = 0; j < p.length; j++){
       const w = p[j], oc = occOf(p, j);
       const h = restH(L, b1, oc, w[0], w[1], w[2], w[3], w[4]);
@@ -479,7 +468,7 @@ function stoneBox(faces, verts, b, opt){
   const seed = [Math.floor(opt.seedX ?? b[0]), Math.floor(opt.seedY ?? b[1])];
   faces.forEach(f => {
     const p = f.pts, lit = litOf(f.nn);
-    polygon(p, pillar ? '#6e6f74' : opt.red ? '#ffa99e' : '#f4e694', null, alpha);
+    polygon(p, pillar ? '#6e6f74' : '#f4e694', null, alpha);
     if (ready(IMG.marble)){
       const m = marbleCrop(seed[0], seed[1], 40 + f.k);
       cx.save(); cx.globalAlpha = alpha; pathOf(p); cx.clip();
@@ -487,7 +476,7 @@ function stoneBox(faces, verts, b, opt){
       cx.drawImage(m.im, m.sx, m.sy, m.sz, m.sz, 0, 0, 1, 1); cx.restore();
     }
     if (pillar) polygon(p, '#000', null, alpha * (.62 - .4 * lit));
-    else { polygon(p, opt.red ? 'rgba(255,132,118,.8)' : 'rgba(255,238,150,.8)', null, alpha); polygon(p, opt.red ? '#4a0d08' : '#4a3a08', null, alpha * (.3 - .3 * lit)); }
+    else { polygon(p, 'rgba(255,238,150,.8)', null, alpha); polygon(p, '#4a3a08', null, alpha * (.3 - .3 * lit)); }
     if (opt.slab) slabMarks(f, alpha, sel);
   });
   const seen = new Set();
@@ -497,7 +486,7 @@ function stoneBox(faces, verts, b, opt){
     const a2 = P3(...verts[i]), b2 = P3(...verts[j]);
     cx.globalAlpha = alpha; cx.beginPath(); cx.moveTo(a2[0], a2[1]); cx.lineTo(b2[0], b2[1]);
     if (pillar){ cx.strokeStyle = 'rgba(28,30,36,.9)'; cx.lineWidth = 1.3; cx.shadowBlur = 0; }
-    else { cx.strokeStyle = sel ? `rgb(255,${200 + 30 * hl | 0},${46 + 110 * hl | 0})` : opt.red ? '#b8463a' : '#a8872a'; cx.lineWidth = 1.5 + 1.2 * hl; cx.shadowColor = sel ? `rgba(255,210,90,${.95 * hl})` : 'transparent'; cx.shadowBlur = 14 * hl; }
+    else { cx.strokeStyle = sel ? `rgb(255,${200 + 30 * hl | 0},${46 + 110 * hl | 0})` : '#a8872a'; cx.lineWidth = 1.5 + 1.2 * hl; cx.shadowColor = sel ? `rgba(255,210,90,${.95 * hl})` : 'transparent'; cx.shadowBlur = 14 * hl; }
     cx.stroke(); cx.shadowBlur = 0;
   }));
 }
@@ -668,7 +657,7 @@ function drawPit1(x, y, now, W, H, blue){
     if (nrm[0] * (ctr[0] - p0[0]) + nrm[1] * (ctr[1] - p0[1]) + nrm[2] * (ctr[2] - p0[2]) < 0) nrm = nrm.map(v => -v);
     const mid = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, -depth / 2];
     if (nrm[0] * (cam[0] - mid[0]) + nrm[1] * (cam[1] - mid[1]) + nrm[2] * (cam[2] - ZT - mid[2]) <= 0) continue;     // the walls facing away are hidden by the near rim
-    const S = 40;
+    const S = 40 * Math.max(W, H);
     for (let i = 0; i < S; i++){
       const u0 = i / S, u1 = (i + 1) / S, lp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
       const e = .004, t0 = lp(T[k], T[k2], Math.max(0, u0 - e)), t1 = lp(T[k], T[k2], Math.min(1, u1 + e)), b0 = lp(B[k], B[k2], Math.max(0, u0 - e)), b1 = lp(B[k], B[k2], Math.min(1, u1 + e));
@@ -799,7 +788,7 @@ function drawTile(t, now){
     pathOf([P3(x + i, y + i, z0), P3(x + 1 - i, y + i, z0), P3(x + 1 - i, y + 1 - i, z0), P3(x + i, y + 1 - i, z0)]); cx.stroke(); cx.globalAlpha = 1;
     if (ch === 'A' || ch === 'B'){ const s = .22; cx.save(); cx.globalAlpha = alpha * .9; cx.lineWidth = 2; cx.strokeStyle = col; pathOf([P3(x + s, y + s, z0), P3(x + 1 - s, y + s, z0), P3(x + 1 - s, y + 1 - s, z0), P3(x + s, y + 1 - s, z0)]); cx.stroke(); cx.restore(); }   // a double rim: this one works backwards
   }
-  if (ch === 'G'){ if (holeShown(x, y)) drawFilledPit(x, y); else { if (sealV < 1) drawPit(x, y, now); if ((LV.twin || LV.white) && sealV < 1) drawBars(x, y, now); if (sealV > 0) drawLid(x, y, now); } ZT = 0; return; }
+  if (ch === 'G'){ if (holeShown(x, y)) drawFilledPit(x, y); else { if (sealV < 1) drawPit(x, y, now); if ((LV.twin && !LV.long || LV.white) && sealV < 1) drawBars(x, y, now); if (sealV > 0) drawLid(x, y, now); } ZT = 0; return; }
   if (ch === 'u' || ch === 'v') markerSwitch(x, y, ch);
   if (ch === '*') drawShard(x, y, z0, now);
   if (ch >= '1' && ch <= '4') markerPlate(x, y, ch);
@@ -890,8 +879,9 @@ function markerHeavyPlate(x, y, ch){
 /* a pit that has taken its piece: the black top sits level with the floor, with its rainbow edge */
 function drawFilledPit(x, y){
   const q = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]].map(p => [p[0], p[1], 0]);
-  polygon(q.map(p => PT(...p)), 'rgb(10,10,14)');
+  polygon(q.map(p => PT(...p)), 'rgb(10,10,14)', LV.long ? 'rgb(10,10,14)' : null);
   cx.lineWidth = 1.4; for (let i = 0; i < 4; i++){
+    if (LV.long && LV.pits.includes(K(x + [0, 1, 0, -1][i], y + [-1, 0, 1, 0][i]))) continue;
     const a3 = q[i], b3 = q[(i + 1) % 4], a = PT(...a3), b = PT(...b3), g = cx.createLinearGradient(a[0], a[1], b[0], b[1]);
     g.addColorStop(0, `hsl(${hueAt(a3)},100%,62%)`); g.addColorStop(1, `hsl(${hueAt(b3)},100%,62%)`);
     cx.strokeStyle = g; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke();
@@ -1055,7 +1045,7 @@ function fitView(ang, w, h){
   }
   let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
   for (const k of tile.keys()){ const [x, y] = k.split(',').map(Number); a0 = Math.min(a0, x); a1 = Math.max(a1, x + 1); b0 = Math.min(b0, y); b1 = Math.max(b1, y + 1); }
-  CX = (a0 + a1) / 2; CY = (b0 + b1) / 2; DIST = 14 + Math.max(a1 - a0, b1 - b0) * 1.3;
+  CX = (a0 + a1) / 2; CY = (b0 + b1) / 2; DIST = 28 + Math.max(a1 - a0, b1 - b0) * 2.6;
   cam = [CX - YS * DIST * CS, CY + YC * DIST * CS, DIST * SN];
   offX = 0; offY = 0; scale = 1;
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const zTop = LV.start.length > 1 || [...tile.values()].some(c => c === 'T' || c === '#') ? 3.1 : 2.1;
@@ -1066,7 +1056,7 @@ function fitView(ang, w, h){
     }
   }
   w -= PH.wide() ? 190 : 0;                                           // a phone held sideways: the arrows lie over the right corner, so the board keeps left of them
-  scale = Math.min(95, (w - (PH.tall() ? 40 : 90)) / (x1 - x0), (h - (PH.phone ? 40 : 70)) / (y1 - y0));
+  scale = Math.min(95, (w - (PH.tall() ? 40 : 90)) / (x1 - x0), (h - (PH.phone ? 40 : 70)) / (y1 - y0)) * (PH.phone ? .97 : .92);
   offX = w / 2 - (x0 + x1) / 2 * scale; offY = h / 2 - (y0 + y1) / 2 * scale;
   screenDirs(); return scale;
 }
@@ -1101,6 +1091,7 @@ function stepTurn(now){
 /* try eight camera angles and keep the one that shows the level biggest while hiding the fewest tiles behind steps and pieces */
 function chooseCam(){
   const w = +cv.dataset.w || 900, h = +cv.dataset.h || 560;
+  if (def.view !== undefined){ camAng = def.view * Math.PI / 180; return; }
   let best = null;
   for (let r = 0; r < 4; r++) for (const s of [1, -1]){
     const ang = r * Math.PI / 2 + s * 20 * Math.PI / 180, sc = fitView(ang, w, h);
@@ -1125,6 +1116,20 @@ function screenRect(b){
   let r = [1e9, 1e9, -1e9, -1e9];
   for (const v of boxVerts(b)){ const p = P3(v[0], v[1], v[2]); r = [Math.min(r[0], p[0]), Math.min(r[1], p[1]), Math.max(r[2], p[0]), Math.max(r[3], p[1])]; }
   return r;
+}
+function hullOf(pts){
+  pts = pts.slice().sort((a, c) => a[0] - c[0] || a[1] - c[1]);
+  const cr = (o, a, c) => (a[0] - o[0]) * (c[1] - o[1]) - (a[1] - o[1]) * (c[0] - o[0]), half = l => { const u = []; for (const q of l){ while (u.length > 1 && cr(u[u.length - 2], u[u.length - 1], q) <= 0) u.pop(); u.push(q); } return u.slice(0, -1); };
+  return half(pts).concat(half(pts.slice().reverse()));
+}
+function tilesThrough(blocks){
+  const under = new Set(); state.p.forEach(q => vox(q[0], q[1], q[2], q[3], q[4]).forEach(v => under.add(K(v[0], v[1]))));
+  for (const b of blocks){
+    if (!(b.id >= 0) || b.beam || b.chunk) continue; const g = boxGeom(b.box, b.o), c = vertsBox(g), far = (x, y) => (x + .5 - (c[0] + c[3]) / 2) * (cam[0] - CX) + (y + .5 - (c[1] + c[4]) / 2) * (cam[1] - CY) < 0;
+    cx.save(); pathOf(hullOf(g.map(v => P3(...v)))); cx.clip(); cx.lineJoin = 'round'; cx.lineWidth = 1.2; cx.strokeStyle = b.hero ? 'rgba(225,232,245,.3)' : 'rgba(60,48,10,.32)';
+    for (const [k, ch] of tile){ const [x, y] = k.split(',').map(Number); if (under.has(k) || !far(x, y)) continue; const z = hAt(LV, x, y), t = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]].map(p => P3(p[0], p[1], z)); pathOf(t); if (ch === 'G'){ cx.fillStyle = LV.white === k ? 'rgba(60,150,255,.35)' : 'rgba(255,140,40,.35)'; cx.fill(); } cx.stroke(); }
+    cx.restore();
+  }
 }
 function inHull(p, b){                                                       // is screen point p inside the outline of box b?
   const pts = boxVerts(b).map(v => P3(v[0], v[1], v[2])).sort((a, c) => a[0] - c[0] || a[1] - c[1]);
@@ -1171,7 +1176,7 @@ function renderBlocks(now){
   const many = !inMap && (src.p.length > 1 || (a && a.from && a.from.p.length > 1));
   const addPiece = (q, o, lift) => {
     const P = partsOf(q, lift), hero = HERO(q[0]);
-    if (q[0] === 'q') o.slab = true; if (q[0] === 'm') o.pearl = true; if (q[0] === 'e') o.red = true; if (q[0] === 'n') o.blue = true;
+    if (q[0] === 'q') o.slab = true; if (q[0] === 'm') o.pearl = true; if (q[0] === 'n') o.blue = true;
     o.hl = many && q[5] === ctl && status === 'play' ? hlAt(now) : 0;
     if (!hero) o.style = 'helper';
     const two = a && a.phase === 'roll' && a.steps ? a.steps.find(s => s.who === q[5]) : null;
@@ -1194,7 +1199,6 @@ function renderBlocks(now){
     }
     addPiece(q, {}, 2);
   }
-  if (debris && debris.soft && now - debris.t0 > debris.dur) debris = null;
   if (debris) debris.chunks.forEach(c => list.push({chunk: c, id: -3}));
   if (a && a.phase === 'flip'){                                        // the top half lifts up (split) or settles down (join)
     const q = a.piece, e = a.kind === 'split' ? ease(t) : 1 - ease(t);
@@ -1235,6 +1239,7 @@ function drawScene(tiles, blocks, now){
    and "Copy report" turns them into text the players can send to us. Ordinary visitors never see any of it */
 const TESTING = true;
 let LOG = {}; try { LOG = JSON.parse(localStorage.getItem('bxTrialLog') || '{}'); } catch (e) {}
+try { if (!localStorage.getItem('bxTrialV4')){ localStorage.setItem('bxTrialV4', '1'); const old = LOG; LOG = {}; for (const n of Object.keys(old).map(Number)) if (n !== 6) LOG[n > 6 ? n - 1 : n] = old[n]; localStorage.setItem('bxTrialLog', JSON.stringify(LOG)); } } catch (e) {}
 const logOf = n => LOG[n] = LOG[n] || {tries: 0, wins: 0, left: 0, secs: 0, moves: 0, falls: 0, first: 0, feel: ''};
 function logSave(){ try { localStorage.setItem('bxTrialLog', JSON.stringify(LOG)); } catch (e) {} }
 /* play records (owner's friend asked, Dec 27, 2026): one record per try, so we can see where people get stuck. Per roll: piece, direction, tenths of a second of thinking, ! = it fell.
@@ -1318,7 +1323,7 @@ function breakUp(res, d){
   const gh = (a, b) => { const k = K(a, b); if (res.fragile && res.fragile[0] === a && res.fragile[1] === b) return NOFLOOR; const g = below(LV, bits, occ, a, b, z + .5 | 0); return g === -2 ? NOFLOOR : g; };
   const solid = (a, b) => gh(a, b) > z - .5, cells = bottoms(t, o, x, y, z), sup = cells.filter(c => solid(c[0], c[1])), hang = cells.filter(c => !solid(c[0], c[1]));
   const inHole = c => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(e => solid(c[0] + e[0], c[1] + e[1])).length >= 3 || LV.tile.get(K(c[0], c[1])) === 'O';
-  const stone = !HERO(t), pearl = t === 'm', D = {chunks: [], t: performance.now(), gh: (a, b) => spiky([a, b]) ? 0 : gh(a, b), snap: false}, box = fullBox(q), opt = {stone, pearl, red: t === 'e', blue: t === 'n'}, rnd = a => (Math.random() - .5) * a;
+  const stone = !HERO(t), pearl = t === 'm', D = {chunks: [], t: performance.now(), gh: (a, b) => spiky([a, b]) ? 0 : gh(a, b), snap: false}, box = fullBox(q), opt = {stone, pearl, blue: t === 'n'}, rnd = a => (Math.random() - .5) * a;
   const spin = (c, s) => { c.w = [-dv[1] * s + rnd(.6), dv[0] * s + rnd(.6), rnd(.8)]; };
   const parts = t === 'r' ? partsOf(q).boxes : null;
   const axis = o === 0 && t !== 'q' ? 2 : t === 'q' ? (o === 2 ? 1 : 0) : o === 1 ? 0 : 1;
@@ -1439,7 +1444,7 @@ function paintChunk(c, V, a, line = 1){                                       //
   }).filter(f => f.face > 0).sort((p, q) => q.d - p.d);
   for (const f of fs){
     const lit = litOf(f.n), P = f.vs.map(v => P3(...v)); let fill, edge;
-    if (c.stone){ const k = (.5 + .5 * lit) * (f.f.inner ? .82 : 1), b = c.tile ? [156, 157, 161] : c.red ? [255, 160, 148] : [255, 243, 172]; fill = `rgb(${b.map(v => v * k | 0)})`; edge = c.tile ? 'rgba(40,42,48,.8)' : f.f.inner ? 'rgba(140,110,60,.5)' : c.red ? '#c0483c' : '#c99a2e'; }
+    if (c.stone){ const k = (.5 + .5 * lit) * (f.f.inner ? .82 : 1), b = c.tile ? [156, 157, 161] : [255, 243, 172]; fill = `rgb(${b.map(v => v * k | 0)})`; edge = c.tile ? 'rgba(40,42,48,.8)' : f.f.inner ? 'rgba(140,110,60,.5)' : '#c99a2e'; }
     else if (f.f.inner){ const h = (hueAt(f.m) + c.seed * .2) % 360; fill = `hsl(${h},85%,${34 + 34 * lit}%)`; edge = `hsl(${h},100%,80%)`; }   // inside it is all light and colour, like a geode
     else if (c.blue){ fill = `rgb(${20 + 30 * lit | 0},${66 + 74 * lit | 0},${150 + 100 * lit | 0})`; edge = `hsl(${hueAt(f.m)},90%,70%)`; }
     else if (c.pearl){ const w = 180 + 70 * lit | 0; fill = `rgb(${w - 6},${w - 3},${w + 3})`; edge = `hsl(${hueAt(f.m)},90%,55%)`; }
@@ -1504,6 +1509,7 @@ function drawFrame(now){
   drawScene(tiles, blocks, now); drawBackground(now, w, h);
   if (status === 'play' && (!anim || anim.phase !== 'fall'))                // a faint outline of the pieces shows through anything in front of them
     blocks.forEach(b => { if (b.id >= 0 && !b.beam && !b.chunk && b.box[5] - b.box[2] > .01) drawBox(b.box, null, {...b.o, ghost: true, hl: 0, style: null}); });
+  if (!inMap && status === 'play') tilesThrough(blocks);
   if (inMap) drawMapLabels();
   drawSparks(now); drawBanner(now, w, h);
   const msg = mapMsg && now < mapMsg.until ? mapMsg.text : null;
@@ -1548,10 +1554,6 @@ function finish(){
       anim = {phase: 'fall', t0: performance.now(), dur: (debris && debris.snap ? 1500 : res.fragile ? 1100 : 1300) * sp(), res, before: a.before}; if (debris){ debris.t0 = anim.t0; debris.dur = anim.dur; } state = res.st; ui(); return;
     }
     state = res.st;
-    if (res.lost){
-      debris = null; for (const w of res.lost){ const D = breakUp({...res, st: {p: [...res.st.p, w], f: res.st.f}, who: w[5]}, a.d); if (D){ if (debris) debris.chunks.push(...D.chunks); else debris = D; } }
-      if (debris){ debris.t0 = performance.now(); debris.dur = 1300 * sp(); debris.soft = true; } fixCtl(); ui(); runPending(); return;
-    }
     if (a.steps){ queue = a.steps.slice(1); return settle(a.steps[0], a.steps[0].res); }
     return settle(a, res);
   }

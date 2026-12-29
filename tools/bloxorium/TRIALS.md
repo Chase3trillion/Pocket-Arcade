@@ -44,8 +44,15 @@ So level 3 is a good puzzle in the wrong place: the square needs an easy level o
 | 9 | In the Way | `../.G./.hS/....` | nothing: one stone, 12 tiles | 6 moves without the stone, 22 with it. Where should it wait, and when? | 22 | 0% | none |
 | 10 | To Each Their Own | `  g/G ./.S../.../.s.` | the blue obelisk (s) and its own well (g) | 9 and 8 moves alone, 23 together: they are in each other's way | 23 | 0.1% | none |
 
-The new rules are only in `ideas/newrules.js`, their looks in `ideas/trial_new.py`; the live game does not have them.
-Verdict on round 3: (waiting)
+The long well and the blue obelisk are only in `ideas/newrules.js`, their looks in `ideas/trial_new.py`; the live game does not have them.
+**Owner's verdict on round 3 (Dec 29, 2026)**
+- 6 Lie Down: the long well must look like one hole, without a line in the middle and without the blue bars. Done.
+- 7 The Red Block: "scratch that one". Taken out, with its rules. Don't bring back a piece that may fall off.
+- 8 A Leg Up: likes that two single wells stay separate and that a filled well takes the obelisk's colour. Keep both.
+- 9 In the Way: "a solid puzzle and it does what we need it to do", but the blocks hide the board.
+- 10 To Each Their Own: "pretty good and I like it", same problem with the view.
+
+**Round 4 (same page):** levels 8, 9 and 10 are now 7, 8 and 9. New view for all nine (see "The view" in LEVEL-DESIGN.md). Verdict on the view: (waiting)
 
 **Tools** (`ideas/`): `node gen.js jam 3 45` searches 45 s for boards of one idea (list `IDEA`: `tag` marks the move the idea is about, `need` the conditions; seed 3),
 `node top.js jam 6 14` prints the best 6 of at most 14 moves, `node show.js 'row/row/...'` any board with its solution. `python3 trial.py` builds the private trial page in `ideas/site/`.
