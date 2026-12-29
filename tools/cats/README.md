@@ -6,4 +6,4 @@ How they are made (Python 3.13, `pip install bpy shapely scipy scikit-image open
 3. `all.sh W mind strategy puzzle word geo trivia arcade` (scripts in `W/scripts`): `flat.py` sets up each object and saves colour, direction and distance; `ink.py` turns those into ink lines and three flat tones -> `W/flat/NAME.png`. Then trim, 216x216, webp 88.
 All other shapes are our own.
 
-Party (four friends laughing at their phones) and Just for fun ("lol..." and a laughing face, wider than the others) are drawn by hand in `draw.py FOLDER` (SVG); `draw.js`, put in the same folder, turns them into PNG. Both are what the owner asked for (not a disco ball, rubber duck or chicken).
+Party (two people laughing face to face with their phones up) and the laughing face of Just for fun are drawn by hand in `draw.py FOLDER` (SVG); `draw.js`, put in the same folder, turns them into PNG. The "lol..." next to the face is real text in the button.
