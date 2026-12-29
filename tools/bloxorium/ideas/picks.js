@@ -10,7 +10,7 @@ const TAG={both:null,rails:(L,s,j,d,r)=>strad(L,s,j,d,r)&&s.p[j][1]!==0,long:(L,
 TAG.both=(L,s,j,d,r)=>TAG.port(L,s,j,d,r);
 const PICKS=module.exports=[[49,'Two Rails','rails','T.TS.G/...//...'],[50,'Stepping Stones','long','  ../   G../. TT.S/. .. .'],[52,'One Step Off','len',' ..SG/ . ./T.../ ...T'],
 [53,'Two Places at Once','two','.a..//111TT/.G.S'],[56,'Too Long for the Door','port','P..../GSP.TT//..'],[58,'Once Through, Once Past','both','.T...SP/   . .T/    G../     ../    .P'],
-[73,'Three Tiles Long','len','G.G./..../.   /S.../T'],[74,'Over the Wall','step','  # #./  G.G./ S.../   .../T....'],[75,'Bars Underfoot','bars','  .S/   G/  ../..TG/....'],
+[73,'Three Tiles Long','len','G.G./..../.   /S.../T'],[74,'Over the Wall','step','  # #./  G.G./ S.../   .../T....'],[75,'Over the Finish Line','bars','  .S/   G/  ../..TG/....'],
 [78,'The Missing Rail','plug','G/...S/G/..O./...T.h'],[128,'The Plank You Broke','fallen','...T.T/..../.W/G.S.']];
 const sub=(rows,x,y,c)=>rows.map((r,i)=>i===y?r.slice(0,x)+c+r.slice(x+1):r);
 if(require.main===module)for(const [n,name,k,b] of PICKS){let rows=b.split('/'),t=k==='len'?null:TAG[k];const full=rows=>{const G=graph(rows,t,60000);return[G,dist(G)]};let [G,D]=full(rows);const never=G=>!t||dist(G,x=>!x[3])[0]===Infinity;

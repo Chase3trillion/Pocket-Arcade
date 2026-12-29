@@ -69,7 +69,7 @@ the same tile. One exception: the first plate of level 12 is only there so that 
 | 14 | 58 | Once Through, Once Past | leave by the portal, come back and stand on it again | 20 (13) | 1% | none |
 | 15 | 73 | Three Tiles Long | needs room to turn before it fits the twin wells | 13 (11) | 8% | none |
 | 16 | 74 | Over the Wall | climbs two steps at once | 15 (13) | 4% | none |
-| 17 | 75 | Bars Underfoot | whole, it walks over the barred wells to reach the split tile | 18 (16) | 4% | none |
+| 17 | 75 | Over the Finish Line | whole, it walks over the twin wells to reach the split tile | 18 (16) | 4% | none |
 | 18 | 78 | The Missing Rail | the stone fills a socket and becomes floor for the second half | 20 (13) | 0.5% | none |
 | 19 | 128 | The Plank You Broke | stands with a half on each side of the hole a plank left | 17 (17) | 2% | 5% |
 

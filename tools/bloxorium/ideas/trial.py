@@ -30,12 +30,12 @@ L=[
   idea="You'd think you can't get past the portal, because it takes you away every time you stand on it. Split, it can't take you. But in the end you need it, so you have to be whole again."),
  dict(rows=['.T...SP', '   . .T', '    G..', '     ..', '    .P'],min=20,look=4,name='Once Through, Once Past',text='Stand upright on a portal and you come out of the other one. A split obelisk is too long for it and just walks over.',
   idea="You'd think the portal is only there to leave by. You do leave by it, but then you have to come back and stand on it a second time without being taken along."),
- dict(rows=['G.G.', '....', '.   ', 'S...', 'T'],min=13,look=6,name='Three Tiles Long',text='Twin wells are barred with light, and a whole obelisk just stands on top. Split it on ÷, then lay one half over each well at the same time.',
+ dict(rows=['G.G.', '....', '.   ', 'S...', 'T'],min=13,look=6,name='Three Tiles Long',text='Twin wells only work as a pair: a whole obelisk doesn’t drop in, it just stands on top. Split it on ÷, then lay one half over each well at the same time.',
   idea="You'd think splitting is the hard part, but a piece three tiles long needs room to turn. You have to come at the wells from the right side."),
  dict(rows=['  # #.', '  G.G.', ' S...', '   ...', 'T....'],min=15,look=6,name='Over the Wall',text='Twin wells need both halves at once. Dark stones are one step high: a piece standing upright can tip up onto them.',
   idea="You'd think the wall is in the way, but its two blocks stand exactly as far apart as your two halves. You climb up on both and come down into both wells."),
- dict(rows=['  .S', '   G', '  ..', '..TG', '....'],min=18,look=6,name='Bars Underfoot',text='Twin wells are barred with light, and a whole obelisk just stands on top. Only the two halves of a split one go through.',
-  idea="You'd think the wells are only the finish, but whole, you can stand on their bars, and that is the only way to the ÷ tile. So you walk over the finish first."),
+ dict(rows=['  .S', '   G', '  ..', '..TG', '....'],min=18,look=6,name='Over the Finish Line',text='Twin wells only work as a pair: a whole obelisk doesn’t drop in, it just stands on top. Only the two halves of a split one go in, both at once.',
+  idea="You'd think the wells are only the finish, but whole, you can stand on top of them, and that is the only way to the ÷ tile. So you walk over the finish first."),
  dict(rows=['G', '...S', 'G', '..O.', '...T.h'],min=20,look=6,name='The Missing Rail',text=None,
   idea="You'd think the stone is in your way. But your second half has nothing to stand on where the hole is, so the stone has to become its floor. And it only gets there if you step aside at the right moment."),
  dict(rows=['...T.T', '....', '.W', 'G.S.'],min=17,look=10,name='The Plank You Broke',text='A wooden plank holds you once. The moment you leave it, it drops away.',
@@ -118,6 +118,6 @@ if 'site' in sys.argv:
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thinklabarcade.com/bloxorium-trial.html">
 '''+'\n'.join(re.findall(r'<meta (?:property="og:image[^>]*|name="twitter:(?:card|image)[^>]*)>',h))+'\n<link rel="icon" href="favicon.ico" sizes="48x48">',p)
-    p=p.replace('<span></span>','<a class="btn" href="index.html">Back to games</a>',1).replace('js/bloxorium.js"','js/bloxorium-trial.js?v=7"')
+    p=p.replace('<span></span>','<a class="btn" href="index.html">Back to games</a>',1).replace('js/bloxorium.js"','js/bloxorium-trial.js?v=8"')
     p=re.sub(r'<p class="trial-note">.*?</p>','<p class="trial-note">19 trial levels: 10 to 19 are the newest, and they all use the split obelisk. Arrow keys roll the piece, 1 and 2 turn the view, R starts over. On a phone, use the arrows under the board. After each win, say how you solved it, then open the idea behind the level. When you are done, press Copy play report and send it to whoever gave you this link.</p>',p)
     open(S+'bloxorium-trial.html','w').write(p)

@@ -233,3 +233,4 @@ puzzle. So 1 works best when a piece has two jobs, or a job that is not the obvi
 | Dec 29, 2026 | The steep view was dropped for Bloxpath's exact camera, one fixed side, thin boards | owner: the steep one "does not look good either", it must look exactly like those games |
 | Dec 29, 2026 | The new view went into the real game, all 144 levels and the daily puzzle, a bit closer in | owner approved it on the trial page |
 | Dec 29, 2026 | Ten new split levels on the trial page, for 49, 50, 53, 56, 58, 73-75, 78 and 128 (52 gets One Step Off) | owner asked to replace the weak levels; in the old ones the split changed little or nothing |
+| Dec 29, 2026 | No blue bars on any well, in the game and on the trial page; the text says that a whole obelisk stands on top of twin wells | owner: "dont have those blue bars on any of the black holes, i think people can get the idea without them there" |

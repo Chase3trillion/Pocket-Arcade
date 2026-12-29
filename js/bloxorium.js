@@ -176,7 +176,7 @@ const IDEAS = [
   {name: 'Portals', text: 'Stand upright on a portal and you come out of the other one. Lying across a portal does nothing.'},
   {name: 'Switches', text: 'Every time a piece touches the diamond switch, the bridges of its colour flip over: in goes out, out goes in. Nobody has to stay on it, but touch it twice and you are back where you began.'},
   {name: 'Backwards bridges', text: 'A bridge with a double rim works backwards: it is there until something rests on the plate of its colour. A dashed outline shows where a missing bridge will be.'},
-  {name: 'Twin wells', text: 'Twin wells are barred with light, and a whole obelisk just stands on top. Split it on the ÷ tile, then lay both halves over the two wells at the same time.'},
+  {name: 'Twin wells', text: 'Twin wells only work as a pair: a whole obelisk doesn’t drop in, it just stands on top. Split it on the ÷ tile, then lay both halves over the two wells at the same time.'},
   {name: 'Wells and switches', text: 'Twin wells again, and now other parts stand between you and them. Find out what has to be ready before you split.', mix: 1},
   {name: 'Two obelisks', text: 'Two obelisks, two wells. ' + PHT('Tap one', 'Press Space or Tab') + ' to switch. They get in each other’s way, they can climb on each other, and the first one home turns its well into floor.'},
   {name: 'Two and a bridge', text: 'Two obelisks that need each other: while one waits on a plate or a switch, the way is open for the other.', mix: 1},
@@ -257,7 +257,7 @@ function saveProgress(){ try { if (lvl < 0) return; localStorage.setItem('bxDone
    'u','v' switches: every time a piece comes down on one, the 'a' (or 'b') bridges flip over and stay that way.
    'W' a wooden plank: it carries a piece once and drops away as soon as the piece leaves it.
    '*' a star shard: any piece picks it up by touching it. The pits stay sealed (plain floor) until every shard is taken.
-   Twin wells (two pits, one obelisk): bars of light hold up a whole obelisk; only the two halves of a split one, lying over both, go through.
+   Twin wells (two pits, one obelisk): a whole obelisk stays standing on top (nothing is drawn over the hole: the owner didn't want the blue bars); only the two halves of a split one, lying over both, go through.
    Pieces (all start upright): 'S' the obelisk (1x1x2, must reach a pit), 'h' a stone block (1x1x2, same size, no goal), 'r' a split obelisk (cube, gap, cube),
    'H' the tall pillar (1x1x3, no goal), 'M' the echo: an obelisk that rolls together with 'S', always the opposite way, until one of them is home.
    What the board remembers is kept in st.f: bits 0-3 filled pits, 4-7 switches, 8 and up planks that are gone and shards that are taken (L.mem).
@@ -909,7 +909,7 @@ function drawTile(t, now){
     pathOf([P3(x + i, y + i, z0), P3(x + 1 - i, y + i, z0), P3(x + 1 - i, y + 1 - i, z0), P3(x + i, y + 1 - i, z0)]); cx.stroke(); cx.globalAlpha = 1;
     if (ch === 'A' || ch === 'B'){ const s = .22; cx.save(); cx.globalAlpha = alpha * .9; cx.lineWidth = 2; cx.strokeStyle = col; pathOf([P3(x + s, y + s, z0), P3(x + 1 - s, y + s, z0), P3(x + 1 - s, y + 1 - s, z0), P3(x + s, y + 1 - s, z0)]); cx.stroke(); cx.restore(); }   // a double rim: this one works backwards
   }
-  if (ch === 'G'){ if (holeShown(x, y)) drawFilledPit(x, y); else { if (sealV < 1) drawPit(x, y, now); if (LV.twin && sealV < 1) drawBars(x, y, now); if (sealV > 0) drawLid(x, y, now); } ZT = 0; return; }
+  if (ch === 'G'){ if (holeShown(x, y)) drawFilledPit(x, y); else { if (sealV < 1) drawPit(x, y, now); if (sealV > 0) drawLid(x, y, now); } ZT = 0; return; }
   if (ch === 'u' || ch === 'v') markerSwitch(x, y, ch);
   if (ch === '*') drawShard(x, y, z0, now);
   if (ch >= '1' && ch <= '4') markerPlate(x, y, ch);
@@ -966,12 +966,6 @@ function drawShard(x, y, z0, now){
   [0, 1, 2, 3].map(k => { const p = R[k], q = R[(k + 1) % 4], m = [(p[0] + q[0]) / 2 - c[0], (p[1] + q[1]) / 2 - c[1]]; return {p, q, m, d: m[0] * (cam[0] - c[0]) + m[1] * (cam[1] - c[1])}; }).filter(f => f.d > 0).forEach(f => {
     const l = litOf([f.m[0] / .12, f.m[1] / .12, 0]), P = P3(f.p[0], f.p[1], z0 + h), Q = P3(f.q[0], f.q[1], z0 + h);
     polygon([T, P, Q], `hsl(${196 + 30 * l},95%,${72 + 20 * l}%)`, 'rgba(255,255,255,.8)'); polygon([B, P, Q], `hsl(${216 + 20 * l},85%,${50 + 22 * l}%)`, 'rgba(255,255,255,.5)'); });
-}
-/* twin wells: bars of light over the opening */
-function drawBars(x, y, now){
-  cx.save(); cx.lineCap = 'round'; cx.shadowColor = '#59d8ff'; cx.shadowBlur = 9;
-  for (let k = 0; k < 3; k++){ const u = .25 + k * .25, g = .75 + .25 * Math.sin(now / 420 + k * 1.7); for (const [a, b] of [[[x + u, y + .04], [x + u, y + .96]], [[x + .04, y + u], [x + .96, y + u]]]){ const p = PT(a[0], a[1], 0), q = PT(b[0], b[1], 0); for (const [col, w] of [['rgba(80,200,255,.55)', .07], ['#e8fbff', .022]]){ cx.globalAlpha = g; cx.strokeStyle = col; cx.lineWidth = Math.max(1, scale * w); cx.beginPath(); cx.moveTo(p[0], p[1]); cx.lineTo(q[0], q[1]); cx.stroke(); } } }
-  cx.restore();
 }
 /* the lid on a sealed well: dark stone with a star, and a light round the rim for every shard still missing */
 function drawLid(x, y, now){
