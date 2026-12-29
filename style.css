@@ -6590,7 +6590,7 @@ footer a{color:inherit}
 .sk-card .dc-brag{width:auto;max-width:420px;margin:0 0 18px;font-size:1rem;box-shadow:none;animation:none;text-align:left}
 @media (max-width:700px){#today .td-h{gap:4px 8px}#today .td-h h2{font-size:1.12rem;white-space:nowrap}#today .td-any{padding:5px 10px;font-size:.85rem;white-space:nowrap}}
 .ph-tall .sk-title .sub{font-size:1rem;line-height:1.4;margin:.9em 0 1em}.ph-tall .sk-title .jp{font-size:1.3rem}.ph-tall .sk-play{font-size:1.5rem}.ph-tall .sk-play.day{font-size:1.1rem;margin-top:14px}
-:is([data-sec=geo],[data-sec=word]) .td-any{color:#fff}
+:is([data-sec=geo],[data-sec=word],[data-sec=mind]) .td-any{color:#fff}
 .sk-dayc{max-width:460px;box-sizing:border-box}.sk-dayc .dc-brag{max-width:none}.sk-dayc .dc-line{flex:1}
 .touch .sk-win:has(.sk-dayc){position:fixed;inset:0;z-index:80;background:rgba(10,22,32,.82)}
 .touch .sk-dayc{width:min(420px,calc(100vw - 24px));padding:14px 16px 16px}.touch .sk-dayc h2{font-size:1.45rem;margin-bottom:8px}.touch .sk-dayc ul{display:flex;justify-content:center;gap:4px 18px;width:auto;list-style:none;padding:0;margin:0 0 10px;font-size:1.05rem}.touch .sk-dayc .sk-min{margin:0 0 10px;font-size:.92rem;line-height:1.35}.touch .sk-dayc .dc-brag{margin-bottom:12px;font-size:.88rem}
