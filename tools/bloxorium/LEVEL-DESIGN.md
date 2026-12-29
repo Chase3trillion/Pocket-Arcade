@@ -46,16 +46,25 @@ The graphics are fine. The problems to solve are what has to get better.
 How 3 and 5 fit together: the floor may show WHERE things happen. The challenge is working out HOW and IN WHAT ORDER: which way the
 obelisk must lie, which piece goes first, what a block is for. A level where following the floor is enough has no puzzle in it.
 
-## The view (on the trial page only, until the owner approves it for the game)
-Measured over every position of the shortest solution, trial boards: the old camera (46 degrees, close by) hid 11 to 29% of the free floor, at
-worst 5 whole tiles at once. The new one hides 6 to 22%, at worst 2 tiles (1 on seven of the nine boards). What changed:
-- steeper (59 degrees) and twice as far away, a little smaller, so near pieces don't loom over the board;
-- each level is seen from the side that hides least over the whole solution, not only at the start (`node ideas/view.js`, then `view` in the
-  level, in degrees: a quarter turn plus or minus 22), with the long side of the board running left to right where possible;
-- the edges of tiles behind a piece shine faintly through it.
+## The view: exactly Bloxpath's (trial page only, until the owner approves it for the game)
+Owner, Dec 29, 2026: "make our view look exactly like bloxpath and bloxorz". Measured from pictures (`ideas/camera.py`):
 
-The other game's camera is lower than ours (about 38 degrees), but its boards are long and narrow, so there is mostly nothing behind a block to
-hide. A compact board needs the steeper view. When choosing a level, prefer boards where at most one tile disappears.
+| | Turned | Tilted | Perspective | Per level |
+|---|---|---|---|---|
+| Bloxpath | 25 degrees | 37 degrees | none | always the same |
+| Bloxorz | 17 degrees | 30 degrees | none | always the same |
+| ours until now | 20 | 46 | yes, close by | another side per level |
+| tried and rejected by the owner the same day | 22 | 59 | yes | another side per level |
+
+The trial page now has Bloxpath's numbers. The same board gives the same picture to within a pixel per tile. Why that angle works (our reading of it):
+- **No perspective:** every tile and block has the same size everywhere, so distances can be counted and no block looms over the board.
+- **Low tilt:** a block's height is easy to see, so standing and lying can't be mixed up. Steeper hides less floor but flattens the blocks.
+- **Turned a little, not 45 degrees:** right on the keys is clearly right on the screen and down is clearly down, and three faces show.
+- **Never another side per level:** the player learns the directions once. So turn or mirror the BOARD to lie well, not the camera
+  (`node ideas/orient.js` lists the clearest of the eight ways).
+- **Thin boards:** the sides fade after about a tile and a half, so a gap in the floor looks like a gap.
+- **Long, narrow, open boards:** a standing block hides the 2 to 3 tiles straight behind it. In those games there is mostly nothing there. A compact
+  block of tiles is hard to see under this camera: prefer long shapes for new levels.
 
 ## Lessons from three levels the owner finds interesting (Bloxpath, seen Dec 29, 2026)
 Three pictures, read off by eye and solved with a small program; lessons only, no board is copied. Each has just two blocks on a plain floor.
@@ -212,3 +221,4 @@ puzzle. So 1 works best when a piece has two jobs, or a job that is not the obvi
 | Dec 29, 2026 | Search aims at "easy alone, hard together" with no dead ends; new test pieces: red block, long well, blue obelisk | the owner's idea for the red block and the three Bloxpath levels the owner likes |
 | Dec 29, 2026 | New view on the trial page: steeper, further, best side per level, tiles shine through pieces | owner: the blocks hide the board, "you don't know where exactly" the tiles are |
 | Dec 29, 2026 | Red block dropped | owner: "take away the idea of the pink block and it falling off" |
+| Dec 29, 2026 | The steep view was dropped for Bloxpath's exact camera, one fixed side, thin boards | owner: the steep one "does not look good either", it must look exactly like those games |

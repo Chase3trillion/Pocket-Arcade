@@ -32,27 +32,14 @@ r("g.addColorStop(0, `rgba(255,${150 + 40 * w | 0},60,.95)`); g.addColorStop(.3,
 # a long well that is filled stays one piece too: only the outside edge is drawn
 r("const q = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]].map(p => [p[0], p[1], 0]);\n  polygon(q.map(p => PT(...p)), 'rgb(10,10,14)');\n  cx.lineWidth = 1.4; for (let i = 0; i < 4; i++){",
   "const q = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]].map(p => [p[0], p[1], 0]);\n  polygon(q.map(p => PT(...p)), 'rgb(10,10,14)', LV.long ? 'rgb(10,10,14)' : null);\n  cx.lineWidth = 1.4; for (let i = 0; i < 4; i++){\n    if (LV.long && LV.pits.includes(K(x + [0, 1, 0, -1][i], y + [-1, 0, 1, 0][i]))) continue;")
-# the view: steeper and from further away, so the pieces hide less of the board, and each level is seen from the side that hides least (tools/bloxorium/ideas/view.js)
-r("const EL = 46 * Math.PI / 180","const EL = 59 * Math.PI / 180")
-r("DIST = 14 + Math.max(a1 - a0, b1 - b0) * 1.3;","DIST = 28 + Math.max(a1 - a0, b1 - b0) * 2.6;")
-r("(h - (PH.phone ? 40 : 70)) / (y1 - y0));","(h - (PH.phone ? 40 : 70)) / (y1 - y0)) * (PH.phone ? .97 : .92);")
-r("  let best = null;\n  for (let r = 0; r < 4; r++) for (const s of [1, -1]){\n    const ang","  if (def.view !== undefined){ camAng = def.view * Math.PI / 180; return; }\n  let best = null;\n  for (let r = 0; r < 4; r++) for (const s of [1, -1]){\n    const ang")
-# where a piece stands in front of tiles, their edges shine faintly through it, so you always know what floor there is
-r("  if (inMap) drawMapLabels();","  if (!inMap && status === 'play') tilesThrough(blocks);\n  if (inMap) drawMapLabels();")
-r("function inHull(p, b){",'''function hullOf(pts){
-  pts = pts.slice().sort((a, c) => a[0] - c[0] || a[1] - c[1]);
-  const cr = (o, a, c) => (a[0] - o[0]) * (c[1] - o[1]) - (a[1] - o[1]) * (c[0] - o[0]), half = l => { const u = []; for (const q of l){ while (u.length > 1 && cr(u[u.length - 2], u[u.length - 1], q) <= 0) u.pop(); u.push(q); } return u.slice(0, -1); };
-  return half(pts).concat(half(pts.slice().reverse()));
-}
-function tilesThrough(blocks){
-  const under = new Set(); state.p.forEach(q => vox(q[0], q[1], q[2], q[3], q[4]).forEach(v => under.add(K(v[0], v[1]))));
-  for (const b of blocks){
-    if (!(b.id >= 0) || b.beam || b.chunk) continue; const g = boxGeom(b.box, b.o), c = vertsBox(g), far = (x, y) => (x + .5 - (c[0] + c[3]) / 2) * (cam[0] - CX) + (y + .5 - (c[1] + c[4]) / 2) * (cam[1] - CY) < 0;
-    cx.save(); pathOf(hullOf(g.map(v => P3(...v)))); cx.clip(); cx.lineJoin = 'round'; cx.lineWidth = 1.2; cx.strokeStyle = b.hero ? 'rgba(225,232,245,.3)' : 'rgba(60,48,10,.32)';
-    for (const [k, ch] of tile){ const [x, y] = k.split(',').map(Number); if (under.has(k) || !far(x, y)) continue; const z = hAt(LV, x, y), t = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]].map(p => P3(p[0], p[1], z)); pathOf(t); if (ch === 'G'){ cx.fillStyle = LV.white === k ? 'rgba(60,150,255,.35)' : 'rgba(255,140,40,.35)'; cx.fill(); } cx.stroke(); }
-    cx.restore();
-  }
-}
-function inHull(p, b){''')
+# the view of Bloxpath, measured from the owner's three pictures (tools/bloxorium/ideas/camera.py): turned 25 degrees, tilted 37, no perspective, the same for every level
+r("const EL = 46 * Math.PI / 180","const EL = 37 * Math.PI / 180")
+r("DIST = 14 + Math.max(a1 - a0, b1 - b0) * 1.3;","DIST = 4000;")
+r("  scale = Math.min(95, ","  scale = Math.min(Math.max(72, w * .086), ")
+r("  let best = null;\n  for (let r = 0; r < 4; r++) for (const s of [1, -1]){\n    const ang","  if (!inMap){ camAng = 25 * Math.PI / 180; return; }\n  let best = null;\n  for (let r = 0; r < 4; r++) for (const s of [1, -1]){\n    const ang")
+# thin boards, as in both games: the stone fades away about a tile and a half down, so a gap in the floor looks like a gap
+r("const FOG0 = -.5, FOG1 = -4.6;","const FOG0 = -.3, FOG1 = -1.75;")
+r("Math.min(1, 1.6 / (zTop - zBot))","Math.min(1, 1.1 / (zTop - zBot))")
+r("for (const z of [-.45, zTop]){","for (const z of [-1.2, zTop]){")
 # level 7 (the red block) was taken out: move what this browser remembers of the levels after it
 r("const logOf = n =>","try { if (!localStorage.getItem('bxTrialV4')){ localStorage.setItem('bxTrialV4', '1'); const old = LOG; LOG = {}; for (const n of Object.keys(old).map(Number)) if (n !== 6) LOG[n > 6 ? n - 1 : n] = old[n]; localStorage.setItem('bxTrialLog', JSON.stringify(LOG)); } } catch (e) {}\nconst logOf = n =>")

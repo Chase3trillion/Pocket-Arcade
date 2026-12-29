@@ -1,13 +1,13 @@
 const LEVELS = [
- {rows: ["1aG", "1.", "...", ".S.", "..."], min: 14, look: 5, view: 248, name: "Left Holding the Door", idea: "You'd think you need something to leave behind on the plate, but you are all alone, so one half of the obelisk has to hold the next plate while the other half lies on the bridge.", text: () => "A bridge is out only while something rests on a plate of its colour. It has to be out already when you roll onto it."},
- {rows: ["...", "...WW", ".W.G.", "  S"], min: 14, look: 10, view: 248, name: "The Last Plank", idea: "You'd think you can use any plank to turn round, but the only way into the well is over the plank beside it, so you turn round on the other two and save that one for last.", text: () => "A wooden plank holds you once. The moment you leave it, it drops away."},
- {rows: [" .", "Q.S", "...", "###G"], min: 14, look: 4, view: 202, name: "The Great Square", idea: "You'd think the great square is in your way, but the ledge can't be climbed from the floor, so the square is your ramp. Lying flat it gets you up there, and up on its edge you can climb right over the top and come round the other way.", text: () => PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces. You can move the great square too: it tips up on its edge, rolls along and lies flat again. A piece standing upright can tip over onto something one step higher.'},
- {rows: [" ...T", "T...", " . .", " ..SG"], min: 14, look: 6, view: 202, name: "One Step Off", idea: "You'd think you just need room to turn round, but there isn't any, so you change your length instead: a longer piece comes down on squares the whole obelisk always steps past.", text: () => "Stand on a ÷ tile and the obelisk splits into one longer piece. Stand on ÷ again to join it back up. Only a whole obelisk fits the well."},
- {rows: [".h. P", "..P", " ..", " G.", "  S"], min: 14, look: 11, view: 68, name: "The Lonely Portal", idea: "You'd think the portal is the way out, but it leads to a tile you can never leave, so you send the stone through. It sits on the other end, the portal is jammed, and you can stand on it.", text: () => 'Stand upright on a portal and you come out of the other one. While something is on one portal, the other one is shut: just plain floor. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
- {rows: ["....", "..LL", "..S"], min: 9, look: 1, view: 158, name: "Lie Down", idea: "You'd think you just roll up and over it, but whether you arrive lying or standing depends on where you last turned, so you make room first and come back along the right line.", text: () => "This well is two tiles long. The obelisk has to come to rest lying in it, covering both halves at once."},
- {rows: [".S.", "..S", "##G", "  G"], min: 14, look: 3, view: 68, name: "A Leg Up", idea: "You'd think each obelisk looks after itself, but neither gets home alone: one has to lie down as a step so the other can climb over the ledge.", text: () => 'Both obelisks have to get home, in either well. A piece standing upright can tip over onto something one step higher, even onto the other obelisk. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
- {rows: ["..", ".G.", ".hS", "...."], min: 22, look: 7, view: 68, name: "In the Way", idea: "You'd think you just push past the stone, but there is only room for both of you if it waits in the right spot. Alone the obelisk would be home in no time. The puzzle is where the stone should stand, and when.", text: () => 'You can move the stone block too, but it has no well of its own. Only the obelisk has to get home. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
- {rows: ["  g", "G .", ".S..", "...", ".s."], min: 23, look: 8, view: 68, name: "To Each Their Own", idea: "You'd think you take them home one after the other, but they are in each other's way, so one has to step aside, and only to a place it can still get back from.", text: () => 'Two obelisks, two wells. The blue one only fits the blue well, the black one only fits the orange well. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'}
+ {rows: ["11...", "a..S.", "G ..."], min: 14, look: 5, name: "Left Holding the Door", idea: "You'd think you need something to leave behind on the plate, but you are all alone, so one half of the obelisk has to hold the next plate while the other half lies on the bridge.", text: () => "A bridge is out only while something rests on a plate of its colour. It has to be out already when you roll onto it."},
+ {rows: ["  S", ".G.W.", "WW...", "  ..."], min: 14, look: 10, name: "The Last Plank", idea: "You'd think you can use any plank to turn round, but the only way into the well is over the plank beside it, so you turn round on the other two and save that one for last.", text: () => "A wooden plank holds you once. The moment you leave it, it drops away."},
+ {rows: [" Q.#", "...#", " S.#", "   G"], min: 14, look: 4, name: "The Great Square", idea: "You'd think the great square is in your way, but the ledge can't be climbed from the floor, so the square is your ramp. Lying flat it gets you up there, and up on its edge you can climb right over the top and come round the other way.", text: () => PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces. You can move the great square too: it tips up on its edge, rolls along and lies flat again. A piece standing upright can tip over onto something one step higher.'},
+ {rows: [" ..SG", " . .", "T...", " ...T"], min: 14, look: 6, name: "One Step Off", idea: "You'd think you just need room to turn round, but there isn't any, so you change your length instead: a longer piece comes down on squares the whole obelisk always steps past.", text: () => "Stand on a ÷ tile and the obelisk splits into one longer piece. Stand on ÷ again to join it back up. Only a whole obelisk fits the well."},
+ {rows: ["    P", "", "S..P.", " G..h", "   .."], min: 14, look: 11, name: "The Lonely Portal", idea: "You'd think the portal is the way out, but it leads to a tile you can never leave, so you send the stone through. It sits on the other end, the portal is jammed, and you can stand on it.", text: () => 'Stand upright on a portal and you come out of the other one. While something is on one portal, the other one is shut: just plain floor. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: ["..S", "..LL", "...."], min: 9, look: 1, name: "Lie Down", idea: "You'd think you just roll up and over it, but whether you arrive lying or standing depends on where you last turned, so you make room first and come back along the right line.", text: () => "This well is two tiles long. The obelisk has to come to rest lying in it, covering both halves at once."},
+ {rows: ["..#", "S.#", ".SGG"], min: 14, look: 3, name: "A Leg Up", idea: "You'd think each obelisk looks after itself, but neither gets home alone: one has to lie down as a step so the other can climb over the ledge.", text: () => 'Both obelisks have to get home, in either well. A piece standing upright can tip over onto something one step higher, even onto the other obelisk. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: [".", ".S.", ".hG.", "...."], min: 22, look: 7, name: "In the Way", idea: "You'd think you just push past the stone, but there is only room for both of you if it waits in the right spot. Alone the obelisk would be home in no time. The puzzle is where the stone should stand, and when.", text: () => 'You can move the stone block too, but it has no well of its own. Only the obelisk has to get home. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: [" G...", "  S.s", "g....", "  ."], min: 23, look: 8, name: "To Each Their Own", idea: "You'd think you take them home one after the other, but they are in each other's way, so one has to step aside, and only to a place it can still get back from.", text: () => 'Two obelisks, two wells. The blue one only fits the blue well, the black one only fits the orange well. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'}
 ];
 
 
@@ -62,7 +62,7 @@ const cv = $('bx'); let cx = cv.getContext('2d');
 const DIRS = {R: [1, 0], L: [-1, 0], D: [0, 1], U: [0, -1]};
 const KEYMAP = {ArrowRight: 'R', d: 'R', ArrowLeft: 'L', a: 'L', ArrowDown: 'D', s: 'D', ArrowUp: 'U', w: 'U'};
 const GROUP_COLOR = {a: '#4dd0b8', b: '#ff7aa8', c: '#6aa8ff', d: '#8fd14f'};
-const EL = 59 * Math.PI / 180, SN = Math.sin(EL), CS = Math.cos(EL);   // camera elevation: 90 would be straight down
+const EL = 37 * Math.PI / 180, SN = Math.sin(EL), CS = Math.cos(EL);   // camera elevation: 90 would be straight down
 let YS = Math.sin(.3), YC = Math.cos(.3), LGT = [.45, .25, .85];       // camera turn (chosen per level) and the light, which turns with it
 const TH = 0.25;                                                         // tile thickness
 let sealV = 0, SF = 0; const goneT = new Map();                           // how closed the lid on the wells is, what the board remembers right now, when each plank dropped
@@ -706,7 +706,7 @@ function tileInfo(x, y, ch, now){
   return {x, y, ch, base, top, kind, slab, hidden, alpha, box: [x, y, slab || hidden ? top - TH : -COLD, x + 1, y + 1, top]};
 }
 const CRACKW = .1, deepFog = z => { const u = Math.max(0, Math.min(1, (-1.6 - z) / 4)); return u * u * (3 - 2 * u); };   // how far things that fall have sunk into the clouds (0..1)
-const FOG0 = -.5, FOG1 = -4.6;                                             // the columns start to thin out just under the tiles and are gone, into the clouds, by FOG1
+const FOG0 = -.3, FOG1 = -1.75;                                             // the columns start to thin out just under the tiles and are gone, into the clouds, by FOG1
 const fogAt = z => { const u = Math.max(0, Math.min(1, (FOG0 - z) / (FOG0 - FOG1))); return u * u * (3 - 2 * u); };
 /* one side of a tall column, painted once and kept: stone, shade, a little haze, and the slow fade to nothing (so its foot is never seen) */
 const SIDES = new Map(), SIDEH = 4.8;
@@ -756,7 +756,7 @@ function columnFace(t, pts, n, zTop, zBot){
   if (t.slab){ cx.beginPath(); cx.moveTo(pts[3][0], pts[3][1]); cx.lineTo(pts[2][0], pts[2][1]); cx.stroke(); }
   [[0, 3], [1, 2]].forEach(([i, j]) => {                                    // the corners, fading out downwards
     const g = cx.createLinearGradient(pts[i][0], pts[i][1], pts[j][0], pts[j][1]);
-    g.addColorStop(0, 'rgba(38,40,46,.8)'); g.addColorStop(Math.min(1, 1.6 / (zTop - zBot)), 'rgba(38,40,46,0)');
+    g.addColorStop(0, 'rgba(38,40,46,.8)'); g.addColorStop(Math.min(1, 1.1 / (zTop - zBot)), 'rgba(38,40,46,0)');
     cx.globalAlpha = alpha * (1 - f0); cx.strokeStyle = g; cx.beginPath(); cx.moveTo(pts[i][0], pts[i][1]); cx.lineTo(pts[j][0], pts[j][1]); cx.stroke();
   });
   cx.restore();
@@ -1045,18 +1045,18 @@ function fitView(ang, w, h){
   }
   let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
   for (const k of tile.keys()){ const [x, y] = k.split(',').map(Number); a0 = Math.min(a0, x); a1 = Math.max(a1, x + 1); b0 = Math.min(b0, y); b1 = Math.max(b1, y + 1); }
-  CX = (a0 + a1) / 2; CY = (b0 + b1) / 2; DIST = 28 + Math.max(a1 - a0, b1 - b0) * 2.6;
+  CX = (a0 + a1) / 2; CY = (b0 + b1) / 2; DIST = 4000;
   cam = [CX - YS * DIST * CS, CY + YC * DIST * CS, DIST * SN];
   offX = 0; offY = 0; scale = 1;
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const zTop = LV.start.length > 1 || [...tile.values()].some(c => c === 'T' || c === '#') ? 3.1 : 2.1;
   for (const k of tile.keys()){
     const [x, y] = k.split(',').map(Number);
-    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) for (const z of [-.45, zTop]){
+    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) for (const z of [-1.2, zTop]){
       const p = P3(x + dx, y + dy, z); x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]);
     }
   }
   w -= PH.wide() ? 190 : 0;                                           // a phone held sideways: the arrows lie over the right corner, so the board keeps left of them
-  scale = Math.min(95, (w - (PH.tall() ? 40 : 90)) / (x1 - x0), (h - (PH.phone ? 40 : 70)) / (y1 - y0)) * (PH.phone ? .97 : .92);
+  scale = Math.min(Math.max(72, w * .086), (w - (PH.tall() ? 40 : 90)) / (x1 - x0), (h - (PH.phone ? 40 : 70)) / (y1 - y0));
   offX = w / 2 - (x0 + x1) / 2 * scale; offY = h / 2 - (y0 + y1) / 2 * scale;
   screenDirs(); return scale;
 }
@@ -1091,7 +1091,7 @@ function stepTurn(now){
 /* try eight camera angles and keep the one that shows the level biggest while hiding the fewest tiles behind steps and pieces */
 function chooseCam(){
   const w = +cv.dataset.w || 900, h = +cv.dataset.h || 560;
-  if (def.view !== undefined){ camAng = def.view * Math.PI / 180; return; }
+  if (!inMap){ camAng = 25 * Math.PI / 180; return; }
   let best = null;
   for (let r = 0; r < 4; r++) for (const s of [1, -1]){
     const ang = r * Math.PI / 2 + s * 20 * Math.PI / 180, sc = fitView(ang, w, h);
@@ -1116,20 +1116,6 @@ function screenRect(b){
   let r = [1e9, 1e9, -1e9, -1e9];
   for (const v of boxVerts(b)){ const p = P3(v[0], v[1], v[2]); r = [Math.min(r[0], p[0]), Math.min(r[1], p[1]), Math.max(r[2], p[0]), Math.max(r[3], p[1])]; }
   return r;
-}
-function hullOf(pts){
-  pts = pts.slice().sort((a, c) => a[0] - c[0] || a[1] - c[1]);
-  const cr = (o, a, c) => (a[0] - o[0]) * (c[1] - o[1]) - (a[1] - o[1]) * (c[0] - o[0]), half = l => { const u = []; for (const q of l){ while (u.length > 1 && cr(u[u.length - 2], u[u.length - 1], q) <= 0) u.pop(); u.push(q); } return u.slice(0, -1); };
-  return half(pts).concat(half(pts.slice().reverse()));
-}
-function tilesThrough(blocks){
-  const under = new Set(); state.p.forEach(q => vox(q[0], q[1], q[2], q[3], q[4]).forEach(v => under.add(K(v[0], v[1]))));
-  for (const b of blocks){
-    if (!(b.id >= 0) || b.beam || b.chunk) continue; const g = boxGeom(b.box, b.o), c = vertsBox(g), far = (x, y) => (x + .5 - (c[0] + c[3]) / 2) * (cam[0] - CX) + (y + .5 - (c[1] + c[4]) / 2) * (cam[1] - CY) < 0;
-    cx.save(); pathOf(hullOf(g.map(v => P3(...v)))); cx.clip(); cx.lineJoin = 'round'; cx.lineWidth = 1.2; cx.strokeStyle = b.hero ? 'rgba(225,232,245,.3)' : 'rgba(60,48,10,.32)';
-    for (const [k, ch] of tile){ const [x, y] = k.split(',').map(Number); if (under.has(k) || !far(x, y)) continue; const z = hAt(LV, x, y), t = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]].map(p => P3(p[0], p[1], z)); pathOf(t); if (ch === 'G'){ cx.fillStyle = LV.white === k ? 'rgba(60,150,255,.35)' : 'rgba(255,140,40,.35)'; cx.fill(); } cx.stroke(); }
-    cx.restore();
-  }
 }
 function inHull(p, b){                                                       // is screen point p inside the outline of box b?
   const pts = boxVerts(b).map(v => P3(v[0], v[1], v[2])).sort((a, c) => a[0] - c[0] || a[1] - c[1]);
@@ -1509,7 +1495,6 @@ function drawFrame(now){
   drawScene(tiles, blocks, now); drawBackground(now, w, h);
   if (status === 'play' && (!anim || anim.phase !== 'fall'))                // a faint outline of the pieces shows through anything in front of them
     blocks.forEach(b => { if (b.id >= 0 && !b.beam && !b.chunk && b.box[5] - b.box[2] > .01) drawBox(b.box, null, {...b.o, ghost: true, hl: 0, style: null}); });
-  if (!inMap && status === 'play') tilesThrough(blocks);
   if (inMap) drawMapLabels();
   drawSparks(now); drawBanner(now, w, h);
   const msg = mapMsg && now < mapMsg.until ? mapMsg.text : null;

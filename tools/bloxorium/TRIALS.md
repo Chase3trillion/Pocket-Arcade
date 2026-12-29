@@ -52,7 +52,9 @@ The long well and the blue obelisk are only in `ideas/newrules.js`, their looks 
 - 9 In the Way: "a solid puzzle and it does what we need it to do", but the blocks hide the board.
 - 10 To Each Their Own: "pretty good and I like it", same problem with the view.
 
-**Round 4 (same page):** levels 8, 9 and 10 are now 7, 8 and 9. New view for all nine (see "The view" in LEVEL-DESIGN.md). Verdict on the view: (waiting)
+**Round 4 (same page):** levels 8, 9 and 10 are now 7, 8 and 9. New view for all nine (see "The view" in LEVEL-DESIGN.md). Verdict: "does not look good either". Must look exactly like Bloxpath and Bloxorz.
+
+**Round 5 (same nine levels):** Bloxpath's camera, boards turned or mirrored to suit it, thin boards. Verdict: (waiting)
 
 **Tools** (`ideas/`): `node gen.js jam 3 45` searches 45 s for boards of one idea (list `IDEA`: `tag` marks the move the idea is about, `need` the conditions; seed 3),
 `node top.js jam 6 14` prints the best 6 of at most 14 moves, `node show.js 'row/row/...'` any board with its solution. `python3 trial.py` builds the private trial page in `ideas/site/`.
