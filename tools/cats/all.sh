@@ -1,0 +1,1 @@
+D=$1; shift; cd $D; for x in "$@"; do v/bin/python -I scripts/flat.py $D $x 1680 1 > flat/$x.log 2>&1 && v/bin/python -I scripts/ink.py $D $x >> flat/$x.log 2>&1 && echo "$x ok" || { echo "$x FAIL"; tail -5 flat/$x.log; }; done

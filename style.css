@@ -6592,3 +6592,9 @@ footer a{color:inherit}
 .touch .sk-win:has(.sk-dayc){position:fixed;inset:0;z-index:80;background:rgba(10,22,32,.82)}
 .touch .sk-dayc{width:min(420px,calc(100vw - 24px));padding:14px 16px 16px}.touch .sk-dayc h2{font-size:1.45rem;margin-bottom:8px}.touch .sk-dayc ul{display:flex;justify-content:center;gap:4px 18px;width:auto;list-style:none;padding:0;margin:0 0 10px;font-size:1.05rem}.touch .sk-dayc .sk-min{margin:0 0 10px;font-size:.92rem;line-height:1.35}.touch .sk-dayc .dc-brag{margin-bottom:12px;font-size:.88rem}
 .ph-land .sk-card .row{position:static!important;flex-direction:row!important;transform:none!important;width:auto!important;margin:0!important;justify-content:center}.ph-land .sk-card .row .btn{width:auto!important}.touch .sk-dayc .row{flex-wrap:nowrap}.touch .sk-dayc .row .btn{padding-inline:14px;font-size:.95rem;white-space:nowrap}.ph-land .sk-dayc h2{font-size:1.3rem}.ph-land .sk-win:not([hidden]){z-index:80}
+
+/* Category buttons: drawings instead of emojis (img/cat, tools/cats), and "All games" in big letters (owner, Dec 29, 2026) */
+.cat i{filter:none;font-size:0;margin:0}.cat img{display:block;width:72px;height:72px;transition:transform .15s}.cat:hover img{transform:scale(1.05)}
+.cat[data-f=all] b{font-size:2.05rem;line-height:.98;font-weight:800;letter-spacing:-.01em}
+@media (max-width:760px){.cat img{width:54px;height:54px}.cat[data-f=all]{padding:7px 9px}.cat[data-f=all] b{font-size:1.75rem}}
+@media (prefers-reduced-motion:reduce){.cat img{transition:none}.cat:hover img{transform:none}}
