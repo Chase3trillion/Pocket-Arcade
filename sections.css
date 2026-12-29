@@ -36,10 +36,8 @@ body[data-sec=strategy]{--bg:#2b1a10;--panel:#3b2415;--ink:#f3e3c3;--mute:#c9ac8
 /* Puzzle: loose jigsaw pieces. */
 body[data-sec=puzzle]{--bg:#1c6fb8;--panel:#155692;--ink:#fff;--mute:#d3e8fb;--line:#4c97d6;--yellow:#ffd23f;--sf:"Fredoka",system-ui,sans-serif;--sw:600;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='%23ffffff' stroke-opacity='.17' stroke-width='2.5'%3E%3Cpath d='M0 80h28c8 0 8-6 5-11a13 13 0 1 1 14 0c-3 5-3 11 5 11h56c8 0 8 6 5 11a13 13 0 1 0 14 0c-3-5-3-11 5-11h28M80 0v28c0 8 6 8 11 5a13 13 0 1 1 0 14c-5-3-11-3-11 5v56c0 8-6 8-11 5a13 13 0 1 0 0 14c5-3 11-3 11 5v28M0 0h160M0 0v160'/%3E%3C/svg%3E") 0 0/160px,#1c6fb8}
 [data-sec=puzzle] .sechead h2{font-family:var(--sf);font-weight:700;text-shadow:0 5px 0 #0d4377}[data-sec=puzzle] .sechead p{color:#e2f0fd}
-[data-sec=puzzle] .shelf{gap:30px 34px;padding-right:4px}
+[data-sec=puzzle] .shelf{gap:30px}
 [data-sec=puzzle] .shelf .game{overflow:visible;border:0;border-radius:16px;box-shadow:0 0 0 5px var(--c),0 12px 0 4px #0b3a6799}
-[data-sec=puzzle] .shelf .game::before{content:"";position:absolute;z-index:1;top:92px;right:-31px;width:46px;height:46px;border-radius:50%;background:var(--c);box-shadow:-12px 0 0 -9px var(--c)}
-[data-sec=puzzle] .shelf .game::after{content:"";position:absolute;z-index:1;bottom:-28px;left:50%;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:var(--c)}
 [data-sec=puzzle] .shelf .game:hover{z-index:2;transform:translate(5px,-6px) rotate(2deg);box-shadow:0 0 0 5px var(--c),0 20px 0 2px #0b3a6799}
 [data-sec=puzzle] .cat{border-radius:18px}
 
@@ -85,7 +83,7 @@ body[data-sec=arcade]::before{content:"";position:fixed;z-index:-2;left:-60%;rig
 :is([data-sec=fun],[data-sec=puzzle]) .hb-layer.far{opacity:.3}:is([data-sec=fun],[data-sec=puzzle]) .hb-layer.near{opacity:.42}
 :is([data-sec=fun],[data-sec=puzzle],[data-sec=arcade]) .hb-layer i{filter:none}
 [data-sec=word] #homebg{opacity:.45}[data-sec=word] .hb-layer i{filter:grayscale(1)}
-@media (max-width:760px){[data-sec=mind] .sechead::after,[data-sec=puzzle] .shelf .game::before,[data-sec=word] .shelf .game::before{display:none}[data-sec=trivia] .sechead{padding:22px 16px 18px;margin-inline:4px}}
+@media (max-width:760px){[data-sec=mind] .sechead::after,[data-sec=word] .shelf .game::before{display:none}[data-sec=trivia] .sechead{padding:22px 16px 18px;margin-inline:4px}}
 @media (prefers-reduced-motion:reduce){.sechead,.sechead *,.sechead::before,[data-sec] .shelf .game{animation:none!important}}
 
 /* fixes after looking at every section */
@@ -93,11 +91,6 @@ body[data-sec=mind] .cat.on{color:#fff}body[data-sec=mind] .cat.on em{background
 body[data-sec=word] .cat.on{color:#f8f1e1}
 body[data-sec=arcade] .shelf .game h2{font-size:.84rem;line-height:1.5}
 [data-sec=arcade] .hb-layer.far{opacity:.2}[data-sec=arcade] .hb-layer.near{opacity:.28}
-/* jigsaw knobs: a neck and a round head that reach the next piece */
-[data-sec=puzzle] .shelf .game::before,[data-sec=puzzle] .shelf .game::after{border-radius:0;box-shadow:none}
-[data-sec=puzzle] .shelf .game::before{width:36px;height:44px;right:-37px;background:radial-gradient(circle at 19px 22px,var(--c) 16.5px,#0000 17px),linear-gradient(var(--c),var(--c)) 0 50%/12px 20px no-repeat}
-[data-sec=puzzle] .shelf .game::after{width:44px;height:36px;bottom:-37px;margin-left:-22px;background:radial-gradient(circle at 22px 19px,var(--c) 16.5px,#0000 17px),linear-gradient(var(--c),var(--c)) 50% 0/20px 12px no-repeat}
-[data-sec=puzzle] .shelf{gap:38px 38px}
 
 /* Geography: an old atlas. The map picture is drawn by tools/atlasbg.js. Owner: cards straight, no airmail border, nothing moves on hover. */
 body[data-sec=geo]{--bg:#e4d2a6;--panel:#f3e7c8;--ink:#3b2712;--mute:#66492a;--line:#a98a57;--yellow:#9c3a26;--sf:"IM Fell English SC","IM Fell English",Georgia,serif;background:#e4d2a6 url("img/atlas-bg.webp") center/cover fixed no-repeat}
