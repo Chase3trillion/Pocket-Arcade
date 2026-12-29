@@ -165,13 +165,13 @@ function dial(wet){
   let q = g.createLinearGradient(-R, -R, R, R); q.addColorStop(0, '#f6f9fb'); q.addColorStop(.45, '#a7b3bd'); q.addColorStop(1, '#46535f'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.restore();
   g.fillStyle = wet ? '#fff' : '#d3dae0'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
   g.strokeStyle = 'rgba(15,30,45,.55)'; g.lineWidth = C * .012; g.stroke();
-  for (let p = 0; p <= 100; p += 10){                        // the marks; 80 is the green one
+  for (let p = 0; p <= 100; p += 10){                        // the marks, all black (owner)
     const a = needleAt(p), big = p % 20 === 0; if (C < 44 && !big) continue;
-    g.strokeStyle = p === PSI ? '#0a9d4b' : '#1b2733'; g.lineWidth = C * (p === PSI ? .032 : big ? .016 : .009);
+    g.strokeStyle = '#1b2733'; g.lineWidth = C * (big ? .016 : .009);
     g.beginPath(); g.moveTo(Math.cos(a) * r * .95, Math.sin(a) * r * .95); g.lineTo(Math.cos(a) * r * (big ? .76 : .84), Math.sin(a) * r * (big ? .76 : .84)); g.stroke();
   }
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#1b2733';
-  if (C >= 62) for (const p of [0, 20, 40, 60, 80, 100]){ const a = needleAt(p === PSI ? 71.5 : p ? p : 7.5); g.font = `700 ${C * .062}px "Baloo 2", sans-serif`; g.fillStyle = p === PSI ? '#087a3a' : '#1b2733'; g.fillText(p, Math.cos(a) * r * .59, Math.sin(a) * r * .59 + C * .004); }
+  if (C >= 62) for (const p of [0, 20, 40, 60, 80, 100]){ const a = needleAt(p === PSI ? 71.5 : p ? p : 7.5); g.font = `700 ${C * .062}px "Baloo 2", sans-serif`; g.fillText(p, Math.cos(a) * r * .59, Math.sin(a) * r * .59 + C * .004); }
   g.fillStyle = '#1b2733'; if (C >= 40){ g.font = `800 ${C * .075}px "Baloo 2", sans-serif`; g.fillText('PSI', 0, r * .7); }
   return c;
 }
