@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Killer Sudoku: free online puzzles, easy to expert | ThinkLab Arcade</title>
+<meta name="description" content="Play Killer Sudoku free in your browser: Sudoku with cages that add up. 200 puzzles from Easy to Expert and a new one every day, with a sum helper, notes and hints that explain.">
+<!-- share -->
+<link rel="canonical" href="https://thinklabarcade.com/killersudoku.html">
+<meta property="og:site_name" content="ThinkLab Arcade">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Killer Sudoku: free online puzzles, easy to expert">
+<meta property="og:description" content="Play Killer Sudoku free in your browser: Sudoku with cages that add up. 200 puzzles from Easy to Expert and a new one every day, with a sum helper, notes and hints that explain.">
+<meta property="og:url" content="https://thinklabarcade.com/killersudoku.html">
+<meta property="og:image" content="https://thinklabarcade.com/img/share/killersudoku.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="ks-page">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="ks-logo">Killer Sudoku</h1>
+    <div class="stats"></div>
+  </div>
+  <section class="stage">
+    <div class="gi-layout">
+      <aside class="gi-side">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>It's Sudoku without any numbers to start with. Every <b>row</b>, <b>column</b> and <b>3 by 3 box</b> holds 1 to 9, once each.</li>
+            <li>The dashed lines are <b>cages</b>. The small number is what the squares of that cage <b>add up to</b>.</li>
+            <li>A cage never has the <b>same number twice</b>. So a cage of 4 with two squares is 1 + 3, never 2 + 2.</li>
+            <li>Pick a square, then a number. The <b>sum helper</b> lists every way to make its cage.</li>
+            <li><b>Notes</b> writes small numbers for the ones you are still thinking about. <b>Auto notes</b> writes in every number each empty square could still be.</li>
+            <li>A number turns <b>red</b> only when it breaks a rule. <b>Check</b> marks numbers that are wrong.</li>
+            <li><b>Hint</b> shows you where to look and why. It never tells you the number.</li>
+            <li>Your puzzle is saved, so you can close the page and carry on later. The daily puzzle gets harder from Monday to Sunday.</li>
+            <li>Keys: <b>arrows</b> move, <b>1 to 9</b> write, <b>Shift</b> with a number writes a note, <b>N</b> notes, <b>Backspace</b> erases, <b>Z</b> undoes, <b>H</b> hint, <b>M</b> mutes.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Start with cages that can only be made one way: with two squares <b>3</b> is 1 + 2, <b>4</b> is 1 + 3, <b>16</b> is 7 + 9, <b>17</b> is 8 + 9.</li>
+            <li>Same with three squares: <b>6</b> is 1 2 3, <b>7</b> is 1 2 4, <b>23</b> is 6 8 9, <b>24</b> is 7 8 9.</li>
+            <li><b>The rule of 45:</b> every row, column and box adds up to 45. If the cages in a box make 38 and one square is left over, that square is 7.</li>
+            <li>It works for squares that stick out too, and for two or three rows together (90 and 135).</li>
+            <li>If a cage of 3 sits in one row, the 1 and the 2 are used up for the rest of that row.</li>
+            <li>On Easy you never need the rule of 45. From Medium on you will.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main"><div id="sumgame" data-kind="killer"></div></div>
+    </div>
+  </section>
+</main>
+<script src="js/phone.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/sfx/sudoku.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/sumlogic.js"></script>
+<script src="js/killersudoku-levels.js"></script>
+<script src="js/sumgame.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
