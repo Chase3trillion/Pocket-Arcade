@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), {chromium} = require('playwright'), root = path.join(__dirname, '../..');
 const src = fs.readFileSync(path.join(root, 'js/related.js'), 'utf8'), i = src.indexOf('var GAMES = {'), GAMES = new Function(src.slice(i, src.indexOf('\n};', i) + 3) + ' return GAMES;')();
 const uri = (f, t) => `data:${t};base64,` + fs.readFileSync(path.join(root, f)).toString('base64');
-const pic = f => uri(f.split('?')[0], f.includes('.png') ? 'image/png' : 'image/webp'), logo = uri('logo.svg', 'image/svg+xml');
+const pic = f => uri(f.split('?')[0], /\.svg/.test(f) ? 'image/svg+xml' : /\.png/.test(f) ? 'image/png' : /\.jpg/.test(f) ? 'image/jpeg' : 'image/webp'), logo = uri('logo.svg', 'image/svg+xml');
 /* the site's lettering (Baloo 2, SIL Open Font License), from the npm package @fontsource/baloo-2; without it a plain font is used:  FONT=path/baloo-2-latin-800-normal.woff2 node ... */
 const font = process.env.FONT ? `@font-face{font-family:B8;src:url(data:font/woff2;base64,${fs.readFileSync(process.env.FONT).toString('base64')})}` : '';
 const only = process.argv.slice(2), jobs = Object.keys(GAMES).map(k => ({k, name: GAMES[k][0], c: GAMES[k][2], pics: [GAMES[k][1]]}));
