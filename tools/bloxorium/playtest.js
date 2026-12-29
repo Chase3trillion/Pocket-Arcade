@@ -3,15 +3,16 @@
    Usage: node playtest.js [first level] [last level]   (levels counted from 1; screenshots go to /tmp/bx-shots) */
 const {chromium} = require('playwright');
 const fs = require('fs'), path = require('path');
+const PORT = process.env.PORT || '8765';                                   // give each run its own PORT to test parts side by side
 const R = require('./rules'), {spawn} = require('child_process');
 (async () => {
   const levels = R.gameLevels(), from = (+process.argv[2] || 1) - 1, to = (+process.argv[3] || levels.length) - 1;
   const shots = '/tmp/bx-shots'; fs.mkdirSync(shots, {recursive: true});
-  const srv = spawn('python3', ['-m', 'http.server', '8765', '--bind', '127.0.0.1'], {cwd: path.resolve(__dirname, '../..'), stdio: 'ignore'});
+  const srv = spawn('python3', ['-m', 'http.server', PORT, '--bind', '127.0.0.1'], {cwd: path.resolve(__dirname, '../..'), stdio: 'ignore'});
   await new Promise(r => setTimeout(r, 800));
   const browser = await chromium.launch(), page = await browser.newPage({viewport: {width: 1100, height: 900}});
   const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => m.type() === 'error' && errors.push(m.text()));
-  await page.goto('http://127.0.0.1:8765/bloxorium.html');
+  await page.goto(`http://127.0.0.1:${PORT}/bloxorium.html`);
   await page.evaluate(() => { localStorage.clear(); for (let i = 0; i < LEVELS.length; i++) DONE.add(i); });
   let bad = 0;
   for (let n = from; n <= to; n++){

@@ -1110,13 +1110,13 @@ function enterPad(n){ const q = state.p[0]; MAPW.start = [q[2], q[3]]; sound('en
 /* ---------- level state ---------- */
 const isBridge = ch => ch >= 'a' && ch <= 'd' || ch === 'A' || ch === 'B';
 let LV, ctl = 0, runT0 = 0, runT1 = 0, falls = 0, selT = -1e9;
-function load(n, keep){                                               // keep: after a fall the clock, moves and falls carry on
+function load(n, keep){                                               // keep: after a fall the level starts over, only the clock and the falls carry on
   const same = !inMap && n === lvl && LV; if (!keep) logEnd();
   inMap = false; lvl = n; def = n < 0 ? DAILY.def : LEVELS[n]; LV = compile(def); tile = LV.tile;
   state = initial(LV); ctl = state.p[0][5]; fixCtl();
   const b = bridgeBits(LV, state.p); vis = {}; for (let i = 0; i < 4; i++) vis['abcd'[i]] = (b >> i) & 1; vis.A = 1 - vis.a; vis.B = 1 - vis.b;
   goneT.clear(); sealV = LV.stars ? 1 : 0;
-  if (!keep){ moves = 0; runT0 = 0; falls = 0; }
+  moves = 0; if (!keep){ runT0 = 0; falls = 0; }
   status = 'play'; anim = null; pending = null; fallCell = null; queue = [];
   H = LV.H; W = LV.W;
   selT = state.p.length > 1 ? performance.now() : -1e9;               // with more than one piece, the one you start with lights up
@@ -1592,7 +1592,8 @@ function drawFrame(now){
   frameNow = now;
   const w = +cv.dataset.w, h = +cv.dataset.h;
   if (inMap && M3){ M3.draw(now, state.p[0], anim); if (anim && now - anim.t0 >= anim.dur) finish(); return; }
-  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); cx.restore(); updateRipples(now);   // in real pixels: with the browser zoomed out (scale under 1) the right and bottom strip was never wiped and kept old clouds and falling pieces stepDebris(now); stepTurn(now);
+  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); cx.restore(); updateRipples(now);   // in real pixels: with the browser zoomed out (scale under 1) the right and bottom strip was never wiped and kept old clouds and falling pieces
+  stepDebris(now); stepTurn(now);                                          // keep on a line of its own: it once ended up inside the comment above, and nothing fell or turned any more
   if (inMap){                                                              // the camera glides after the obelisk
     const q = (anim && anim.phase === 'roll' ? anim.landed : state.p[0]), fb = fullBox(q), tgt = [(fb[0] + fb[3]) / 2, (fb[1] + fb[4]) / 2];
     if (!camF) camF = tgt.slice(); camF[0] += (tgt[0] - camF[0]) * .08; camF[1] += (tgt[1] - camF[1]) * .08; fitView(camAng, w, h);
@@ -1620,7 +1621,7 @@ function drawFrame(now){
 /* ---------- moves ---------- */
 const snapshot = () => ({state: cloneSt(state), moves, ctl});
 function act(d){
-  if (status === 'fall' && anim && performance.now() - anim.t0 > 500 && !inMap){ finish(); }   // no need to watch the pieces settle
+  if (status === 'fall' && anim && performance.now() - anim.t0 > 800 && !inMap){ finish(); return; }   // no need to watch the pieces settle; this key only starts the level over, it doesn't roll
   if (status !== 'play') return;
   if (inMap && !walking){ walk = []; walkEnter = false; }
   if (anim){ pending = d; return; }
@@ -1650,7 +1651,7 @@ function finish(){
     if (!inMap) moves++;
     if (res.kind === 'fall'){
       recFall(); status = 'fall'; fallCell = res.fragile || null; debris = breakUp(res, a.d);
-      anim = {phase: 'fall', t0: performance.now(), dur: (debris && debris.snap ? 1500 : res.fragile ? 900 : 1200) * sp(), res, before: a.before}; if (debris){ debris.t0 = anim.t0; debris.dur = anim.dur; } state = res.st; ui(); return;
+      anim = {phase: 'fall', t0: performance.now(), dur: (debris && debris.snap ? 1500 : res.fragile ? 1100 : 1300) * sp(), res, before: a.before}; if (debris){ debris.t0 = anim.t0; debris.dur = anim.dur; } state = res.st; ui(); return;
     }
     state = res.st;
     if (a.steps){ queue = a.steps.slice(1); return settle(a.steps[0], a.steps[0].res); }
@@ -1658,8 +1659,7 @@ function finish(){
   }
   if (a.phase === 'drop') return landed(a, res);
   if (a.phase === 'fall'){
-    falls++; debris = null; fallCell = null; status = 'play'; state = a.before.state; ctl = a.before.ctl; fixCtl(); selT = state.p.length > 1 ? performance.now() : -1e9;   // you get a whole new piece, right where you were
-    ui(); runPending(); return;
+    falls++; load(lvl, true); return;                                      // the level starts over (owner, Dec 29, 2026), with the view as you turned it
   }
   if (a.phase === 'port'){ ui(); runPending(); return; }
   if (a.phase === 'home' && status === 'won'){ won(); return; }

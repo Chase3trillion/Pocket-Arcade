@@ -3,14 +3,15 @@
    Writes plays-summary.json (per level: how hard it was for PEOPLE) and prints the levels that stand out. Only first-time tries count (not levels already won before). */
 const fs = require('fs'), path = require('path'), {LEVELS, W} = require('./node.js'), L = W(() => {}), R = L.R;
 const med = a => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
-function replay(run){                                                       // walk the recorded rolls over the graph: where did they turn the wrong way, stop and think, fall?
+const replay = run => replayAs(run, true) || replayAs(run, false);          // since Dec 29, 2026 a fall starts the level over; older tries went on from where they were
+function replayAs(run, over){                                                       // walk the recorded rolls over the graph: where did they turn the wrong way, stop and think, fall?
   const a = L.analyze(run.b.split('/'), 60000, 4); if (!a) return null; const id = new Map(a.G.S.map((s, i) => [R.stKey(s), i]));
   let st = R.initial(a.L); const out = {wrong: [], think: [], fell: [], seen: 0}, seen = new Set();
   for (const w of run.p.split(' ')){
     const [, who, d, t, f] = w.match(/^(\d+)([UDLR])(\d+)(!?)$/) || [], i = st.p.findIndex(q => q[5] === +who), at = R.stKey(st), k = id.get(at); if (i < 0 || k === undefined) return null;
     seen.add(at); out.think.push([at, +t / 10]);
     const r = R.move(a.L, st, i, d); if (!r) return null;
-    if (r.kind === 'fall'){ out.fell.push(at + ' ' + d); continue; } if (f) return null;
+    if (r.kind === 'fall'){ out.fell.push(at + ' ' + d); if (over) st = R.initial(a.L); continue; } if (f) return null;
     if (r.kind === 'win'){ out.won = 1; break; } const j = id.get(R.stKey(r.st)); if (a.G.dist[j] >= a.G.dist[k]) out.wrong.push(at + ' ' + d); st = r.st;
   }
   out.seen = seen.size; return out;
