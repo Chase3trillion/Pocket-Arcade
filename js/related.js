@@ -48,7 +48,7 @@ var GAMES = {
   'sudoku':        ['Sudoku', 'sudoku-card.svg', '#ffd23f', ['killersudoku', 'suguru', 'kakuro', 'mathcrossword']],
   'kakuro':        ['Kakuro', 'kakuro-card.webp', '#ffd23f', ['killersudoku', 'mathcrossword', 'sudoku', 'masyu']],
   'killersudoku':  ['Killer Sudoku', 'killersudoku-card.webp', '#e0607a', ['sudoku', 'kakuro', 'suguru', 'mathcrossword']],
-  'masyu':         ['Masyu', 'masyu-card.webp', '#4fd0d2', ['pipes', 'kakuro', 'suguru', 'gridlock']],
+  'masyu':         ['Masyu', 'masyu-card.webp?v=2', '#4fd0d2', ['pipes', 'kakuro', 'suguru', 'gridlock']],
   'suguru':        ['Suguru', 'suguru-card.webp', '#e8604f', ['sudoku', 'killersudoku', 'kakuro', 'masyu']],
   'marauders':     ['Space Marauders', 'marauders-card.svg', '#2bff60', ['pacific', 'skyshield', 'asteroidz', 'scavenger']],
   'scavenger':     ['Star Scavenger', 'scavenger-card.webp', '#3ee0ff', ['snake', 'marauders', 'asteroidz', 'pacific']],
