@@ -97,7 +97,23 @@ Verdict:      keep / change / drop, and why
 - *Proposals, not decided:* a hint in steps (first the question to ask, then where to look, never the whole answer at once); a step-back
   button (since Dec 29, 2026 a fall starts the level over, which the owner asked for).
 
+## Things the player can count on (proposals, the owner picks)
+Asked for by the owner (Dec 29, 2026): more ideas like the floor. Because players know the floor is needed, the floor itself becomes a tool
+for finding the solution. Each idea below is a promise the game always keeps, so the player can turn it into a question.
+
+| # | Promise | Question it gives the player |
+|---|---|---|
+| 1 | **Every piece has a job.** No stone, plate, portal or cracked tile is there for show. | "What is this for?" |
+| 2 | **The well only takes a standing obelisk.** Already a rule. The squares it can tip in from are few and easy to see. | "Where must I stand up last?" Then work backwards. |
+| 3 | **Shapes match.** A gap, socket or step has the size of the piece that belongs there. | "Which piece fits here?" |
+| 4 | **The start is a clue.** A piece starts where its first job can be worked out, never at random. | "Why does it start here?" |
+| 5 | **The island's idea is always used.** The line above the board names it. | "Where can I use the new thing?" |
+
+Limits: a promise must hold in every level, or players stop trusting it. It may say WHAT is needed, never HOW or WHEN; that part stays the
+puzzle. So 1 works best when a piece has two jobs, or a job that is not the obvious one. Boards with decoy parts (kinds ending in D) break 1.
+
 ## Still open (the owner has not decided)
+- Which of the promises under "Things the player can count on" become fixed rules.
 - Making five trial levels this way, kept off the live site until the owner has played them.
 - Having fewer, better levels (about 50 was suggested) in place of 144.
 - Outside tools: looked at Dec 29, 2026. "Claude Code Game Studios" is a set of roles and checklists, Unreal an engine for 3D games whose
