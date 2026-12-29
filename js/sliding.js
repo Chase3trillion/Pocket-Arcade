@@ -127,7 +127,7 @@ function slideFrom(p){
   const step = pr === gr ? (pc > gc ? 1 : -1) : (pr > gr ? C : -C);
   if (!t0) t0 = performance.now();
   while (gap !== p){ const nx = gap + step; grid[gap] = grid[nx]; grid[nx] = R * C - 1; gap = nx; moves++; }
-  paint(); ui(); keepLevel();
+  SFX('tile'); paint(); ui(); keepLevel();
   if (solved()) win();
   return true;
 }
@@ -149,7 +149,7 @@ setInterval(() => { if (t0 && !won) $('stime').textContent = fmt(performance.now
 
 /* ---------- solved ---------- */
 function win(){
-  won = true; tEnd = performance.now(); ui(); paint();
+  SFX('win', {d: .2}); won = true; tEnd = performance.now(); ui(); paint();
   setTimeout(() => $('board').classList.add('done'), 180);             // the last piece drops in and the seams melt away
   const time = tEnd - t0, k = lvl + 1, b = best[k] || {}, nb = {};
   if (b.time === undefined || time < b.time){ b.time = time; nb.time = 1; }
@@ -184,7 +184,7 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('keyup', e => { if (e.key.toLowerCase() === 'p') peek(false); });
 const fresh = () => { put('slideGame', null); start(lvl); };                          // a new shuffle of the same picture
-$('sshuffle').onclick = fresh;
+$('sshuffle').onclick = () => { SFX('start'); fresh(); };
 $('slevels').onclick = showLevels;
 
 showLevels();

@@ -39,17 +39,18 @@ function render(){
   $('tnew').textContent = over ? 'Next game' : 'Start over';
 }
 function put(i){
-  b[i] = turn; fresh = i; const w = win(b);
+  if (turn === 'X'){ SFX('x1'); SFX('x2', {d: .17}); } else SFX('o');
+  b[i] = turn; fresh = i; const w = win(b); if (w && w !== 'draw'){ SFX('line', {d: .34}); if (!solo() || w === 'X') SFX('win', {d: .8}); }
   if (w){ over = true; sc()[w === 'draw' ? 'D' : w]++; put_('ttScore', score); run = w === 'X' ? run + 1 : w === 'O' ? 0 : run; first = w === 'draw' ? first === 'X' ? 'O' : 'X' : w === 'X' ? 'O' : 'X'; }
   else turn = turn === 'X' ? 'O' : 'X';
   render(); think();
 }
 function think(){ if (over || !solo() || turn !== 'O') return; const t = ++tick; setTimeout(() => { if (t === tick && !over) put(Math.random() < LV[lv][1] ? any(free()) : bestMove()); }, 480); }
-function play(i){ if (over) return start(); if (b[i] || solo() && turn === 'O') return; put(i); }
+function play(i){ if (over){ SFX('page'); return start(); } if (b[i] || solo() && turn === 'O') return; put(i); }
 function start(){ tick++; b = Array(9).fill(''); turn = first; over = false; render(); think(); }
 function level(k){ lv = k; put_('ttLv', k); first = 'X'; run = 0; [...$('tlvl').children].forEach(x => x.classList.toggle('on', x.dataset.k === k)); start(); }
 $('tg').innerHTML = '<button type="button"></button>'.repeat(9); [...$('tg').children].forEach((c, i) => c.onclick = () => play(i));
 $('tlvl').innerHTML = Object.keys(LV).map(k => `<button type="button" data-k="${k}">${LV[k][0]}</button>`).join(''); $('tlvl').onclick = e => { const k = e.target.dataset.k; if (k) level(k); };
-$('tnew').onclick = start;
+$('tnew').onclick = () => { SFX('page'); start(); };
 addEventListener('keydown', e => { if (/^[1-9]$/.test(e.key)) play([6, 7, 8, 3, 4, 5, 0, 1, 2][e.key - 1]); else if (e.key.toLowerCase() === 'n') start(); });   // the number keys lie like the squares
 level(lv);

@@ -45,12 +45,12 @@ function tick(){
   if (h.x < 0 || h.y < 0 || h.x >= N || h.y >= N || body.slice(0, -1).some(b => b.x === h.x && b.y === h.y)) return over();
   prev = body.map(b => ({...b}));
   body.unshift(h);
-  if (h.x === food.x && h.y === food.y){ score++; $('ss').textContent = score; place(); prev.push({...body[body.length - 1]}); }
+  if (h.x === food.x && h.y === food.y){ score++; $('ss').textContent = score; SFX('eat'); place(); prev.push({...body[body.length - 1]}); }
   else body.pop();
 }
 
 function over(){
-  state = 'over'; overAt = performance.now(); prev = body.map(b => ({...b}));
+  SFX('crash'); state = 'over'; overAt = performance.now(); prev = body.map(b => ({...b}));
   if (score > best){
     best = score; $('sb').textContent = best;
     try { localStorage.setItem('snakeBest', best) } catch (e) {}

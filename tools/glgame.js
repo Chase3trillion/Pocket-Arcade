@@ -208,7 +208,7 @@ function tick(){ if (!t0){ t0 = Date.now(); timer = setInterval(ui, 250); } }
 // one "move" = one block slid any distance (keyboard steps of the same block join into one move)
 function commit(i, from, to, merge){
   if (from === to) return;
-  tick();
+  tick(); SFX('slide', {v: .6 + Math.min(4, Math.abs(to - from)) * .1});
   const last = hist[hist.length - 1];
   if (merge && last && last.i === i && last.kb){
     if (last.from === to){ hist.pop(); moves--; } // it went back where it started
@@ -269,7 +269,7 @@ function nudge(dx, dy){
   setPos(sel, to); place(sel, false);
   commit(sel, from, to, true);
 }
-function bump(i){ const el = pieces[i].el; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+function bump(i){ SFX('stuck'); const el = pieces[i].el; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
 document.addEventListener('keydown', e => {
   if (main.dataset.mode !== 'play') return;
   const k = e.key;
@@ -288,7 +288,7 @@ document.addEventListener('keydown', e => {
 function undo(){
   if (!hist.length || won) return;
   const m = hist.pop(); moves--;
-  setPos(m.i, m.from); place(m.i, false);
+  SFX('slide', {v: .6}); setPos(m.i, m.from); place(m.i, false);
   sel = m.i; clearHint(); ui();
 }
 
@@ -334,7 +334,7 @@ function hint(){
 
 // ---------------------------------------------------------------- winning
 function win(){
-  won = true; t1 = Date.now(); stopTimer(); ui();
+  SFX('out', {d: .12}); SFX('win', {d: .75}); won = true; t1 = Date.now(); stopTimer(); ui();
   const k = pieces[0];
   k.el.classList.add('out');
   k.el.style.transition = '';

@@ -6476,3 +6476,9 @@ footer a{color:inherit}
 /* Reversi menu: the long level name pushed the last button out of the panel on laptops */
 .fs-lv{min-width:0}.fs-levels{grid-template-columns:repeat(6,minmax(0,1fr))}.fs-levels>.fs-lv{grid-column:span 2}.fs-levels>.fs-lv:nth-child(n+4){grid-column:span 3}
 .fs-lv small{min-height:0}.fs-lv em:empty{display:none}.fs-lv{padding:8px 6px}
+
+/* the Sound button of js/sfx.js, in the title bar */
+.sfx-btn{flex:none;width:40px;height:40px;padding:8px;border:2px solid currentColor;border-radius:12px;background:none;color:var(--mint,#43dcbb);cursor:pointer;align-self:center;line-height:0}
+.sfx-btn svg{width:100%;height:100%;display:block}.sfx-btn.off{color:var(--mute,#8fa9b5);opacity:.75}.sfx-btn:hover{opacity:1;background:rgba(255,255,255,.08)}
+.phone .sfx-btn{width:36px;height:36px;padding:6px}
+.stats:has(.sfx-btn){align-items:center}

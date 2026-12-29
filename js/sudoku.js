@@ -135,11 +135,11 @@ function changed(){ showErr = false; if (hintCur){ hintCur = null; showHint(); }
 function enter(v){
   if (done || sel < 0 || given[sel]) return;
   push();
-  if (noteMode && !val[sel]){ notes[sel] ^= (1 << v); }
+  if (noteMode && !val[sel]){ notes[sel] ^= (1 << v); SFX(notes[sel] & (1 << v) ? 'note' : 'rub'); }
   else {
-    if (val[sel] === v) { val[sel] = 0; }
+    if (val[sel] === v) { val[sel] = 0; SFX('rub'); }
     else {
-      val[sel] = v; notes[sel] = 0;
+      val[sel] = v; notes[sel] = 0; SFX('write');
       for (const p of PEERS[sel]) notes[p] &= ~(1 << v);              // clear that number from the pencil notes it now rules out
     }
     changed();
@@ -147,8 +147,8 @@ function enter(v){
   if (empties() === 0) msg('Every square is filled. Press Finish to check your answer.', 'info');
   render();
 }
-function erase(){ if (done || sel < 0 || given[sel] || (!val[sel] && !notes[sel])) return; push(); val[sel] = 0; notes[sel] = 0; changed(); render(); }
-function undo(){ if (done || !hist.length) return; const h = hist.pop(); val = h.val; notes = h.notes; changed(); render(); }
+function erase(){ if (done || sel < 0 || given[sel] || (!val[sel] && !notes[sel])) return; SFX('rub'); push(); val[sel] = 0; notes[sel] = 0; changed(); render(); }
+function undo(){ if (done || !hist.length) return; SFX('rub'); const h = hist.pop(); val = h.val; notes = h.notes; changed(); render(); }
 
 /* ---------- finishing, checking and giving up ---------- */
 function finish(){
@@ -156,7 +156,7 @@ function finish(){
   const e = empties(), w = wrongs().length;
   if (e) return msg(`Not finished yet: ${e} square${e === 1 ? ' is' : 's are'} still empty.`, 'warn');
   if (w) return msg(`Not quite! ${w} number${w === 1 ? ' is' : 's are'} wrong somewhere. Keep looking, or press Show errors.`, 'warn');
-  done = true; clearInterval(tick);
+  done = true; clearInterval(tick); SFX('win');
   let t = `You finished ${NAMES[level]} in ${fmt(secs)}` + (hints ? ` using ${hints} hint${hints === 1 ? '' : 's'}.` : ' with no hints.');
   if (!best[level] || secs < best[level]){ best[level] = secs; t += ' New best time!'; try { localStorage.setItem('sudokuBest', JSON.stringify(best)); } catch (er) {} }
   $('sd-wintxt').textContent = t; $('sd-win').hidden = false; msg(''); showBest(); render();
@@ -300,8 +300,8 @@ function startRebind(){
 }
 function endRebind(){ rebinding = false; $('sd-rebind').textContent = 'Change'; $('sd-rebind').classList.remove('go'); render(); }
 
-document.querySelectorAll('.sdlevels [data-lv]').forEach(b => b.onclick = () => newGame(b.dataset.lv));
-$('sd-again').onclick = () => newGame();
+document.querySelectorAll('.sdlevels [data-lv]').forEach(b => b.onclick = () => { SFX('page'); newGame(b.dataset.lv); });
+$('sd-again').onclick = () => { SFX('page'); newGame(); };
 $('sd-undo').onclick = undo; $('sd-erase').onclick = erase; $('sd-hint').onclick = hint; $('sd-more').onclick = moreHint;
 $('sd-finish').onclick = finish; $('sd-errors').onclick = showErrors; $('sd-giveup').onclick = giveUp;
 $('sd-rebind').onclick = startRebind;
@@ -327,4 +327,5 @@ document.addEventListener('keydown', e => {
   }
 });
 
+SFX.skip = () => notesKey === 'm' || rebinding;      // the player may have picked M for notes
 if (!resume()) newGame('easy');

@@ -89,7 +89,7 @@ function submit(v){
 }
 
 function finish(){
-  clearInterval(timer); $('ti').disabled = true; $('tt').textContent = 0;
+  SFX('end'); clearInterval(timer); $('ti').disabled = true; $('tt').textContent = 0;
   const v = $('ti').value.trim();                          // a half-typed last word still counts toward raw CPM
   if (v){ tried++; rawChars += v.length; if (v === words[idx]){ okWords++; okChars += v.length; } }
   const cpm = okChars, wpm = Math.round(cpm / 5);
@@ -110,7 +110,8 @@ function finish(){
   showSaved();
 }
 
-$('ti').addEventListener('input', () => {
+$('ti').addEventListener('input', e => {
+  SFX(e.data === ' ' ? 'space' : 'key');
   const v = $('ti').value;
   if (!started && v.trim()) start();
   if (v.endsWith(' ')) return submit(v.trim());

@@ -81,7 +81,7 @@ function start(){
   });
   /* the sneak peek: every card turns up for a very short moment, then the clock starts */
   const cards = [...grid.children], look = 900 + n * 25;
-  $('mmsg').textContent = 'Quick, take a peek!';
+  $('mmsg').textContent = 'Quick, take a peek!'; peek.push(setTimeout(() => SFX('deal'), 250));
   peek.push(setTimeout(() => cards.forEach(c => c.classList.add('up')), 250));
   peek.push(setTimeout(() => cards.forEach(c => c.classList.remove('up')), 250 + 300 + look));
   peek.push(setTimeout(() => {
@@ -105,21 +105,21 @@ function float(card, text){                               // "+150" rises out of
 
 function flip(c){
   if (lock || c.classList.contains('up')) return;
-  c.classList.add('up'); c.setAttribute('aria-label', c.dataset.f);
+  c.classList.add('up'); SFX('flip'); c.setAttribute('aria-label', c.dataset.f);
   if (!first){ first = c; return; }
   moves++; $('mm').textContent = moves;
   if (first.dataset.f === c.dataset.f){
     const a = first; first = null;
     streak++; const pts = 100 + 50 * (streak - 1);            // matches in a row are worth more and more
     score += pts; $('msc').textContent = score;
-    setTimeout(() => { a.classList.add('done'); c.classList.add('done'); float(c, '+' + pts); combo(streak); }, 250);
+    setTimeout(() => { SFX('pair'); a.classList.add('done'); c.classList.add('done'); float(c, '+' + pts); combo(streak); }, 250);
     if (++found === pairs) win();
   } else {
     lock = true; const a = first; first = null;
     streak = 0; combo(0);
     setTimeout(() => { a.classList.add('miss'); c.classList.add('miss'); }, 350);   // a quick shake, then both turn back over
     setTimeout(() => {
-      [a, c].forEach(x => { x.classList.remove('up', 'miss'); x.setAttribute('aria-label', 'Hidden card'); });
+      SFX('back'); [a, c].forEach(x => { x.classList.remove('up', 'miss'); x.setAttribute('aria-label', 'Hidden card'); });
       lock = false;
     }, 900);
   }
@@ -131,7 +131,7 @@ function win(){
   $('mt').textContent = clock(t);
   score += bonus;
   setTimeout(() => {
-    $('msc').textContent = score;
+    SFX('win'); $('msc').textContent = score;
     const isBest = !best[lvl] || score > best[lvl];
     if (isBest){ best[lvl] = score; try { localStorage.setItem('memoryBestScore', JSON.stringify(best)); } catch (e) {} $('mbest').textContent = score; }
     $('mmsg').textContent = `Level ${lvl + 1} cleared in ${clock(t)} and ${moves} moves. ` +

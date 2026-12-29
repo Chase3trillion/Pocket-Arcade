@@ -75,8 +75,9 @@ function move(dir){
   }
   if (!moved) return;
   hist.push(before); if (hist.length > 30) hist.shift();
-  score += gain; showScore(); busy = true;
+  score += gain; showScore(); busy = true; SFX('move');
   setTimeout(() => {
+    const top = Math.max(0, ...tiles.filter(t => t.merged && !t.gone).map(t => t.v)); if (top) SFX(top >= 128 ? 'big' : 'join', {v: top >= 128 ? 1 : .6 + Math.log2(top) * .06});
     dying.forEach(t => t.el.remove()); tiles = tiles.filter(t => !t.gone);
     tiles.forEach(t => { if (t.merged){ paint(t, 'pop'); delete t.merged; } });
     spawn(); busy = false; check(); save();
@@ -90,11 +91,11 @@ function canMove(){
 }
 function check(){
   if (!won && !keepGoing && tiles.some(t => t.v >= 2048)){
-    won = true; $('gtitle').textContent = 'You made 2048!'; $('gmsg').textContent = `Score ${score}. Keep going for a higher tile, or start again.`;
+    won = true; SFX('win', {d: .15}); $('gtitle').textContent = 'You made 2048!'; $('gmsg').textContent = `Score ${score}. Keep going for a higher tile, or start again.`;
     $('gkeep').hidden = false; $('gover').hidden = false; return;
   }
   if (!canMove()){
-    over = true; $('gtitle').textContent = 'Game over'; $('gmsg').textContent = `No more moves. Final score ${score}.`;
+    over = true; SFX('lose', {d: .2}); $('gtitle').textContent = 'Game over'; $('gmsg').textContent = `No more moves. Final score ${score}.`;
     $('gkeep').hidden = true; $('gover').hidden = false;
   }
 }

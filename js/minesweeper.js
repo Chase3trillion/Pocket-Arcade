@@ -236,7 +236,7 @@ function dig(i){
   if (over || state[i] !== 0) return;
   if (!started){ place(i); started = true; t0 = performance.now(); tick(); timer = setInterval(tick, 200); }
   if (mine[i]) return lose(i);
-  checkWin(ripple(flood(i, [])));
+  const list = flood(i, []); SFX(list.length > 4 ? 'open' : 'dig'); checkWin(ripple(list));
 }
 
 function chord(i){
@@ -256,21 +256,21 @@ function chord(i){
     if (mine[n]){ if (boom < 0) boom = n; continue; }
     flood(n, list);
   }
-  const dur = ripple(list);
+  const dur = ripple(list); if (boom < 0) SFX(list.length > 4 ? 'open' : 'dig');
   if (boom >= 0) return lose(boom);
   checkWin(dur);
 }
 
 function flag(i){
   if (over || state[i] === 1) return;
-  if (state[i] === 0){ state[i] = 2; flags++; }
-  else { state[i] = 0; flags--; }
+  if (state[i] === 0){ state[i] = 2; flags++; SFX('flag'); }
+  else { state[i] = 0; flags--; SFX('unflag'); }
   paint(i);
   lcd('msmines', M - flags);
 }
 
 function lose(i){
-  over = true; clearInterval(timer);
+  over = true; clearInterval(timer); SFX('boom');
   state[i] = 1;
   el[i].className = 'c o boom'; el[i].innerHTML = MINE;
   frame.classList.remove('shake'); void frame.offsetWidth; frame.classList.add('shake');
@@ -307,7 +307,7 @@ function checkWin(delay){
   for (let j = 0; j < N; j++) if (mine[j] && state[j] !== 2) left.push(j);
   const step = Math.min(40, 700 / Math.max(1, left.length));
   left.forEach((j, k) => setTimeout(() => { if (my === seq){ state[j] = 2; paint(j); } }, delay + 80 + k * step));
-  setTimeout(() => { if (my === seq){ flags = M; lcd('msmines', 0); board.classList.add('won'); } }, delay + 80 + left.length * step);
+  setTimeout(() => { if (my === seq){ flags = M; lcd('msmines', 0); board.classList.add('won'); SFX('win'); } }, delay + 80 + left.length * step);
   setTimeout(() => {
     if (my !== seq) return;
     const nx = lv + 1 < LEVELS.length;

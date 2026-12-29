@@ -105,7 +105,7 @@ const pts = n => n < 2 ? 0 : n <= 4 ? 1 : n === 5 ? 2 : n === 6 ? 3 : n === 7 ? 
 
 /* ---------- playing ---------- */
 function toast(msg, good){
-  const c = $('bcur'); c.textContent = msg; c.className = 'bgcur ' + (good ? 'ok' : 'no');
+  SFX(good ? 'good' : 'bad'); const c = $('bcur'); c.textContent = msg; c.className = 'bgcur ' + (good ? 'ok' : 'no');
   clearTimeout(toast.t); toast.t = setTimeout(() => { if (state === 'play') showPath(); }, 900);
 }
 function submit(){
@@ -130,7 +130,7 @@ function start(){
   found = []; score = 0; path = []; typed = ''; $('bs').textContent = 0; renderFound();
   $('bres').hidden = true; $('bgcover').hidden = true; $('bend').hidden = false; $('bnew').hidden = true; $('bagain').hidden = true; $('bsubmit').hidden = $('bclear').hidden = false;
   document.querySelectorAll('#bsizes button').forEach(b => b.disabled = true);
-  state = 'play'; endAt = Date.now() + SIZES[N].secs * 1000; tick(); clearInterval(timer); timer = setInterval(tick, 200);
+  SFX('shake'); state = 'play'; endAt = Date.now() + SIZES[N].secs * 1000; tick(); clearInterval(timer); timer = setInterval(tick, 200);
   tileEls.forEach((t, i) => { t.style.animationDelay = (i * 400 / (N * N)) + 'ms'; t.classList.remove('deal'); void t.offsetWidth; t.classList.add('deal'); });
   showPath();
 }
@@ -142,7 +142,7 @@ function tick(){
 }
 function finish(){
   if (state !== 'play') return;
-  clearInterval(timer); state = 'end'; path = []; typed = ''; showPath(); drag = false;
+  clearInterval(timer); SFX('end'); state = 'end'; path = []; typed = ''; showPath(); drag = false;
   $('bend').hidden = $('bsubmit').hidden = $('bclear').hidden = true; $('bnew').hidden = $('bagain').hidden = false; $('bt').classList.remove('low');
   endedAt = Date.now(); document.querySelectorAll('#bsizes button').forEach(b => b.disabled = false);
   let max = 0; allWords.forEach(w => max += pts(w.length));
@@ -195,9 +195,10 @@ function cellAt(x, y){
 function dragTo(i){
   if (i < 0) return;
   const k = path.indexOf(i);
+  const n = path.length;
   if (k === path.length - 2 && k >= 0){ path.pop(); }          // slid back onto the previous square: undo that letter
   else if (k < 0 && (!path.length || nbr(path[path.length - 1], i))) path.push(i);
-  typed = ''; showPath();
+  if (path.length !== n) SFX('tile'); typed = ''; showPath();
 }
 boardEl.addEventListener('pointerdown', e => {
   if (state !== 'play') return;
@@ -214,7 +215,7 @@ document.addEventListener('keydown', e => {
   if (state !== 'play'){ if (e.key === 'Enter' && !e.target.closest('button')){ if (state === 'idle') start(); else if (Date.now() - endedAt > 1500) again(); } return; }
   if (/^[a-zA-Z]$/.test(e.key)){
     const t = typed + e.key.toLowerCase(), p = findPath(t);
-    if (p){ typed = t; path = p; showPath(); } else { const c = $('bcur'); c.classList.add('shake'); setTimeout(() => c.classList.remove('shake'), 250); }
+    if (p){ SFX('tile'); typed = t; path = p; showPath(); } else { const c = $('bcur'); c.classList.add('shake'); setTimeout(() => c.classList.remove('shake'), 250); }
   } else if (e.key === 'Backspace'){ e.preventDefault(); typed = typed.slice(0, -1); path = typed ? findPath(typed) || [] : []; showPath(); }
   else if (e.key === 'Enter'){ e.preventDefault(); submit(); }
   else if (e.key === 'Escape'){ typed = ''; path = []; showPath(); }
