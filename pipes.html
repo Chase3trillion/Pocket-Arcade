@@ -8,13 +8,13 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Plumbers Puzzle: turn every pipe, only one way fits | ThinkLab Arcade</title>
-<meta name="description" content="Free pipe puzzle in your browser: turn every pipe until water from the gate valve reaches every tank with no leaks. 100 levels, each with only one answer, before the valve gives way.">
+<meta name="description" content="Free pipe puzzle in your browser: turn every pipe until water from the gate valve reaches every pressure gauge with no leaks. 100 levels, each with only one answer, before the valve gives way.">
 <!-- share -->
 <link rel="canonical" href="https://thinklabarcade.com/pipes.html">
 <meta property="og:site_name" content="ThinkLab Arcade">
 <meta property="og:type" content="website">
 <meta property="og:title" content="The Plumbers Puzzle: turn every pipe, only one way fits">
-<meta property="og:description" content="Free pipe puzzle in your browser: turn every pipe until water from the gate valve reaches every tank with no leaks. 100 levels, each with only one answer, before the valve gives way.">
+<meta property="og:description" content="Free pipe puzzle in your browser: turn every pipe until water from the gate valve reaches every pressure gauge with no leaks. 100 levels, each with only one answer, before the valve gives way.">
 <meta property="og:url" content="https://thinklabarcade.com/pipes.html">
 <meta property="og:image" content="https://thinklabarcade.com/img/share/pipes.jpg">
 <meta property="og:image:width" content="1200">
@@ -38,8 +38,10 @@
           <summary>How to play</summary>
           <ul>
             <li>All the pipes are already on the board, just turned the wrong way. <b>Click a pipe</b> to give it a quarter turn.</li>
-            <li>Get water from the <b>gate valve</b> (the red wheel) to <b>every round tank</b>. The water shows blue in every pipe it reaches.</li>
-            <li><b>Every pipe is needed</b>, and no pipe may end at a wall or at the side of another pipe.</li>
+            <li>Get water from the <b>gate valve</b> (the red wheel) to <b>every pressure gauge</b>. The water shows blue in every pipe it reaches.</li>
+            <li>A gauge reads <b>0</b> when it's dry and <b>80 PSI</b> when it has water. When you're done, they all read 80.</li>
+            <li><b>No leaks:</b> no pipe with water in it may end at a wall or at the side of another pipe.</li>
+            <li><b>Every pipe is needed</b>, except in a few of the hardest levels (75, 80, 85, 90, 95 and 100). Those say how many pipes are <b>spare</b>. A gauge is never spare.</li>
             <li>There is <b>only one way</b> to do it, and you can always work it out without guessing.</li>
             <li>Sure about a pipe? <b class="pp-pinm">Right-click it</b><b class="pp-pint">Press and hold it</b> to <b>bolt it down</b>, so it can't be turned by accident. Do it again to loosen it.</li>
             <li>The clock shows when the gate valve <b>gives way</b>. If you aren't finished by then, the water spills everywhere and you have to try again.</li>
@@ -54,7 +56,7 @@
             <li>Start at the <b>edges</b>. A straight pipe at a wall must run along it. A three-way pipe at a wall must have its flat back to it.</li>
             <li>In a <b>corner</b> a bend can only lie one way.</li>
             <li>Bolt down what you are sure of, then look at the <b>pipes next to it</b>: does it open towards them or not?</li>
-            <li>Two tanks may never point at <b>each other</b>. They would be cut off from the rest.</li>
+            <li>Two gauges may never point at <b>each other</b>. They would be cut off from the rest.</li>
             <li>The pipes never make a <b>ring</b>. If a turn would close a circle, it's wrong.</li>
             <li>Stuck? Pick a pipe with only two ways left, try one in your head and follow it until something can't fit.</li>
           </ul>
@@ -64,7 +66,7 @@
         <div class="pp-wrap" id="ppwrap">
           <div class="pp-stage" id="ppstage">
             <div class="pp-hud">
-              <div class="pp-lv">Level <b id="pplvl">1</b><small id="ppwet"></small></div>
+              <div class="pp-lv">Level <b id="pplvl">1</b><small id="ppwet"></small><small id="ppspare"></small></div>
               <div class="pp-clock" id="ppclock"><span>Gate Valve gives way in...</span><b id="pptime">0:00</b></div>
             </div>
             <div class="pp-board"><canvas id="ppcv"></canvas></div>

@@ -1,10 +1,11 @@
-/* The Plumbers Puzzle: every pipe is already on the board and every one is needed. Turn them until the water from the gate valve reaches every tank and nothing leaks.
-   Each board has exactly one answer (js/pipes-levels.js, made by tools/plumber/make.js). When the clock runs out the valve gives way and everything floods. */
+/* The Plumbers Puzzle: all pipes are already on the board. Turn them until water from the gate valve reaches every pressure gauge (0 dry, 80 PSI with water) and nothing leaks.
+   Every pipe is needed, except in a few very hard levels that say how many pipes are spare; a gauge is never spare. Each board has exactly one answer
+   (js/pipes-levels.js, made by tools/plumber/make.js). When the clock runs out the valve gives way and everything floods. */
 (() => {
 const $ = id => document.getElementById(id);
 const cv = $('ppcv'), panel = $('pppanel');
 let ctx = cv.getContext('2d');
-const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0], LEVELS = window.PIPELEVELS, AHEAD = 2;      // so many levels past the first unsolved one are open too
+const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0], LEVELS = window.PIPELEVELS, AHEAD = 2, PSI = 80;      // so many levels past the first unsolved one are open too
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
 let stars = store('plStars2') || {};         // level -> 1 to 3
 let bests = store('plBest2') || {};          // level -> most seconds left
@@ -17,8 +18,8 @@ let drops = [], cursor = null, hover = null, shakeAt = null, lastSec = 0, frozen
 const at = (x, y) => x >= 0 && y >= 0 && x < B.w && y < B.h ? B.cells[y * B.w + x] : null;
 const arms = m => [0, 1, 2, 3].filter(d => m >> d & 1), spin = (m, k) => ((m << k) | (m >> (4 - k))) & 15;
 function load(l){
-  const [a, c] = LEVELS[l - 1].split('|'), [w, h, vx, vy, t] = a.split(',').map(Number);
-  B = {w, h, cells: [...c].map(z => ({m: parseInt(z, 16), a: 0, pin: false, dep: -1})), valve: {x: vx, y: vy}, turned: false};
+  const [a, c] = LEVELS[l - 1].split('|'), [w, h, vx, vy, t, spare = 0] = a.split(',').map(Number);
+  B = {w, h, cells: [...c].map(z => ({m: parseInt(z, 16), a: 0, pin: false, dep: -1, p: 0, v: 0})), valve: {x: vx, y: vy}, turned: false, spare};
   timeAll = timeLeft = t; reach();
 }
 function flip(){                             // swap rows and columns: the same puzzle, standing up
@@ -36,7 +37,9 @@ function reach(){                            // which pipes does the water get t
     const [x, y] = q[i], c = at(x, y); far = c.dep;
     for (const d of arms(c.m)){ const n = at(x + DX[d], y + DY[d]); if (!n || !(n.m >> (d + 2) % 4 & 1)) leaks.push({x, y, d}); else if (n.dep < 0){ n.dep = c.dep + 1; q.push([x + DX[d], y + DY[d]]); } }
   }
-  wet = q.length; return wet === B.cells.length && !leaks.length;
+  wet = q.length; const ends = B.cells.filter(c => arms(c.m).length === 1);
+  B.ends = ends.length; B.full = ends.filter(c => c.dep >= 0).length;
+  return !leaks.length && (B.spare ? B.full === B.ends : wet === B.cells.length);
 }
 function turn(x, y, back){
   if (phase !== 'play') return;
@@ -147,22 +150,36 @@ function sprites(){
     if (segs.length > 1){ bandPath(segs[0], C * BORE, 0, 1); ctx.fillStyle = bandGrad(segs[0], C * BORE, GLASS); ctx.fill(); }
     if (w) segs.forEach(s => fill(s, WATER, C * BORE));
     segs.forEach(shine); ds.forEach(d => flange(mid, mid, d));
-    if (ds.length === 1) tank(mid, mid, w);
+    
     SPR[m + '_' + w] = c;
   }
-  ctx = main;
+  ctx = main; SPR.dial0 = dial(0); SPR.dial1 = dial(1);
 }
-function tank(px, py, w){                    // a little round tank with a window
-  const R = C * .26, r = R * .78;
-  ctx.save(); ctx.shadowColor = 'rgba(0,10,25,.6)'; ctx.shadowBlur = C * .12 * dpr; ctx.shadowOffsetX = C * .04 * dpr; ctx.shadowOffsetY = C * .07 * dpr;
-  let g = ctx.createLinearGradient(px - R, py - R, px + R, py + R); g.addColorStop(0, '#f4f8fb'); g.addColorStop(.45, '#a9b6c1'); g.addColorStop(1, '#4b5966');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, R, 0, 7); ctx.fill(); ctx.restore();
-  ctx.save(); ctx.beginPath(); ctx.arc(px, py, r, 0, 7); ctx.clip();
-  g = ctx.createLinearGradient(px, py - r, px, py + r);
-  if (w){ g.addColorStop(0, '#a5e2ff'); g.addColorStop(.3, '#2f9fff'); g.addColorStop(1, '#0b56b4'); } else { g.addColorStop(0, '#0c1a28'); g.addColorStop(1, '#22384c'); }
-  ctx.fillStyle = g; ctx.fillRect(px - r, py - r, r * 2, r * 2); ctx.restore();
-  ctx.strokeStyle = 'rgba(10,25,40,.8)'; ctx.lineWidth = C * .022; ctx.beginPath(); ctx.arc(px, py, r, 0, 7); ctx.stroke();
-  ctx.save(); ctx.globalAlpha = .45; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(px - r * .35, py - r * .5, r * .4, r * .16, -.6, 0, 7); ctx.fill(); ctx.restore();
+/* ---------- the pressure gauges: 0 to 100 PSI, the needle goes to 80 as soon as there is water ---------- */
+const needleAt = p => Math.PI * (.75 + p / 100 * 1.5), GR = .33;
+function dial(wet){
+  const S = C * 1.3, c = document.createElement('canvas'); c.width = c.height = Math.ceil(S * dpr);
+  const g = c.getContext('2d'); g.scale(dpr, dpr); g.translate(S / 2, S / 2);
+  const R = C * GR, r = R * .86;
+  g.save(); g.shadowColor = 'rgba(0,10,25,.55)'; g.shadowBlur = C * .1 * dpr; g.shadowOffsetX = C * .03 * dpr; g.shadowOffsetY = C * .06 * dpr;
+  let q = g.createLinearGradient(-R, -R, R, R); q.addColorStop(0, '#f6f9fb'); q.addColorStop(.45, '#a7b3bd'); q.addColorStop(1, '#46535f'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.restore();
+  g.fillStyle = wet ? '#fff' : '#d3dae0'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(15,30,45,.55)'; g.lineWidth = C * .012; g.stroke();
+  for (let p = 0; p <= 100; p += 10){                        // the marks; 80 is the green one
+    const a = needleAt(p), big = p % 20 === 0; if (C < 44 && !big) continue;
+    g.strokeStyle = p === PSI ? '#0a9d4b' : '#1b2733'; g.lineWidth = C * (p === PSI ? .032 : big ? .016 : .009);
+    g.beginPath(); g.moveTo(Math.cos(a) * r * .95, Math.sin(a) * r * .95); g.lineTo(Math.cos(a) * r * (big ? .76 : .84), Math.sin(a) * r * (big ? .76 : .84)); g.stroke();
+  }
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#1b2733';
+  if (C >= 62) for (const p of [0, 20, 40, 60, 80, 100]){ const a = needleAt(p === PSI ? 71.5 : p ? p : -8); g.font = `700 ${C * .062}px "Baloo 2", sans-serif`; g.fillStyle = p === PSI ? '#087a3a' : '#1b2733'; g.fillText(p, Math.cos(a) * r * .59, Math.sin(a) * r * .59 + C * .004); }
+  g.fillStyle = '#1b2733'; if (C >= 40){ g.font = `800 ${C * .075}px "Baloo 2", sans-serif`; g.fillText('PSI', 0, r * .7); }
+  return c;
+}
+function drawGauge(c, px, py){
+  const S = C * 1.3, a = needleAt(c.p), L = C * GR * .7; ctx.drawImage(SPR[c.dep >= 0 ? 'dial1' : 'dial0'], px - S / 2, py - S / 2, S, S);
+  const cs = Math.cos(a), sn = Math.sin(a), w = Math.max(.9, C * .02);
+  ctx.fillStyle = '#000'; ctx.beginPath(); ctx.moveTo(px + cs * L, py + sn * L); ctx.lineTo(px - sn * w - cs * L * .25, py + cs * w - sn * L * .25); ctx.lineTo(px + sn * w - cs * L * .25, py - cs * w - sn * L * .25); ctx.fill();
+  ctx.beginPath(); ctx.arc(px, py, Math.max(1.6, C * .035), 0, 7); ctx.fill();
 }
 
 /* ---------- the floor: painted once per board ---------- */
@@ -241,6 +258,11 @@ function frame(now){
 }
 function step(dt){
   B.cells.forEach(c => { if (c.a) c.a = Math.abs(c.a) < .02 ? 0 : c.a * Math.exp(-dt * 26); });
+  for (let t = dt; t > 0; t -= .008) B.cells.forEach(c => {      // needles swing a little past the mark and settle
+    const h = Math.min(t, .008), to = c.dep >= 0 && !wheelOff ? PSI : 0; if (c.p === to && !c.v) return;
+    c.v += ((to - c.p) * 190 - c.v * 15) * h; c.p += c.v * h; if (c.p < 0){ c.p = 0; c.v = Math.max(0, -c.v * .3); }
+    if (Math.abs(to - c.p) < .2 && Math.abs(c.v) < 3){ c.p = to; c.v = 0; }
+  });
   if (phase === 'play'){
     timeLeft = Math.max(0, timeLeft - dt); if ((saveT += dt) > 5){ saveT = 0; keep(); }
     const s = Math.ceil(timeLeft);
@@ -284,16 +306,23 @@ function draw(now){
       ctx.fillStyle = 'rgba(240,252,255,.9)'; for (const d of arms(c.m)){ const t = (now / 300 + c.dep * .3) % 1 * .5; ctx.beginPath(); ctx.arc(px + DX[d] * C * t, py + DY[d] * C * t, C * .03, 0, 7); ctx.fill(); }
     }
   });
+  B.cells.forEach((c, i) => {                  // the dials stay upright while their pipe turns
+    if (arms(c.m).length !== 1) return; const x = i % B.w, y = i / B.w | 0; let [px, py] = center(x, y);
+    if (shakeAt && shakeAt.x === x && shakeAt.y === y){ const t = (now - shakeAt.t) / 300; if (t < 1) px += Math.sin(t * 28) * C * .05 * (1 - t); }
+    drawGauge(c, px, py);
+  });
   drawValve(now);
   drawFlood(now);
   if (wheelOff && wheelOff.y < H + C) handwheel(wheelOff.x, wheelOff.y, wheelOff.a);
   drops.forEach(p => { ctx.globalAlpha = Math.min(1, p.life * 2.5); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1;
 }
 const clock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+const spareText = n => n + (n === 1 ? ' spare pipe' : ' spare pipes');
 let hudWas = '';
 function hud(){
   const s = Math.ceil(timeLeft), key = [level, s, phase, won, wet].join(); if (key === hudWas) return; hudWas = key;
-  $('pplvl').textContent = level; $('ppwet').textContent = `Water in ${wet} of ${B.cells.length}`;
+  $('pplvl').textContent = level; $('ppwet').textContent = `${B.full} of ${B.ends} gauges`;
+  $('ppspare').textContent = B.spare ? spareText(B.spare) : 'Every pipe is needed'; $('ppspare').classList.toggle('on', !!B.spare);
   $('pptime').textContent = clock(s); $('ppclock').classList.toggle('hot', phase === 'play' && s <= 15); $('ppclock').classList.toggle('ok', won && phase !== 'play');
 }
 
@@ -312,29 +341,34 @@ function start(l, fresh){
   reset(l); const g = !fresh && kept(l);
   if (g){ if (!!g.s !== B.turned) flip(); B.cells.forEach((c, i) => { c.m = parseInt(g.c[i], 16); c.pin = g.p[i] === '1'; }); timeLeft = Math.min(timeAll, Math.max(5, g.t)); touched = true; reach(); size(); }
   else if (fresh) store('plGame', null);
-  hide(); phase = 'play'; hud();
+  hud(); if (B.spare && !g && !fresh){         // the clock waits until this is read
+    phase = 'menu';
+    show(`<div class="pp-card"><p class="pp-title">Level ${l}: ${spareText(B.spare)}!</p><p class="pp-sub">Careful, in this level <b>${B.spare === 1 ? 'one pipe is' : B.spare + ' pipes are'} not needed</b>. Work out which, and leave ${B.spare === 1 ? 'it' : 'them'} dry. Every pressure gauge still has to read ${PSI} PSI, with no leaks.</p>
+      <div class="pp-btns"><button class="btn pp-go" id="ppgo">Start</button></div></div>`, {ppgo: () => { hide(); phase = 'play'; hud(); }}); return;
+  }
+  hide(); phase = 'play';
 }
 function solved(){
   const left = Math.floor(timeLeft), n = timeLeft >= timeAll * .5 ? 3 : timeLeft >= timeAll * .25 ? 2 : 1, end = level === LEVELS.length, nb = stars[level] && left > (bests[level] || 0), took = Math.round(timeAll - timeLeft);
   stars[level] = Math.max(stars[level] || 0, n); bests[level] = Math.max(bests[level] || 0, left); store('plStars2', stars); store('plBest2', bests); snd('win');
   show(`<div class="pp-card"><p class="pp-title">${end ? 'Master Plumber!' : 'Level ' + level + ' solved!'}</p><p class="pp-stars">${row(n)}</p>
-    <p class="pp-sub">Every tank is full and not a drop spilled. It took you <b>${clock(took)}</b>, with ${clock(left)} to spare.${nb ? ' <span class="pp-newb">New best!</span>' : ''}${end ? '<br>That was the last level.' : ''}</p>
+    <p class="pp-sub">Every gauge reads ${PSI} PSI and not a drop spilled. It took you <b>${clock(took)}</b>, with ${clock(left)} to spare.${nb ? ' <span class="pp-newb">New best!</span>' : ''}${end ? '<br>That was the last level.' : ''}</p>
     <div class="pp-btns"><button class="btn pp-go" id="ppgo">${end ? 'All levels' : 'Next level'}</button><button class="btn pp-alt" id="ppagain">Play again</button></div></div>`,
     {ppgo: () => end ? levels() : start(level + 1), ppagain: () => start(level, true)});
 }
 function flooded(){
-  show(`<div class="pp-card"><p class="pp-title">Flooded!</p><p class="pp-sub">The gate valve gave way before every pipe was joined up, and the water went <b>everywhere</b>.</p>
+  show(`<div class="pp-card"><p class="pp-title">Flooded!</p><p class="pp-sub">The gate valve gave way before every gauge had its pressure, and the water went <b>everywhere</b>.</p>
     <div class="pp-btns"><button class="btn pp-go" id="ppgo">Try again</button><button class="btn pp-alt" id="pplv">All levels</button></div></div>`, {ppgo: () => start(level, true), pplv: levels});
 }
 function levels(){
   keep(); phase = 'menu'; reset(level); const top = reached(), g = kept();
-  show(`<div class="pp-card pp-pick"><p class="pp-title">Pick a level</p><div class="pp-grid">${LEVELS.map((x, i) => { const l = i + 1, n = stars[l] || 0, no = l > top + AHEAD && !n; return `<button data-l="${l}" class="${n ? 'done' : l === top ? 'next' : ''}" ${no ? 'disabled' : ''} aria-label="Level ${l}${n ? ', ' + n + ' stars' : ''}"><b>${l}</b><span>${n ? row(n) : no ? '🔒' : g && g.l === l ? 'started' : '&nbsp;'}</span></button>`; }).join('')}</div></div>`, {});
+  show(`<div class="pp-card pp-pick"><p class="pp-title">Pick a level</p><p class="pp-sub pp-key"><i></i> has spare pipes that aren't needed</p><div class="pp-grid">${LEVELS.map((x, i) => { const l = i + 1, n = stars[l] || 0, no = l > top + AHEAD && !n; const sp = +x.split('|')[0].split(',')[5] || 0; return `<button data-l="${l}" class="${n ? 'done' : l === top ? 'next' : ''}${sp ? ' spare' : ''}" ${no ? 'disabled' : ''} aria-label="Level ${l}${sp ? ', ' + spareText(sp) : ''}${n ? ', ' + n + ' stars' : ''}"><b>${l}</b><span>${n ? row(n) : no ? '🔒' : g && g.l === l ? 'started' : '&nbsp;'}</span></button>`; }).join('')}</div></div>`, {});
   panel.querySelectorAll('[data-l]').forEach(b => b.onclick = () => start(+b.dataset.l));
   const nx = panel.querySelector('.next'); if (nx) panel.scrollTop = Math.max(0, nx.offsetTop - panel.clientHeight / 2);
 }
 function menu(){
   const g = kept(), l = g ? g.l : reached(), n = Object.keys(stars).length; phase = 'menu'; reset(l); hud();
-  show(`<div class="pp-card"><p class="pp-title">The Plumbers Puzzle</p><p class="pp-sub">Turn the pipes until water from the <b>gate valve</b> reaches <b>every tank</b>. Every pipe is needed, nothing may leak, and there is <b>only one way</b> to do it. Be quick, the valve is about to give way!</p>
+  show(`<div class="pp-card"><p class="pp-title">The Plumbers Puzzle</p><p class="pp-sub">Turn the pipes until water from the <b>gate valve</b> reaches <b>every pressure gauge</b>. Nothing may leak, and there is <b>only one way</b> to do it. Be quick, the valve is about to give way!</p>
     <div class="pp-btns"><button class="btn pp-go" id="ppgo">${g ? 'Carry on with level ' + l : n ? 'Play level ' + l : 'Play'}</button>${n || g ? '<button class="btn pp-alt" id="pplv">All levels</button>' : ''}</div></div>`, n || g ? {ppgo: () => start(l), pplv: levels} : {ppgo: () => start(l)});
 }
 
