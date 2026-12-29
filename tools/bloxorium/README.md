@@ -1,5 +1,7 @@
 # Bloxorium level tools
 
+**Read `LEVEL-DESIGN.md` first:** it says what makes a level good and why (newer than this file). The scores and picks below are only checks.
+
 These tools build and check the levels (now 144, plus the daily puzzles) in `js/bloxorium.js`. They load the game's own rules (the block between
 `@@RULES-START` and `@@RULES-END` in `js/bloxorium.js`), so they always use exactly the same physics as the game.
 They need Node.js. `playtest.js` also needs Playwright and Python 3.

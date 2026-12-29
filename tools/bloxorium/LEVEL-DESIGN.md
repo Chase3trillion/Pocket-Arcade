@@ -1,0 +1,114 @@
+# Bloxorium: how levels are designed, and why
+
+Read this before making, choosing or changing any Bloxorium level. It says what a good level is, how to judge one and why the rules
+changed. `README.md` next to it explains the tools (how to run them). Where the two disagree about what makes a level good, this file wins.
+
+**Keep it up to date:** when levels change, add a line to "What changed and why" at the end, with the reason. Mark what the owner decided
+and what is only a proposal. Don't delete old entries: they stop us from trying the same thing twice.
+
+## The goal (owner, Dec 29, 2026)
+> "providing players with interesting, unique, and enjoyable problems to solve in the form of these puzzles"
+
+The graphics are fine. The problems to solve are what has to get better.
+
+## What the owner decided
+1. **Judge a level by several things**, not only by how many moves it takes and whether it can be solved.
+2. **Players must work WITH an obstacle to solve the level.** Getting it out of the way in a move is not a puzzle. That it has to be
+   moved proves nothing about whether it is interesting.
+3. **The board should help the player reason.** In the vast majority of levels the shape of the floor is a fair clue to the solution.
+   Don't hide the answer behind decoy tiles just to make a level harder.
+4. **Always give the player something logical to rely on.** Nobody should feel stuck with nothing to go on.
+5. **Challenging every level, but not too hard.** Only the first two or three levels are dead easy; then difficulty climbs steadily,
+   without filler, flat stretches or sudden jumps.
+6. **Something people have not played before.**
+7. **One new thing at a time**, introduced gently.
+
+How 3 and 5 fit together: the floor may show WHERE things happen. The challenge is working out HOW and IN WHAT ORDER: which way the
+obelisk must lie, which piece goes first, what a block is for. A level where following the floor is enough has no puzzle in it.
+
+## What was wrong with the old method (measured Dec 29, 2026, all 144 levels)
+Boards were changed at random and kept when a simulated player needed many moves. That measures wandering, not thinking. Nobody had
+decided what the player was meant to work out.
+
+| Measured | Result | What it means |
+|---|---|---|
+| A program rolling at random that never falls off (200 runs, 60 rolls, takes a win when next to one) | wins 67 of 144 levels at least 25% of the time, 37 levels at least 50% | many levels need no thought |
+| Shortest solution, typical level of each island | 12 to 16 moves on all twelve islands (longest level: 22) | later levels don't ask for more |
+| Positions from which the level can't be won any more | under 5% in 120 levels | mistakes rarely matter |
+| Recorded wins (levels 12 to 28) | 3 of 18 had a pause over 10 seconds | players hardly stop to think. Far too few plays, by unknown people, to prove anything alone |
+
+The old check `worth()` ("every obstacle must matter") proves that an obstacle is NEEDED, not that it is INTERESTING.
+
+## How to make a level
+1. **Look for a surprise in the rules.** Play with one or two pieces and look for a moment where the obvious plan fails for ONE clear
+   reason. The computer may search for such moments; it does not decide which are good.
+2. **Write the idea down first**, in this form:
+   *"You'd think you should ___, but ___, so you have to ___."*
+   No sentence, no level. Two levels with the same sentence: keep the better one, unless the second is a real twist on the first.
+3. **Build the smallest clear board around it.** Everything on it serves the idea or helps to see it.
+4. **Check for shortcuts.** Every solution, not only the shortest, must use the idea. If one gets round it, fix the board or drop the level.
+5. **Judge it** with the list below.
+6. **Let people play it** before it goes live. Throwing levels away is normal.
+
+Within an island: **teach** the idea simply, **twist** it, then **combine** it with ideas from earlier islands.
+
+### Level card (fill in one for every new level)
+```
+Name / place:
+Idea:         You'd think you should ___, but ___, so you have to ___.
+New here:     (new piece, new use of a known piece, or a mix)
+Clue:         what on the board lets the player work it out
+First wrong plan, and how the player sees why it fails:
+Working with the obstacle: what the player DOES with it, and how often it comes into play
+Checks:       shortest solution / shortcuts / random rolling / dead ends
+People:       tries, wins, time, give-ups, what they said
+Verdict:      keep / change / drop, and why
+```
+
+## How to judge a level
+**A. The idea (a person decides; most important)**
+- Is there one clear thing to work out, and can it be said in a sentence?
+- Does the player use the obstacle (as a step, bridge, weight, plug, or by timing it) and not just shove it aside?
+- Is it different from the levels around it?
+- Does the solution feel clever afterwards, not like luck or a chore?
+
+**B. Fairness (a person decides)**
+- Can a player point at something on the board and reason from it?
+- When the first plan fails, is it clear why?
+- Are all the rules it needs already taught?
+
+**C. Computer checks (they can fail a level, never pass one)**
+- It can be solved, and every solution uses the idea.
+- Random rolling seldom wins. Proposed limit after the first three levels: under 10% within 60 rolls. Try it on real levels first.
+- Dead ends are allowed when the player can see what went wrong. A level that is lost long before anyone could notice is unfair.
+- Moves, number of shortest solutions and choke points (the friend's numbers in `README.md`) are kept as information. They do not
+  say that a level is good.
+
+**D. Real players (decide difficulty)**
+- Time, wrong turns, falls and give-ups from the play records (`plays.js`). Wait for about 10 first-time players of a level.
+- What players say in `bloxorium.html?playtest`. "Got lucky" is as bad as "Too easy".
+- Where people and the simulated player disagree, people are right.
+
+## Giving the player something to reason with
+- **The floor:** a 2x3 patch says "turn round here", a lone square says "stand here", a low block says "climb".
+- **Every part keeps one meaning.** The same tile never works differently in another level.
+- **Working backwards:** it should be visible from where the obelisk can stand up into the well.
+- **Early failure teaches:** the first wrong plan should fail soon and show the reason.
+- *Proposals, not decided:* a hint in steps (first the question to ask, then where to look, never the whole answer at once); a step-back
+  button (since Dec 29, 2026 a fall starts the level over, which the owner asked for).
+
+## Still open (the owner has not decided)
+- Making five trial levels this way, kept off the live site until the owner has played them.
+- Having fewer, better levels (about 50 was suggested) in place of 144.
+- Outside tools: looked at Dec 29, 2026. "Claude Code Game Studios" is a set of roles and checklists, Unreal an engine for 3D games whose
+  generator places scenery. Nothing was found in either that designs puzzles. Worth borrowing: a separate, critical look at every level.
+
+## What changed and why
+| Date | Change | Why |
+|---|---|---|
+| Dec 2026 | Levels made by random changes, scored by a simulated player | move count alone said little about difficulty |
+| Dec 2026 | Picked for "aha" and less luck, 144 levels on 12 islands | levels felt like wandering |
+| Dec 27, 2026 | 58 levels replaced, every obstacle must be needed (`worth()`) | owner: a second block only had to tip over once, spikes were never in the way |
+| Dec 27, 2026 | 21 levels replaced, limits on moves, solutions and choke points | the owner's friend asked for measured difficulty |
+| Dec 29, 2026 | This file. Ideas come first, computer checks second, people decide | owner: many levels are still too easy and their challenge feels pointless; the process itself had to change |
+| Dec 29, 2026 | The floor stays a clue; hiding the way was dropped as a goal | owner: players need something logical to work from, or they just feel stuck |
