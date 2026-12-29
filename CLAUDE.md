@@ -288,3 +288,12 @@ Static browser-games site in plain HTML, CSS and JavaScript (no build step, no f
   - **Wobbly Waiter** (`wobblywaiter.html`, prefix `ww-`; owner: "it should be like qwop"): Q/W thighs, O/P knees, carry six dishes 50 m to table nine. Own rag doll in `waiter-body.js`; `help` is the support per shoe type (`MODES` in `waiter.js`). It must stay hard and silly. Check: `node tools/funny/walk.js` (each mode must be walkable, mashing must fail).
   - **Real or Fake?** (`realorfake.html`, `rf-`): `realfake-data.js`, about half real and half invented. Every real one was looked up; look up new ones too, and check that a fake isn't secretly true. No real person may look bad in a fake.
   - **Don't Press the Button** (`dontpressthebutton.html`, `db-`; owner: "absurdly ridiculous", for "people with real senses of humor"): `button.js` holds the story as chapters (`STORY`, `await press()`), pictures in `button-art.js`. Tone: deadpan, specific, with callbacks (Gary's sandwiches, Deborah the goose, Don, the moon, the soup nobody may talk about, Mom's tupperware). Leaving it alone for a minute gives the good ending. No swearing on the page, children play here. Place saved in `dbSave`. Test hook `DBG` (`DBG.fast = 1`, `DBG.play(n)`).
+
+## Player profiles (Dec 2026)
+Owner's order: nickname + picture + secret code, **no email, no password; never ask a visitor to make one** (no pop-ups, no nagging). The only way in is the round button in the homepage's top right corner (`#me`), with the search bar under it. `profile.html` shows the form, "Player Statistics" and the best scores of every game played, **highest first**.
+- `js/scores.js`: the best scores of every game, read from the keys the games already use. **New game or renamed key: change its line there; never change an id** (other players are compared by it).
+- `js/me.js`: the profile kept on this device (`tlProfile`), the corner button, and sending/fetching. `js/profile.js`: the page. Server part: `tools/stats/worker.js` (upload again after a change).
+- `js/visits.js` keeps `tlTime` (seconds and plays per game, days in a row) on the device; it leaves only with a profile.
+- The comparison ("Better than 60% of players", the average player = the middle one) shows on a game once 20 profiles have a score in it. Never show made-up numbers.
+- A shared device: opening a profile where scores already exist asks "Are these scores yours?"; "no" remembers what was there (`base`) and leaves it out.
+- Anything new that is saved about players must be added to `about.html` first.

@@ -38,3 +38,6 @@ Anyone can send made-up tries to an open address like this, so look at the numbe
 
 Opened a lot but not played = a good card and a weak first minute. Rarely opened but long times and people coming back = a good game nobody finds. Compare opens with how often the card was on the screen before calling a game unpopular.
 The owner's own devices are left out after opening any page once with `?notme`.
+
+## Player profiles (Dec 2026)
+The same program also keeps the player profiles (`js/me.js`, `profile.html`): `POST /p/new`, `/p/sync`, `/p/del` and `GET /p/avg`. It makes its own tables the first time: `profiles` (one row per player; `pid` is the SHA-256 of the secret code, never the code itself), `pscores` (one best score per row; key = game.id from `js/scores.js`), `pcache` (the comparison with all players, renewed at most every 6 hours) and `pwrong` (wrong codes per hour). `MINP` = how many players a game needs before the comparison shows (20). After changing `worker.js` it must be uploaded to Cloudflare again.

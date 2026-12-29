@@ -128,6 +128,7 @@ var GAMES = {
   'bombit':     ['Bomb-it', 'bombit-card.webp', '#ffd23a', ['motomania', 'minotaur', 'bricks', 'battle-brigade']],
   'chrono':        ['AI Overlord', 'chrono-card.webp', '#38e8ff', ['stickmanofgod', 'apocalypseyesterday', 'skyshield', 'asteroidz']]
 };
+window.TL_GAMES = GAMES;   // the profile page needs the names and pictures
 var page = decodeURIComponent(location.pathname.split('/').pop() || '').replace(/\.html$/, '');
 var me = GAMES[page], main = document.querySelector('main');
 if (!me || !main) return;

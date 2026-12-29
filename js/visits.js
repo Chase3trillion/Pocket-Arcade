@@ -4,6 +4,14 @@
 (function(){
   var URL_ = 'https://plays.thinklabarcade.com/', q = location.search, st = {}; try { st = window.localStorage; if (/[?&]notme\b/.test(q)) st.tlNotMe = '1'; if (/[?&]countme\b/.test(q)) st.removeItem('tlNotMe'); } catch (e) { st = {}; }
   var test = window.TL_VISITS_TEST, g = decodeURIComponent(location.pathname.split('/').pop() || '').replace(/\.html$/, '').toLowerCase() || 'index';
+  /* How long each game was played on this device, for the player's own profile page (js/me.js). Stays in this browser unless the player makes a profile. tlTime = {game: [seconds, plays], _: [last day, days played, days in a row, longest]} */
+  if (!window.TL_TIME && !/^(index|about|profile|quiz-credits)$/.test(g)){ window.TL_TIME = 1; (function(){
+    var on = 0, saved = 0, act = Date.now(), d = new Date(), key = function(n){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate() - n); return x.getFullYear() + '-' + (x.getMonth() + 1) + '-' + x.getDate(); };
+    ['pointerdown', 'keydown', 'pointermove'].forEach(function(t){ addEventListener(t, function(){ act = Date.now(); }, {capture: true, passive: true}); });
+    setInterval(function(){ if (!document.hidden && Date.now() - act < 60000) on++; if (on >= 10 && on - saved >= (saved ? 20 : 10)) keep(); }, 1000);
+    function keep(){ if (on < 10 || on === saved) return; try { var a = JSON.parse(localStorage.tlTime || '{}'), x = a[g] || [0, 0], y = a._ || ['', 0, 0, 0]; x[0] += on - saved; if (!saved) x[1]++; saved = on; a[g] = x; if (y[0] !== key(0)){ y[2] = y[0] === key(1) ? y[2] + 1 : 1; y[0] = key(0); y[1]++; y[3] = Math.max(y[3], y[2]); } a._ = y; localStorage.tlTime = JSON.stringify(a); } catch (e) {} }
+    document.addEventListener('visibilitychange', function(){ if (document.hidden) keep(); }); addEventListener('pagehide', keep);
+  })(); }
   if (!test && (!/(^|\.)thinklabarcade\.com$/.test(location.hostname) || navigator.webdriver || navigator.globalPrivacyControl || navigator.doNotTrack === '1' || st.tlNotMe) || !navigator.sendBeacon || window.TL_VISITS) return;
   window.TL_VISITS = 1;
   var home = g === 'index', id = '', i, secs = 0, ins = 0, last = Date.now(), sent = '', from = 'direct', back = 0, seen = [], cats = [];
