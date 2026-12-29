@@ -1,4 +1,4 @@
-// Mineswiffer (our Minesweeper): clear every safe square without digging up a mine.
+// Minesweeper: clear every safe square without digging up a mine.
 // Left-click digs, right-click flags, clicking a satisfied number clears around it.
 (function(){
 'use strict';

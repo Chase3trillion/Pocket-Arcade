@@ -6473,3 +6473,6 @@ footer a{color:inherit}
 .tt-score{display:flex;gap:10px;text-align:center}.tt-score div{min-width:92px;padding:5px 10px 7px;border-radius:12px;background:var(--panel);border:2px solid var(--line);font-size:.85rem;color:var(--mute);line-height:1.2}.tt-score b{display:block;font-size:1.6rem;line-height:1.1;color:var(--ink)}
 .tt-score .x b{color:#ff8a80}.tt-score .o b{color:#7cb8ff}
 .game.pic.ttt{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(10,22,32,.97) 0%,rgba(10,22,32,.78) 32%,rgba(10,22,32,0) 58%),url("tictactoe-card.webp") center top/cover no-repeat}
+/* Reversi menu: the long level name pushed the last button out of the panel on laptops */
+.fs-lv{min-width:0}.fs-levels{grid-template-columns:repeat(6,minmax(0,1fr))}.fs-levels>.fs-lv{grid-column:span 2}.fs-levels>.fs-lv:nth-child(n+4){grid-column:span 3}
+.fs-lv small{min-height:0}.fs-lv em:empty{display:none}.fs-lv{padding:8px 6px}
