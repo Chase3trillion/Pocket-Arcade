@@ -14,7 +14,8 @@ The graphics are fine. The problems to solve are what has to get better.
 ## What the owner decided
 1. **Judge a level by several things**, not only by how many moves it takes and whether it can be solved.
 2. **Players must work WITH an obstacle to solve the level.** Getting it out of the way in a move is not a puzzle. That it has to be
-   moved proves nothing about whether it is interesting.
+   moved proves nothing about whether it is interesting. "Used at least once" is not enough: the whole point of a mechanic is that the
+   player works with it and figures out how it makes the puzzle different now (owner, Dec 29, 2026).
 3. **The board should help the player reason.** In the vast majority of levels the shape of the floor is a fair clue to the solution.
    Don't hide the answer behind decoy tiles just to make a level harder.
 4. **Always give the player something logical to rely on.** Nobody should feel stuck with nothing to go on.
@@ -77,6 +78,7 @@ New here:     (new piece, new use of a known piece, or a mix)
 Clue:         what on the board lets the player work it out
 First wrong plan, and how the player sees why it fails:
 Working with the obstacle: what the player DOES with it, and how often it comes into play
+Changes the puzzle: with the mechanic the player now has to think about ___
 Checks:       shortest solution / shortcuts / random rolling / dead ends
 People:       tries, wins, time, give-ups, what they said
 Verdict:      keep / change / drop, and why
@@ -86,6 +88,8 @@ Verdict:      keep / change / drop, and why
 **A. The idea (a person decides; most important)**
 - Is there one clear thing to work out, and can it be said in a sentence?
 - Does the player use the obstacle (as a step, bridge, weight, plug, or by timing it) and not just shove it aside?
+- **How does the mechanic change the puzzle?** Picture the same board without it: what does the player have to think about now that they
+  didn't before? Write the answer on the level card. "They have to go over it" is not an answer.
 - Is it different from the levels around it?
 - Does the solution feel clever afterwards, not like luck or a chore?
 - Could the same idea work with fewer parts or less floor? Then make it that way.
