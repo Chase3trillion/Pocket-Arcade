@@ -14,7 +14,7 @@ private page first. Every solution of each level was checked to need its idea (w
 
 Dropped: "one stone, two jobs" (a step first, then the plug of a socket). Levels 42-48 already work that way.
 
-Owner's verdict: (waiting)
+Owner's verdict: (waiting). Friends can try them on the unlisted page `bloxorium-trial.html` (owner asked for a link to share, Dec 29, 2026; `python3 trial.py site` makes it; delete it and `js/bloxorium-trial.js` when the trial is over).
 
 **Tools** (`ideas/`): `node gen.js jam 3 45` searches 45 s for boards of one idea (list `IDEA`: `tag` marks the move the idea is about, `need` the conditions; seed 3),
 `node top.js jam 6 14` prints the best 6 of at most 14 moves, `node show.js 'row/row/...'` any board with its solution. `python3 trial.py` builds the private trial page in `ideas/site/`.

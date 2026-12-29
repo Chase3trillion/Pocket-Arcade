@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Bloxorium: five trial levels</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Five new Bloxorium puzzles to try out. Tell us which ones made you think.">
+<meta property="og:title" content="Bloxorium: five trial levels">
+<meta property="og:description" content="Five new Bloxorium puzzles to try out. Tell us which ones made you think.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://thinklabarcade.com/bloxorium-trial.html">
+<meta property="og:image" content="https://thinklabarcade.com/img/share/bloxorium.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Marcellus&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>.trial-note{max-width:62ch;margin:18px auto;text-align:center;opacity:.85}#bideabox{text-align:left;max-width:52ch;margin:10px auto}#bideabox summary{cursor:pointer}#bidea{margin:0;padding:4px 12px 10px}#bwinlit,#bwinlit+p{display:none!important}</style>
+</head>
+<body>
+<main class="wide bx-page">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="bx-logo notranslate" translate="no" aria-label="Bloxorium"><i>B</i><i>L</i><i class="well"><b>O</b></i><i>X</i><i class="well"><b>O</b></i><i>R</i><i>I</i><i>U</i><i>M</i></h1>
+    <div class="stats"><span>Level <strong id="bl">1/144</strong></span><span>Moves <strong id="bm">0</strong></span></div>
+  </div>
+  <div class="bx-head" id="bxhead">
+    <span class="bx-em"></span>
+    <div class="bx-words"><p class="bx-line"><span class="bx-no"></span><strong id="btitle"></strong><span class="bx-tag" hidden></span></p><p id="bhint"></p></div>
+    <span class="bx-em r"></span>
+  </div>
+  <div class="stage">
+    <div class="bxwrap">
+      <canvas id="bx" width="900" height="560" aria-label="Bloxorium game board"></canvas>
+      <canvas id="bxmap" aria-label="World map" hidden></canvas>
+      <div id="bxname" aria-hidden="true"></div>
+      <div id="bxstory" aria-live="polite"></div>
+      <div id="bwin" class="bwin" hidden>
+        <div class="sk-card">
+          <h2 id="bwinh">Level complete!</h2>
+          <div id="bwinlit" class="bx-lit"></div>
+          <ul id="bwinstats"></ul>
+          <p class="sk-min" id="bwinmin"></p>
+          <details class="gi-box" id="bideabox"><summary>Show the idea behind this level</summary><p id="bidea"></p></details>
+          <p id="bwinall" class="bwinall" hidden>That was the last one: all 144 levels are completed. Something is stirring in the sky…</p>
+          <div id="bwinbrag" class="dc-brag" hidden></div>
+          <div class="row">
+            <button class="btn" id="bwinredo">Play again</button>
+            <button class="btn" id="bwinmap" hidden style="display:none">World map</button>
+            <button class="btn go" id="bwinnext">Next level</button>
+          </div>
+        </div>
+      </div>
+      <div id="bend" class="bwin" hidden>
+        <div class="sk-card bx-end">
+          <p class="bx-endk">The Shattered Isles</p>
+          <h2>The End</h2>
+          <p>The wells are full, the islands are joined by light again, and a new sun stands where the Great Well was. It will still be there tomorrow. You did that, one roll at a time.</p>
+          <ul id="bendstats"></ul>
+          <div class="row">
+            <button class="btn" id="bendagain">Watch it again</button>
+            <button class="btn go" id="bendmap">Back to the world</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn" id="bmapbtn" hidden style="display:none">World map</button>
+      <button class="btn" id="bview" hidden style="display:none">See the whole world</button>
+      <button class="btn" id="brestart">Restart</button>
+      <button class="btn" id="bprev">Previous level</button>
+      <button class="btn" id="bnext">Next level</button>
+      <button class="btn" id="bdaily" hidden style="display:none">Daily puzzle</button>
+      <button class="btn" id="bstory" hidden style="display:none">Watch the ending</button>
+      <button class="btn" id="bmusic">Music: on</button>
+      <button class="btn" id="bsound">Sound: on</button>
+    </div>
+    <div class="dpad" aria-label="Roll buttons">
+      <button class="u" data-d="U" aria-label="Roll up">▲</button>
+      <button class="l" data-d="L" aria-label="Roll left">◀</button>
+      <button class="d" data-d="D" aria-label="Roll down">▼</button>
+      <button class="r" data-d="R" aria-label="Roll right">▶</button>
+    </div>
+    
+  </div>
+  <p class="trial-note">Five trial levels. Arrow keys roll the piece, 1 and 2 turn the view, R starts over. On a phone, use the arrows under the board. After each win, say how you solved it, then open the idea behind the level. When you are done, press Copy play report and send it to whoever gave you this link.</p>
+</main>
+<script src="js/phone.js"></script>
+<script src="js/three.min.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/bloxorium-look.js"></script>
+<script src="js/bloxorium-music.js"></script>
+<script src="js/bloxorium-daily.js"></script>
+<script src="js/bloxorium-world.js"></script>
+<script src="js/bloxorium-trial.js?v=1"></script>
+</body></html>
