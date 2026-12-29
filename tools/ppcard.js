@@ -1,18 +1,8 @@
-/* Renders pipes-card.png (960x1536) from the real game graphics of The Plumbers Puzzle. Run inside pipes.html in a big window (about 1800x1000, devicePixelRatio 2):
-   const s = document.createElement('script'); s.src = 'tools/ppcard.js'; document.head.appendChild(s);   then tools/shrinkcard.js makes the .webp */
-(async () => {
-  const W8 = ms => new Promise(r => setTimeout(r, ms));
-  const rows = ['bjdbj', 'ibica', 'cajxd', 'iIbab', '#cjdi', 'bjjia', 'caibd'];
-  const cells = rows.join('').split('').map(z => { const q = z.toLowerCase(); return z === '#' ? {k: '#'} : 'ij'.includes(q) ? {k: 'I', r: 'ij'.indexOf(q), a: 0, lock: z !== q} : q === 'x' ? {k: 'X', r: 0, a: 0} : {k: 'L', r: 'abcd'.indexOf(q), a: 0}; });
-  const set = (x, y, k, r) => Object.assign(cells[y * 5 + x], {k, r, a: 0, lock: false});
-  // the run of water: valve (row 1) > right > down > left > down > right, then an open end
-  set(0, 1, 'I', 1); set(1, 1, 'I', 1); set(2, 1, 'L', 2); set(2, 2, 'I', 0); set(2, 3, 'L', 3); set(1, 3, 'L', 1); set(1, 4, 'L', 0); set(2, 4, 'I', 1);
-  const path = [[0, 1, 3, 1], [1, 1, 3, 1], [2, 1, 3, 2], [2, 2, 0, 2], [2, 3, 0, 3], [1, 3, 1, 2]].map(([x, y, a, b]) => ({x, y, a, b}));
-  document.fonts && await document.fonts.ready;
-  PP.hook(h => h.set({board: {w: 5, h: 7, cells, valve: {x: -1, y: 1, d: 1}, tank: {x: 5, y: 5, d: 3}, turned: false}, phase: 'flow', path, flow: 5.7, won: true}));
-  PP.hook(h => h.freeze(true)); await W8(400);
-  const {cv, C, dpr} = PP.hook(h => h), out = document.createElement('canvas'); out.width = 960; out.height = 1536;
-  const sw = 4.65 * C * dpr; out.getContext('2d').drawImage(cv, 0, 0, sw, sw * 1.6, 0, 0, 960, 1536);
-  await fetch('/__save?name=pipes-card.png', {method: 'POST', body: await new Promise(r => out.toBlob(r))});
-  window.PPCARD = 'saved';
-})();
+/* Homepage card of The Plumbers Puzzle, taken from the real game: node tools/ppcard.js URL-of-pipes.html out.png (needs Playwright); then make it a webp 720 wide.
+   Top: water from the valve has reached three tanks; below that the pipes still lie the wrong way. */
+const {chromium} = require('playwright'); (async () => { const b = await chromium.launch(), p = await b.newPage({viewport: {width: 1500, height: 1100}, deviceScaleFactor: 2}); await p.goto(process.argv[2]); await p.waitForTimeout(900);
+  // openings: up 1, right 2, down 4, left 8; 4 across, 7 down
+  const rows = [[4, 6, 8, 4], [7, 13, 6, 9], [1, 3, 9, 4], [6, 5, 4, 9], [12, 11, 3, 5], [5, 2, 14, 6], [3, 10, 9, 1]];
+  const url = await p.evaluate(async rows => { PH.phone = true; PH.tall = () => true; PP.hook(h => { h.freeze(true); h.board({w: 4, h: 7, cells: rows.flat().map(m => ({m, a: 0, pin: false, dep: -1})), valve: {x: 1, y: 1}, turned: false}); }); await new Promise(r => setTimeout(r, 400));
+    const {cv, C, OX, OY, dpr} = PP.hook(h => h), o = document.createElement('canvas'); o.width = 1440; o.height = 2304; const sw = 4.14 * C * dpr; const g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(cv, (OX - .07 * C) * dpr, (OY - .07 * C) * dpr, sw, sw * 1.6, 0, 0, 1440, 2304); return o.toDataURL('image/png'); }, rows);
+  require('fs').writeFileSync(process.argv[3], Buffer.from(url.split(',')[1], 'base64')); await b.close(); })();

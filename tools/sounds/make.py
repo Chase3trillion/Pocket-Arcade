@@ -1,14 +1,14 @@
 """Cuts the real recordings used by the quiet games (2048, Snake, Minesweeper, Memory Match, Gridlock, Sliding Puzzle, Sudoku, Typing Test, Word Grid,
-Tic-Tac-Toe, Masyu) into js/sfx/<game>.js.   python3 -I tools/sounds/make.py <folder with one unpacked folder per page>   (needs numpy and ffmpeg)
+Tic-Tac-Toe, Masyu, The Plumbers Puzzle) into js/sfx/<game>.js.   python3 -I tools/sounds/make.py <folder with one unpacked folder per page>   (needs numpy and ffmpeg)
 Every recording is CC0 (public domain), from opengameart.org/content/<page>; the page is the first part of each file in SRC (maker in brackets):
-  54-casino-sound-effects-cards-dice-chips (Kenney) | 100-cc0-metal-and-wood-sfx, 75-cc0-breaking-falling-hit-sfx, 80-cc0-rpg-sfx, 100-cc0-sfx-2 (rubberduck)
+  54-casino-sound-effects-cards-dice-chips (Kenney) | 100-cc0-metal-and-wood-sfx, 75-cc0-breaking-falling-hit-sfx, 80-cc0-rpg-sfx, 100-cc0-sfx, 100-cc0-sfx-2, 30-cc0-sfx-loops (rubberduck)
   pencil-sounds (AntumDeluge) | 7-eating-crunches, 10-book-page-flips (StarNinjas) | bell-dingschimes (PWL) | chunky-explosion (Joth)
   keyboard-soundpack-1-typing-and-single-keystrokes (unicaegames)
 Nothing is made in code, sped up or pitched: only trimmed, levelled and faded out."""
 import subprocess, sys, os, base64, json, glob
 import numpy as np
 SR = 44100; ROOT = sys.argv[1]; OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'js', 'sfx')
-SRC = {'cas': '54-casino-sound-effects-cards-dice-chips', 'mw': '100-cc0-metal-and-wood-sfx', 'bf': '75-cc0-breaking-falling-hit-sfx', 'rpg': '80-cc0-rpg-sfx', 'v2': '100-cc0-sfx-2',
+SRC = {'cas': '54-casino-sound-effects-cards-dice-chips', 'mw': '100-cc0-metal-and-wood-sfx', 'bf': '75-cc0-breaking-falling-hit-sfx', 'rpg': '80-cc0-rpg-sfx', 'v2': '100-cc0-sfx-2', 'v1': '100-cc0-sfx', 'loop': '30-cc0-sfx-loops',
   'pen': 'pencil-sounds', 'eat': '7-eating-crunches', 'page': '10-book-page-flips', 'bell': 'bell-dingschimes', 'boom': 'chunky-explosion', 'key': 'keyboard-soundpack-1-typing-and-single-keystrokes'}
 # (source, file, longest ms[, start ms: otherwise the first loud moment is found]); the number is the level in dB against the others
 BELL = lambda db: (db, [('bell', 'bell_ding2.wav', 1400)])
@@ -27,6 +27,8 @@ G = {
  'sliding': {'tile': (-6, [('cas', f'die-throw-{n}.ogg', 120) for n in (1, 3, 4)] + [('cas', 'chip-lay-3.ogg', 120)]), 'start': (-6, [('cas', 'dice-shake-2.ogg', 800)]), 'win': BELL(-3)},
  'sudoku': {'write': (-5, PEN), 'note': (-10, [('pen', 'pencil_write.flac', 120, 140), ('pen', 'pencil_write.flac', 120, 640)]), 'rub': RUB, 'page': FLIP, 'win': BELL(-3)},
  'masyu': {'step': (-8, [('cas', f'chip-lay-{n}.ogg', 110) for n in (1, 2, 3)]), 'cross': (-10, [('pen', 'pencil_write.flac', 120, 140), ('pen', 'pencil_write.flac', 120, 640)]), 'rub': RUB, 'page': FLIP, 'win': BELL(-3), 'string': (-5, [('cas', 'chips-handle-5.ogg', 700)])},
+ 'pipes': {'turn': (-8, [('mw', 'metal_hit_01.ogg', 130), ('mw', 'metal_sheet_05.ogg', 130), ('v2', 'sfx100v2_metal_02.ogg', 160)]), 'join': (-12, [('v1', 'splash_01.ogg', 260), ('v1', 'splash_02.ogg', 260)]), 'pin': (-9, [('mw', 'metal_hit_03.ogg', 180)]),
+           'low': (-13, [('mw', 'metal_spring_01.ogg', 300), ('mw', 'metal_spring_02.ogg', 300)]), 'water': (-5, [('v2', 'sfx100v2_loop_water_02.ogg', 3000, 400)]), 'burst': (0, [('mw', 'metal_slam_01.ogg', 560)]), 'spill': (-3, [('v2', 'sfx100v2_loop_water_01.ogg', 3200, 300)]), 'win': BELL(-3)},
  'tictactoe': {'x1': (-4, [('pen', 'pencil_write.flac', 120, 885)]), 'x2': (-4, [('pen', 'pencil_write.flac', 125, 1000)]), 'o': (-5, [('pen', 'pencil_write.flac', 230, 40)]), 'line': (-4, [('pen', 'pencil_write.flac', 250, 885)]), 'page': FLIP, 'win': BELL(-5)},
  'typing': {'key': (-7, [('key', f'keypress-0{n}.wav', 120) for n in ('01', '04', '06', '13', '17', '30')]), 'space': (-5, [('key', 'keypress-007.wav', 150), ('key', 'keypress-019.wav', 150)]), 'end': BELL(-3)},
  'boggle': {'tile': (-7, [('cas', f'die-throw-{n}.ogg', 110) for n in (1, 3, 4)]), 'good': (-4, [('cas', 'chips-stack-3.ogg', 250), ('cas', 'chips-stack-1.ogg', 250)]), 'bad': (-7, [('mw', 'wood_hit_07.ogg', 220)]), 'shake': (-4, [('cas', 'dice-shake-2.ogg', 1100)]), 'end': BELL(-3)},

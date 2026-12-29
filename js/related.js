@@ -100,7 +100,7 @@ var GAMES = {
   'ebonykeys':     ['Only Hit The Black Keys', 'ebonykeys-card.webp', '#d8b25a', ['perfectstop', 'reaction', 'typing', 'music-quizzes']],
   'headbands':     ['Headbands', 'headbands-card.webp', '#ffd23f', ['charades', 'dontsayit', 'whoami', 'party']],
   'punchline':     ['Name That Punchline', 'punchline-card.webp', '#ffcf4a', ['realorfake', 'dontpressthebutton', 'party', 'headbands']],
-  'pipes':         ['The Plumbers Puzzle', 'pipes-card.webp', '#3db2ff', ['gridlock', 'sokoban', 'stackfall', 'minesweeper']],
+  'pipes':         ['The Plumbers Puzzle', 'pipes-card.webp?v=2', '#3db2ff', ['gridlock', 'sokoban', 'stackfall', 'minesweeper']],
   'battle-brigade':['Battle-Brigade', 'battle-brigade-card.webp', '#d2b464', ['minesweeper', 'vault', 'chess-bots', 'dropfour']],
   'flipside':      ['Reversi', 'flipside-card.webp', '#7fd99b', ['go', 'chess-bots', 'dropfour', 'tictactoe']],
   'stackfall':     ['Stackfall', 'stackfall-card.webp', '#9b7bff', ['2048', 'glimmer', 'bricks', 'pipes']],

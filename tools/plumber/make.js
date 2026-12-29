@@ -1,122 +1,157 @@
-/* Makes and checks the boards of The Plumbers Puzzle (js/pipes.js). Needs Node.js, run from the repo folder:
-     node tools/plumber/make.js        makes all levels again (same seeds = same boards) and writes them into js/pipes.js
-     node tools/plumber/make.js check  proves that every level in js/pipes.js can be solved
-   A level is "cols,rows,valveRow,tankRow,seconds|cells". Cells row by row: i j = straight (up-down, across), a b c d = bend
-   (opens up+right, right+down, down+left, left+up), x y = crossover, # = concrete; CAPITALS = rusted, can't be turned. */
-const fs = require('fs'), F = 'js/pipes.js', N = 50;
+/* Makes and checks the boards of The Plumbers Puzzle (js/pipes-levels.js). Needs Node.js, run from the repo folder:
+     node tools/plumber/make.js pool W H SEED SECONDS > FILE     random boards of one size (name the files WxH-anything.txt)
+     node tools/plumber/make.js pack FOLDER                      picks the 100 levels, easy to hard, and writes js/pipes-levels.js
+     node tools/plumber/make.js check                            proves every level again: one answer, found by thinking only
+   All pipes together are one tree: every pipe is used, everything hangs on the valve, no leaks, no rings.
+   A level is "cols,rows,valveX,valveY,seconds|cells"; a cell is one hex digit: openings up 1, right 2, down 4, left 8, as it lies at the start. */
+const fs = require('fs'), path = require('path'), F = 'js/pipes-levels.js';
 const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
 let seed = 1; const R = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-const ri = n => Math.floor(R() * n);
-const sides = (k, r) => k === 'I' ? (r ? [3, 1] : [0, 2]) : [r, (r + 1) % 4];
-// where water that comes in through side e can leave a cell
-function outs(c, e){
-  if (!c || c.k === '#') return [];
-  if (c.k === 'X') return [(e + 2) % 4];
-  if (c.lock){ const s = sides(c.k, c.r); return s.includes(e) ? [s[0] === e ? s[1] : s[0]] : []; }
-  return c.k === 'I' ? [(e + 2) % 4] : [(e + 1) % 4, (e + 3) % 4];
-}
-function lower(b, w, h, vy, ty){      // shortest possible run of pipes (a floor for it: a pipe used twice is not noticed)
-  const D = new Int16Array(w * h * 4).fill(-1), q = [[0, vy, 3]]; D[(vy * w) * 4 + 3] = 1;
-  for (let i = 0; i < q.length; i++){
-    const [x, y, e] = q[i], d = D[(y * w + x) * 4 + e];
-    for (const o of outs(b[y * w + x], e)){
-      if (x === w - 1 && y === ty && o === 1) return d;
-      const X = x + DX[o], Y = y + DY[o]; if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
-      const k = (Y * w + X) * 4 + (o + 2) % 4; if (D[k] < 0 && b[Y * w + X].k !== '#'){ D[k] = d + 1; q.push([X, Y, (o + 2) % 4]); }
+const ri = n => Math.floor(R() * n), rot = (m, k) => ((m << k) | (m >> (4 - k))) & 15, pop = m => (m & 1) + (m >> 1 & 1) + (m >> 2 & 1) + (m >> 3);
+const turns = m => [...new Set([0, 1, 2, 3].map(k => rot(m, k)))];
+const nbCache = {};
+function nbs(w, h){ const k = w + 'x' + h; if (nbCache[k]) return nbCache[k]; const n = []; for (let i = 0; i < w * h; i++) n.push([0, 1, 2, 3].map(d => { const x = i % w + DX[d], y = (i / w | 0) + DY[d]; return x < 0 || y < 0 || x >= w || y >= h ? -1 : y * w + x; })); return nbCache[k] = n; }
+
+/* What a player can know: for every square the ways it may still lie (S). Tighten until nothing changes; false = impossible. */
+let touched = 0;                            // how many pipes had to be followed in the last tighten
+function tighten(S, N, cells){
+  touched = 0; const q = [...cells], on = new Uint8Array(S.length); q.forEach(i => on[i] = 1);
+  while (q.length){
+    const i = q.shift(); on[i] = 0;
+    for (let d = 0; d < 4; d++){
+      const j = N[i][d], b = 1 << d, any = S[i].some(m => m & b), all = S[i].every(m => m & b);
+      if (j < 0){ const s = S[i].filter(m => !(m & b)); if (!s.length) return false; if (s.length < S[i].length){ S[i] = s; if (!on[i]){ on[i] = 1; q.push(i); } } continue; }
+      if (any && !all) continue;
+      const c = 1 << (d + 2) % 4, s = S[j].filter(m => !!(m & c) === all);
+      if (!s.length) return false;
+      if (s.length < S[j].length){ S[j] = s; touched++; if (!on[j]){ on[j] = 1; q.push(j); } }
     }
   }
-  return 0;
+  return true;
 }
-function solve(b, w, h, vy, ty, cap = 4e6){   // a real solution, by looking deeper and deeper
-  const used = new Map(); let n = 0, path = [];
-  const go = (x, y, e, left) => {
-    if (++n > cap) return false;
-    if (x < 0 || y < 0 || x >= w || y >= h || (w - 1 - x) + Math.abs(ty - y) + 1 > left) return false;
-    const i = y * w + x, c = b[i], u = used.get(i);
-    if (u !== undefined && !(c.k === 'X' && u % 2 !== e % 2)) return false;
-    for (const o of outs(c, e)){
-      path.push([x, y, e, o]);
-      if (x === w - 1 && y === ty && o === 1) return true;
-      used.set(i, u === undefined ? e : 9);
-      if (left > 1 && go(x + DX[o], y + DY[o], (o + 2) % 4, left - 1)) return true;
-      u === undefined ? used.delete(i) : used.set(i, u); path.pop();
-    }
-    return false;
-  };
-  for (let L = lower(b, w, h, vy, ty) || 999; L <= w * h + 9; L++){ used.clear(); path = []; if (go(0, vy, 3, L)) return path; if (n > cap) return null; }
-  return null;
+/* No rings, and no group that is closed off from the rest */
+function groupsOk(S, N){
+  const n = S.length, p = Int32Array.from({length: n}, (_, i) => i), f = i => { while (p[i] !== i) i = p[i] = p[p[i]]; return i; };
+  for (let i = 0; i < n; i++) for (const d of [1, 2]) if (N[i][d] >= 0 && (S[i].every(m => m >> d & 1) || S[N[i][d]].every(m => m >> (d + 2) % 4 & 1))){ const a = f(i), b = f(N[i][d]); if (a === b) return false; p[a] = b; }
+  const open = new Uint8Array(n), size = new Int32Array(n);
+  for (let i = 0; i < n; i++){ const r = f(i); size[r]++; for (let d = 0; d < 4; d++) if (N[i][d] >= 0 && S[i].some(m => m >> d & 1) && S[i].some(m => !(m >> d & 1))) open[r] = 1; }
+  for (let i = 0; i < n; i++) if (p[i] === i && size[i] < n && !open[i]) return false;
+  return true;
 }
-function walk(w, h, vy, ty, lo, hi, needX){
-  const m = new Map(); let x = 0, y = vy, e = 3, n = 0, xs = 0;
-  for (;;){
-    const i = y * w + x, old = m.get(i);
-    let o;
-    if (old){ if (old.k !== 'I' || old.e % 2 === e % 2) return null; o = (e + 2) % 4; old.k = 'X'; xs++; }
-    else {
-      const opt = [];
-      for (const q of [(e + 1) % 4, (e + 2) % 4, (e + 3) % 4]){
-        if (x === w - 1 && y === ty && q === 1){ if (n + 1 >= lo && xs >= needX) opt.push(1, 1, 1, 1); continue; }
-        const X = x + DX[q], Y = y + DY[q]; if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
-        const t = m.get(Y * w + X); if (t && !(needX && t.k === 'I' && t.e % 2 !== (q + 2) % 2)) continue;
-        opt.push(q); if (t) opt.push(q, q, q);
+const copy = S => S.slice(), done = S => S.every(s => s.length === 1);
+/* Solve by thinking. Steps: straight from the neighbours (free), "if it lay like this, a ring or a dead group" (near), "follow it a few pipes on" (far) */
+function think(cells, w, h){
+  const N = nbs(w, h); let S = cells.map(turns), near = 0, far = 0;
+  if (!tighten(S, N, S.keys()) || !groupsOk(S, N)) return null;
+  while (!done(S)){
+    let hit = false;
+    for (const deep of [0, 1]){
+      for (let i = 0; i < S.length && !hit; i++) if (S[i].length > 1) for (const m of S[i]){
+        const T = copy(S); T[i] = [m]; let ok;
+        if (deep) ok = tighten(T, N, [i]) && groupsOk(T, N);
+        else { ok = groupsOk(T, N); if (ok) for (let d = 0; d < 4 && ok; d++){ const j = N[i][d]; if (j >= 0){ const c = 1 << (d + 2) % 4; T[j] = T[j].filter(q => !!(q & c) === !!(m >> d & 1)); if (!T[j].length) ok = false; } } if (ok) ok = groupsOk(T, N); }
+        if (!ok){ S[i] = S[i].filter(q => q !== m); if (!S[i].length || !tighten(S, N, [i]) || !groupsOk(S, N)) return null; deep ? far++ : near++; hit = true; break; }
       }
-      if (!opt.length) return null;
-      o = opt[ri(opt.length)];
-      m.set(i, {k: o === (e + 2) % 4 ? 'I' : 'L', e, o});
+      if (hit) break;
     }
-    n++; if (n > hi) return null;
-    if (x === w - 1 && y === ty && o === 1) return n >= lo && xs >= needX ? {m, n} : null;
-    x += DX[o]; y += DY[o]; e = (o + 2) % 4; if (x < 0 || y < 0 || x >= w || y >= h) return null;
+    if (!hit) return {S, stuck: S.filter(s => s.length > 1).length, near, far};
   }
+  return {S, stuck: 0, near, far, sol: S.map(s => s[0])};
 }
-const rotOf = (k, e, o) => k === 'I' ? (e % 2 ? 1 : 0) : ((e + 1) % 4 === o ? e : o);
-function make(l){
-  const [w, h] = l <= 3 ? [5, 4] : l <= 8 ? [6, 4] : l <= 14 ? [6, 5] : l <= 20 ? [7, 5] : l <= 27 ? [8, 5] : l <= 34 ? [8, 6] : l <= 42 ? [9, 6] : [10, 7];
-  const f = (l - 1) / (N - 1), ease = l % 5 === 1 ? .88 : 1;            // every fifth level starts a little easier
-  const goal = Math.round((6 + 23 * f) * ease), needX = l >= 11 && l % 3 !== 0 ? (l > 30 ? 2 : 1) : 0, blocks = l < 6 ? 0 : Math.round(w * h * (.05 + .05 * f)), rust = l < 16 ? 0 : 2 + Math.round(6 * f);
-  let best = null;
-  for (let t = 0; t < 60; t++){
-    let p, vy, ty, g = 0;
-    do { vy = ri(h); do ty = ri(h); while (l < 4 && ty === vy); p = walk(w, h, vy, ty, goal, goal + 5, needX); } while (!p && ++g < 200000);
-    if (!p) continue;
-    const b = Array(w * h).fill(null), free = [];
-    for (let i = 0; i < w * h; i++){ const c = p.m.get(i); if (c) b[i] = {k: c.k, r: c.k === 'X' ? 0 : rotOf(c.k, c.e, c.o), on: 1}; else free.push(i); }
-    free.sort(() => R() - .5);
-    const filler = () => { const q = R(); return {k: l >= 11 && q < .08 ? 'X' : q < .52 ? 'I' : 'L', r: ri(4)}; };
-    free.forEach((i, n) => b[i] = n < blocks ? {k: '#'} : filler());
-    const on = b.filter(c => c.on && c.k !== 'X').sort(() => R() - .5), off = b.filter(c => !c.on && c.k !== '#' && c.k !== 'X');
-    for (let i = 0; i < rust; i++){ const c = (i % 2 ? off : on)[i >> 1]; if (c){ c.lock = 1; if (c.k === 'I') c.r &= 1; } }
-    // close the easy short cuts by trying other filler pipes
-    let s = lower(b, w, h, vy, ty);
-    for (let i = 0; i < 500 && s < p.n; i++){
-      const j = free[ri(free.length)], old = b[j]; if (!old || old.k === '#' || old.lock) continue;
-      b[j] = filler(); const s2 = lower(b, w, h, vy, ty); if (s2 >= s) s = s2; else b[j] = old;
+function whole(sol, w, h, start = 0){       // is it really one tree that reaches every square?
+  const N = nbs(w, h), seen = new Set([start]), q = [start]; let arms = 0;
+  for (let i = 0; i < sol.length; i++) for (let d = 0; d < 4; d++) if (sol[i] >> d & 1){ arms++; const j = N[i][d]; if (j < 0 || !(sol[j] >> (d + 2) % 4 & 1)) return false; }
+  while (q.length){ const i = q.pop(); for (let d = 0; d < 4; d++) if (sol[i] >> d & 1 && !seen.has(N[i][d])){ seen.add(N[i][d]); q.push(N[i][d]); } }
+  return seen.size === sol.length && arms === 2 * (sol.length - 1);
+}
+function tree(w, h){                        // a random tree over all squares, never four ways at one pipe
+  const N = nbs(w, h), n = w * h, long = R();
+  for (;;){
+    const m = Array(n).fill(0), at = [ri(n)], inn = new Uint8Array(n); inn[at[0]] = 1; let c = 1;
+    while (at.length){
+      const k = R() < long ? at.length - 1 : ri(at.length), i = at[k], o = pop(m[i]) > 2 ? [] : [0, 1, 2, 3].filter(d => N[i][d] >= 0 && !inn[N[i][d]]);
+      if (!o.length){ at.splice(k, 1); continue; }
+      const d = o[ri(o.length)], j = N[i][d]; m[i] |= 1 << d; m[j] |= 1 << (d + 2) % 4; inn[j] = 1; c++; at.push(j);
     }
-    const v = -Math.abs(s - goal) + R() * .5;
-    if (!best || v > best.v) best = {v, b, vy, ty, s, n: p.n};
+    if (c === n) return m;
   }
-  // mix up the pipes: at most a third of the route may already be right
-  const {b, vy, ty, s} = best;
-  for (let t = 0; t < 200; t++){
-    let ok = 0, n = 0;
-    for (const c of b){ if (c.k === '#' || c.lock) continue; const good = c.r; c.q = c.k === 'L' ? ri(4) : ri(2); if (c.on && c.k !== 'X'){ n++; if (c.q === good) ok++; } }
-    if (ok <= n / 3) break;
+}
+function swap(m, w, h){                     // take one joint out and join the two halves somewhere else
+  const N = nbs(w, h), t = m.slice(); let i, d; do { i = ri(t.length); d = ri(4); } while (!(t[i] >> d & 1));
+  const j = N[i][d]; t[i] ^= 1 << d; t[j] ^= 1 << (d + 2) % 4;
+  const half = new Set([i]), q = [i]; while (q.length){ const a = q.pop(); for (let e = 0; e < 4; e++) if (t[a] >> e & 1 && !half.has(N[a][e])){ half.add(N[a][e]); q.push(N[a][e]); } }
+  const o = []; for (const a of half) if (pop(t[a]) < 3) for (let e = 0; e < 4; e++){ const b = N[a][e]; if (b >= 0 && !half.has(b) && pop(t[b]) < 3 && !(a === i && e === d)) o.push([a, e]); }
+  if (!o.length) return null; const [a, e] = o[ri(o.length)]; t[a] |= 1 << e; t[N[a][e]] |= 1 << (e + 2) % 4; return t.some(x => !x) ? null : t;
+}
+/* How hard is it for a person? The board is solved the way a careful player does it: always take the easiest step there is.
+   - a pipe that can only lie one way because of its neighbours or the rim: .4
+   - otherwise try a way in your head until it goes wrong (a leak, a ring, a closed-off group). Following it over L pipes costs 2 + L (rings and closed-off groups 1.5 more, you have to see them),
+   - and looking for that step costs more when there are few such steps among many open pipes (up to 6).
+   Returns {work: all of it, steps: number of real thinking steps, top: the hardest single step} */
+function grade(cells, w, h){
+  const N = nbs(w, h), S = cells.map(m => turns(m).slice().sort((a, b) => a - b)), left = () => S.filter(s => s.length > 1).length; let open = left(), work = 0, steps = 0, top = 0;
+  if (!tighten(S, N, S.keys())) return null; let l = left(); work += (open - l) * .4; open = l;
+  while (open){
+    let best = null, many = 0;
+    for (let i = 0; i < S.length; i++) if (S[i].length > 1) for (const m of S[i]){
+      const T = copy(S); T[i] = [m]; let c = 1.5; const near = groupsOk(T, N);
+      if (near){ if (tighten(T, N, [i])){ if (groupsOk(T, N)) continue; } else c = 0; c += 2 + touched; } else c += 1;
+      if (!best || c < best.c){ best = {c, i, m}; many = 1; } else if (c < best.c + 1.01) many++;
+    }
+    if (!best) return null;
+    const cost = best.c + Math.min(6, open / many / 3); work += cost; steps++; top = Math.max(top, cost);
+    S[best.i] = S[best.i].filter(q => q !== best.m); if (!tighten(S, N, [best.i])) return null; l = left(); work += (open - l) * .4; open = l;
   }
-  const secs = Math.round(10 + s * (4.5 - 1.8 * f));
-  const ch = c => { if (c.k === '#') return '#'; const r = c.lock ? c.r : c.q, z = c.k === 'I' ? 'ij'[r] : c.k === 'L' ? 'abcd'[r] : 'xy'[r]; return c.lock ? z.toUpperCase() : z; };
-  return `${w},${h},${vy},${ty},${secs}|${b.map(ch).join('')}`;
+  return {work: +work.toFixed(1), steps, top: +top.toFixed(1)};
 }
-function parse(s){
-  const [a, c] = s.split('|'), [w, h, vy, ty, t] = a.split(',').map(Number);
-  return {w, h, vy, ty, t, b: [...c].map(z => { const q = z.toLowerCase(), o = {lock: z !== q}; return z === '#' ? {k: '#'} : 'ij'.includes(q) ? {...o, k: 'I', r: 'ij'.indexOf(q)} : 'xy'.includes(q) ? {k: 'X', r: 0} : {...o, k: 'L', r: 'abcd'.indexOf(q)}; })};
-}
-const src = fs.readFileSync(F, 'utf8'), RE = /(\/\* @@LEVELS \*\/)[\s\S]*?(\/\* @@END \*\/)/;
-if (process.argv[2] === 'check'){
-  const L = eval('[' + RE.exec(src)[0].replace(/\/\*.*?\*\//g, '') + ']'); let bad = 0; const sol = {};
-  L.forEach((s, i) => { const p = parse(s), r = p.b.length === p.w * p.h && solve(p.b, p.w, p.h, p.vy, p.ty); if (!r) bad++; else sol[i + 1] = r; console.log(i + 1, `${p.w}x${p.h}`, p.t + 's', r ? r.length + ' pipes' : 'NOT SOLVED'); });
-  if (process.argv[3]) fs.writeFileSync(process.argv[3], JSON.stringify(sol));
-  console.log(L.length, 'levels,', bad, 'bad'); process.exit(bad ? 1 : 0);
-} else {
-  const L = []; for (let l = 1; l <= N; l++){ seed = l * 7919; L.push(make(l)); }
-  fs.writeFileSync(F, src.replace(RE, (m, a, b) => a + '\n' + L.map(s => `'${s}'`).join(',\n') + '\n' + b)); console.log('wrote', L.length);
+const [, , cmd, ...A] = process.argv;
+if (cmd === 'pool'){
+  const [w, h, sd, secs] = A.map(Number), end = Date.now() + secs * 1000; seed = sd * 7919 + w * 100 + h;
+  while (Date.now() < end){
+    // most random boards solve themselves from the rim inwards, so each one is reshaped joint by joint until it needs the wanted amount of thinking
+    let m = tree(w, h), r = think(m, w, h); for (let i = 0; i < 400 && (!r || r.stuck); i++){ const t = swap(m, w, h), q = t && think(t, w, h); if (q && (!r || q.stuck <= r.stuck)){ m = t; r = q; } }
+    let g = r && !r.stuck && grade(m, w, h), idle = 0; if (!g) continue; const goal = g.work + R() * w * h * 6;
+    while (g.work < goal && idle < 90 && Date.now() < end){ const t = swap(m, w, h), q = t && think(t, w, h); if (!q || q.stuck){ idle++; continue; } const k = grade(t, w, h); if (k && k.work >= g.work){ idle = k.work > g.work ? 0 : idle + 1; m = t; g = k; } else idle++; }
+    console.log([g.work, g.steps, g.top, m.map(x => x.toString(16)).join('')].join('\t'));
+  }
+} else if (cmd === 'pack'){
+  /* The owner: only the first two or three levels may be dead easy, after that every level is a challenge and it climbs steadily.
+     So the wanted work per level is a curve, and size only follows it: level 4 already needs several real thinking steps. */
+  const SIZES = [['4x4', 1, 5], ['5x4', 4, 11], ['5x5', 8, 22], ['6x5', 17, 36], ['7x5', 29, 50], ['7x6', 42, 64], ['8x6', 56, 78], ['9x6', 70, 90], ['10x7', 82, 100]];
+  const EASY = [7, 9, 12], FROM = +A[1] || 22, TO = +A[2] || 300, want = l => l < 4 ? EASY[l - 1] : FROM * Math.pow(TO / FROM, Math.pow((l - 4) / 96, .85));
+  const out = [], used = new Set(), pools = {}; seed = 4242;
+  for (const [z] of SIZES){
+    const seen = new Set();
+    pools[z] = fs.readdirSync(A[0]).filter(f => f.startsWith(z + '-')).flatMap(f => fs.readFileSync(path.join(A[0], f), 'utf8').trim().split('\n').filter(Boolean).map(l => l.split('\t'))).filter(l => !seen.has(l[3]) && seen.add(l[3])).map(l => ({s: +l[0], n: +l[1], t: +l[2], k: l[3], z, c: [...l[3]].map(x => parseInt(x, 16))}))
+      .map(p => { const g = grade(p.c, ...z.split('x').map(Number)); return {...p, s: g.work, n: g.steps, t: g.top}; })
+      .filter(p => p.c.filter(m => pop(m) === 1).length / p.c.length < .45 && p.c.filter(m => pop(m) === 3).length >= 2);
+    const q = pools[z].map(p => p.s).sort((a, b) => a - b); console.log(z, q.length, 'boards; work', [0, .1, .5, .9, .99, 1].map(f => q[Math.round(f * (q.length - 1))]).join(' '));
+  }
+  const picks = [];
+  for (let l = 1; l <= 100; l++){
+    const t = want(l), zs = SIZES.filter(([, a, b]) => l >= a && l <= b).map(q => q[0]), f = SIZES.filter(([, a, b]) => l >= a && l <= b).map(([, a, b]) => (l - a) / (b - a)), z = zs[zs.length > 1 && R() < f[0] - .1 ? 1 : 0];
+    // the hardest single step may not jump out either: it has its own gentle curve
+    const cap = l < 4 ? 4 : 9 + l * .16;
+    const p = [...pools[z], ...zs.filter(q => q !== z).flatMap(q => pools[q])].filter(p => !used.has(p.k) && (l < 4 || p.n >= 3 + l / 12)).map(p => ({p, d: Math.abs(p.s - t) / t + Math.max(0, p.t - cap) * .05 + (p.z === z ? 0 : .06)})).sort((a, b) => a.d - b.d)[0].p;
+    used.add(p.k); picks.push(p);
+  }
+  picks.sort((a, b) => a.s - b.s);             // never a step down
+  for (const p of picks){
+    const [w, h] = p.z.split('x').map(Number), n = w * h;
+    // the valve sits on a pipe with two or three ends, not on the rim if there is a choice
+    const mid = p.c.map((m, j) => j).filter(j => pop(p.c[j]) > 1), inner = mid.filter(j => j % w && j % w < w - 1 && j >= w && j < n - w), v = (inner.length ? inner : mid)[ri((inner.length ? inner : mid).length)];
+    let c, tries = 0; do c = p.c.map(m => rot(m, ri(4))); while (++tries < 4000 && c.filter((m, j) => m === p.c[j]).length > n * .2);
+    out.push(`${w},${h},${v % w},${v / w | 0},${Math.round((40 + n * 2 + p.s * 1.1) / 5) * 5}|${c.map(x => x.toString(16)).join('')}`);
+  }
+  fs.writeFileSync(F, `/* The boards of The Plumbers Puzzle, made and proved by tools/plumber/make.js (the format is explained there) */\nwindow.PIPELEVELS = [\n${out.map(s => `'${s}'`).join(',\n')}\n];\n`); console.log('wrote', out.length);
+} else if (cmd === 'check'){
+  const window = {}; eval(fs.readFileSync(F, 'utf8')); let bad = 0;
+  const ok0 = r => r && !r.stuck, all = [];
+  window.PIPELEVELS.forEach((s, i) => {
+    const [a, c] = s.split('|'), [w, h, vx, vy, t] = a.split(',').map(Number), m = [...c].map(x => parseInt(x, 16)), r = m.length === w * h && think(m, w, h), g = ok0(r) && grade(m, w, h), ok = g && r && !r.stuck && whole(r.sol, w, h, vy * w + vx);
+    if (!ok) bad++; console.log(i + 1, `${w}x${h}`, t + 's', ok ? `work ${g.work}, ${g.steps} thinking steps, hardest ${g.top}` : 'BAD'); all.push(g ? g.work : 0);
+  });
+  const back = all.map((x, i) => [i + 1, i ? x / Math.max(...all.slice(0, i)) : 1]).filter(q => q[0] > 4 && (q[1] < .9 || q[1] > 1.25));
+  console.log('by tens:', Array.from({length: 10}, (_, i) => Math.round(all.slice(i * 10, i * 10 + 10).reduce((a, b) => a + b) / 10)).join(' '), '| drops or jumps at', back.map(q => `${q[0]} (${q[1].toFixed(2)})`).join(', ') || 'none');
+  console.log(window.PIPELEVELS.length, 'levels,', bad, 'bad'); process.exit(bad ? 1 : 0);
 }

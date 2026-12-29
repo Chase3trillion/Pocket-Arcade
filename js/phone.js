@@ -19,7 +19,7 @@
   const B = {ballpark: 'bpMute', bombit: 'fzMute', capitals: 'cqMute', chase: 'crMute', chickenarmy: 'cpMute', chrono: 'chbMute', classictrivia: 'ctMute', detective: 'dtMute', findcountry: 'wmMute', findstate: 'fuMute', geotrivia: 'gtMute', glimmer: 'gmMute', go: 'goMute',
     headbands: 'hbMute', hitthenumber: 'hnMute', marauders: 'marMute', mathcrossword: 'mxMute', mathtest: 'mmMute', motomania: 'moMute', namecountry: 'ncMute', punchline: 'npMute', quickdraw: 'qdMute', scavenger: 'ssMute', scribble: 'ddMute', sodajet: 'sjMute', suguru: 'sgMute',
     'geography-quizzes': 'tqMute', 'history-quizzes': 'tqMute', 'movie-quizzes': 'tqMute', 'music-quizzes': 'tqMute', 'sports-quizzes': 'tqMute', 'science-quizzes': 'tqMute', tower: 'thMute', vault: 'vcMute', flags: 'fwMute', stateflags: 'sfMute'};
-  const O = {apocalypseyesterday: ['ayMute', '1', ''], pipes: ['ppMute', '1', '0'], legionofarrows: ['loaMute', '1', '0']};
+  const O = {apocalypseyesterday: ['ayMute', '1', ''], legionofarrows: ['loaMute', '1', '0']};
   const [key, on, off] = A[pg] ? [A[pg], '1', '0'] : B[pg] ? [B[pg], 'true', 'false'] : O[pg] || [];
   if (!key) return;
   try {

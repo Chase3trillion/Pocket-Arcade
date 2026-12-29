@@ -1457,7 +1457,7 @@ main.wide.cz-page{max-width:none}
 @media(max-width:720px){.pp-title{font-size:1.6rem}.pp-card{padding:16px 18px}.pp-pick{padding:12px}
 .pp-hud{padding:5px 8px;gap:6px}.pp-lv{font-size:1rem}.pp-clock{font-size:.86rem;gap:6px}.pp-clock b{font-size:1.3rem;padding:4px 5px}}
 .touch .pp-keys{display:none}
-.game.pic.ppn{min-height:400px;background:linear-gradient(to top,rgba(10,32,52,.97) 0%,rgba(10,32,52,.84) 34%,rgba(10,32,52,0) 60%),url("pipes-card.webp") center top/cover no-repeat}
+.game.pic.ppn{min-height:400px;background:linear-gradient(to top,rgba(10,32,52,.97) 0%,rgba(10,32,52,.84) 34%,rgba(10,32,52,0) 60%),url("pipes-card.webp?v=2") center top/cover no-repeat}
 /* ===== The Stroop Experiment ===== */
 .sx-logo{font-weight:800}
 .sx-demo-r{color:#ff4d4d}
@@ -6574,3 +6574,6 @@ footer a{color:inherit}
 .my-rules .my-ol{padding:0;color:var(--ink);font-size:1.03rem}.my-rules .my-ol .figs{grid-template-columns:repeat(4,1fr);gap:14px}.my-rules .my-ol figcaption{font-size:.93rem}.kks-list.my-rules>div{width:min(700px,100%)}.kks-stage .my-rules>div>.main{position:static;display:block;margin:10px auto 0;padding:10px 26px!important;border-radius:8px;font-weight:700!important;font-size:1.1rem!important}.my-rules [data-a=close]:not(.main){position:sticky;float:right;top:0;right:0;z-index:2;background:#d9e8e6}
 .my.small.kks-stage{padding:10px}.my.small .kks-tabs{gap:4px;margin-bottom:4px}.my.small .kks-tools [data-a=auto]{font-size:.8rem!important}.my.small .kks-help{height:112px;padding:7px 9px}.my.small .kks-msg.on{min-height:112px}.my.small .my-remind figure{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center}.my.small .my-remind svg{margin:0}.my.small .my-remind figcaption{font-size:.78rem;line-height:1.18;min-height:0}.my.small .my-remind b{font-size:.85rem}.my.small .kks-list.my-rules{position:absolute;padding:4px;place-items:stretch}.my.small .my-ol .figs{grid-template-columns:1fr 1fr}
 .game.pic.msy{min-height:400px;image-rendering:auto;background:linear-gradient(to top,#06303c 0%,rgba(6,48,60,.97) 40%,rgba(6,48,60,0) 55%),url("masyu-card.webp") center top/cover no-repeat}
+/* The Plumbers Puzzle, every pipe is needed (Dec 2026) */
+.pp-lv small{display:block;font-size:.8rem;font-weight:700;color:#a9cbe4;line-height:1.1}.pp-pint,.touch .pp-pinm{display:none}.touch .pp-pint{display:inline}
+.pp-go:hover,.pp-go:focus-visible{background:#ffe27a;color:#0f2a3a}.pp-alt:hover,.pp-alt:focus-visible{background:#d8ecfa;color:#0f2a3a}
