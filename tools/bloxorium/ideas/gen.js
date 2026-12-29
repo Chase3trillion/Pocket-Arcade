@@ -9,7 +9,13 @@ const byId=(G,id)=>G.L.start.find(w=>w[5]===id)[0];
 const each=(rows,cs,to)=>{for(let y=0;y<rows.length;y++)for(let x=0;x<rows[y].length;x++)if(cs.includes(rows[y][x])&&solv(rows.map((q,i)=>i===y?q.slice(0,x)+to+q.slice(x+1):q)))return false;return true};
 const cut=rows=>{let sx,sy;rows.forEach((r,y)=>{const x=r.indexOf('S');if(x>=0){sx=x;sy=y}});const s=new Set([sx+','+sy]),q=[[sx,sy]];while(q.length){const [x,y]=q.pop();for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const c=(rows[y+b]||'')[x+a];if(!c||c===' '||c==='a'||s.has((x+a)+','+(y+b)))continue;if(c==='G')return false;s.add((x+a)+','+(y+b));q.push([x+a,y+b])}}return true};
 const fat=rows=>{let n=0;for(let y=1;y<rows.length;y++)for(let x=1;x<rows[y].length;x++)if([rows[y][x],rows[y][x-1],rows[y-1][x],rows[y-1][x-1]].every(c=>c&&c!==' '))n++;return n};
+// a fall the player can't make sense of: one half lands on a plate, the other on that plate's own missing bridge
+const odd=(rows,G)=>{for(const s of G.S)for(let j=0;j<s.p.length;j++)for(const d of 'UDLR'){const r=R.move(G.L,s,j,d);if(!r||r.kind!=='fall')continue;const q=r.st.p.find(w=>w[5]===r.who);if(!q||q[1]===0)continue;const c=R.bottoms(...q).map(c=>G.L.tile.get(c[0]+','+c[1]));if(c.includes('1')&&c.includes('a'))return true}return false};
 const IDEA={
+ door4:{W:6,H:5,tiles:'....1aa',must:'SG',len:[8,14],
+  need(rows,G){const a=has(rows,'a'),b=has(rows,'1');if(!a||!b)return[0,0,0,0,0,0];return[b<=4,a>=1,cut(rows),!odd(rows,G),each(rows,'1','.'),each(rows,'a',' ')]}},
+ plank:{W:6,H:5,tiles:'....WW',must:'SG',len:[9,14],
+  need(rows,G){const w=has(rows,'W');if(!w)return[0,0,0,0,0];const g=graph(sub(rows,'W','.'),null,3000),e=g?dist(g)[0]:99,D=dist(G);return[w<=4,e<=D[0]-5,each(rows,'W',' '),!solv(sub(rows,'W',' ')),D.filter(x=>x===Infinity).length/D.length>.1]}},
  cancel:{W:6,H:5,tiles:'....uua',must:'SG',len:[8,14],
   tag:(L,s,j,d,r)=>{const o=r.st&&ob(r.st);return o&&R.bottoms(...o).filter(c=>L.tile.get(c[0]+','+c[1])==='u').length===2},
   need(rows,G){const u=has(rows,'u'),a=has(rows,'a');if(!u||!a)return[0,0,0,0,0];return[!solv(sub(rows,'a',' ')),dist(G,x=>!x[3])[0]===Infinity,u<=4,cut(rows),each(rows,'u','.')&&each(rows,'a',' ')]}},

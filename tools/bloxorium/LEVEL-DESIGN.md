@@ -32,6 +32,11 @@ The graphics are fine. The problems to solve are what has to get better.
    levels different and is what keeps the game from just being the same thing over and over again. ... they are supposed to be interesting
    and force the player to find a solution that they have not needed to find until then" (owner, Dec 29, 2026). So check every new
    idea against the levels already in the game.
+12. **Logic, not trying things out** (after playing the trial levels, Dec 29, 2026). The player must be able to work out what a move will do
+   before making it. If the only way to learn a rule is to try it and fail, the rule must be made visible, stated on the plaque, or
+   avoided. The owner's example: nobody can guess that a portal stops working while something stands on the other end; landing on top of
+   the stone or under it would be just as reasonable.
+13. **No free undo.** If repeating the last move twice puts everything right again, there is nothing to plan and nothing to work around.
 
 How 3 and 5 fit together: the floor may show WHERE things happen. The challenge is working out HOW and IN WHAT ORDER: which way the
 obelisk must lie, which piece goes first, what a block is for. A level where following the floor is enough has no puzzle in it.
@@ -96,6 +101,7 @@ Verdict:      keep / change / drop, and why
   didn't before? Write the answer on the level card. "They have to go over it" is not an answer.
 - Is it different from the levels around it?
 - Does the solution feel clever afterwards, not like luck or a chore?
+- Can a player know what every roll will do, from the board and the plaque alone?
 - Could the same idea work with fewer parts or less floor? Then make it that way.
 - Does any step only undo an earlier one? Then it fails.
 
@@ -106,6 +112,7 @@ Verdict:      keep / change / drop, and why
 
 **C. Computer checks (they can fail a level, never pass one)**
 - It can be solved, and every solution uses the idea.
+- No free undo: no position where rolling back and forth changes something (`rock` test: same pieces, other switches).
 - No redundant steps: nothing splits, moves or opens only to be put back unused.
 - A small floor or a short solution is never a reason to reject a level.
 - Random rolling seldom wins. Proposed limit after the first three levels: under 10% within 60 rolls. Try it on real levels first.
@@ -125,6 +132,14 @@ Verdict:      keep / change / drop, and why
 - **Early failure teaches:** the first wrong plan should fail soon and show the reason.
 - *Proposals, not decided:* a hint in steps (first the question to ask, then where to look, never the whole answer at once); a step-back
   button (since Dec 29, 2026 a fall starts the level over, which the owner asked for).
+
+## Known problems in the levels of today (measured Dec 29, 2026)
+- **Switches can always be undone for free:** roll off and back on, and the bridges flip again. True in all 17 levels that have them
+  (61-65, 68, 78, 79, 81, 91, 94, 102, 104, 105, 107, 127, 137). Look at these with the ÷ levels first. Plates (held or not) and planks (gone for good) don't have this problem.
+- **A break that seems unfair:** half of a piece lands on a plate and the other half on that plate's own missing bridge. The bridge has to be
+  out before the roll, so it breaks, but from two plates the same roll is fine. Possible in 17 of 31 plate levels (37, 39, 41, 60, 66, 70-72, 83,
+  90, 92, 93, 96, 108, 117, 136, 141). New boards must not allow it (`odd()` in `ideas/gen.js`), and the plaque says "It has to be out already when you roll onto it".
+- **Shut portals look open.** The trial page shows closed blades while something is on the other portal (`drawShut` in `ideas/trial.py`). Not in the live game yet.
 
 ## Things the player can count on (proposals, the owner picks)
 Asked for by the owner (Dec 29, 2026): more ideas like the floor. Because players know the floor is needed, the floor itself becomes a tool
@@ -157,4 +172,5 @@ puzzle. So 1 works best when a piece has two jobs, or a job that is not the obvi
 | Dec 27, 2026 | 21 levels replaced, limits on moves, solutions and choke points | the owner's friend asked for measured difficulty |
 | Dec 29, 2026 | This file. Ideas come first, computer checks second, people decide | owner: many levels are still too easy and their challenge feels pointless; the process itself had to change |
 | Dec 29, 2026 | Simple boards are welcome; steps that only undo something are not allowed | owner: small levels can be hard too, and pointless steps (split, then join again) confuse the player |
+| Dec 29, 2026 | Logic instead of trial and error, no free undo | owner played the trial: the shut portal could not be worked out, switches are undone by repeating a move |
 | Dec 29, 2026 | The floor stays a clue; hiding the way was dropped as a goal | owner: players need something logical to work from, or they just feel stuck |

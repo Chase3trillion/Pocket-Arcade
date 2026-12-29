@@ -14,7 +14,24 @@ private page first. Every solution of each level was checked to need its idea (w
 
 Dropped: "one stone, two jobs" (a step first, then the plug of a socket). Levels 42-48 already work that way.
 
-Owner's verdict: (waiting). Friends can try them on the unlisted page `bloxorium-trial.html` (owner asked for a link to share, Dec 29, 2026; `python3 trial.py site` makes it; delete it and `js/bloxorium-trial.js` when the trial is over).
+**Owner's verdict on round 1 (Dec 29, 2026)**
+1. "Not too bad", but it should make sense why the obelisk breaks when it rolls from plain tiles onto a plate and its bridge, and not when it comes from a plate.
+2. Not good: roll on the switches, and if it is wrong just repeat the last move twice. No plan to make, no problem to solve.
+3. "Very good and I like it a lot": simple, needs a cool solution, nothing on it that isn't necessary.
+4. "Actually pretty good too. simple but requires a unique solution, I actually really like it."
+5. "Not too too bad", but how the shut portal works can't be worked out, only tried.
+
+What 3 and 4 share: everything is visible, every roll is predictable, and the hard part is purely how the pieces lie and fit. Make more like those.
+
+**Round 2 (same link)**
+| | Level | Board | What changed | Moves | Random |
+|---|---|---|---|---|---|
+| 1 | Left Holding the Door | `1aG/1./.../.S./...` | same idea, one bridge, two plates; the odd break can't happen; clearer plaque | 14 | 8% |
+| 2 | The Last Plank | `.../...WW/.W.G./  S` | new: the only way into the well is over the plank beside it, so turn round on the other two and save that one for last. Probably the hardest (score 7.0, the others 4.3-5.1): a wasted plank loses the level | 14 | 0.1% |
+| 5 | The Lonely Portal | same board | a portal closes visibly while something is on the other one; the plaque says so | 14 | 2% |
+
+Friends can play them on the unlisted page `bloxorium-trial.html` (`python3 trial.py site` makes it; delete it and `js/bloxorium-trial.js` when the trial is over).
+Verdict on round 2: (waiting)
 
 **Tools** (`ideas/`): `node gen.js jam 3 45` searches 45 s for boards of one idea (list `IDEA`: `tag` marks the move the idea is about, `need` the conditions; seed 3),
 `node top.js jam 6 14` prints the best 6 of at most 14 moves, `node show.js 'row/row/...'` any board with its solution. `python3 trial.py` builds the private trial page in `ideas/site/`.

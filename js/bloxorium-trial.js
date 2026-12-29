@@ -1,9 +1,9 @@
 const LEVELS = [
- {rows: [".....", "1a1.S", ".1a..", "  G"], min: 12, look: 5, name: "Left Holding the Door", idea: "You'd think you need something to leave behind on the plate, but you are all alone, so one half of the obelisk has to hold the next plate while the other half lies on the bridge.", text: () => "A bridge is out while something rests on a plate of the same colour."},
- {rows: ["auu G", "..a .", "... .", " u.Sa"], min: 14, look: 1, name: "Three Switches", idea: "You'd think every visit to the switches changes the bridges, but two touched at the same moment cancel each other out, so you can cross that way without losing the bridge you need.", text: () => "Every time a piece touches a diamond switch, all the bridges flip: in goes out, out goes in. Every switch it touches counts."},
+ {rows: ["1aG", "1.", "...", ".S.", "..."], min: 14, look: 5, name: "Left Holding the Door", idea: "You'd think you need something to leave behind on the plate, but you are all alone, so one half of the obelisk has to hold the next plate while the other half lies on the bridge.", text: () => "A bridge is out only while something rests on a plate of its colour. It has to be out already when you roll onto it."},
+ {rows: ["...", "...WW", ".W.G.", "  S"], min: 14, look: 10, name: "The Last Plank", idea: "You'd think you can use any plank to turn round, but the only way into the well is over the plank beside it, so you turn round on the other two and save that one for last.", text: () => "A wooden plank holds you once. The moment you leave it, it drops away."},
  {rows: [" .", "Q.S", "...", "###G"], min: 14, look: 4, name: "The Great Square", idea: "You'd think the great square is in your way, but the ledge can't be climbed from the floor, so the square is your ramp. Lying flat it gets you up there, and up on its edge you can climb right over the top and come round the other way.", text: () => PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces. The great square tips up on its edge, rolls along and lies flat again. A piece standing upright can tip over onto something one step higher.'},
  {rows: [" ...T", "T...", " . .", " ..SG"], min: 14, look: 6, name: "One Step Off", idea: "You'd think you just need room to turn round, but there isn't any, so you change your length instead: a longer piece comes down on squares the whole obelisk always steps past.", text: () => "Stand on a ÷ tile and the obelisk splits into one longer piece. Stand on ÷ again to join it back up. Only a whole obelisk fits the well."},
- {rows: [".h. P", "..P", " ..", " G.", "  S"], min: 14, look: 11, name: "The Lonely Portal", idea: "You'd think the portal is the way out, but it leads to a tile you can never leave, so you send the stone through. It sits on the other end, the portal is jammed, and you can stand on it.", text: () => 'Stand upright on a portal and you come out of the other one, unless something is already there. Lying across it does nothing. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'}
+ {rows: [".h. P", "..P", " ..", " G.", "  S"], min: 14, look: 11, name: "The Lonely Portal", idea: "You'd think the portal is the way out, but it leads to a tile you can never leave, so you send the stone through. It sits on the other end, the portal is jammed, and you can stand on it.", text: () => 'Stand upright on a portal and you come out of the other one. While something is on one portal, the other one is shut: just plain floor. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'}
 ];
 
 
@@ -616,8 +616,16 @@ function markerDivide(x, y){
   goldPoly(circle(c[0], c[1] - .22, .1, 0, 20)); goldPoly(circle(c[0], c[1] + .22, .1, 0, 20));
 }
 
+const portShut = (x, y) => { const o = LV.ports.find(c => c[0] !== x || c[1] !== y); return !!o && state.p.some(q => vox(q[0], q[1], q[2], q[3], q[4]).some(v => v[0] === o[0] && v[1] === o[1] && v[2] < 2)); };
+function drawShut(x, y){                                                      // closed: steel blades over the ring, no light
+  const c = [x + .5, y + .5], n = 6; goldPoly(circle(c[0], c[1], .41, 0, 40)); polygon(circle(c[0], c[1], .35, 0, 40), '#59616d');
+  cx.save(); pathOf(circle(c[0], c[1], .35, 0, 40)); cx.clip(); cx.strokeStyle = '#20252d'; cx.lineWidth = scale * .022;
+  for (let k = 0; k < n; k++){ const a = k / n * 6.283, b = a + 1.9, p = PT(c[0] + Math.cos(a) * .36, c[1] + Math.sin(a) * .36, 0), q = PT(c[0] + Math.cos(b) * .07, c[1] + Math.sin(b) * .07, 0); cx.beginPath(); cx.moveTo(p[0], p[1]); cx.lineTo(q[0], q[1]); cx.stroke(); }
+  cx.restore(); polygon(circle(c[0], c[1], .07, 0, 20), '#20252d');
+}
 /* a portal: a gold-rimmed ring with a slow spiral of light turning in it */
 function markerPort(x, y, now){
+  if (portShut(x, y)) return drawShut(x, y);
   const c = [x + .5, y + .5], spin = now / 900 * (x * 7 + y * 13 & 1 ? 1 : -1);
   goldPoly(circle(c[0], c[1], .41, 0, 40)); polygon(circle(c[0], c[1], .35, 0, 40), '#12062a');
   cx.save(); pathOf(circle(c[0], c[1], .35, 0, 40)); cx.clip(); cx.lineCap = 'round';
