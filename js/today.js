@@ -4,7 +4,7 @@
 var box = document.getElementById('today'); if (!box) return;
 var T = [ // page, name, picture, colour, address
   ['wordless', 'Wordless', 'wordless-card.webp', '#6aaa64'], ['crossword', 'Crossword', 'crossword-card.webp', '#e8e2d2'], ['bloxorium', 'Bloxorium', 'bloxorium-card.webp?v=2', '#ffb42e', 'bloxorium.html#daily'],
-  ['hitthenumber', 'Hit the Number', 'hitthenumber-card.webp', '#ffd23f'], ['vault', 'Vault Cracker', 'vault-card.webp', '#e3b84c'], ['mathcrossword', 'Math Crossword', 'mathcrossword-card.webp', '#7cc4ff'], ['kakuro', 'Kakuro', 'kakuro-card.webp', '#ffd23f'], ['killersudoku', 'Killer Sudoku', 'killersudoku-card.webp', '#e0607a'],
+  ['hitthenumber', 'Hit the Number', 'hitthenumber-card.webp', '#ffd23f'], ['vault', 'Vault Cracker', 'vault-card.webp', '#e3b84c'], ['mathcrossword', 'Math Crossword', 'mathcrossword-card.webp', '#7cc4ff'], ['kakuro', 'Kakuro', 'kakuro-card.webp', '#ffd23f'], ['killersudoku', 'Killer Sudoku', 'killersudoku-card.webp', '#e0607a'], ['masyu', 'Masyu', 'masyu-card.webp', '#4fd0d2'],
   ['cryptoquote', 'Cryptoquote', 'cryptoquote-card.webp', '#d9c08a'], ['ballpark', 'Ballpark', 'ballpark-card.webp', '#ffc24a']];
 var get = function(k, d){ try { return JSON.parse(localStorage[k]) || d; } catch (e) { return d; } };
 var key = function(n){ var d = new Date(); d = new Date(d.getFullYear(), d.getMonth(), d.getDate() - n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };

@@ -1,5 +1,5 @@
 """Cuts the real recordings used by the quiet games (2048, Snake, Minesweeper, Memory Match, Gridlock, Sliding Puzzle, Sudoku, Typing Test, Word Grid,
-Tic-Tac-Toe) into js/sfx/<game>.js.   python3 -I tools/sounds/make.py <folder with one unpacked folder per page>   (needs numpy and ffmpeg)
+Tic-Tac-Toe, Masyu) into js/sfx/<game>.js.   python3 -I tools/sounds/make.py <folder with one unpacked folder per page>   (needs numpy and ffmpeg)
 Every recording is CC0 (public domain), from opengameart.org/content/<page>; the page is the first part of each file in SRC (maker in brackets):
   54-casino-sound-effects-cards-dice-chips (Kenney) | 100-cc0-metal-and-wood-sfx, 75-cc0-breaking-falling-hit-sfx, 80-cc0-rpg-sfx, 100-cc0-sfx-2 (rubberduck)
   pencil-sounds (AntumDeluge) | 7-eating-crunches, 10-book-page-flips (StarNinjas) | bell-dingschimes (PWL) | chunky-explosion (Joth)
@@ -26,6 +26,7 @@ G = {
  'gridlock': {'slide': (-3, [('mw', 'wood_slam_01.ogg', 260), ('mw', 'wood_close_02.ogg', 260), ('rpg', 'wood_03.ogg', 240)]), 'stuck': (-7, [('mw', 'wood_hit_05.ogg', 160)]), 'out': (-2, [('mw', 'wood_falling_02.ogg', 480)]), 'win': BELL(-3)},
  'sliding': {'tile': (-6, [('cas', f'die-throw-{n}.ogg', 120) for n in (1, 3, 4)] + [('cas', 'chip-lay-3.ogg', 120)]), 'start': (-6, [('cas', 'dice-shake-2.ogg', 800)]), 'win': BELL(-3)},
  'sudoku': {'write': (-5, PEN), 'note': (-10, [('pen', 'pencil_write.flac', 120, 140), ('pen', 'pencil_write.flac', 120, 640)]), 'rub': RUB, 'page': FLIP, 'win': BELL(-3)},
+ 'masyu': {'step': (-8, [('cas', f'chip-lay-{n}.ogg', 110) for n in (1, 2, 3)]), 'cross': (-10, [('pen', 'pencil_write.flac', 120, 140), ('pen', 'pencil_write.flac', 120, 640)]), 'rub': RUB, 'page': FLIP, 'win': BELL(-3), 'string': (-5, [('cas', 'chips-handle-5.ogg', 700)])},
  'tictactoe': {'x1': (-4, [('pen', 'pencil_write.flac', 120, 885)]), 'x2': (-4, [('pen', 'pencil_write.flac', 125, 1000)]), 'o': (-5, [('pen', 'pencil_write.flac', 230, 40)]), 'line': (-4, [('pen', 'pencil_write.flac', 250, 885)]), 'page': FLIP, 'win': BELL(-5)},
  'typing': {'key': (-7, [('key', f'keypress-0{n}.wav', 120) for n in ('01', '04', '06', '13', '17', '30')]), 'space': (-5, [('key', 'keypress-007.wav', 150), ('key', 'keypress-019.wav', 150)]), 'end': BELL(-3)},
  'boggle': {'tile': (-7, [('cas', f'die-throw-{n}.ogg', 110) for n in (1, 3, 4)]), 'good': (-4, [('cas', 'chips-stack-3.ogg', 250), ('cas', 'chips-stack-1.ogg', 250)]), 'bad': (-7, [('mw', 'wood_hit_07.ogg', 220)]), 'shake': (-4, [('cas', 'dice-shake-2.ogg', 1100)]), 'end': BELL(-3)},

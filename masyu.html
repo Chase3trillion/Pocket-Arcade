@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masyu: free pearl loop puzzles online | ThinkLab Arcade</title>
+<meta name="description" content="Play Masyu free in your browser: thread every black and white pearl on one closed loop. 200 puzzles from Easy to Expert and a new one every day, with the rules in pictures and hints that explain.">
+<!-- share -->
+<link rel="canonical" href="https://thinklabarcade.com/masyu.html">
+<meta property="og:site_name" content="ThinkLab Arcade">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Masyu: free pearl loop puzzles online">
+<meta property="og:description" content="Play Masyu free in your browser: thread every black and white pearl on one closed loop. 200 puzzles from Easy to Expert and a new one every day, with the rules in pictures and hints that explain.">
+<meta property="og:url" content="https://thinklabarcade.com/masyu.html">
+<meta property="og:image" content="https://thinklabarcade.com/img/share/masyu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="my-page">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="my-logo">Masyu</h1>
+    <div class="stats"></div>
+  </div>
+  <section class="stage">
+    <div class="gi-layout">
+      <aside class="gi-side">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <div id="myrules"><ol class="my-ol">
+            <li><h4>Make one closed loop</h4><p>Draw a thread that comes back to where it started, like a necklace. There is only <b>one</b> loop and it has no loose ends.</p>
+            <div class="figs">
+              <figure data-fig="3 3||0,0 1,0 2,0 2,1 2,2 1,2 0,2 0,1 0,0|o"><figcaption>One closed loop</figcaption></figure>
+              <figure data-fig="3 3||0,1 0,0 1,0 2,0 2,1 2,2 1,2|x|0,1 1,2"><figcaption>Loose ends</figcaption></figure>
+              <figure data-fig="4 2||0,0 1,0 1,1 0,1 0,0 ; 2,0 3,0 3,1 2,1 2,0|x"><figcaption>Two loops</figcaption></figure>
+            </div></li>
+            <li><h4>Go from square to square</h4><p>The thread runs through the middle of the squares: left, right, up or down. Never diagonally.</p>
+            <div class="figs">
+              <figure data-fig="3 2||0,1 1,1 1,0 2,0|o"><figcaption>Straight or a square corner</figcaption></figure>
+              <figure data-fig="3 2||0,1 1,0 2,0|x"><figcaption>Diagonal</figcaption></figure>
+            </div></li>
+            <li><h4>Never cross or split</h4><p>The thread goes through a square <b>once</b> at most: one way in, one way out.</p>
+            <div class="figs">
+              <figure data-fig="3 3||0,2 0,1 1,1 1,0 2,0 2,1 2,2|o"><figcaption>One way in, one way out</figcaption></figure>
+              <figure data-fig="3 3||0,1 1,1 2,1 ; 1,0 1,1 1,2|x|1,1"><figcaption>It crosses itself</figcaption></figure>
+              <figure data-fig="3 3||0,1 1,1 2,1 ; 1,1 1,2|x|1,1"><figcaption>It splits</figcaption></figure>
+            </div></li>
+            <li><h4>Thread every pearl</h4><p><b>Every</b> pearl has to be on the loop. Squares without a pearl may be used or left empty.</p>
+            <div class="figs">
+              <figure data-fig="4 3|b0,0 w2,1|0,0 1,0 2,0 2,1 2,2 1,2 0,2 0,1 0,0|o"><figcaption>All pearls on it. Empty squares are fine</figcaption></figure>
+              <figure data-fig="4 3|b0,0 w3,1|0,0 1,0 2,0 2,1 2,2 1,2 0,2 0,1 0,0|x|3,1"><figcaption>A pearl is left out</figcaption></figure>
+            </div></li>
+            <li><h4>White pearls: straight through, with a turn next to it</h4><p>On a white pearl the thread goes <b>straight on</b>. And it has to <b>turn in the square just before or just after</b> the pearl. Turning in both is fine too.</p>
+            <div class="figs">
+              <figure data-fig="5 3|w2,1|0,1 1,1 2,1 3,1 3,0|o"><figcaption>Straight through, turns just after</figcaption></figure>
+              <figure data-fig="5 3|w2,1|1,2 1,1 2,1 3,1 3,0|o"><figcaption>Turns before and after</figcaption></figure>
+              <figure data-fig="5 3|w2,1|0,1 1,1 2,1 2,0|x|2,1"><figcaption>Turns on the white pearl</figcaption></figure>
+              <figure data-fig="5 3|w2,1|0,1 1,1 2,1 3,1 4,1|x|2,1"><figcaption>No turn on either side</figcaption></figure>
+            </div></li>
+            <li><h4>Black pearls: turn on it, then go straight</h4><p>On a black pearl the thread <b>turns</b>. Then it has to go <b>straight through the next square, both ways</b>. So it needs two squares of room each way.</p>
+            <div class="figs">
+              <figure data-fig="4 4|b1,2|1,0 1,1 1,2 2,2 3,2|o"><figcaption>Turns on it, straight both ways</figcaption></figure>
+              <figure data-fig="4 4|b1,2|0,2 1,2 2,2 3,2|x|1,2"><figcaption>Goes straight over it</figcaption></figure>
+              <figure data-fig="4 4|b1,2|1,0 1,1 1,2 2,2 2,3|x|2,2"><figcaption>Turns again too soon</figcaption></figure>
+            </div></li>
+            <li><h4>How to draw</h4><p><b>Drag</b> from square to square to draw. Drag back, or over it again, to take it away. Or <b>tap between two squares</b>: thread, then a cross, then empty.</p><p>A <b>cross</b> is a note for yourself: "no thread here". Switch on <b>Crosses</b> to place them straight away, or use the right mouse button.</p><p>If you break a rule, it turns <b>red</b> and the reason is shown. <b>Check</b> marks mistakes. <b>Hint</b> shows where to look and why.</p><p>You win as soon as the loop is right. Crosses don't count.</p></li>
+          </ol></div>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Black pearls near an edge are easiest. Next to the side there's no room, so the thread has to go the other way.</li>
+            <li>A white pearl on the edge: the thread has to run along the edge.</li>
+            <li>Two black pearls side by side: the thread can't go from one to the other, so each goes away from its neighbour.</li>
+            <li>Three white pearls in a row: the thread can't run through all three in one line, because the middle one would have no turn next to it. So it goes across each of them.</li>
+            <li>Put crosses where the thread can't go. A square with only one way left can't be used at all.</li>
+            <li>When two loose ends come close, ask if joining them would close the loop too early.</li>
+            <li>Every puzzle has exactly one answer and never needs guessing. Your puzzle is saved when you close the page.</li>
+            <li>Keys: <b>arrows</b> move, <b>Shift</b> with an arrow draws, hold <b>X</b> with an arrow for a cross, <b>Z</b> undoes, <b>H</b> hint, <b>C</b> crosses, <b>R</b> rules, <b>M</b> mutes.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main"><div id="masyu"></div></div>
+    </div>
+  </section>
+</main>
+<script src="js/phone.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/sfx/masyu.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/masyu-logic.js"></script>
+<script src="js/masyu-levels.js"></script>
+<script src="js/masyu.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
