@@ -30,14 +30,11 @@ fetch('../js/marauders.js').then(r => r.text()).then(src => {
   body += spr(sh, 40, 352, '#2bff60') + spr(sh, 336, 352, '#2bff60');
   body += spr(SPR.player, 202, 420, '#2bff60');
   body += `<rect x="0" y="470" width="480" height="4" fill="#2bff60"/>`;
-  let scan = '';
-  for (let y = 2; y < 768; y += 4) scan += `<rect x="0" y="${y}" width="480" height="2"/>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 768" width="480" height="768">
 <defs><filter id="bloom" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <radialGradient id="vig" cx=".5" cy=".4" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient></defs>
 <rect width="480" height="768" fill="#030406"/>
 <g filter="url(#bloom)" shape-rendering="crispEdges">${body}</g>
-<g fill="#000" opacity=".28" shape-rendering="crispEdges">${scan}</g>
 <rect width="480" height="768" fill="url(#vig)"/>
 </svg>`;
   document.getElementById('out').innerHTML = svg;
