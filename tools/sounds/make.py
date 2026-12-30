@@ -1,21 +1,24 @@
 """Cuts the real recordings used by the quiet games (2048, Snake, Minesweeper, Memory Match, Gridlock, Sliding Puzzle, Sudoku, Typing Test, Word Grid,
-Tic-Tac-Toe, Masyu, The Plumbers Puzzle, Star Battle, Mortar Logic, Bridges) into js/sfx/<game>.js.   python3 -I tools/sounds/make.py <folder with one unpacked folder per page>   (needs numpy and ffmpeg)
+Tic-Tac-Toe, Masyu, The Plumbers Puzzle, Star Battle, Mortar Logic, Bridges, Ballpark) into js/sfx/<game>.js.   python3 -I tools/sounds/make.py <folder with one unpacked folder per page>   (needs numpy and ffmpeg)
 Every recording is CC0 (public domain), from opengameart.org/content/<page>; the page is the first part of each file in SRC (maker in brackets):
   54-casino-sound-effects-cards-dice-chips (Kenney) | 100-cc0-metal-and-wood-sfx, 75-cc0-breaking-falling-hit-sfx, 80-cc0-rpg-sfx, 100-cc0-sfx, 100-cc0-sfx-2, 30-cc0-sfx-loops (rubberduck)
-  pencil-sounds (AntumDeluge) | 7-eating-crunches, 10-book-page-flips (StarNinjas) | bell-dingschimes (PWL) | chunky-explosion (Joth)
+  pencil-sounds (AntumDeluge) | 7-eating-crunches, 10-book-page-flips (StarNinjas) | bell-dingschimes (PWL) | chunky-explosion (Joth) | applause-in-a-large-hall-or-church (saved as app.wav), oooooooooooooo (saved as ooo.ogg)
   keyboard-soundpack-1-typing-and-single-keystrokes (unicaegames)
 Nothing is made in code, sped up or pitched: only trimmed, levelled and faded out."""
 import subprocess, sys, os, base64, json, glob
 import numpy as np
 SR = 44100; ROOT = sys.argv[1]; OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'js', 'sfx')
 SRC = {'cas': '54-casino-sound-effects-cards-dice-chips', 'mw': '100-cc0-metal-and-wood-sfx', 'bf': '75-cc0-breaking-falling-hit-sfx', 'rpg': '80-cc0-rpg-sfx', 'v2': '100-cc0-sfx-2', 'v1': '100-cc0-sfx', 'loop': '30-cc0-sfx-loops',
-  'pen': 'pencil-sounds', 'eat': '7-eating-crunches', 'page': '10-book-page-flips', 'bell': 'bell-dingschimes', 'boom': 'chunky-explosion', 'key': 'keyboard-soundpack-1-typing-and-single-keystrokes'}
+  'pen': 'pencil-sounds', 'eat': '7-eating-crunches', 'page': '10-book-page-flips', 'bell': 'bell-dingschimes', 'boom': 'chunky-explosion', 'key': 'keyboard-soundpack-1-typing-and-single-keystrokes', 'hall': 'applause-in-a-large-hall-or-church', 'ooh': 'oooooooooooooo'}
 # (source, file, longest ms[, start ms: otherwise the first loud moment is found]); the number is the level in dB against the others
 BELL = lambda db: (db, [('bell', 'bell_ding2.wav', 1400)])
 FLIP = (-7, [('page', 'book_flip.8.ogg', 450), ('page', 'book_flip.4.ogg', 450)])
 PEN = [('pen', 'pencil_write.flac', 220, 40), ('pen', 'pencil_write.flac', 180, 320), ('pen', 'pencil_write.flac', 240, 885)]
 RUB = (-5, [('pen', 'pencil_erase.flac', 260, 5), ('pen', 'pencil_erase.flac', 230, 640)])
 G = {
+ 'ballpark': {'pick': (-8, [('cas', f'chip-lay-{n}.ogg', 110) for n in (1, 2, 3)]), 'tick': (-15, [('cas', f'die-throw-{n}.ogg', 60) for n in (1, 3, 4)]), 'slide': (-14, [('mw', 'wood_hit_01.ogg', 70), ('mw', 'wood_hit_05.ogg', 70)]),
+              'right': (-6, [('cas', 'chips-stack-3.ogg', 260), ('cas', 'chips-stack-1.ogg', 260)]), 'wrong': (-5, [('mw', 'wood_slam_01.ogg', 340)]), 'bat': (0, [('mw', 'wood_hit_03.ogg', 240)]),
+              'crowd': (-7, [('hall', 'app.wav', 2600, 6000), ('hall', 'app.wav', 2600, 14000)]), 'big': (-5, [('hall', 'app.wav', 4500, 20000)]), 'ooh': (-10, [('ooh', 'ooo.ogg', 1700)]), 'bell': BELL(-6)},
  '2048': {'move': (-11, [('mw', f'wood_hit_0{n}.ogg', 130) for n in (1, 3, 8)]), 'join': (-4, [('bf', 'bfh1_wood_hit_03.ogg', 260), ('mw', 'wood_hit_05.ogg', 220), ('v2', 'sfx100v2_wood_hit_03.ogg', 260)]),
           'big': (-2, [('mw', 'wood_slam_01.ogg', 360)]), 'win': BELL(-3), 'lose': (-4, [('mw', 'wood_falling_04.ogg', 360)])},
  'snake': {'eat': (-4, [('eat', 'crunch.3.ogg', 260), ('eat', 'crunch.4.ogg', 260), ('eat', 'crunch.6.ogg', 260)]), 'crash': (-1, [('bf', 'bfh1_hit_08.ogg', 390)])},
@@ -50,6 +53,7 @@ def level(x, db):      # loudness of the loudest 50 ms, high and middle tones co
     return x * min(1, .92 / pk), l, pk
 os.makedirs(OUT, exist_ok=True)
 for g, S in G.items():
+    if len(sys.argv) > 2 and g not in sys.argv[2:]: continue      # python3 -I make.py <folder> ballpark: only that game
     o = {}
     for name, (db, takes) in S.items():
         o[name] = []
