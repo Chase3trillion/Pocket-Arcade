@@ -104,7 +104,7 @@ Verdict (Dec 30, 2026): "Put all seven in". Now levels 49, 50, 51 (Stone Garden)
 | 37 | Now You Don't | backwards bridge | 16 | 2% | none |
 | 38 | Only Standing Up | X plate + stone | 17 | 0.1% | none |
 
-An ordinary switch can always be flipped back by rolling off and on again (100% of touches on every board tried, also with planks around it), so 27 to 29 only make sure that this gives no shortcut. The one-time switch is the way out if the owner finds that weak. Spikes are left out: for the rules they are a hole.
+An ordinary switch can always be flipped back by rolling off and on again (93 to 100% of touches on the boards found), so 27 to 29 only make sure that this gives no shortcut. The one-time switch is the way out if the owner finds that weak. Spikes are left out: for the rules they are a hole.
 
 Verdict: (waiting).
 
