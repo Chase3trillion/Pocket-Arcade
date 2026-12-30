@@ -69,6 +69,7 @@ var G = {
   geotrivia: function(){ var b = J('gtBest'), n = {x: 'Around the World', e: 'Easy', m: 'Medium', h: 'Hard'}; return Object.keys(n).map(function(k){ return [k, n[k], at(b, k, 'score'), '']; }); },
   glimmer: function(){ var b = J('gmBest'), s = J('gmStars'); return [['rush', 'Rush, best score', b.rush || null, ''], ['zen', 'Zen, best score', b.zen || null, ''], ['levels', 'Levels cleared', len(s), '/30'], ['stars', 'Stars collected', sum(vals(s)), '/90']]; },
   go: function(){ var v = J('goRecord'); return [['wins', 'Games won', sum(vals(v).map(function(x){ return x.w; })), 'wins']].concat([9, 13, 19].map(function(n){ return ['w' + n, n + ' by ' + n + ' board, wins', sum(Object.keys(v).filter(function(k){ return k.indexOf(n + '-') === 0; }).map(function(k){ return v[k].w; })), 'wins']; })); },
+  looseends: function(){ var d = J('leDone'); return [clears('leDone', 150, 'Boards solved'), ['stars', 'Perfect boards', vals(d).filter(function(x){ return x[1]; }).length || null, 'perfect']]; },
   gridlock: function(){ return [clears('gridBest2', 250, 'Puzzles solved')]; },
   hangman: function(){ var s = J('hmStats'); return [['wins', 'Words saved', sum(vals(s).map(function(x){ return x.w; })), 'words']].concat(each(EMH, function(k){ return ['s-' + k, cap(k) + ', longest streak', at(s, k, 'b') || null, 'in a row']; })); },
   hitthenumber: function(){ return [['race', 'Race, best score', N('hnBest'), ''], ['hits', 'Numbers hit', sum(vals(J('hnStats')).map(function(x){ return x.hit; })), 'hit']]; },

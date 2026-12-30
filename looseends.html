@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loose Ends: a free connect-the-dots line puzzle | ThinkLab Arcade</title>
+<meta name="description" content="Join every pair of dots, never cross a line, and leave no square empty. 150 free line puzzles that get properly hard fast, plus a new one every day.">
+<!-- share -->
+<link rel="canonical" href="https://thinklabarcade.com/looseends.html">
+<meta property="og:site_name" content="ThinkLab Arcade">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Loose Ends: a free connect-the-dots line puzzle">
+<meta property="og:description" content="Join every pair of dots, never cross a line, and leave no square empty. 150 free line puzzles that get properly hard fast, plus a new one every day.">
+<meta property="og:url" content="https://thinklabarcade.com/looseends.html">
+<meta property="og:image" content="https://thinklabarcade.com/img/share/looseends.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Righteous&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="le-page">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="le-logo notranslate" translate="no" aria-label="Loose Ends"><span aria-hidden="true">L<i><b></b><b></b></i>se Ends</span></h1>
+    <div class="stats"></div>
+  </div>
+  <section class="stage le-stage">
+    <div class="gi-layout" id="lelayout">
+      <aside class="gi-side">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li><b>Join the pairs.</b> Drag from a dot to the other dot of the same colour.</li>
+            <li><b>Lines never cross.</b> Draw over another line and you cut it. Go back before you let go and it mends itself.</li>
+            <li><b>Fill the whole board.</b> Joining all the pairs isn't enough: every square needs a line in it. That's where it gets hard.</li>
+            <li>Drag back along a line to shorten it. Press a dot to clear its line. Pick up a line anywhere to carry on from there.</li>
+            <li>One <b>move</b> = working on one colour. Solve a board with one move per colour and no hints for a ★.</li>
+            <li>Every board has <b>exactly one answer</b>, and every board is open. Skip ahead if you're feeling brave.</li>
+            <li><b>Hint</b> draws one correct line. <b>Letters</b> puts a letter on every dot if colours are hard to tell apart.</li>
+            <li>Keys: <b>Z</b> undo, <b>R</b> restart, <b>H</b> hint, <b>Enter</b> next level.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Start in the <b>corners</b>. A corner square has only two ways out, so any line through it has to turn there.</li>
+            <li>The short way is often the <b>wrong</b> way. If a line goes straight there, ask who fills the squares it left behind.</li>
+            <li>Never leave a <b>dead end</b>: an empty square with only one open side can't be filled.</li>
+            <li>A line can't cut the board in two if a pair has one dot on each side.</li>
+            <li>Lines that hug the edge or another line leave the most room for the rest.</li>
+            <li>Stuck? Pick a colour with two choices, follow one, and see which squares go wrong.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main"><div class="le" id="le"></div></div>
+    </div>
+  </section>
+</main>
+<script src="js/phone.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/sfx/looseends.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/looseends-levels.js?v=1"></script>
+<script src="js/looseends.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
