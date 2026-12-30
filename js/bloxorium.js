@@ -39,7 +39,7 @@ const LEVELS = [
  {rows: ['     X', '     .', '..^S.h', 'a.....', '.G.'], min: 16},
  {rows: ['    S', '  ..a', 'Q..11', '..X', '  G', '  .'], min: 16},
  {rows: ['    .1X', '    Ga.', '    1', '..a..1S', '1Q.', 'X..'], min: 19},
- {rows: ['S', 'G', 'a', '1..', 'Q.X..', '..X..'], min: 10},
+ {rows: [' ..X.', ' a...', 'S...h', ' G'], min: 17},
  {rows: ['.S', '..', 'Oh..', ' ..G'], min: 16},
  {rows: ['  ..', 'h.G.O', '  ..S..', '  ...'], min: 14},
  {rows: ['S.G', ' ..', ' ..', ' F....', '   F.O', '   F.h'], min: 16},
@@ -61,9 +61,9 @@ const LEVELS = [
  {rows: ['a.1', 'P1a', 'Ph', 'a', '1', 'G', 'S'], min: 14},
  {rows: ['..G', '.a...S', '.au...'], min: 7},
  {rows: ['S..  .', ' Ga..u', ' ..a.h', '  ...'], min: 9},
- {rows: ['F..', 'GaS', 'a.u.', '  .'], min: 16},
- {rows: ['u', 'G  ..', '.a ..', 'hauSa', ' .a.'], min: 13},
- {rows: ['  ah', 'u.GS', '..u.', '  .'], min: 14},
+ {rows: ['S..', 'G.a', 'Au..', ' ...'], min: 12},
+ {rows: ['   #..', '   ..', '  . .r', 'GAG.ua.', ' . .. .'], min: 16},
+ {rows: ['...G', 'a...', 'Sau.Ah'], min: 17},
  {rows: ['..', 'GA..', '.S1.', ' ...'], min: 9},
  {rows: ['hA', 'GA.', '.S.', ' 1', ' 1', ' .'], min: 15},
  {rows: ['   aa', 'Su...', ' A...u', '..G', '...'], min: 19},
@@ -102,16 +102,16 @@ const LEVELS = [
  {rows: ['  G#OS...', '     ....', '     H...', '     ....'], min: 19},
  {rows: ['.a.u', 'SGa. .', '.a   .', '     u', '     H'], min: 12},
  {rows: ['.Ga.H', '2...b', '.  1a', '1', 'S'], min: 13},
- {rows: [' aa.', 'H.G.u..', 'aa  aa', 'S   aa'], min: 17},
+ {rows: ['    .G', '    ..', '  .aS.', 'H1....'], min: 17},
  {rows: [' uaa', 'H.G.u..', '..  aa', 'S   aa', '    .'], min: 19},
  {rows: ['H2.a.', '..b^.S', '  1..2', '  ..G2', '     .'], min: 20},
  {rows: ['   .a.', ' .GSau', '.u.H.a.'], min: 13},
  {rows: ['   H', '  21', ' b.G', '122.S', '..a.', ' ..'], min: 15},
  {rows: ['...', '...*', '..SG', '  .*'], min: 9},
  {rows: ['     S', '     ..', '     ..', ' *.....', '*......', '    .G*'], min: 16},
- {rows: [' ..* ..', ' ... .*', '..F..GS', '.*', '..'], min: 16},
- {rows: ['  *', '...', '', '.*.', 'T.. .TS', '*..G..'], min: 19},
+ {rows: [' *..*', '..*..', 'G..F', '. ..', 'S'], min: 17},
  {rows: ['    S', '   *..', 'FF.F*.', '..F ....', 'G.. ....', '    ..*.'], min: 21},
+ {rows: ['. ..', 'r.G.G', '....', '* .. *', '.... *'], min: 26},
  {rows: ['G..*.hS', '.  .  *', '*  .  .'], min: 14},
  {rows: ['     .S', 'P*   .*', '..   .G.', '..   P..', ' *   ..'], min: 17},
  {rows: ['  ..', '  G.1', 'h..S.', '   a..', '     .', '     *'], min: 15},
@@ -136,7 +136,7 @@ const LEVELS = [
  {rows: [' .#..', ' ....G', '#...', 'G.SN'], min: 20},
  {rows: [' #M..', ' .G..', 'G..S.', '  ...'], min: 7},
  {rows: ['....', 'G.S', '..G', '.M..#', ' #..'], min: 13},
- {rows: ['.G..', 'S... .', '.... .', '.  .G.', '* *..M', '    ..'], min: 14},
+ {rows: ['...', '....G', 'M.G..#', ' #...', '  ..S'], min: 17},
  {rows: ['..MG.', '  G...', '  S.h'], min: 15},
  {rows: ['     .W', '..GW W.', '.....S.', 'W....', 'M.G.#'], min: 15},
  {rows: [' aa', ' 1aP  1', '1  1 1', '   ^aG..', '   haS.', '   P..', '    ..a'], min: 15},
@@ -189,10 +189,10 @@ const IDEAS = [
   {name: 'The twin', text: 'The other black obelisk is your twin. It rolls when you roll, always the same way. If something blocks it, it waits. If both want the same tile, neither moves. Bring both of them home.'},
   {name: 'The gathering', text: 'Everything you have met comes back, two or three ideas at a time. Ask what each part is for before you roll.', mix: 1}
 ];
-const OPPOSITE = {name: 'The opposite', text: 'The white obelisk is your opposite. When you roll, it rolls the other way. If something blocks it, it waits. If both want the same tile, neither moves. Bring both of them home.'};   // comes right after the twin (levels 136 and 137)
-const PER = 12, ideaOf = n => n === 135 || n === 136 ? OPPOSITE : IDEAS[(n / PER | 0) * 2 + (n % PER > 4 ? 1 : 0)];
-const isNewIdea = n => n >= PER && (n % PER === 0 || n % PER === 5 || n === 135);
-const isChallenge = n => n >= PER && (n % PER === 4 || n % PER === 11);    // the last one before something new is the hard one
+const OPPOSITE = {name: 'The opposite', text: 'The white obelisk is your opposite. When you roll, it rolls the other way. If something blocks it, it waits. If both want the same tile, neither moves. Bring both of them home.'};   // comes right after the twin (levels 136 to 138)
+const PER = 12, ideaOf = n => n >= 135 && n <= 137 ? OPPOSITE : IDEAS[(n / PER | 0) * 2 + (n % PER > 4 ? 1 : 0)];
+const isNewIdea = n => n >= PER && (n === 135 || n === 138 || n !== 137 && (n % PER === 0 || n % PER === 5));
+const isChallenge = n => n >= PER && (n === 137 || n !== 136 && (n % PER === 4 || n % PER === 11));    // the last one before something new is the hard one
 const $ = id => document.getElementById(id);
 const cv = $('bx'); let cx = cv.getContext('2d');
 const DIRS = {R: [1, 0], L: [-1, 0], D: [0, 1], U: [0, -1]};
@@ -220,6 +220,7 @@ const REDONE2 = new Set([0, 1, 3, 4, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 21, 27,
 const REDONE4 = [48, 49, 50, 52, 55, 57, 74, 76];                      // replaced later that day (levels 49, 50, 51, 53, 56, 58, 75, 77; the old 77 is now 75): bxRev 2
 const REDONE5 = [133, 134, 135, 139];                                      // repaired on Dec 30, 2026, when two obelisks could no longer grab the same tile (levels 134, 135, 136, 140): the win stays, the fewest moves start over: bxRev 3
 const REDONE6 = [36, 60, 61, 65, 70, 96, 97, 99, 100, 108, 132, 133, 134, 135, 136];   // replaced on Dec 30, 2026 (levels 37, 61, 62, 66, 71, 97, 98, 101, 109, 133-137; the old 101 is now 100): bxRev 4
+const REDONE7 = [40, 62, 63, 64, 103, 110, 111, 112, 137];                // and once more that day (levels 41, 63, 64, 65, 104, 111, 113, 138; the old 113 is now 112): bxRev 5
 const REDONE3 = [72, 73, 77, 127];                                        // replaced on Dec 30, 2026 (levels 73, 74, 78, 128): their old wins are cleared once, see bxRev
 let DONE = new Set(), BEST = {};
 try {
@@ -232,15 +233,15 @@ try {
     if (!d){ const six = get('bxDone6'), o = six || get('bxDone5') || [], ob = get(six ? 'bxBest6' : 'bxBest5') || {}; d = []; b = {}; for (const n of o) if (n in STAYED && (six || n < 50)){ d.push(STAYED[n]); b[STAYED[n]] = ob[n]; } }
     for (const n of d) if (n in CARRY && !gone(CARRY[n])){ DONE.add(CARRY[n]); if (b[n]) BEST[CARRY[n]] = b[n]; }
   }
-  if (!(get('bxRev') >= 4)){
+  if (!(get('bxRev') >= 5)){
     const log = get('bxLog') || {}; const was = !(get('bxRev') >= 2) && DONE.has(76), wb = BEST[76];
     for (const n of (get('bxRev') >= 1 ? [] : REDONE3).concat(get('bxRev') >= 2 ? [] : REDONE4)){ DONE.delete(n); delete BEST[n]; delete log[n]; }
     if (was){ DONE.add(74); if (wb) BEST[74] = wb; }
     if (!(get('bxRev') >= 3)) for (const n of REDONE5) delete BEST[n];
-    const was101 = DONE.has(100), wb101 = BEST[100];
-    for (const n of REDONE6){ DONE.delete(n); delete BEST[n]; delete log[n]; }
-    if (was101){ DONE.add(99); if (wb101) BEST[99] = wb101; }
-    for (const [k, v] of [['bxDone10', [...DONE]], ['bxBest10', BEST], ['bxLog', log], ['bxRev', 4]]) localStorage.setItem(k, JSON.stringify(v));
+    const swap = (list, from, to) => { const w = DONE.has(from), wb = BEST[from]; for (const n of list){ DONE.delete(n); delete BEST[n]; delete log[n]; } if (w){ DONE.add(to); if (wb) BEST[to] = wb; } };   // clears the replaced ones; one level only moved
+    if (!(get('bxRev') >= 4)) swap(REDONE6, 100, 99);
+    swap(REDONE7, 112, 111);
+    for (const [k, v] of [['bxDone10', [...DONE]], ['bxBest10', BEST], ['bxLog', log], ['bxRev', 5]]) localStorage.setItem(k, JSON.stringify(v));
   }
   lvl = +localStorage.getItem('bxLevel') || 0;
 } catch (e) {}

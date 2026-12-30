@@ -73,6 +73,15 @@ L=[
  dict(rows=['S..  .', ' Ga..u', ' ..a.h', '  ...'],min=9,look=3,name='A Friend Over There',text='Every time a piece touches the diamond switch, the bridges of its colour flip: one that is there goes away, a missing one appears.',idea='You’d think you need the switch, but it’s on the other side of the gap. The stone is over there already, so it touches the switch for you.',sel=1),
  dict(rows=['...', '...*', '..SG', '  .*'],min=9,look=9,name='First Shards',text='The well stays shut until every star shard has been picked up. Any part of you that touches a shard takes it.',idea='You’d think you stand on each shard. But lying down you cover two tiles, so with the right run-up you pick up both and are already on your way back to the hole.',sel=0),
  dict(rows=['  S', 'X..h.', '..G.', '..a'],min=7,look=5,name='Stand on the X',text='A plate with an X only works while a piece is standing upright on it. Then the bridge is out.',idea='You’d think you hold the plate down yourself. But then you’re not on the bridge, so the stone stands on it for you.',sel=1),
+ dict(rows=[' P', ' .aA', 'a...', 'Gu.A', 'PS'],min=14,look=5,name='Doors and Portals',text='Every touch of the diamond switch flips the bridges of its colour: one that is there goes away, a missing one appears. Stand upright on a portal and you come out of the other one.',idea='You’d think the hole is one roll away. But you get there standing when you should be lying down. The portal gives you room to turn, and every pass over the switch changes which way you can go next.',sel=0),
+ dict(rows=['r... A', '#..u..', '  ...', 'G G.', '. .a.'],min=15,look=7,name='Mind the Gap',text='You start out split. Every touch of the diamond switch flips the bridges of its colour: one that is there goes away, a missing one appears. Both halves have to land on the two wells at the same time.',idea='You’d think a missing tile stops you. But split, only your halves need floor, not the gap between them. So watch where each half comes down, and which half touches the switch.',sel=0),
+ dict(rows=[' r G.G', '#...u.', ' .a A.', ' .  ..', ' .. ..'],min=20,look=7,name='The Long Way Round',text='You start out split. Every touch of the diamond switch flips the bridges of its colour: one that is there goes away, a missing one appears. Both halves have to land on the two wells at the same time.',idea='You’d think you can go straight up to the wells. But you’d come at them the wrong way round. You have to go all the way round the hole in the middle, twice, and flip the bridge each time you pass.',sel=0),
+ dict(rows=[' Su.', '.....', '.GaA.', ' .S..', '    G'],min=15,look=7,name='One Opens, One Goes',text='Every touch of the diamond switch flips the bridges of its colour: one that is there goes away, a missing one appears. Both obelisks have to get home.',idea='You’d think it doesn’t matter who goes first. The one further from the switch goes first: it flips the bridge on its way round and gets home. Then the other one has to flip it back for itself.',sel=1),
+ dict(rows=[' .uA.', '.G...', '.GS.a', '    S'],min=19,look=7,name='After You',text='Every touch of the diamond switch flips the bridges of its colour: one that is there goes away, a missing one appears. Both obelisks have to get home, and the first one home turns its well into floor.',idea='You’d think the first one home is the easy half. It is, but it leaves the bridge the wrong way for the second, who then has to flip it back, and again, and uses the filled well as floor to turn round.',sel=1),
+ dict(rows=['Hu...', '.a.S', '...', '  G'],min=10,look=8,name='The Pillar Helps',text='Every touch of the diamond switch flips the bridges of its colour: one that is there goes away, a missing one appears. The tall pillar can touch it too.',idea='You’d think the pillar is just parked there. It rolls over the switch and lets you through, and later it rolls back and opens the way again.',sel=1),
+ dict(rows=['H.AG', '.aS', '...', '.', 'u....'],min=17,look=8,name='Doorkeeper',text='Every touch of the diamond switch flips the bridges of its colour: one that is there goes away, a missing one appears. The tall pillar can touch it too.',idea='You’d think you go to the switch. You never do: the pillar is the doorkeeper. It opens and closes for you, and you have to be standing somewhere safe each time it does.',sel=1),
+ dict(rows=[' .SA', ' a..u', '  ...', '   ..', 'HGA..'],min=18,look=8,name='Shift Change',text='Every touch of the diamond switch flips the bridges of its colour: one that is there goes away, a missing one appears. The tall pillar can touch it too.',idea='You’d think you can go straight down to the hole. But the pillar needs the same narrow way in the opposite direction. So you wait at the top, let it past, and only then go down.',sel=1),
+ dict(rows=[' ...', ' .a.u', 'GaS.W', ' ..'],min=15,look=10,name='One Plank Left',text='Every touch of the diamond switch flips the bridges of its colour: one that is there goes away, a missing one appears. A wooden plank carries you once, then it drops away.',idea='You’d think one touch of the switch is enough. It is, but the only way to the switch is over a plank that breaks. After that you have to turn round in what is left of the floor.',sel=0),
 ]
 js=open(S+'js/bloxorium.js').read()
 def r(a,b,n=1):
@@ -97,7 +106,7 @@ i=js.index("  else { const sec = SECTIONS[n / PER | 0], idea = ideaOf(n)");j=js.
 js=js[:i]+"  else { document.querySelectorAll('.trial-pick button').forEach(b => { b.classList.toggle('on', +b.dataset.t === n); b.onclick = () => { load(+b.dataset.t); b.blur(); }; }); BXLOOK.head(def.look, `Trial ${n + 1}`, def.name, def.text(), ''); banner = null; }\n"+js[j:]
 r("BXMUSIC.play(n < 0 ? DAILY.no % 12 : n / PER | 0)","BXMUSIC.play(def.look)")
 r("function openMap(){\n","function openMap(){\n  return load(0);\n")
-r("today(); openMap(); if (location.hash === '#daily') load(-1);","today(); load(Math.max(0, Math.min(LEVELS.length, parseInt(location.hash.slice(1), 10) || 39) - 1));")
+r("today(); openMap(); if (location.hash === '#daily') load(-1);","today(); load(Math.max(0, Math.min(LEVELS.length, parseInt(location.hash.slice(1), 10) || 53) - 1));")
 # a portal closes for everyone to see while something is on the other one
 r("function markerPort(x, y, now){\n  const c = [x + .5, y + .5],","function markerPort(x, y, now){\n  if (portShut(x, y)) return drawShut(x, y);\n  const c = [x + .5, y + .5],")
 r("/* a portal: a gold-rimmed ring",'''const portShut = (x, y) => { const o = LV.ports.find(c => c[0] !== x || c[1] !== y); return !!o && state.p.some(q => vox(q[0], q[1], q[2], q[3], q[4]).some(v => v[0] === o[0] && v[1] === o[1] && v[2] < 2)); };
@@ -118,14 +127,14 @@ main=re.sub(r'\s*<a class="btn" href="index.html">.*?</a>','\n    <span></span>'
 main=re.sub(r'<aside.*?</aside>','',main,flags=re.S)
 for b in ('bmapbtn','bview','bdaily','bstory','bwinmap'): main=re.sub(r'(<button class="btn") id="%s"( hidden)?>'%b,r'\1 id="%s" hidden style="display:none">'%b,main)
 main=main.replace('<p class="sk-min" id="bwinmin"></p>','<p class="sk-min" id="bwinmin"></p>\n          <details class="gi-box" id="bideabox"><summary>Show the idea behind this level</summary><p id="bidea"></p></details>')
-pick=''.join('%s<button type="button" class="btn" data-t="%d">%d</button>'%('<span>First nine:</span>' if i==0 else '<span>Next ten:</span>' if i==9 else '<span>Travel split (in the game now):</span>' if i==19 else '<span>Switches and new parts:</span>' if i==26 else '<span>New:</span>' if i==38 else '',i,i+1) for i in range(len(L)))
+pick=''.join('%s<button type="button" class="btn" data-t="%d">%d</button>'%('<span>First nine:</span>' if i==0 else '<span>Next ten:</span>' if i==9 else '<span>Travel split (in the game now):</span>' if i==19 else '<span>Switches and new parts:</span>' if i==26 else '<span>In the game now:</span>' if i==38 else '<span>New switch levels:</span>' if i==52 else '',i,i+1) for i in range(len(L)))
 main=main.replace('</main>','  <nav class="trial-pick" aria-label="Choose a trial level">'+pick+'''</nav>
-  <p class="trial-note">52 trial levels, private to you. Arrow keys roll the piece, 1 and 2 turn the view, R starts over. On a phone, use the arrows under the board. After each win, say how you solved it, then open the idea behind the level.</p>
+  <p class="trial-note">61 trial levels, private to you. Arrow keys roll the piece, 1 and 2 turn the view, R starts over. On a phone, use the arrows under the board. After each win, say how you solved it, then open the idea behind the level.</p>
 </main>''')
 html='''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Bloxorium: 52 trial levels</title>
-<meta name="claude:search" content="52 trial levels for Bloxorium, a rolling-block puzzle game. Roll the obelisk onto the glowing well using plates, switches, a great square, split tiles and a portal. Each level reveals the idea behind it after a win.">
+<title>Bloxorium: 61 trial levels</title>
+<meta name="claude:search" content="61 trial levels for Bloxorium, a rolling-block puzzle game. Roll the obelisk onto the glowing well using plates, switches, a great square, split tiles and a portal. Each level reveals the idea behind it after a win.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Marcellus&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -147,11 +156,11 @@ if 'site' in sys.argv:
     p=open(O+'index.html').read()
     p=re.sub(r'<meta name="claude:search"[^>]*>','''<meta name="robots" content="noindex">
 <meta name="description" content="New Bloxorium puzzles to try out. Tell us which ones made you think.">
-<meta property="og:title" content="Bloxorium: 52 trial levels">
+<meta property="og:title" content="Bloxorium: 61 trial levels">
 <meta property="og:description" content="New Bloxorium puzzles to try out. Tell us which ones made you think.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thinklabarcade.com/bloxorium-trial.html">
 '''+'\n'.join(re.findall(r'<meta (?:property="og:image[^>]*|name="twitter:(?:card|image)[^>]*)>',h))+'\n<link rel="icon" href="favicon.ico" sizes="48x48">',p)
-    p=p.replace('<span></span>','<a class="btn" href="index.html">Back to games</a>',1).replace('js/bloxorium.js"','js/bloxorium-trial.js?v=12"')
-    p=re.sub(r'<p class="trial-note">.*?</p>','<p class="trial-note">52 trial levels: 39 to 52 are the newest. 39 to 41 bring in the black twin, 42 and 43 the white opposite, 44 to 46 the tall pillar, 47 and 48 the backwards bridge, and 49 to 52 are easy first levels for the other parts. Arrow keys roll the piece, 1 and 2 turn the view, R starts over. On a phone, use the arrows under the board. After each win, say how you solved it, then open the idea behind the level. When you are done, press Copy play report and send it to whoever gave you this link.</p>',p)
+    p=p.replace('<span></span>','<a class="btn" href="index.html">Back to games</a>',1).replace('js/bloxorium.js"','js/bloxorium-trial.js?v=13"')
+    p=re.sub(r'<p class="trial-note">.*?</p>','<p class="trial-note">61 trial levels: 53 to 61 are the newest. They are all about switches, together with portals, the split, a second obelisk, the tall pillar or a plank. Arrow keys roll the piece, 1 and 2 turn the view, R starts over. On a phone, use the arrows under the board. After each win, say how you solved it, then open the idea behind the level. When you are done, press Copy play report and send it to whoever gave you this link.</p>',p)
     open(S+'bloxorium-trial.html','w').write(p)

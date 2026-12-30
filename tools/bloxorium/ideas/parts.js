@@ -19,6 +19,12 @@ const KIND={
  back:{W:6,H:5,must:'SG',t:'......1Aa',need:[['1','.'],['A',' '],['A','.',3]],tag:brid,use:4,len:[13,22],dead:.05,max:{'1':3,a:3,A:3}},
  back2:{W:6,H:5,must:'SGh',t:'......1A',need:[['A','.',5],['A',' '],['h','.',-1]],tag:brid,use:3,len:[14,24],dead:.12,max:{'1':3,A:4}},
  heavy:{W:6,H:5,must:'SGhX',t:'......a',need:[['X','.'],['h','.'],['X','1',3]],tag:who('h'),use:4,len:[14,24],dead:.15,max:{a:4}},
+ // round 10: switches for the places of the old switch levels
+ two:{W:6,H:5,must:'SSGGu',t:'......aA',need:[['u','.'],['A','.',3]],tag:sw,use:2,len:[12,18],dead:.1,max:{a:3,A:3},norock:1,both:'S',bothN:5},
+ pilsw:{W:6,H:5,must:'SGHu',t:'......aA',need:[['u','.'],['H','.'],['A','.',3]],tag:sw,use:2,len:[13,20],dead:.15,max:{a:3,A:3},norock:1,both:'H',bothN:5},
+ pilsw1:{W:6,H:4,must:'SGHu',t:'......a',need:[['u','.'],['H','.']],tag:sw,use:1,len:[7,10],m:.2,dead:.15,max:{a:3},both:'H',bothN:2},
+ plank:{W:6,H:5,must:'SGu',t:'.....WWaA',need:[['u','.'],['W','.',3]],tag:sw,use:1,len:[11,18],dead:.75,max:{W:5,a:3,A:3}},
+ swport:{W:7,H:5,must:'SGuPP',t:'......aA',need:[['u','.'],['P','.'],['A','.',3]],tag:sw,use:2,len:[13,20],dead:.1,max:{a:3,A:3},norock:1},
  // round 9: first meetings (easy) and proper ones for the twin, the echo, the pillar and the backwards bridge
  twin1:{W:6,H:4,must:'SNGG',t:'......#',need:[],tag:(L,s,j,d,r)=>r.steps&&r.steps.length===1&&s.p.length>1,use:1,len:[5,8],m:.4,dead:.12,max:{'#':3}},
  twin2:{W:6,H:5,must:'SNGG',t:'......#',need:[],tag:(L,s,j,d,r)=>r.steps&&r.steps.length===1&&s.p.length>1,use:2,len:[10,13],dead:.12,max:{'#':4}},

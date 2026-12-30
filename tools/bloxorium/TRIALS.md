@@ -117,7 +117,26 @@ Verdict: 29 is a lot harder than 27 and 28 ("ok but you need to know that"). Rou
 | 47 / 48 | Mind the Plate / Let Me Through | backwards bridge right in front of the well | 9 / 18 | 14% / 0.3% |
 | 49 / 50 / 51 / 52 | First Switch / A Friend Over There / First Shards / Stand on the X | easy first levels | 7 / 9 / 9 / 7 | 39% / 12% / 29% / 11% |
 
-Verdict: "Keep all fourteen". In the game since Dec 30, 2026, each easy one opening its part's section: 39 → 133, 40 → 134, 41 → 135, 42 → 136, 43 → 137, 44 → 97, 45 → 98, 46 → 101, 47 → 66, 48 → 71, 49 → 61, 50 → 62, 51 → 109, 52 → 37. The old 101 moved to 100. Trial 34 (new board) and 27 to 29, 32, 33, 36, 38 have no verdict on going into the game.
+Verdict: "Keep all fourteen". In the game since Dec 30, 2026, each easy one opening its part's section: 39 → 133, 40 → 134, 41 → 135, 42 → 136, 43 → 137, 44 → 97, 45 → 98, 46 → 101, 47 → 66, 48 → 71, 49 → 61, 50 → 62, 51 → 109, 52 → 37. The old 101 moved to 100. 
+
+Later that day: "I like all of those trial levels so add them all, then replace those old switch levels". In the game: 27 → 63, 28 → 64, 29 → 65, 32 → 111, 33 → 113, 34 → 138, 36 → 104, 38 → 41. The old 113 moved to 112.
+
+**Round 10 (levels 53 to 61, Dec 30, 2026):** new boards for the old switch levels that are left. Each joins the switch to the part its island is about.
+| Trial | Name | Part | Meant for | Moves | Random | No way back |
+|---|---|---|---|---|---|---|
+| 53 | Doors and Portals | portals | 68 | 14 | 2% | 2% |
+| 54 | Mind the Gap | split | 79 | 15 | 1% | 3% |
+| 55 | The Long Way Round | split | 81 | 20 | 0.7% | none |
+| 56 | One Opens, One Goes | two obelisks | 91 | 15 | 1% | 4% |
+| 57 | After You | two obelisks | 94 | 19 | 0.7% | none |
+| 58 | The Pillar Helps | pillar | 102 | 10 | 9% | none |
+| 59 | Doorkeeper | pillar | 105 | 17 | 1% | none |
+| 60 | Shift Change | pillar | 107 | 18 | 0.6% | none |
+| 61 | One Plank Left | plank | 127 | 15 | 1% | 9% |
+
+A switch can still be flipped back by rolling off and on (only the plank level limits it). These levels ask when it is flipped and by whom instead.
+
+Verdict: (waiting).
 
 **Tools** (`ideas/`): `node gen.js jam 3 45` searches 45 s for boards of one idea (list `IDEA`: `tag` marks the move the idea is about, `need` the conditions; seed 3),
 `node top.js jam 6 14` prints the best 6 of at most 14 moves, `node show.js 'row/row/...'` any board with its solution. `python3 trial.py` builds the private trial page in `ideas/site/`.

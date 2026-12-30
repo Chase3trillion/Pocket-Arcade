@@ -50,7 +50,16 @@ const LEVELS = [
  {rows: ["..G", ".a...S", ".au..."], min: 7, look: 6, name: "First Switch", idea: "You’d think you go to the hole. You go to the switch first, but in such a way that you leave it lying the right way round for the bridge.", text: () => "Every time a piece touches the diamond switch, the bridges of its colour flip: one that is there goes away, a missing one appears. A dashed outline shows where a missing bridge will be."},
  {rows: ["S..  .", " Ga..u", " ..a.h", "  ..."], min: 9, look: 3, name: "A Friend Over There", idea: "You’d think you need the switch, but it’s on the other side of the gap. The stone is over there already, so it touches the switch for you.", text: () => "Every time a piece touches the diamond switch, the bridges of its colour flip: one that is there goes away, a missing one appears. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
  {rows: ["...", "...*", "..SG", "  .*"], min: 9, look: 9, name: "First Shards", idea: "You’d think you stand on each shard. But lying down you cover two tiles, so with the right run-up you pick up both and are already on your way back to the hole.", text: () => "The well stays shut until every star shard has been picked up. Any part of you that touches a shard takes it."},
- {rows: ["  S", "X..h.", "..G.", "..a"], min: 7, look: 5, name: "Stand on the X", idea: "You’d think you hold the plate down yourself. But then you’re not on the bridge, so the stone stands on it for you.", text: () => "A plate with an X only works while a piece is standing upright on it. Then the bridge is out. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'}
+ {rows: ["  S", "X..h.", "..G.", "..a"], min: 7, look: 5, name: "Stand on the X", idea: "You’d think you hold the plate down yourself. But then you’re not on the bridge, so the stone stands on it for you.", text: () => "A plate with an X only works while a piece is standing upright on it. Then the bridge is out. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: [" P", " .aA", "a...", "Gu.A", "PS"], min: 14, look: 5, name: "Doors and Portals", idea: "You’d think the hole is one roll away. But you get there standing when you should be lying down. The portal gives you room to turn, and every pass over the switch changes which way you can go next.", text: () => "Every touch of the diamond switch flips the bridges of its colour: one that is there goes away, a missing one appears. Stand upright on a portal and you come out of the other one."},
+ {rows: ["r... A", "#..u..", "  ...", "G G.", ". .a."], min: 15, look: 7, name: "Mind the Gap", idea: "You’d think a missing tile stops you. But split, only your halves need floor, not the gap between them. So watch where each half comes down, and which half touches the switch.", text: () => "You start out split. Every touch of the diamond switch flips the bridges of its colour: one that is there goes away, a missing one appears. Both halves have to land on the two wells at the same time."},
+ {rows: [" r G.G", "#...u.", " .a A.", " .  ..", " .. .."], min: 20, look: 7, name: "The Long Way Round", idea: "You’d think you can go straight up to the wells. But you’d come at them the wrong way round. You have to go all the way round the hole in the middle, twice, and flip the bridge each time you pass.", text: () => "You start out split. Every touch of the diamond switch flips the bridges of its colour: one that is there goes away, a missing one appears. Both halves have to land on the two wells at the same time."},
+ {rows: [" Su.", ".....", ".GaA.", " .S..", "    G"], min: 15, look: 7, name: "One Opens, One Goes", idea: "You’d think it doesn’t matter who goes first. The one further from the switch goes first: it flips the bridge on its way round and gets home. Then the other one has to flip it back for itself.", text: () => "Every touch of the diamond switch flips the bridges of its colour: one that is there goes away, a missing one appears. Both obelisks have to get home. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: [" .uA.", ".G...", ".GS.a", "    S"], min: 19, look: 7, name: "After You", idea: "You’d think the first one home is the easy half. It is, but it leaves the bridge the wrong way for the second, who then has to flip it back, and again, and uses the filled well as floor to turn round.", text: () => "Every touch of the diamond switch flips the bridges of its colour: one that is there goes away, a missing one appears. Both obelisks have to get home, and the first one home turns its well into floor. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: ["Hu...", ".a.S", "...", "  G"], min: 10, look: 8, name: "The Pillar Helps", idea: "You’d think the pillar is just parked there. It rolls over the switch and lets you through, and later it rolls back and opens the way again.", text: () => "Every touch of the diamond switch flips the bridges of its colour: one that is there goes away, a missing one appears. The tall pillar can touch it too. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: ["H.AG", ".aS", "...", ".", "u...."], min: 17, look: 8, name: "Doorkeeper", idea: "You’d think you go to the switch. You never do: the pillar is the doorkeeper. It opens and closes for you, and you have to be standing somewhere safe each time it does.", text: () => "Every touch of the diamond switch flips the bridges of its colour: one that is there goes away, a missing one appears. The tall pillar can touch it too. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: [" .SA", " a..u", "  ...", "   ..", "HGA.."], min: 18, look: 8, name: "Shift Change", idea: "You’d think you can go straight down to the hole. But the pillar needs the same narrow way in the opposite direction. So you wait at the top, let it past, and only then go down.", text: () => "Every touch of the diamond switch flips the bridges of its colour: one that is there goes away, a missing one appears. The tall pillar can touch it too. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: [" ...", " .a.u", "GaS.W", " .."], min: 15, look: 10, name: "One Plank Left", idea: "You’d think one touch of the switch is enough. It is, but the only way to the switch is over a plank that breaks. After that you have to turn round in what is left of the floor.", text: () => "Every touch of the diamond switch flips the bridges of its colour: one that is there goes away, a missing one appears. A wooden plank carries you once, then it drops away."}
 ];
 
 
@@ -97,10 +106,10 @@ const IDEAS = [
   {name: 'The twin', text: 'The other black obelisk is your twin. It rolls when you roll, always the same way. If something blocks it, it waits. If both want the same tile, neither moves. Bring both of them home.'},
   {name: 'The gathering', text: 'Everything you have met comes back, two or three ideas at a time. Ask what each part is for before you roll.', mix: 1}
 ];
-const OPPOSITE = {name: 'The opposite', text: 'The white obelisk is your opposite. When you roll, it rolls the other way. If something blocks it, it waits. If both want the same tile, neither moves. Bring both of them home.'};   // comes right after the twin (levels 136 and 137)
-const PER = 12, ideaOf = n => n === 135 || n === 136 ? OPPOSITE : IDEAS[(n / PER | 0) * 2 + (n % PER > 4 ? 1 : 0)];
-const isNewIdea = n => n >= PER && (n % PER === 0 || n % PER === 5 || n === 135);
-const isChallenge = n => n >= PER && (n % PER === 4 || n % PER === 11);    // the last one before something new is the hard one
+const OPPOSITE = {name: 'The opposite', text: 'The white obelisk is your opposite. When you roll, it rolls the other way. If something blocks it, it waits. If both want the same tile, neither moves. Bring both of them home.'};   // comes right after the twin (levels 136 to 138)
+const PER = 12, ideaOf = n => n >= 135 && n <= 137 ? OPPOSITE : IDEAS[(n / PER | 0) * 2 + (n % PER > 4 ? 1 : 0)];
+const isNewIdea = n => n >= PER && (n === 135 || n === 138 || n !== 137 && (n % PER === 0 || n % PER === 5));
+const isChallenge = n => n >= PER && (n === 137 || n !== 136 && (n % PER === 4 || n % PER === 11));    // the last one before something new is the hard one
 const $ = id => document.getElementById(id);
 const cv = $('bx'); let cx = cv.getContext('2d');
 const DIRS = {R: [1, 0], L: [-1, 0], D: [0, 1], U: [0, -1]};
@@ -128,6 +137,7 @@ const REDONE2 = new Set([0, 1, 3, 4, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 21, 27,
 const REDONE4 = [48, 49, 50, 52, 55, 57, 74, 76];                      // replaced later that day (levels 49, 50, 51, 53, 56, 58, 75, 77; the old 77 is now 75): bxRev 2
 const REDONE5 = [133, 134, 135, 139];                                      // repaired on Dec 30, 2026, when two obelisks could no longer grab the same tile (levels 134, 135, 136, 140): the win stays, the fewest moves start over: bxRev 3
 const REDONE6 = [36, 60, 61, 65, 70, 96, 97, 99, 100, 108, 132, 133, 134, 135, 136];   // replaced on Dec 30, 2026 (levels 37, 61, 62, 66, 71, 97, 98, 101, 109, 133-137; the old 101 is now 100): bxRev 4
+const REDONE7 = [40, 62, 63, 64, 103, 110, 111, 112, 137];                // and once more that day (levels 41, 63, 64, 65, 104, 111, 113, 138; the old 113 is now 112): bxRev 5
 const REDONE3 = [72, 73, 77, 127];                                        // replaced on Dec 30, 2026 (levels 73, 74, 78, 128): their old wins are cleared once, see bxRev
 let DONE = new Set(), BEST = {};
 try {
@@ -140,15 +150,15 @@ try {
     if (!d){ const six = get('bxTrialDone6'), o = six || get('bxTrialDone5') || [], ob = get(six ? 'bxTrialBest6' : 'bxTrialBest5') || {}; d = []; b = {}; for (const n of o) if (n in STAYED && (six || n < 50)){ d.push(STAYED[n]); b[STAYED[n]] = ob[n]; } }
     for (const n of d) if (n in CARRY && !gone(CARRY[n])){ DONE.add(CARRY[n]); if (b[n]) BEST[CARRY[n]] = b[n]; }
   }
-  if (!(get('bxTrialRev') >= 4)){
+  if (!(get('bxTrialRev') >= 5)){
     const log = get('bxTrialLog') || {}; const was = !(get('bxTrialRev') >= 2) && DONE.has(76), wb = BEST[76];
     for (const n of (get('bxTrialRev') >= 1 ? [] : REDONE3).concat(get('bxTrialRev') >= 2 ? [] : REDONE4)){ DONE.delete(n); delete BEST[n]; delete log[n]; }
     if (was){ DONE.add(74); if (wb) BEST[74] = wb; }
     if (!(get('bxTrialRev') >= 3)) for (const n of REDONE5) delete BEST[n];
-    const was101 = DONE.has(100), wb101 = BEST[100];
-    for (const n of REDONE6){ DONE.delete(n); delete BEST[n]; delete log[n]; }
-    if (was101){ DONE.add(99); if (wb101) BEST[99] = wb101; }
-    for (const [k, v] of [['bxTrialDone10', [...DONE]], ['bxTrialBest10', BEST], ['bxTrialLog', log], ['bxTrialRev', 4]]) localStorage.setItem(k, JSON.stringify(v));
+    const swap = (list, from, to) => { const w = DONE.has(from), wb = BEST[from]; for (const n of list){ DONE.delete(n); delete BEST[n]; delete log[n]; } if (w){ DONE.add(to); if (wb) BEST[to] = wb; } };   // clears the replaced ones; one level only moved
+    if (!(get('bxTrialRev') >= 4)) swap(REDONE6, 100, 99);
+    swap(REDONE7, 112, 111);
+    for (const [k, v] of [['bxTrialDone10', [...DONE]], ['bxTrialBest10', BEST], ['bxTrialLog', log], ['bxTrialRev', 5]]) localStorage.setItem(k, JSON.stringify(v));
   }
   lvl = +localStorage.getItem('bxTrialLevel') || 0;
 } catch (e) {}
@@ -1788,4 +1798,4 @@ cv.addEventListener('touchend', e => {
 testUi();
 $('bview').onclick = () => M3 && M3.toggleView();
 $('bxmap').hidden = !M3;
-today(); load(Math.max(0, Math.min(LEVELS.length, parseInt(location.hash.slice(1), 10) || 39) - 1)); requestAnimationFrame(frame);
+today(); load(Math.max(0, Math.min(LEVELS.length, parseInt(location.hash.slice(1), 10) || 53) - 1)); requestAnimationFrame(frame);
