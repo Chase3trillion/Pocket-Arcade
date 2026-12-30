@@ -6917,3 +6917,13 @@ main.pf{max-width:1060px}
 
 .game.pic.fcz{min-height:400px;image-rendering:auto}
 .game.pic.fcz{background:linear-gradient(to top,rgba(24,33,66,.98) 0%,rgba(24,33,66,.95) 44%,rgba(24,33,66,.8) 53%,rgba(24,33,66,0) 63%),url("findthecriminals-card.webp") center top/cover no-repeat}
+
+/* ===== The cartoon cast (js/toons.js, TOON): they move in steps, like drawn frames ===== */
+.toon{display:block;overflow:visible}.toon g{transform-box:fill-box}.toon-all{transform-origin:50% 100%}.toon.m1 .toon-all,.toon.talk .toon-all{animation:toonsway 1.6s step-end infinite var(--t)}.toon-head{transform-origin:50% 90%;animation:toonhead 3.2s step-end infinite var(--t)}
+.toon-lid{animation:toonblink 4.4s step-end infinite var(--t);transform:translateY(-101%);transform-box:fill-box}.toon-pup{animation:toonlook 5.6s step-end infinite var(--t)}.toon.m2 .toon-pup{animation-duration:2.8s}
+.toon-wave{transform-origin:20% 100%;animation:toonwave .56s step-end infinite}.toon-rub{animation:toonrub .48s step-end infinite}.toon-rub.b{animation-name:toonrubb}.toon.m2 .toon-all{animation:toonlaugh .8s step-end infinite var(--t)}.toon-mouth{transform-origin:50% 0}.toon.talk .toon-mouth,.toon.m1.new .toon-mouth{animation:toontalk .36s step-end infinite}.toon-chin{animation:toonrub 1.6s step-end infinite var(--t)}
+@keyframes toonsway{0%{transform:none}25%{transform:scale(1.008,.992)}50%{transform:scale(1.014,.984)}75%{transform:scale(1.006,.994)}}@keyframes toonhead{0%{transform:none}30%{transform:rotate(-1.5deg)}36%{transform:rotate(-2.6deg)}66%{transform:rotate(-1deg)}72%{transform:rotate(1.6deg)}94%{transform:rotate(.6deg)}}
+@keyframes toonblink{0%{transform:translateY(-101%)}91%{transform:translateY(-45%)}93%{transform:none}96%{transform:translateY(-55%)}98%{transform:translateY(-101%)}}@keyframes toonlook{0%{transform:none}44%{transform:translate(-3px,0)}47%{transform:translate(-5.500px,.5px)}70%{transform:translate(-2px,1px)}73%{transform:none}}
+@keyframes toonwave{0%{transform:rotate(-7deg)}25%{transform:rotate(3deg)}50%{transform:rotate(12deg)}75%{transform:rotate(3deg)}}@keyframes toonrub{0%{transform:none}25%{transform:translate(2px,-1.500px)}50%{transform:translate(3px,-2.500px)}75%{transform:translate(1px,-1px)}}@keyframes toonrubb{0%{transform:translate(-3px,-2px)}25%{transform:translate(-1px,-1px)}50%{transform:none}75%{transform:translate(-2px,-1px)}}
+@keyframes toonlaugh{0%,50%{transform:none}25%{transform:translateY(-2px) scale(.99,1.018)}75%{transform:translateY(-1px) scale(1.01,.99)}}@keyframes toontalk{0%{transform:none}33%{transform:scaleY(.62)}66%{transform:scaleY(1.12)}}
+@media (prefers-reduced-motion:reduce){.toon,.toon *{animation:none!important}}
