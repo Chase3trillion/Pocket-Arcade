@@ -41,3 +41,15 @@ The owner's own devices are left out after opening any page once with `?notme`.
 
 ## Player profiles (Dec 2026)
 The same program also keeps the player profiles (`js/me.js`, `profile.html`): `POST /p/new`, `/p/sync`, `/p/del` and `GET /p/avg`. It makes its own tables the first time: `profiles` (one row per player; `pid` is the SHA-256 of the secret code, never the code itself), `pscores` (one best score per row; key = game.id from `js/scores.js`), `pcache` (the comparison with all players, renewed at most every 6 hours) and `pwrong` (wrong codes per hour). `MINP` = how many players a game needs before the comparison shows (20). After changing `worker.js` it must be uploaded to Cloudflare again.
+
+## Comments (Dec 2026)
+The same program keeps the comments (`js/comments.js` under every game, `community.html`, and `moderate.html` for the people who run the site). Everybody reads, only a profile writes, likes and reports, and **nothing shows before one of the team approved it**.
+- Routes: `GET /c/list?g=snake&s=best|new&o=0` (`g` empty = everything, `chat` = general chat), and with `{code, ...}` in a POST: `/c/list` (also: my likes, my waiting ones), `/c/post {g, t}`, `/c/like {id, on}`, `/c/report {id}`, `/c/del {id}`, `/c/mod {do: ok | no | ban | unban | ask, id}`.
+- Tables (made the first time): `comments` (`st` 0 waiting, 1 shown, 2 hidden after 3 reports), `clikes`, `creps`, `cbans`, `cmods`. The profile's `pid` never leaves the server.
+- Order "Best": likes, slowly counting less (half after two months), plus a small push for the first days (`BEST`).
+- Refused with a friendly reason: links, email addresses, phone numbers, swearing (`BAD`, whole words, also l i k e  t h i s and sh1t), jumbles, over 400 letters. Limits: one per 20 seconds, 5 waiting at a time, 20 a day, 120 likes and 15 reports an hour.
+- **Letting somebody check comments:** they make a profile, open `moderate.html`, press "Get my number" and tell Claude the number. Claude looks the number up through the owner's Cloudflare connector and, if the nickname fits, runs `UPDATE cmods SET ok = 1 WHERE num = 123456 AND ok = 0`. Only do this when the owner says so in the chat. Take it back with `DELETE FROM cmods WHERE name = '...'`. No password is involved, so there is nothing to leak in the code.
+
+### Trying it on this computer
+Run `powershell -NoProfile -ExecutionPolicy Bypass -File tools/stats/localdb.ps1` (a test database in memory, using the SQLite inside Windows) and open the site on `http://localhost:8765`. On localhost `js/me.js` loads `tools/stats/local.js`, which runs the real `worker.js` inside the page, so profiles and comments work there without touching the real ones.
+**After every change to `worker.js`** load `tools/stats/check.js` in such a page and run `await statsCheck()`: `bad` must be empty. It empties the test database.

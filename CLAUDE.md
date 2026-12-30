@@ -309,3 +309,11 @@ Owner's order: nickname + picture + secret code, **no email, no password; never 
 - A shared device: opening a profile where scores already exist asks "Are these scores yours?"; "no" remembers what was there (`base`) and leaves it out.
 - Anything new that is saved about players must be added to `about.html` first.
 - Bloxorium (Dec 30, 2026): two obelisks can never go for the same tile (`clash`), and what stands in a socket stays there for good. After a change to the rules, solve all levels and daily puzzles again: boards may have become impossible.
+
+## Comments (Dec 29, 2026, asked for by the owner)
+Under every game and on `community.html` (all games + general chat). The owner asked for: only players with profiles write, best comments on top like on YouTube. Agreed with the owner: **every comment waits until the owner or the friend approves it** on `moderate.html`; anybody can read; the only mention of making a profile is one plain line above the comments, never a pop-up.
+- `js/comments.js` (added to every game page by `js/related.js`, so a new game has comments by itself), `js/moderate.js`, styles `cmt-` / `cmo-` at the end of `style.css` (its own dark panel, the same on light and dark pages), server part, limits and how to give somebody access: `tools/stats/README.md`.
+- Name and picture are kept as they were when the comment was written, so a changed nickname never changes an approved comment. The profile pictures live in `js/me.js` (`PICS`): only add at the end.
+- Keys typed in the comment box never reach the game (`stopPropagation`). A new game that listens in the capture phase or grabs the focus back must leave `.cmt` alone.
+- After a change to `worker.js`: `await statsCheck()` (see the README), then upload it to Cloudflare again BEFORE pushing pages that need it.
+- Idea for later (owner to decide): players with several approved comments post straight away.

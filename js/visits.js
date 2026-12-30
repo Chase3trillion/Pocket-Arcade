@@ -5,7 +5,7 @@
   var URL_ = 'https://plays.thinklabarcade.com/', q = location.search, st = {}; try { st = window.localStorage; if (/[?&]notme\b/.test(q)) st.tlNotMe = '1'; if (/[?&]countme\b/.test(q)) st.removeItem('tlNotMe'); } catch (e) { st = {}; }
   var test = window.TL_VISITS_TEST, g = decodeURIComponent(location.pathname.split('/').pop() || '').replace(/\.html$/, '').toLowerCase() || 'index';
   /* How long each game was played on this device, for the player's own profile page (js/me.js). Stays in this browser unless the player makes a profile. tlTime = {game: [seconds, plays], _: [last day, days played, days in a row, longest]} */
-  if (!window.TL_TIME && !/^(index|about|profile|quiz-credits)$/.test(g)){ window.TL_TIME = 1; (function(){
+  if (!window.TL_TIME && !/^(index|about|profile|quiz-credits|community|moderate)$/.test(g)){ window.TL_TIME = 1; (function(){
     var on = 0, saved = 0, act = Date.now(), d = new Date(), key = function(n){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate() - n); return x.getFullYear() + '-' + (x.getMonth() + 1) + '-' + x.getDate(); };
     ['pointerdown', 'keydown', 'pointermove'].forEach(function(t){ addEventListener(t, function(){ act = Date.now(); }, {capture: true, passive: true}); });
     setInterval(function(){ if (!document.hidden && Date.now() - act < 60000) on++; if (on >= 10 && on - saved >= (saved ? 20 : 10)) keep(); }, 1000);

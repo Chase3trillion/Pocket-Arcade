@@ -155,4 +155,7 @@ me[3].forEach(function(p){
 html += '</div><a class="rec-all" href="index.html">See all games</a>';
 sec.innerHTML = html;
 main.appendChild(sec);
+/* comments under the game (js/comments.js), loaded once the game itself is ready */
+var cm = function(){ setTimeout(function(){ var s = document.createElement('script'); s.src = vs.src.replace(/visits\.js.*$/, 'comments.js'); document.head.appendChild(s); }, 600); };
+if (document.readyState === 'complete') cm(); else addEventListener('load', cm);
 })();

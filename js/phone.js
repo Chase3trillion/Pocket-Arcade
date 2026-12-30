@@ -71,12 +71,13 @@ const same = (w, t) => w === w.toUpperCase() ? t.toUpperCase() : /^[A-Z]/.test(w
 const say = t => t.replace(/\bpress (?:space|enter|esc|p)(?: or tab)?(?:,? or click| \(or click it\))/gi, m => same(m.slice(0, 5) === 'PRESS' ? 'PRESS' : m[0], /it\)/.test(m) ? 'tap it' : 'tap'))
   .replace(/\bright[- ]click/gi, m => same(m, 'press and hold')).replace(/\bmouse to move\b/gi, m => same(m[0] + 'x', 'slide to move'))
   .replace(/\b(click)(s|ing|ed)?\b(?! speed)/gi, (m, w, e) => { const l = (e || '').toLowerCase(); return same(m, l === 's' ? 'taps' : l === 'ing' ? 'tapping' : l === 'ed' ? 'tapped' : 'tap'); });
+// never inside .cmt: those are the players' own words
 const words = /^(typing|spelling|verbal|wordless|wordsmith|boggle|anagram|crossword|cryptoquote|punchline|quiz-credits|quiz.*|classictrivia|party|whoami|werewolf|bingo|dontsayit|charades|surveysays|categories|neverhaveiever|wouldyourather|realorfake|dontpressthebutton|chrono)$/.test(page);      // games about words: only their help boxes
 {
   const has = /click|mouse to move/i;
-  const fix = n => { if (n.nodeType === 3){ if (has.test(n.data) && !/^(H1|TITLE|SCRIPT|STYLE)$/.test(n.parentNode ? n.parentNode.tagName : '')){ const t = say(n.data); if (t !== n.data) n.data = t; } } else if (n.nodeType === 1 && has.test(n.textContent)) for (const c of [...n.childNodes]) fix(c); };
+  const fix = n => { if (n.nodeType === 3){ if (has.test(n.data) && !/^(H1|TITLE|SCRIPT|STYLE)$/.test(n.parentNode ? n.parentNode.tagName : '')){ const t = say(n.data); if (t !== n.data) n.data = t; } } else if (n.nodeType === 1 && !n.classList.contains('cmt') && has.test(n.textContent)) for (const c of [...n.childNodes]) fix(c); };
   const main = document.querySelector('main') || document.body; if (words){ if (page !== 'chrono') document.querySelectorAll('details').forEach(fix); } else { fix(main);
-  new MutationObserver(l => { for (const m of l){ if (m.type === 'characterData') fix(m.target); else for (const n of m.addedNodes) fix(n); } }).observe(main, {childList: true, subtree: true, characterData: true});
+  new MutationObserver(l => { for (const m of l){ const at = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (at && at.closest('.cmt')) continue; if (m.type === 'characterData') fix(m.target); else for (const n of m.addedNodes) fix(n); } }).observe(main, {childList: true, subtree: true, characterData: true});
   for (const k of ['fillText', 'strokeText', 'measureText']){ const o = CanvasRenderingContext2D.prototype[k]; CanvasRenderingContext2D.prototype[k] = function(t, ...r){ return o.call(this, typeof t === 'string' && has.test(t) ? say(t) : t, ...r); }; } }
 }
 

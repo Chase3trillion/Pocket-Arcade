@@ -6725,3 +6725,57 @@ main.pf{max-width:1060px}
 .game.pic.sbt{background:linear-gradient(to top,#2a1a63 0%,rgba(42,26,99,.97) 40%,rgba(42,26,99,0) 55%),url("starbattle-card.webp") center top/cover no-repeat}
 .game.pic.mgl{background:linear-gradient(to top,#262c16 0%,rgba(38,44,22,.97) 40%,rgba(38,44,22,0) 55%),url("mortarlogic-card.webp") center top/cover no-repeat}
 .game.pic.brg{background:linear-gradient(to top,#0f3b2e 0%,rgba(15,59,46,.97) 40%,rgba(15,59,46,0) 55%),url("bridges-card.webp") center top/cover no-repeat}
+/* ===== Comments (Dec 2026): under every game, community.html, moderate.html (js/comments.js, js/moderate.js). Its own panel, so it looks the same on light and dark pages ===== */
+.cmt{box-sizing:border-box;clear:both;width:100%;max-width:1000px;margin:44px auto 24px;padding:26px 30px 28px;border-radius:18px;background:#17384b;color:#f2f7f5;font:500 1.05rem/1.45 "Baloo 2","Trebuchet MS",system-ui,sans-serif;letter-spacing:0;text-align:left;text-transform:none;user-select:text;-webkit-user-select:text}
+.cmt *{box-sizing:border-box}
+.cmt h2{margin:0;padding:0;border:0;background:none;font:800 1.55rem/1.2 "Baloo 2","Trebuchet MS",system-ui,sans-serif;color:#f2f7f5;letter-spacing:0;text-transform:none;text-shadow:none}
+.cmt p{margin:0;padding:0;max-width:none;color:inherit;font:inherit}
+.cmt a{color:#7cc4ff;text-underline-offset:3px}
+.cmt button{font:700 1rem/1.2 "Baloo 2","Trebuchet MS",system-ui,sans-serif;letter-spacing:0;text-transform:none;text-shadow:none;cursor:pointer;margin:0;min-width:0;box-shadow:none}
+.cmt button:disabled{opacity:.55;cursor:default}
+.cmt :is(button,a,textarea):focus-visible{outline:3px solid #5eead4;outline-offset:3px}
+.cmt-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}
+.cmt-n{color:#a9c3cf;font-weight:700}
+.cmt-sorts{display:flex;flex-wrap:wrap;gap:6px}.cmt-view{margin-top:14px}
+.cmt .cmt-sorts button{padding:6px 16px;border:2px solid #2f5a72;border-radius:99px;background:none;color:#a9c3cf}
+.cmt .cmt-sorts button:hover{color:#f2f7f5}.cmt .cmt-sorts button[aria-pressed=true]{background:#f2f7f5;border-color:#f2f7f5;color:#0f2a3a}
+.cmt-form{display:flex;gap:14px;margin:20px 0 0}.cmt-form>div{flex:1;min-width:0}
+.cmt-face{width:46px;height:46px;flex:none;border-radius:50%;display:block}
+.cmt-l{display:block;font-weight:700;margin-bottom:6px}
+.cmt textarea{display:block;width:100%;min-height:76px;padding:10px 14px;border:2px solid #2f5a72;border-radius:12px;background:#0f2a3a;color:#f2f7f5;font:500 1.05rem/1.4 "Baloo 2","Trebuchet MS",system-ui,sans-serif;resize:none}
+.cmt textarea::placeholder{color:#a9c3cf;opacity:1}
+.cmt-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:10px;color:#a9c3cf}.cmt-row>span{flex:1 1 220px;overflow-wrap:anywhere}.cmt-row b{color:#f2f7f5}.cmt-row em{font-style:normal}
+.cmt .cmt-go{padding:9px 28px;border:0;border-radius:99px;background:#ffd23f;color:#0f2a3a;font-weight:800;font-size:1.05rem}.cmt .cmt-go:hover:not(:disabled){background:#ffe07a}
+.cmt .cmt-how{margin-top:16px;color:#c6d8e0}
+.cmt .cmt-say{margin-top:14px;font-weight:700;color:#5eead4}.cmt .cmt-say:empty{display:none}.cmt .cmt-say.cmt-bad{color:#ffb3c2}
+.cmt-list{list-style:none;margin:22px 0 0;padding:0}
+.cmt-i{display:flex;gap:14px;margin:0;padding:18px 0;border-top:1px solid #2a5268}
+.cmt-b{flex:1;min-width:0}
+.cmt-by{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}.cmt-by b{font-weight:800}.cmt-by time{color:#a9c3cf;font-size:.95rem}
+.cmt-team{font-style:normal;font-weight:700;font-size:.9rem;line-height:1.5;padding:0 10px;border-radius:99px;background:#5eead4;color:#0f2a3a}
+.cmt .cmt-g{font-weight:700}.cmt span.cmt-g{color:#a9c3cf}
+.cmt .cmt-t{margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4;max-width:70ch}
+.cmt .cmt-act{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:8px;color:#a9c3cf}
+.cmt .cmt-act button{padding:4px 0;border:0;background:none;color:#a9c3cf;font-weight:600}.cmt .cmt-act button:hover:not(:disabled){color:#f2f7f5}
+.cmt .cmt-act .cmt-like{display:inline-flex;align-items:center;gap:7px;padding:4px 14px 4px 10px;border:2px solid #2f5a72;border-radius:99px;font-weight:800}
+.cmt .cmt-act span.cmt-like{border-color:transparent;padding-left:0}
+.cmt-like svg{width:20px;height:20px;fill:currentColor;display:block}
+.cmt .cmt-act .cmt-like[aria-pressed=true]{background:#5eead4;border-color:#5eead4;color:#0f2a3a}
+.cmt-wait .cmt-t{color:#c6d8e0}.cmt-w{color:#ffd23f;font-weight:600}
+.cmt-none{padding:20px 0 6px;border-top:1px solid #2a5268;color:#c6d8e0}
+.cmt .cmt-more{display:block;margin:6px auto 0;padding:10px 26px;border:2px solid #2f5a72;border-radius:99px;background:none;color:#f2f7f5}.cmt .cmt-more[hidden]{display:none}.cmt .cmt-more:hover{background:#21506b}
+.cmt-all{display:inline-block;margin-top:18px;font-weight:700}
+.cmt-todo{display:block;margin-top:16px;font-weight:800}.cmt-todo[hidden]{display:none}
+@media (max-width:560px){.cmt{padding:20px 16px 22px;border-radius:14px}.cmt-form>.cmt-face{display:none}.cmt-face{width:38px;height:38px}.cmt-i{gap:10px}.cmt .cmt-act button{min-height:40px}}
+@media print{.cmt{display:none!important}}
+.cmt-page{margin-top:8px;max-width:none}.cmt-foot{max-width:70ch;margin:18px 0 0;color:var(--mute)}.cmt-foot a{color:var(--sky)}
+#cmod .cmt{margin:0 0 18px}#cmod .cmt-say{margin:0}
+.cmo-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;color:#a9c3cf}.cmt .cmo-acts{margin-top:12px}
+.cmt .cmo-b{padding:9px 20px;border:2px solid #2f5a72;border-radius:99px;background:none;color:#f2f7f5}.cmt .cmo-b:hover:not(:disabled){background:#21506b}
+.cmt .cmo-yes,.cmt .cmo-yes:hover:not(:disabled){background:#5eead4;border-color:#5eead4;color:#0f2a3a}
+.cmt .cmo-sure,.cmt .cmo-sure:hover:not(:disabled){background:#ffb3c2;border-color:#ffb3c2;color:#3a0f1a}
+/* the homepage's top corner: Community, then the profile button */
+.topr{position:absolute;top:26px;right:20px;z-index:3;display:flex;align-items:center;gap:18px}.topr .me{position:static;margin:0}
+.topr-c{color:var(--ink);font-weight:800;font-size:1.05rem;text-decoration:none;padding:6px 2px}.topr-c:hover{text-decoration:underline;text-underline-offset:4px}.topr-c:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.topr~.find{top:96px}
+@media (max-width:760px){.topr{position:static;justify-content:flex-end;margin:0 0 12px;gap:14px}.topr .me{max-width:200px}.topr~.find{top:auto}}

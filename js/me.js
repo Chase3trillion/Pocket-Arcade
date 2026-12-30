@@ -20,7 +20,10 @@ function merged(){
   Object.keys(d).forEach(function(id){ if (id === p.dev) return; var x = d[id], g = x.g || {}; Object.keys(g).forEach(function(k){ var y = t.g[k] || [0, 0]; t.g[k] = [y[0] + g[k][0], y[1] + g[k][1]]; }); days = Math.max(days, x.d && x.d[0] || 0); best = Math.max(best, x.d && x.d[2] || 0); });
   return {s: s, t: t.g, days: days, streak: best};
 }
-function post(path, o){ return fetch(URL_ + path, {method: 'POST', body: JSON.stringify(o)}).then(function(r){ return r.json().then(function(j){ j.status = r.status; return j; }); }); }
+/* on this computer (preview) the server part runs inside the page with a test database, see tools/stats/local.js */
+var LOCAL = location.hostname === 'localhost' && new Promise(function(ok){ var s = document.createElement("script"); s.src = "tools/stats/local.js"; s.onload = s.onerror = ok; document.head.appendChild(s); });
+function call(url, o){ return LOCAL ? LOCAL.then(function(){ return (window.TL_SERVER || fetch)(url, o); }) : fetch(url, o); }
+function post(path, o){ return call(URL_ + path, {method: 'POST', body: JSON.stringify(o)}).then(function(r){ return r.json().then(function(j){ j.status = r.status; return j; }); }); }
 /* sends this device's bests, brings back the other devices'. -> 'ok', 'gone' (deleted), 'off' (no connection), 'name', 'wait' */
 var busy = null;
 function sync(rename){
@@ -36,6 +39,12 @@ function sync(rename){
 }
 var pic = function(svg){ return 'data:image/svg+xml,' + encodeURIComponent(svg); };
 var NOBODY = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#24506a" d="M0 0h100v100H0z"/><circle cx="50" cy="40" r="19" fill="#9fc6da"/><path d="M12 104c0-28 17-40 38-40s38 12 38 40z" fill="#9fc6da"/></svg>';
+/* pictures to pick from: [face (js/guess/faces.js), background]. Only add at the end: profiles keep the number */
+var PICS = [['c #7ed957 one feelers', '#2f2a63'], ['p 1 side blond grin #394a7a', '#ffd98a'], ['p 4 afro black phones grin #7f9f3a', '#f7b9c4'], ['c #ff9ec4 fur', '#1f4d57'], ['c #6cb8f5 feelers spots', '#ffe08a'], ['p 0 wavy red freckles grin #3f8f6a', '#a9dff0'],
+  ['c #e5482f teeth horns angry', '#2b1d3a'], ['p 3 side black grin #d8703a', '#bfe3a8'], ['c #58a6f0 tongue', '#ffd0a8'], ['p 2 bun white glasses earring #7c5ab8', '#ffd98a'], ['c #ff7a3a stripes tail', '#1f4d57'], ['c #f2703a spots fur round', '#bfe3f7'],
+  ['p 5 crop black grin #e8b93a', '#a9dff0'], ['c #9a6be0 one horn', '#d9f2b0'], ['p 1 long blond glasses #b05c9a', '#bfe3a8'], ['c #ffd84d three feelers', '#5a2a48'], ['p 1 crop brown beanie scarf #8a6fc0', '#f7b9c4'], ['c #3f7fd0 stripes teeth', '#ffe3a0'],
+  ['p 3 curly brown earring grin #e4667f', '#a9dff0'], ['c #55b86a wings', '#fbd3e0'], ['c #ffe08a spots hat', '#3b2f63'], ['p 0 messy blond phones grin #38a39a', '#ffd98a'], ['c #8a6a50 teeth angry fur', '#bfe3f7'], ['c #b58bff wings ears', '#2f4a2f']];
+function face(i){ var f = PICS[i] || PICS[0], s = window.GMF.face(f[0]); return s.replace(/<svg[^>]*>/, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="' + f[1] + '" d="M0 0h100v100H0z"/>'); }
 /* the homepage's corner button */
 var b = document.getElementById('me');
 if (b){
@@ -44,5 +53,5 @@ if (b){
   draw(); addEventListener('pageshow', function(e){ if (e.persisted) draw(); });
   var me = get(); if (me && Date.now() - (me.at || 0) > 6e5) addEventListener('load', function(){ setTimeout(function(){ var s = document.createElement('script'); s.src = 'js/scores.js'; s.onload = function(){ sync().then(draw); }; document.head.appendChild(s); }, 1500); });
 }
-return {get: get, put: put, local: local, time: time, merged: merged, sync: sync, post: post, pic: pic, NOBODY: NOBODY, CODE: CODE, better: better, URL: URL_};
+return {get: get, put: put, local: local, time: time, merged: merged, sync: sync, post: post, call: call, PICS: PICS, face: face, pic: pic, NOBODY: NOBODY, CODE: CODE, better: better, URL: URL_};
 })();
