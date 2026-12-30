@@ -22,6 +22,14 @@ Read this before making, choosing or changing any Sokoban level. The test levels
    - Nothing that only confuses at the start. A hole that just swallows a spare crate is a bin, not a mechanic (test level 6).
 6. **Two test levels per mechanic**, for the owner and friends to play, "so you have proper feedback".
 
+7. **Lands 10, 11 and 12 (109-144) get bigger boards** (Dec 30, 2026), so the view is zoomed out a little to fit everything in; the difficulty must be scaled properly, because size can make it explode.
+
+### Big boards: how the difficulty is kept in hand (Claude's way, not judged by the owner yet)
+- Two small problems with one doorway between them. A player can think about one room at a time.
+- At least one crate must change rooms, so it is one puzzle and not two glued together. `turns` = how often the solution goes from one room to the other.
+- What goes up step by step: first the crates and the rooms, then pushes and `turns`. Not all at once. About 28 pushes at the start of land 10, about 60 at the end of land 12 (*proposal*).
+- At most 15 x 11 squares, or the squares get too small on a phone.
+
 ### What is different from Bloxorium
 - **A push can't be taken back** (only one undo per try), and a crate in a corner is lost. So dead ends belong to Sokoban, but they must be easy to see. The old good levels have them too: 14% to 79% of the reachable positions are lost.
 - **The target squares are an extra clue** and an extra trap: a crate that stands on one may have to leave it again.
@@ -83,3 +91,4 @@ These 36 are the first to replace, once the test levels are approved.
 | Dec 30, 2026 | Bug fixed in `judge.js` and `rules.js`: a stuck crate was always counted as lost, also when there are more crates than X's and it is a spare | test level 6 can be won in 21 pushes without touching its hole, just as the owner said. Two new hole levels with the same fault were thrown out before anybody saw them. The least moves shown in the game were not affected |
 | Dec 30, 2026 | Eight more test levels, 11-18 | owner's verdicts on the first ten |
 | Dec 30, 2026 | `trial.js` refuses a board with a gap in its wall; test level 13 got its corner | owner: "why is there no corner for the wall" |
+| Dec 30, 2026 | `big.js`, four big test levels (19-22) | owner: lands 10-12 at a bigger scale |

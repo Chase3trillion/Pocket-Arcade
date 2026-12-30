@@ -67,6 +67,7 @@ function pairing(D, b, aims){ let best = 1e9; const used = new Set(), go = (i, s
 function rng(s){ return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function judge(rows, cap = 60000, opt = {}){
   const B = Board(rows), t = rows.join(''), o = {crates: B.boxes.length, floor: B.n}; let X = explore(B, cap, true); if (X.big || (X.capped && X.goal < 0)){ X = explore(B, 1.5e6, false); if (X.big || X.goal < 0) return {...o, big: true}; o.wide = true; }
+  if (X.capped && X.goal >= 0) o.wide = true;                                   // too many positions to see them all: no lost, straight or sense
   if (X.goal < 0) return {...o, push: 0}; const S = X.S, D = X.D, path = []; for (let i = X.goal; i > 0; i = S[i].par) path.unshift(i);
   const aimsOf = f => [...B.goals, ...B.plates.filter(() => true), ...B.hi.map((h, i) => h >= 0 && !(f >> h & 1) ? i : -1).filter(i => i >= 0)], h0 = s => { let a = aimsOf(s.f); if (a.length > s.b.length) a = a.filter(g => B.T[g] !== 'p').slice(0, s.b.length); const v = pairing(D, s.b, a); return v > 1e8 ? 60 : v; };
   o.push = path.length; o.states = S.length; o.least = h0(S[0]); o.long = o.push - o.least; if (o.long < -4 || o.least >= 60) o.least = o.long = null;

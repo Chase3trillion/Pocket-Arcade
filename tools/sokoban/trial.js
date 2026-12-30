@@ -23,6 +23,10 @@ const TRIAL = [
   {round: 2, kind: 'Plates and gates', name: 'One Lets the Other In', land: 4, min: 52, b: ' ######/ # g  ###/ #@p$   #/ #.# $  #/ ##### .#/     ####'},
   {round: 2, kind: 'Ice', name: 'Two Tiles of Ice', land: 5, min: 63, b: '  #####/  #   ##/ ##$   #/ #..$# #/ # $~~.#/ ##@   #/  ######'},
   {round: 2, kind: 'One-way tiles', name: 'Two Arrows', land: 2, min: 92, b: ' #####/ #  .####/ ## .$ .#/ # $$   #/ #  #v ##/ # @## #/ ## >  #/  ######'},
+  {round: 3, kind: 'Big boards', name: 'Arrows and a Gate', land: 9, min: 85, b: '#############/#  #.##  g .#/# $>   .$  ##/# .$ #. p$##/#@ $v###  #/#   ## ####/#####'},
+  {round: 3, kind: 'Big boards', name: 'The Way Round', land: 10, min: 107, b: '      #####/      #   #/ ###### $ #/## @ # .$ #/#. # #  #$#/#   $ .. .#/#p#$ ######/# g p#/###  #/  ####'},
+  {round: 3, kind: 'Big boards', name: 'Over and Across', land: 10, min: 130, b: '  ####/###  #######/#    ##. .###/#  $ ### .$ ##/##$# _  $    #/ #  $_####$  #/ ###  #  #.###/   #@ #  #####/   ####'},
+  {round: 3, kind: 'Big boards', name: 'The Long Haul', land: 11, min: 169, b: ' ####/##  #########/#    $   _  ###/#@g##$.##_#   #/# p . .#   $  #/#####  # $  $ #/    ########  #/           ####'},
 ];
 const NEW = Math.max(...TRIAL.map(t => t.round || 1)), FIRST = TRIAL.findIndex(t => (t.round || 1) === NEW) + 1;      // the page opens on the newest round
 const rowsOf = t => { const a = t.b.split('/'), w = Math.max(...a.map(r => r.length)), e = ' '.repeat(w + 2); return [e, ...a.map(r => ' ' + r.padEnd(w) + ' '), e]; };   // an empty rim, as in levels.js
