@@ -113,7 +113,9 @@ in between (a bridge opened, a plug fell in).
 3. It is three long, so it comes down on tiles the whole obelisk always steps past.
 4. It is too long for a portal and can stand on one.
 5. It climbs two steps that stand two apart, and only both halves together go through twin wells.
-Its beam may never pass through a stone or a step (`beam()` in `ideas/gen.js`).
+Its beam of light goes through anything: a single block or stone may stand between the two halves (owner, Dec 30, 2026; the old rule said the opposite). The game draws the light through the block.
+
+**Travel split (owner, Dec 30, 2026).** Most split levels must be a journey in the split form: split early (or start split, `r`), a long way over the map with single blocks passing between the halves, and end in twin wells without joining up again. "I really want to get the players to have to roll the obelisk through the map in it's divided state." Levels that split only to reach one square and then join again: a few at most. The owner's example (a Bloxpath level): a solid floor with single blocks spread evenly over it. Checks: it can't be won without a block between the halves, no dead ends, no block hides a ÷, portal or well (`ideas/seen.js`), nobody climbs the blocks. Searches: `ideas/journey.js` (loose floors, portals, cracks), `ideas/lattice.js` (even fields of blocks).
 
 ## How to make a level
 1. **Look for a surprise in the rules.** Play with one or two pieces and look for a moment where the obvious plan fails for ONE clear
@@ -234,3 +236,7 @@ puzzle. So 1 works best when a piece has two jobs, or a job that is not the obvi
 | Dec 29, 2026 | The new view went into the real game, all 144 levels and the daily puzzle, a bit closer in | owner approved it on the trial page |
 | Dec 29, 2026 | Ten new split levels on the trial page, for 49, 50, 53, 56, 58, 73-75, 78 and 128 (52 gets One Step Off) | owner asked to replace the weak levels; in the old ones the split changed little or nothing |
 | Dec 29, 2026 | No blue bars on any well, in the game and on the trial page; the text says that a whole obelisk stands on top of twin wells | owner: "dont have those blue bars on any of the black holes, i think people can get the idea without them there" |
+| Dec 30, 2026 | Four trial levels went into the game: 73 Three Tiles Long, 74 Over the Wall, 78 The Missing Rail, 128 The Plank You Broke | owner liked them |
+| Dec 30, 2026 | A stone slides slowly into a socket and its yellow top stays visible | owner: "smoother like its sliding into it, and you can see the top of the block still after it is in" |
+| Dec 30, 2026 | New kind of split level: travel split, blocks pass between the halves; trial 20 to 26 | owner: not too many levels that split and join again just to reach one square |
+| Dec 30, 2026 | The side a level is seen from now counts what blocks and pieces hide; ÷, portals, plates and wells come first | blocks were counted as flat by mistake, a ÷ was hidden on a new board |

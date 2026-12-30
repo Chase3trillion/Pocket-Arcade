@@ -73,7 +73,20 @@ the same tile. One exception: the first plate of level 12 is only there so that 
 | 18 | 78 | The Missing Rail | the stone fills a socket and becomes floor for the second half | 20 (13) | 0.5% | none |
 | 19 | 128 | The Plank You Broke | stands with a half on each side of the hole a plank left | 17 (17) | 2% | 5% |
 
-Verdict: (waiting). Before they go into the game: the portal plaque has to say that a split obelisk isn't taken, and level 78's idea is called "Wells and switches" but has no switch.
+Verdict (Dec 30, 2026): keep 15, 16, 18 (with a smoother slide of the stone into the socket, its top still visible) and 19: now levels 73, 74, 78 and 128 of the game. The rest: not too many levels that split and join again only to reach one square.
+
+**Round 7 (levels 20 to 26, Dec 30, 2026):** travel split. None can be won without a block passing between the halves; every ÷, portal and well is in plain sight.
+| Trial | For level | Name | What is new | Moves | Random |
+|---|---|---|---|---|---|
+| 20 | 49 | Around the Block | first meeting: roll over blocks with a half on each side | 9 | 5% |
+| 21 | 50 | One on Each Side | choosing which block goes between the halves | 14 | 1.3% |
+| 22 | 53 | The Stone Garden | starts split, field like the owner's picture | 20 | 0.1% |
+| 23 | 56 | No Way Back | out by the portal, back on foot | 20 | 0.2% |
+| 24 | - | Never on End | cracks forbid standing up in places (1 of 96 positions has no way back) | 22 | <0.1% |
+| 25 | 58 | The Other Side | portal out, then back across blocks and gaps | 24 | <0.1% |
+| 26 | 75 | So Close | wells next to the ÷, but you face the wrong way | 33 | <0.1% |
+
+Verdict: (waiting).
 
 **Tools** (`ideas/`): `node gen.js jam 3 45` searches 45 s for boards of one idea (list `IDEA`: `tag` marks the move the idea is about, `need` the conditions; seed 3),
 `node top.js jam 6 14` prints the best 6 of at most 14 moves, `node show.js 'row/row/...'` any board with its solution. `python3 trial.py` builds the private trial page in `ideas/site/`.

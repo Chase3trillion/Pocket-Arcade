@@ -71,12 +71,12 @@ const LEVELS = [
  {rows: ['S', '.', 'a  ...', '1  ...', '..h.G1', '.AA.'], min: 19},
  {rows: ['h', 'G..', 'A...AS.', '  1  1.', '  .  a.', '  .'], min: 13},
  {rows: ['     ..', '    ...', '2.S.ab..', '     .21', '     hbG'], min: 16},
- {rows: ['   S..', 'T.GTG.', '..', '', '..'], min: 11},
- {rows: ['  . ..', 'S.GTG..', '   .', '   . ..', '   ...T'], min: 13},
+  {rows: ['G.G.', '....', '.', 'S...', 'T'], min: 13},
+  {rows: ['  # #.', '  G.G.', ' S...', '   ...', 'T....'], min: 15},
  {rows: ['  G.GT', 'SF.TF', ' .F....', '    ...'], min: 16},
  {rows: ['. .T. .', '. P.P .', '  .G', '  .T', '  .GS'], min: 15},
  {rows: ['   G.', '. .T..', '. .GPT', '. SP', '  ..', '  ..'], min: 14},
- {rows: ['.T', '..a.T', 'S...G', '    .u', '    G.'], min: 13},
+  {rows: ['G', '...S', 'G', '..O.', '...T.h'], min: 20},
  {rows: [' ...', 'G.G', '.Tua', 'S Tu'], min: 12},
  {rows: ['TGah', ' . 1', '1G .', '.. S', '   T', '   .'], min: 14},
  {rows: ['   S', ' GuG', '.TT.', 'a...', '', '.u', ' .'], min: 14},
@@ -126,7 +126,7 @@ const LEVELS = [
  {rows: ['    W.', '    P..', 'P.WG..W', '  S..'], min: 11},
  {rows: ['     *', '     .', '     .', '..SWWG', '*.*'], min: 12},
  {rows: ['     WW', '     a.', '    aG.', 'S.. WW', ' W....', '    ..u'], min: 14},
- {rows: ['T.^SW', 'TG...', 'W....'], min: 17},
+  {rows: ['...T.T', '....', '.W', 'G.S.'], min: 17},
  {rows: [' S ..', '.G G.', '..', 'W..WT', ' ..T'], min: 11},
  {rows: ['     *', '     W', '     S', '.W.  .', '*..  .', '..*G..'], min: 12},
  {rows: [' WW', ' SG..', 'W.GS', '  .W'], min: 14},
@@ -172,12 +172,12 @@ const IDEAS = [
   {name: 'Stone steps', text: 'Dark stones are one step high. From standing upright, the obelisk can tip up onto one. Coming down, it has to land flat.'},
   {name: 'Bridges and plates', text: 'A bridge is out while something rests on the plate of the same colour. A square plate with an X only works for a piece standing upright.'},
   {name: 'Sockets', text: 'A socket is a hole two deep. Stand a stone block up in it and it becomes solid floor.'},
-  {name: 'The split', text: 'Stand on the ÷ tile and the obelisk splits into two cubes, still joined by a beam. It rolls as one long piece, and the gap may pass over spikes. Stand on ÷ again to join it back up: only a whole obelisk fits the well.'},
+  {name: 'The split', text: 'Stand on the ÷ tile and the obelisk splits into two cubes, still joined by a beam. It rolls as one long piece, and its middle may pass over gaps, spikes and single blocks. Stand on ÷ again to join it back up: only a whole obelisk fits the well.'},
   {name: 'Portals', text: 'Stand upright on a portal and you come out of the other one. Lying across a portal does nothing.'},
   {name: 'Switches', text: 'Every time a piece touches the diamond switch, the bridges of its colour flip over: in goes out, out goes in. Nobody has to stay on it, but touch it twice and you are back where you began.'},
   {name: 'Backwards bridges', text: 'A bridge with a double rim works backwards: it is there until something rests on the plate of its colour. A dashed outline shows where a missing bridge will be.'},
   {name: 'Twin wells', text: 'Twin wells only work as a pair: a whole obelisk doesn’t drop in, it just stands on top. Split it on the ÷ tile, then lay both halves over the two wells at the same time.'},
-  {name: 'Wells and switches', text: 'Twin wells again, and now other parts stand between you and them. Find out what has to be ready before you split.', mix: 1},
+  {name: 'Wells and obstacles', text: 'Twin wells again, and now other parts stand between you and them. Find out what has to be ready before you split.', mix: 1},
   {name: 'Two obelisks', text: 'Two obelisks, two wells. ' + PHT('Tap one', 'Press Space or Tab') + ' to switch. They get in each other’s way, they can climb on each other, and the first one home turns its well into floor.'},
   {name: 'Two and a bridge', text: 'Two obelisks that need each other: while one waits on a plate or a switch, the way is open for the other.', mix: 1},
   {name: 'The tall pillar', text: 'The yellow pillar is three cubes long. Lying down it takes up three tiles in a row, and standing in a socket it still sticks out one step high.'},
@@ -216,6 +216,7 @@ const STAYED = {0: 0, 3: 1, 15: 15, 18: 19, 33: 33, 34: 34, 38: 38, 39: 39, 41: 
 const CARRY = {0: 0, 1: 1, 2: 2, 3: 3, 4: 5, 5: 4, 6: 7, 9: 11, 10: 12, 11: 13, 12: 15, 13: 14, 14: 16, 15: 17, 16: 18, 17: 20, 19: 23, 21: 25, 22: 27, 25: 29, 26: 31, 27: 33, 28: 32, 29: 35, 30: 36, 32: 38, 33: 46, 34: 40, 36: 43, 38: 47, 40: 48, 41: 49, 42: 50, 44: 82, 45: 53, 46: 54, 47: 57, 48: 58, 50: 60, 51: 61, 55: 65, 57: 68, 58: 69, 59: 71, 62: 75, 67: 126, 68: 139, 69: 128, 71: 92, 72: 86, 79: 136, 80: 97, 83: 103, 86: 125, 91: 138};      // the hundred-level save -> now (all numbers from 0)
 const REDONE = new Set([15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 32, 33, 34, 36, 37, 38, 39, 40, 41, 43, 44, 46, 47, 51, 59, 63, 65, 66, 68, 82, 85, 87, 90, 95, 96, 97, 98, 100, 101, 102, 103, 104, 106, 107, 113, 115, 116, 119, 123, 130, 138, 140, 143]);      // boards replaced on Dec 27, 2026 because an obstacle on them did not matter: these have to be won again (numbers from 0)
 const REDONE2 = new Set([0, 1, 3, 4, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 21, 27, 28, 30, 32, 33, 34]);      // replaced later that day so that every level fits the limits in tools/bloxorium/ (limits in labworker.js)
+const REDONE3 = [72, 73, 77, 127];                                        // replaced on Dec 30, 2026 (levels 73, 74, 78, 128): their old wins are cleared once, see bxRev
 let DONE = new Set(), BEST = {};
 try {
   const get = k => JSON.parse(localStorage.getItem(k) || 'null');
@@ -226,6 +227,10 @@ try {
     let d = get('bxDone7'), b = get('bxBest7') || {};
     if (!d){ const six = get('bxDone6'), o = six || get('bxDone5') || [], ob = get(six ? 'bxBest6' : 'bxBest5') || {}; d = []; b = {}; for (const n of o) if (n in STAYED && (six || n < 50)){ d.push(STAYED[n]); b[STAYED[n]] = ob[n]; } }
     for (const n of d) if (n in CARRY && !gone(CARRY[n])){ DONE.add(CARRY[n]); if (b[n]) BEST[CARRY[n]] = b[n]; }
+  }
+  if (!(get('bxRev') >= 1)){
+    const log = get('bxLog') || {}; for (const n of REDONE3){ DONE.delete(n); delete BEST[n]; delete log[n]; }
+    for (const [k, v] of [['bxDone10', [...DONE]], ['bxBest10', BEST], ['bxLog', log], ['bxRev', 1]]) localStorage.setItem(k, JSON.stringify(v));
   }
   lvl = +localStorage.getItem('bxLevel') || 0;
 } catch (e) {}
@@ -1008,7 +1013,7 @@ function holeShown(x, y){
 }
 function drawSocket(x, y){
   const i = .1, z = 0, q = [[x + i, y + i], [x + 1 - i, y + i], [x + 1 - i, y + 1 - i], [x + i, y + 1 - i]], T = q.map(p => PT(p[0], p[1], z));
-  if (state.p.some(p => p[2] === x && p[3] === y && p[4] < 0)) return;              // plugged: the block's own top shows
+  if (state.p.some(p => p[2] === x && p[3] === y && p[4] < 0)) { if (!(anim && anim.phase === 'drop' && state.p.some(p => p[5] === anim.who && p[2] === x && p[3] === y))) return; }   // plugged: the block's own top shows
   const B = q.map(p => PT(p[0], p[1], -2));
   cx.save(); pathOf(T); cx.clip(); cx.fillStyle = '#07080b'; cx.fill();
   for (let k = 0; k < 4; k++){                                            // the inside walls, fading into darkness
@@ -1017,15 +1022,6 @@ function drawSocket(x, y){
     cx.beginPath(); cx.moveTo(T[k][0], T[k][1]); cx.lineTo(T[k2][0], T[k2][1]); cx.lineTo(B[k2][0], B[k2][1]); cx.lineTo(B[k][0], B[k][1]); cx.closePath(); cx.fillStyle = g; cx.fill();
   }
   cx.restore(); polygon(T, null, 'rgba(25,27,32,.9)');
-}
-/* the top of a stone cube (also used when one plugs a socket) */
-function stoneTop(q, x, y, style, alpha){
-  const T = q.map(p => PT(p[0], p[1], 0));
-  cx.save(); cx.globalAlpha = alpha; pathOf(T); cx.fillStyle = style === 'pillar' ? '#6e6f74' : '#f4e694'; cx.fill(); cx.clip();
-  if (ready(IMG.marble)){ const m = marbleCrop(x, y, 31); cx.transform(T[1][0] - T[0][0], T[1][1] - T[0][1], T[3][0] - T[0][0], T[3][1] - T[0][1], T[0][0], T[0][1]); cx.drawImage(m.im, m.sx, m.sy, m.sz, m.sz, 0, 0, 1, 1); }
-  cx.restore();
-  polygon(T, style === 'pillar' ? 'rgba(0,0,0,.42)' : 'rgba(255,238,150,.8)', null, alpha);
-  cx.save(); cx.globalAlpha = alpha; pathOf(T); cx.strokeStyle = style === 'pillar' ? SEAM : '#c99a2e'; cx.lineWidth = 1.6; cx.stroke(); cx.restore();
 }
 
 
@@ -1206,7 +1202,7 @@ function stepTurn(now){
    start and an obelisk standing on any tile hide the least floor */
 function chooseCam(){
   if (inMap){ camAng = SIDE; return; }
-  const T = [...tile].map(([k, ch]) => { const [x, y] = k.split(',').map(Number); return {x, y, z: hAt(LV, x, y), w: ch === 'G' ? 3 : 1}; });
+  const T = [...tile].map(([k, ch]) => { const [x, y] = k.split(',').map(Number); return {x, y, z: ch === '#' ? 1 : 0, w: ch === 'G' ? 3 : 1, mark: !'.#FW^'.includes(ch)}; });
   const steps = T.filter(t => t.z > 0).map(t => [t.x, t.y, 0, t.x + 1, t.y + 1, t.z]), start = LV.start.map(q => fullBox(q)); let best = null;
   for (let r = 0; r < 4; r++){
     const a = SIDE + r * Math.PI / 2, d = [-Math.sin(a) * CS, Math.cos(a) * CS, SN];
@@ -1214,6 +1210,7 @@ function chooseCam(){
     const lost = (bs, t) => { let n = 0; for (const [u, v] of [[.5, .5], [.2, .2], [.8, .2], [.2, .8], [.8, .8]]) if (bs.some(b => hides(b, [t.x + u, t.y + v, t.z + .001]))) n += t.w / 5; return n; };
     const on = (b, t) => t.x >= b[0] && t.x < b[3] && t.y >= b[1] && t.y < b[4];
     let hid = 0; for (const t of T){ if (!start.some(b => on(b, t))) hid += lost(start.concat(steps), t) * .5; for (const o of T) if (o !== t) hid += lost([[o.x, o.y, o.z, o.x + 1, o.y + 1, o.z + 2]], t) / T.length; }
+    for (const t of T) if (t.mark && !start.some(b => on(b, t))){ const h = lost(steps, t) / t.w; if (h > .3) hid += h * 60; if (lost(start, t) / t.w > .5) hid += 12; }       // a step must never hide a tile that matters (÷, portal, plate, well), nor a piece at the start if it can be helped
     if (!best || hid < best.hid - .01) best = {hid, a};
   }
   camAng = best.a;
@@ -1274,14 +1271,18 @@ function renderBlocks(now){
     const two = a && a.phase === 'roll' && a.steps ? a.steps.find(s => s.who === q[5]) : null;
     if (two){ o.d = two.d; o.th = ease(t) * Math.PI / 2; o.pivot = fullBox(q); o.dz = (two.landed[4] - q[4]) * Math.sin(Math.min(1, t * 1.25) * Math.PI / 2); }
     else if (a && a.phase === 'roll' && !a.steps && a.who === q[5]){ o.d = a.d; o.th = ease(t) * Math.PI / 2; o.pivot = fullBox(q); o.dz = (a.landed[4] - q[4]) * Math.sin(Math.min(1, t * 1.25) * Math.PI / 2); }
-    if (a && a.phase === 'drop' && a.who === q[5]) o.dz = a.res.drop * (1 - t * t);
+    if (a && a.phase === 'drop' && a.who === q[5]) o.dz = a.res.drop * (1 - (q[4] < 0 ? ease(t) : t * t));   // into a socket it slides, slow at both ends
     if (a && a.phase === 'fall' && a.res.who === q[5]){ if (debris) return; const ft = Math.max(0, (now - a.t0 - 120) / 1000); o.dz = -ft * ft * 18; o.alpha = Math.max(0, 1 - ft * 1.5); }
     P.boxes.forEach(b => {
       let bb = b;
-      if (b[2] < 0 && !(a && a.phase === 'fall')){ if (b[5] <= 0 && !o.dz) return; bb = [b[0], b[1], Math.max(0, b[2]), b[3], b[4], Math.max(.002, b[5])]; }   // down in a socket: only the top shows
+      if (b[2] < 0 && !(a && a.phase === 'fall')){                         // in a socket: what is above the floor shows, down to just its top
+        const z0 = b[2] + (o.dz || 0), z1 = b[5] + (o.dz || 0);
+        if (!o.th){ list.push({box: [b[0], b[1], Math.min(z1 - .002, Math.max(0, z0)), b[3], b[4], z1], o: {...o, dz: 0, sunk: [b[0], b[1], z0, b[3], b[4], z1]}, id: q[5], hero}); return; }
+        bb = [b[0], b[1], 0, b[3], b[4], Math.max(.002, b[5])];
+      }
       list.push({box: bb, o: {...o}, id: q[5], hero});
     });
-    if (P.beam && (o.th || gapFree(src, P.gc))) list.push({box: P.gap, o: {...o}, id: q[5], beam: P.beam});
+    if (P.beam) list.push({box: P.gap, o: o.th || gapFree(src, P.gc) ? {...o} : {...o, alpha: (o.alpha ?? 1) * .6}, id: q[5], beam: P.beam});   // the light goes straight through a block between the halves
   };
   for (const q of src.p){
     if (a && a.phase === 'flip' && a.id === q[5]) continue;
@@ -1312,6 +1313,7 @@ function drawScene(tiles, blocks, now){
     const A = objs[i], B = objs[j];
     if (A.r[2] <= B.r[0] || B.r[2] <= A.r[0] || A.r[3] <= B.r[1] || B.r[3] <= A.r[1]) continue;   // not overlapping on screen
     let r = order(A.b, B.b);
+    if (!r && !A.tile && !B.tile && !A.blk.beam !== !B.blk.beam) r = A.blk.beam ? 1 : -1;   // the light shows through whatever it crosses
     if (!r) r = A.tile && !B.tile ? -1 : B.tile && !A.tile ? 1 : A.d > B.d ? -1 : 1;
     if (r < 0){ A.after.push(B); B.n++; } else { B.after.push(A); A.n++; }
   }
@@ -1324,6 +1326,7 @@ function drawScene(tiles, blocks, now){
     if (pick.tile) drawTile(pick.tile, now);
     else if (pick.blk.chunk) drawChunk(pick.blk.chunk);
     else if (pick.blk.beam) drawBlockBeam(pick.blk);
+    else if (pick.blk.o.sunk) drawSunk(pick.blk);
     else drawBox(pick.blk.box, null, pick.blk.o);
   }
 }
@@ -1370,6 +1373,16 @@ function testUi(){
     if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, old); else old(); });
 }
 
+/* a stone sliding down into a socket: the whole stone is drawn where it is, but cut off at the floor */
+function drawSunk(k){
+  const V = boxVerts(k.box), c = [0, 1, 2].map(i => (k.box[i] + k.box[i + 3]) / 2);
+  cx.save(); cx.beginPath();
+  for (const [idx, n] of FACES){
+    if (n[0] * (cam[0] - c[0]) + n[1] * (cam[1] - c[1]) + n[2] * (cam[2] - c[2]) <= 0) continue;
+    idx.forEach((i, j) => { const p = P3(...V[i]); if (j) cx.lineTo(p[0], p[1]); else cx.moveTo(p[0], p[1]); }); cx.closePath();
+  }
+  cx.clip(); drawBox(k.o.sunk, null, k.o); cx.restore();
+}
 function drawBlockBeam(k){
   const o = k.o, pts = k.beam.map(p => { const v = o.th ? rotPoint(p, o.pivot, o.d, o.th, false) : p; return [v[0], v[1], v[2] + (o.dz || 0)]; });
   drawBeam(pts[0], pts[1], o.alpha ?? 1, o.hl || 0);
@@ -1656,7 +1669,7 @@ function finish(){
   ui(); runPending();
 }
 function settle(a, res){
-  if (res.drop && !res.home){ anim = {phase: 'drop', landed: a.landed, t0: performance.now(), dur: (90 + 110 * Math.sqrt(res.drop)) * sp(), res, who: a.who}; ui(); return; }
+  if (res.drop && !res.home){ anim = {phase: 'drop', landed: a.landed, t0: performance.now(), dur: (a.landed[4] - res.drop < 0 ? 640 : 90 + 110 * Math.sqrt(res.drop)) * sp(), res, who: a.who}; ui(); return; }
   return landed(a, res);
 }
 function landed(a, res){
