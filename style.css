@@ -6785,3 +6785,59 @@ main.pf{max-width:1060px}
 .pf-shelf{min-width:0}.pf-shelf .pf-sorts{margin-bottom:12px;flex-wrap:wrap}.pf-pics{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:14px;max-height:346px;overflow-y:auto;overscroll-behavior:contain;padding:12px;border-radius:14px;background:#0003}.pf-pics button[hidden]{display:none}.pf-pics{color-scheme:dark;scrollbar-color:#4f7f96 #0000}
 .pf-l small{font-weight:400}
 @media (max-width:640px){.pf-pick{grid-template-columns:minmax(0,1fr);gap:14px}.pf-now{flex-direction:row;text-align:left}.pf-now img{width:84px;height:84px;flex:none}.pf-now b{flex:1;min-height:0}.pf-pics{grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:12px;max-height:320px}}
+
+/* ---------- Eyeball It! (eyeball.html): printed-poster look, navy ink on cream paper ---------- */
+.eb-logo{font-family:"Dela Gothic One",Impact,sans-serif;font-weight:400;color:#ffc42e;text-shadow:3px 3px 0 #f04e37;letter-spacing:.01em}
+.eb-wrap{--ik:#1f1a38;box-sizing:border-box;margin:0 auto;background:#f8eed8;color:var(--ik);border-radius:18px;overflow:hidden;box-shadow:0 0 0 5px var(--ik),9px 11px 0 5px #f04e37;font-family:Karla,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+.eb-wrap [hidden]{display:none!important}
+.eb-wrap h2,.eb-wrap h3{font-family:"Dela Gothic One",Impact,sans-serif;font-weight:400;margin:0;line-height:1.12;color:var(--ik)}
+.eb-btn{font:800 1.05rem/1.15 Karla,system-ui,sans-serif!important;color:var(--ik)!important;background:#fffaf0;border:3px solid var(--ik);border-radius:14px;padding:12px 18px;cursor:pointer;box-shadow:0 5px 0 var(--ik);transition:transform .08s,box-shadow .08s,background .15s}
+.eb-btn:hover{background:#ffe9a8}.eb-btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ik)}.eb-btn:disabled{opacity:.4;cursor:default;transform:none;background:#fffaf0}
+.eb-btn:focus-visible,.eb-tile:focus-visible,.eb-quit:focus-visible{outline:4px solid #2f6fe0;outline-offset:3px}
+.eb-lock{background:#ffc42e;font-size:1.15rem!important;padding:13px 26px}.eb-lock:hover{background:#ffd45f}.eb-ghost{background:transparent;box-shadow:none;border-color:transparent;text-decoration:underline;text-underline-offset:4px}.eb-ghost:active{box-shadow:none}
+.eb-press{min-width:min(320px,80%);font:400 1.5rem/1 "Dela Gothic One",Impact,sans-serif!important;background:#f04e37;color:#fffaf0!important;padding:20px;touch-action:none}.eb-press:hover{background:#ff6a50}
+.eb-row{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+.eb-menu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);min-height:calc(var(--h) + 100px)}
+.eb-hero{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:26px 28px;background:#ffc42e;border-right:5px solid var(--ik)}
+.eb-hero h2{font-size:clamp(1.5rem,2.5vw,2.15rem)}.eb-hero p{margin:0 0 4px;font-size:1.05rem;line-height:1.4;font-weight:500}
+.eb-eye{display:block;width:100%;overflow:visible}.eb-eye.big{max-width:250px;margin:0 auto 4px}.eb-iris{transition:transform .12s ease-out}
+.eb-eye.big{animation:ebblink 6s infinite;transform-origin:50% 55%}@keyframes ebblink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+.eb-hero .eb-btn{display:flex;flex-direction:column;gap:3px;text-align:left;width:100%}.eb-hero .eb-btn b{font:400 1.08rem/1.15 "Dela Gothic One",Impact,sans-serif}.eb-hero .eb-btn small{font-size:.88rem;font-weight:500;line-height:1.25}
+.eb-hero .eb-main{background:#f04e37;color:#fffaf0!important}.eb-hero .eb-main:hover{background:#ff6447}.eb-hero .eb-main b{font-size:1.45rem}.eb-hero .eb-main small{font-size:.96rem;font-weight:700}
+.eb-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.eb-list{display:flex;flex-direction:column;gap:14px;padding:24px 24px 28px;justify-content:center}.eb-list h3{font-size:1.15rem}
+.eb-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.eb-tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 9px;border:3px solid var(--ik)!important;border-radius:14px;background:var(--bg);color:var(--ik);cursor:pointer;font:800 .92rem/1.12 Karla,system-ui,sans-serif!important;transition:transform .12s,box-shadow .12s}
+.eb-tile:hover{transform:translate(-2px,-3px);box-shadow:4px 5px 0 var(--ik)}.eb-tile:active{transform:none;box-shadow:none}
+.eb-tile svg{width:54px;height:54px;background:#fffaf0;border-radius:50%;padding:6px;box-sizing:border-box}.eb-tile span{display:flex;align-items:center;min-height:2.24em;text-align:center;background:none}.eb-tile i{font-style:normal;font-size:.8rem;font-weight:800;background:var(--ik);color:#fffaf0;border-radius:99px;padding:3px 10px}
+.eb-tile[data-k=clock],.eb-tile[data-k=sing]{color:#fffaf0}
+.eb-hud{display:flex;align-items:center;gap:12px;height:42px;padding:0 12px;box-sizing:border-box;background:var(--ik)}
+.eb-quit{background:none!important;border:0!important;color:#fffaf0!important;font:700 1rem/1 Karla,system-ui,sans-serif!important;padding:10px 6px;cursor:pointer;white-space:nowrap}
+.eb-pips{flex:1;display:flex;justify-content:flex-end;gap:5px}.eb-pips span{flex:0 1 44px;height:24px;border-radius:7px;background:var(--c,#463e70);color:#1f1a38;font:800 .86rem/24px Karla,sans-serif;text-align:center}.eb-pips span.on{box-shadow:0 0 0 2px #fffaf0}
+.eb-pic{position:relative;line-height:0}.eb-pic canvas{display:block;width:100%;touch-action:none;cursor:pointer}
+.eb-intro{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(31,26,56,.42);line-height:1.4}
+.eb-card{box-sizing:border-box;width:min(460px,calc(100% - 28px));padding:22px 26px 26px;text-align:center;background:#f8eed8;border:4px solid var(--ik);border-radius:20px;box-shadow:7px 8px 0 var(--ik);animation:ebpop .35s cubic-bezier(.2,1.5,.4,1)}@keyframes ebpop{from{transform:scale(.85) rotate(-2deg);opacity:0}}
+.eb-card em,.eb-sum em{font-style:normal;font-weight:800;font-size:.95rem;color:#c2321d}.eb-card h2{font-size:clamp(1.6rem,4vw,2.1rem);margin:2px 0 8px}.eb-card p{margin:0 0 18px;font-size:1.13rem;font-weight:500}.eb-card .eb-note{font-size:.98rem;margin-top:-8px;font-weight:700}
+.eb-ctl{display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:8px 16px;min-height:108px;padding:10px 16px;box-sizing:border-box;border-top:5px solid var(--ik)}
+.eb-hint{flex-basis:100%;order:9;margin:2px 0 0;text-align:center;font-size:.95rem;font-weight:500}
+.eb-sl{display:flex;flex-direction:column;gap:5px;flex:1 1 130px;font-weight:800;font-size:.9rem}.eb-sl.eb-long{flex:1 1 220px;max-width:420px}
+.eb-sl input{-webkit-appearance:none;appearance:none;width:100%;height:20px;margin:6px 0;border:3px solid var(--ik);border-radius:99px;background:#fffaf0;box-sizing:border-box;cursor:pointer;touch-action:none}
+.eb-sl input::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:#ffc42e;border:4px solid var(--ik);cursor:grab}.eb-sl input::-moz-range-thumb{width:25px;height:25px;border-radius:50%;background:#ffc42e;border:4px solid var(--ik);cursor:grab}.three .eb-sl input::-webkit-slider-thumb{background:#fffaf0}
+.eb-count{display:flex;align-items:center;gap:10px}.eb-count b{min-width:2.1em;text-align:center;font:400 2.3rem/1 "Dela Gothic One",Impact,sans-serif}.eb-pm{width:46px;height:46px;padding:0;font-size:1.5rem!important}
+.eb-res{display:flex;align-items:center;gap:16px;flex:1 1 280px;min-width:0;animation:ebup .3s ease-out}@keyframes ebup{from{transform:translateY(14px);opacity:0}}
+.eb-num{flex:none;display:grid;place-items:center;width:84px;height:72px;border-radius:16px;border:4px solid var(--ik);background:var(--c);font:400 2.1rem/1 "Dela Gothic One",Impact,sans-serif}
+.eb-res strong{display:block;font:400 1.3rem/1.15 "Dela Gothic One",Impact,sans-serif;margin-bottom:4px}.eb-res u{text-decoration:none;font:800 .85rem/1 Karla,sans-serif;background:#2fa35a;color:#fff;border-radius:99px;padding:3px 9px;vertical-align:middle}.eb-res span{font-size:1.04rem;line-height:1.3;font-weight:500}
+.eb-sum{display:flex;flex-direction:column;justify-content:center;gap:20px;padding:26px 30px 30px;box-sizing:border-box;min-height:calc(var(--h) + 100px)}
+.eb-sumtop{display:flex;align-items:center;justify-content:center;gap:30px}.eb-sumtop .eb-eye{width:200px;flex:none}.eb-sum h2{font-size:1.5rem}.eb-sum h2 b{font-size:3.4rem;font-weight:400;line-height:1}.eb-sum p{margin:0;font-size:1.25rem;font-weight:800}
+.eb-bars{list-style:none;margin:0 auto;padding:0;width:min(620px,100%);display:grid;gap:9px}.eb-bars.two{grid-template-columns:1fr 1fr;gap:9px 30px;width:100%}
+.eb-bars li{display:grid;grid-template-columns:34px 9.6em 1fr 2.2em;gap:10px;align-items:center;font-weight:700}.eb-bars.two li{grid-template-columns:30px 1fr 2.2em}.eb-bars.two i{grid-column:2/4;grid-row:2;height:9px}.eb-bars.two svg{grid-row:1/3}.eb-bars svg{width:100%}
+.eb-bars i{display:block;height:20px;border:3px solid var(--ik);border-radius:99px;overflow:hidden;background:#fffaf0}.eb-bars i u{display:block;height:100%;animation:ebbar .7s cubic-bezier(.2,.8,.3,1) backwards}@keyframes ebbar{from{width:0}}.eb-bars b{text-align:right;font:400 1.05rem/1 "Dela Gothic One",Impact,sans-serif}
+.eb-sum .eb-say{text-align:center;font-size:1.05rem;font-weight:500}
+@media (max-width:760px){.eb-menu{grid-template-columns:1fr;min-height:0}.eb-hero{border-right:0;border-bottom:5px solid var(--ik);padding:18px 16px 22px;gap:11px}.eb-eye.big{max-width:170px}.eb-hero h2{text-align:center}.eb-list{padding:18px 14px 22px}.eb-grid{gap:9px}.eb-sum{padding:20px 14px 24px;min-height:0}.eb-sumtop{gap:16px}.eb-sumtop .eb-eye{width:120px}.eb-sum h2{font-size:1.15rem}.eb-sum h2 b{font-size:2.6rem}.eb-bars li{grid-template-columns:28px 7.6em 1fr 2em;gap:7px;font-size:.93rem}.eb-bars.two{grid-template-columns:1fr}
+  .eb-ctl{padding:10px 10px 12px;gap:6px 10px}.three .eb-sl{flex:1 1 28%;min-width:0;font-size:.82rem}.eb-card{padding:16px 18px 20px}.eb-res{gap:11px}.eb-num{width:66px;height:62px;font-size:1.7rem}.eb-res strong{font-size:1.1rem}.eb-res span{font-size:.95rem}.eb-lock{padding:12px 20px}}
+@media (prefers-reduced-motion:reduce){.eb-eye.big,.eb-card,.eb-res,.eb-bars i u{animation:none}}
+.touch #ebcv{touch-action:none}
+#ebbrag{margin-top:26px}
+.game.pic.ebl{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(31,26,56,.98) 0%,rgba(31,26,56,.9) 38%,rgba(31,26,56,.3) 50%,rgba(31,26,56,0) 57%),url("eyeball-card.webp") center top/cover no-repeat}
+@media (max-height:480px) and (min-width:641px){.eb-menu,.eb-sum{min-height:0}.eb-ctl{min-height:88px;padding:6px 14px}.eb-hint{display:none}.eb-lock{padding:9px 24px}.eb-press{padding:16px}.eb-card{padding:10px 20px 14px}.eb-card p{margin-bottom:10px;font-size:1rem;line-height:1.3}.eb-card h2{font-size:1.4rem}.eb-eye.big{max-width:150px}}
+@media (max-height:480px) and (min-width:641px){.eb-card{width:min(94%,440px);max-width:none;padding:6px 16px 10px}.eb-card p{font-size:.92rem;margin-bottom:6px}.eb-card h2{font-size:1.25rem}}

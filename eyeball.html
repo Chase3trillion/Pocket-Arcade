@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eyeball It! 12 tiny tests of your senses | ThinkLab Arcade</title>
+<meta name="description" content="Free perception test game: guess how many, cut a cake in half, stop the clock, match a colour, copy a note and more. 12 tiny tests, 0 to 100 each, and five new ones every day.">
+<!-- share -->
+<link rel="canonical" href="https://thinklabarcade.com/eyeball.html">
+<meta property="og:site_name" content="ThinkLab Arcade">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Eyeball It! 12 tiny tests of your senses">
+<meta property="og:description" content="Free perception test game: guess how many, cut a cake in half, stop the clock, match a colour, copy a note and more. 12 tiny tests, 0 to 100 each, and five new ones every day.">
+<meta property="og:url" content="https://thinklabarcade.com/eyeball.html">
+<meta property="og:image" content="https://thinklabarcade.com/img/share/eyeball.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Karla:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="eb-logo">Eyeball It!</h1>
+    <div class="stats"></div>
+  </div>
+  <section class="stage">
+    <div class="gi-layout" id="eblayout">
+      <aside class="gi-side" id="ebside" style="--ac:#ffc42e">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Twelve tiny tests. Each takes a few seconds and gives you <b>0 to 100</b> for how close you got.</li>
+            <li><b>Today’s Five:</b> the same five tests for everyone, new every day, one try each.</li>
+            <li><b>Surprise Five</b> picks any five, <b>All Twelve</b> is the full check-up, or practise a single test from the list.</li>
+            <li>After every test you see the right answer next to yours.</li>
+            <li>Only <b>Copycat Bird</b> needs sound. If you can’t listen, you can swap it for another test.</li>
+            <li>Keys: <b>Enter</b> or <b>Space</b> for the big button, <b>arrows</b> to nudge, <b>Esc</b> for the list, <b>M</b> for sound.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li><b>How Many?</b> Count one small patch, then guess how many patches there are. Most people guess too low.</li>
+            <li><b>Stop the Clock:</b> catch the rhythm in the first two seconds and keep counting in your head.</li>
+            <li><b>Mix the Paint:</b> give the colour a name while you see it, like “dusty brick”.</li>
+            <li><b>Open Wide:</b> find 90° first, then go up or down from there.</li>
+            <li><b>Out of the Tunnel:</b> keep moving your eyes along the hill at the train’s speed.</li>
+            <li><b>Balancing Act:</b> a box twice as wide weighs four times as much.</li>
+            <li><b>Same Space:</b> imagine folding the points of the shape into the middle.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="eb-wrap" id="ebwrap">
+          <div id="ebmenu" class="eb-menu"></div>
+          <div id="ebplay" class="eb-play" hidden>
+            <div class="eb-hud" id="ebhud"></div>
+            <div class="eb-pic"><canvas id="ebcv"></canvas><div id="ebintro" class="eb-intro" hidden></div></div>
+            <div class="eb-ctl" id="ebctl"></div>
+          </div>
+          <div id="ebsum" class="eb-sum" hidden></div>
+        </div>
+        <div class="dc-brag" id="ebbrag" hidden></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/phone.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/sfx/eyeball.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/eyeball.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>

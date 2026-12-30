@@ -1,0 +1,14 @@
+/* Plays Eyeball It! with real pointer and slider events, answering a little beside the truth. Load on eyeball.html in the local preview, then
+   ebPlay('all'), ebPlay('five') or ebPlay('daily'); the result of every test is written to window.LOG (a full run of twelve takes about 80 s; near 100 = fine). */
+(() => {
+const Z = ms => new Promise(r => setTimeout(r, ms)), cv = document.getElementById('ebcv'), q = s => document.querySelector(s); window.LOG = [];
+const until = async (f, ms = 14000) => { const t = performance.now(); while (!f()){ if (performance.now() - t > ms) return false; await Z(4); } return true; };
+const pe = (el, t, x, y) => { const r = cv.getBoundingClientRect(); el.dispatchEvent(new PointerEvent(t, {bubbles: true, cancelable: true, button: 0, pointerId: 1, clientX: r.left + x / EB.W * r.width, clientY: r.top + y / 480 * r.height})); };
+const drag = (a, b, c, d) => { pe(cv, 'pointerdown', a, b); for (let i = 1; i <= 6; i++) pe(cv, 'pointermove', a + (c - a) * i / 6, b + (d - b) * i / 6); pe(cv, 'pointerup', c, d); };
+const slide = (i, v) => { const s = document.querySelectorAll('#ebctl input')[i]; s.value = v; s.dispatchEvent(new Event('input', {bubbles: true})); }, lock = () => q('#ebctl .eb-lock').click(), hit = (t = 'pointerdown') => pe(q('.eb-press'), t, 0, 0);
+const how = {count: (S, p) => { slide(0, p.n + 2); lock(); }, cake: (S, p, W) => { drag(W / 2 - 180, 60, W / 2 + 180, 420); lock(); }, clock: async (S, p) => { await until(() => performance.now() - S.t0 >= p.T * 1000 + 60); hit(); },
+  colour: (S, p) => { slide(0, p.c[0]); slide(1, p.c[1] * 100); slide(2, p.c[2] * 100 - 4); lock(); }, croc: (S, p) => { const [x, y] = S.E.hinge(), a = (p.a + 3) * Math.PI / 180; drag(x + 150, y - 6, x + 150 * Math.cos(a), y - 150 * Math.sin(a)); lock(); },
+  train: async (S, p) => { await until(() => S.E.time(S) >= p.T + .05); hit(); }, sing: async (S, p, W) => { drag(W * .73, 300, W * .73, 410 - (p.n + .4) / 24 * 300); await Z(100); lock(); }, balance: (S, p, W) => { drag(100, 400, (p.com - .49) * S.E.PL() + W / 2, 400); lock(); },
+  tank: async (S, p) => { hit(); await until(() => S.v >= p.f - .01); hit('pointerup'); }, treasure: (S, p, W) => { drag(100, 100, W / 2 + p.x + 8, 244 + p.y + 4); lock(); }, area: (S, p) => { slide(0, p.R * 1.03); lock(); }, beat: async (S, p) => { for (let i = 0; i < 8; i++){ await until(() => performance.now() >= S.last + (i + 1) * p.T * 1000); hit(); } }};
+window.ebPlay = async kind => { EB.start(kind); while (EB.S){ const S = EB.S; q('#ebready').click(); if (!await until(() => S.ph === 'play')){ LOG.push(S.k + ' never opened'); break; } await how[S.k](S, S.p, EB.W); const ok = await until(() => S.shown, 6000); await Z(700); LOG.push(S.k + ' ' + (ok ? S.r.s + ' | ' + q('.eb-res span').textContent : 'NO RESULT')); const b = q('#ebctl .eb-lock'); if (!b) break; b.click(); await Z(60); } LOG.push('END ' + q('#ebsum h2')?.textContent); };
+})();
