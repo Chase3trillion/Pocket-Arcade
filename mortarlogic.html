@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mortar Logic: free find the ships logic puzzles | ThinkLab Arcade</title>
+<meta name="description" content="Play Mortar Logic free in your browser: use the numbers at the edge to work out where every enemy ship is hiding, then watch the mortars sink the fleet. 200 puzzles from Easy to Expert and a new one every day.">
+<!-- share -->
+<link rel="canonical" href="https://thinklabarcade.com/mortarlogic.html">
+<meta property="og:site_name" content="ThinkLab Arcade">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mortar Logic: free find the ships logic puzzles">
+<meta property="og:description" content="Play Mortar Logic free in your browser: use the numbers at the edge to work out where every enemy ship is hiding, then watch the mortars sink the fleet. 200 puzzles from Easy to Expert and a new one every day.">
+<meta property="og:url" content="https://thinklabarcade.com/mortarlogic.html">
+<meta property="og:image" content="https://thinklabarcade.com/img/share/mortarlogic.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Stardos+Stencil:wght@700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="gg-page mg-page">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="gg-logo">Mortar Logic</h1>
+    <div class="stats"></div>
+  </div>
+  <section class="stage">
+    <div class="gi-layout">
+      <aside class="gi-side">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <div id="ggrules"><ol class="my-ol gg-ol mg-ol">
+            <li><h4>Find every hidden ship</h4><p>A whole fleet is hiding on the map. The list next to the board shows which ships there are and how long. Work out where they are. No firing and no luck: you only need logic. When you have found them all, <b>the mortars open fire</b>.</p>
+            <div class="figs">
+              <figure data-fig="S|||||-"><figcaption>1 square</figcaption></figure>
+              <figure data-fig="SS|||||-"><figcaption>2 squares</figcaption></figure>
+              <figure data-fig="SSS|||||-"><figcaption>3 squares</figcaption></figure>
+            </div></li>
+            <li><h4>The numbers count ship squares</h4><p>The number beside a row says <b>how many squares in that row are ship</b>. The number above a column says the same for the column. 0 means only water.</p>
+            <div class="figs">
+              <figure data-fig="SS~S/~~~~|3 0||||o"><figcaption>3 ship squares in the row</figcaption></figure>
+              <figure data-fig="SS~~/~~~~|3 0||||x"><figcaption>One ship square is missing</figcaption></figure>
+              <figure data-fig="S~/S~/~~||2 0|||o"><figcaption>It works the same for columns</figcaption></figure>
+            </div></li>
+            <li><h4>Ships are straight</h4><p>Every ship lies in one straight line: left to right, or up and down.</p>
+            <div class="figs">
+              <figure data-fig="SSS/~~~||||o"><figcaption>Straight</figcaption></figure>
+              <figure data-fig="S~~/S~~||||o"><figcaption>Straight</figcaption></figure>
+              <figure data-fig="SS~/~S~|||1,1||x"><figcaption>Never round a corner</figcaption></figure>
+            </div></li>
+            <li><h4>Ships never touch</h4><p>There's always water between two ships, <b>also at the corners</b>.</p>
+            <div class="figs">
+              <figure data-fig="S~SS/~~~~/SS~S||||o"><figcaption>Water all round</figcaption></figure>
+              <figure data-fig="SS~/~~S|||1,0 2,1||x"><figcaption>They touch at a corner</figcaption></figure>
+              <figure data-fig="SS~/~SS|||1,0 1,1||x"><figcaption>They touch at the side</figcaption></figure>
+            </div></li>
+            <li><h4>Some squares are shown at the start</h4><p>They have a brass pin and are always right. Their shape helps you: a <b>round end</b> is where a ship stops, a <b>square part</b> is the middle of a ship, and a <b>round boat</b> is a ship of one square.</p>
+            <div class="figs">
+              <figure data-fig="SS|||||-"><figcaption>Round end: the ship goes on the other way</figcaption></figure>
+              <figure data-fig="B|||||-"><figcaption>Square: it goes on at both sides</figcaption></figure>
+              <figure data-fig="S|||||-"><figcaption>Round: it's a whole ship</figcaption></figure>
+            </div></li>
+            <li><h4>How to play</h4><p><b>Tap a square once</b> for water, <b>tap again</b> for a ship, and once more to empty it. <b>Drag</b> to fill many squares with water. With a mouse, the <b>right button</b> puts in a ship straight away.</p><p>Is a row or column finished? <b>Tap its number</b> and the rest fills with water. Or switch <b>Auto water</b> on and it happens by itself.</p><p>If you break a rule, it turns <b>red</b> and the reason is shown. <b>Check</b> marks mistakes. <b>Hint</b> shows where to look and why.</p><p>You win as soon as every ship square is found. You don't have to fill in all the water.</p>
+</li>
+          </ol></div>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Fill the rows and columns with a 0 with water first.</li>
+            <li>When a row has just as many open squares as it still needs, they're all ships.</li>
+            <li>A ship keeps its corner squares free. Every ship square you find puts water at its four corners.</li>
+            <li>Look for the longest ship early. There are often only one or two places where it still fits.</li>
+            <li>When all ships of one size are found, a piece of that length has to grow on.</li>
+            <li>Every puzzle has exactly one answer and never needs guessing. Your puzzle is saved when you close the page.</li>
+            <li>Keys: <b>arrows</b> move, <b>Space</b> goes water, ship, empty, <b>S</b> ship, <b>X</b> water, <b>Z</b> undoes, <b>H</b> hint, <b>A</b> auto water, <b>R</b> rules, <b>M</b> mutes.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main"><div id="gridgame"></div></div>
+    </div>
+  </section>
+</main>
+<script src="js/phone.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/sfx/mortarlogic.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/gridlogic.js"></script>
+<script src="js/mortar-levels.js"></script>
+<script src="js/gridgame.js"></script>
+<script src="js/mortarlogic.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
