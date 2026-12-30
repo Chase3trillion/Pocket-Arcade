@@ -44,7 +44,7 @@ var NOBODY = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><pat
 var ART = 2, at = (document.currentScript && document.currentScript.src || '').replace(/me\.js.*$/, '') || 'js/', add = function(src){ return new Promise(function(a, b){ var s = document.createElement('script'); s.src = at + src; s.onload = a; s.onerror = b; document.head.appendChild(s); }); };
 function face(i){ return window.TLA && window.GMF ? TLA.svg(i) : NOBODY; }
 function dress(p){ p.svg = face(p.pic); p.art = window.TLA && window.GMF ? ART : 0; return p; }
-function dressed(){ var p = get(); if (!p || p.svg && p.art === ART) return Promise.resolve(); return Promise.all([window.GMF ? 0 : add('guess/faces.js'), window.TLA ? 0 : add('avatars.js')]).then(function(){ var q = get(); if (q) put(dress(q)); }).catch(function(){}); }
+function dressed(){ var p = get(); if (!p || p.svg && p.art === ART) return Promise.resolve(); return Promise.all([window.GMF ? 0 : add('guess/faces.js'), window.TLA ? 0 : add('avatars.js?v=2')]).then(function(){ var q = get(); if (q) put(dress(q)); }).catch(function(){}); }
 /* the homepage's corner button */
 var b = document.getElementById('me');
 if (b){

@@ -5,7 +5,7 @@ window.TLC = (function(){
 var at = (document.currentScript && document.currentScript.src || '').replace(/comments\.js.*$/, '') || 'js/', G = window.TL_GAMES || {}, LONG = 400;
 var esc = function(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
 var need = function(ok, src){ return ok ? Promise.resolve() : new Promise(function(a, b){ var s = document.createElement('script'); s.src = at + src; s.onload = a; s.onerror = b; document.head.appendChild(s); }); };
-var tools = function(){ return Promise.all([need(window.GMF, 'guess/faces.js'), need(window.TLA, 'avatars.js'), need(window.TLP, 'me.js')]); };
+var tools = function(){ return Promise.all([need(window.GMF, 'guess/faces.js'), need(window.TLA, 'avatars.js?v=2'), need(window.TLP, 'me.js?v=2')]); };
 var faces = {}, face = function(i){ return faces[i] || (faces[i] = TLP.pic(TLP.face(i))); };
 function ago(t){
   var s = Math.max(0, (Date.now() - t) / 1000), f = function(n, w){ n = Math.floor(n); return n + ' ' + w + (n === 1 ? '' : 's') + ' ago'; };
