@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Perception Test: how accurate is your mind? | ThinkLab Arcade</title>
+<meta name="description" content="Free online perception test. Twelve short measurements of number, space, time, colour, sound and motion, each scored 0 to 100, with a new daily session.">
+<!-- share -->
+<link rel="canonical" href="https://thinklabarcade.com/perception.html">
+<meta property="og:site_name" content="ThinkLab Arcade">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Perception Test: how accurate is your mind?">
+<meta property="og:description" content="Free online perception test. Twelve short measurements of number, space, time, colour, sound and motion, each scored 0 to 100, with a new daily session.">
+<meta property="og:url" content="https://thinklabarcade.com/perception.html">
+<meta property="og:image" content="https://thinklabarcade.com/img/share/perception.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@300;400&family=Saira:wdth,wght@100..125,300..600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="eb-page">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="eb-logo">The Perception Test</h1>
+    <div class="stats"></div>
+  </div>
+  <section class="stage">
+    <div class="gi-layout" id="eblayout">
+      <aside class="gi-side" id="ebside">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Twelve short tests. Each gives you <b>0 to 100</b> for how close you came to the true answer.</li>
+            <li><b>Daily Session:</b> five tests, the same for everyone, new every day, one attempt each.</li>
+            <li><b>Random Five</b> and <b>Full Assessment</b> (all twelve) can be repeated, and you can take any single test from the list.</li>
+            <li>Afterwards your answer is shown in <b>white and blue</b>, the true one in <b>amber</b>.</li>
+            <li>Only <b>Pitch Match</b> needs sound. You can skip it if you can’t listen.</li>
+            <li>Keys: <b>Enter</b> or <b>Space</b> to confirm, <b>arrows</b> to nudge, <b>Esc</b> for the list, <b>M</b> for sound.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li><b>Particle Count:</b> count one small patch, then estimate how many patches there are. Most people guess too low.</li>
+            <li><b>Time Sense:</b> catch the rhythm before the timer goes dark and keep counting at that pace.</li>
+            <li><b>Colour Recall:</b> name the colour precisely while you see it, like “dusty brick”.</li>
+            <li><b>Beam Angle:</b> find 90° first, then move up or down from there.</li>
+            <li><b>Hidden Motion:</b> keep your eyes moving behind the shield at the speed of the pulse.</li>
+            <li><b>Centre of Mass:</b> a block twice as wide weighs four times as much.</li>
+            <li><b>Equal Area:</b> imagine folding the points of the shape into its middle.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="eb-wrap" id="ebwrap">
+          <div id="ebmenu" class="eb-menu"></div>
+          <div id="ebplay" class="eb-play" hidden>
+            <div class="eb-hud" id="ebhud"></div>
+            <div class="eb-pic"><canvas id="ebcv"></canvas><div id="ebintro" class="eb-intro" hidden></div></div>
+            <div class="eb-ctl" id="ebctl"></div>
+          </div>
+          <div id="ebsum" class="eb-sum" hidden></div>
+        </div>
+        <div class="dc-brag" id="ebbrag" hidden></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/phone.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/sfx/perception.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/perception.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
