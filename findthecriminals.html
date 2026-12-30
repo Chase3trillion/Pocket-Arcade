@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Find the Criminals: a logic puzzle with 20 neighbours | ThinkLab Arcade</title>
+<meta name="description" content="A free logic puzzle: twenty neighbours live in one building and some of them are criminals. Use what they say to work out who is who, without ever guessing. A new case every day.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..900&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="wordgames.css">
+</head>
+<body class="fc">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1>Find the Criminals <small>Who in this building is one?</small></h1>
+    <div class="stats"></div>
+  </div>
+  <section class="stage">
+    <div class="gi-layout">
+      <aside class="gi-side">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Everybody in the building is either <b>innocent</b> or a <b>criminal</b>. Find out who is who.</li>
+            <li>Everybody <b>tells the truth</b>, criminals too.</li>
+            <li>You know one person at the start. Use what they say to work out somebody else, who may have something to say too.</li>
+            <li>Tap a person, then press <b>Innocent</b> or <b>Criminal</b>. It only counts when the statements <b>prove</b> it. You never have to guess, and a guess is a mistake.</li>
+            <li><b>Next to</b> means all around, also diagonally: up to 8 people.</li>
+            <li><b>Above</b> and <b>below</b> mean everybody higher up or lower down in the same column.</li>
+            <li>Tap a statement to light up the people it is about.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Stuck? Put <b>two statements together</b> that talk about some of the same people.</li>
+            <li>Try it out: if somebody were a criminal, could every statement still be true? If not, they are innocent.</li>
+            <li>Older statements are often worth another look once you know more people.</li>
+            <li>Cross off a statement with ✓ when it can't tell you anything new.</li>
+            <li>Keys: arrows to move, <b>I</b> for innocent, <b>C</b> for criminal.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="fc-game" id="fcgame">
+          <div class="fc-top"><div class="gw-tabs fc-tabs"><button type="button" data-m="day">Daily case</button><button type="button" data-m="num">30 more cases</button></div>
+          <div class="fc-nums" id="fcnums" hidden></div></div>
+          <div class="fc-house" id="fchouse"></div>
+          <div class="fc-side">
+            <p class="fc-left" id="fcleft"></p>
+            <div class="fc-dock"><p class="wk-msg" id="fcmsg" role="status"></p><div class="fc-act" id="fcact"></div></div>
+            <ul class="fc-list" id="fclist"></ul>
+          </div>
+        </div>
+        <div class="dc-brag" id="fcbrag" hidden></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/phone.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/sfx/wordgames.js"></script>
+<script src="js/sfx.js" data-nokey></script>
+<script src="js/wordkit.js"></script>
+<script src="js/findthecriminals-clues.js"></script>
+<script src="js/findthecriminals-cases.js"></script>
+<script src="js/findthecriminals.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>

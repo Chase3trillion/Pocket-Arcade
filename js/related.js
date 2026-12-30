@@ -53,6 +53,7 @@ var GAMES = {
   'starbattle':    ['Star Battle', 'starbattle-card.webp', '#ffd85a', ['suguru', 'mortarlogic', 'bridges', 'minesweeper']],
   'mortarlogic':   ['Mortar Logic', 'mortarlogic-card.webp', '#f08a3c', ['battle-brigade', 'starbattle', 'bridges', 'minesweeper']],
   'bridges':       ['Bridges (Hashi)', 'bridges-card.webp', '#ff8a70', ['masyu', 'pipes', 'starbattle', 'mortarlogic']],
+  'findthecriminals': ['Find the Criminals', 'findthecriminals-card.webp', '#ff8470', ['starbattle', 'suguru', 'minesweeper', 'groupsoffour']],
   'suguru':        ['Suguru', 'suguru-card.webp', '#e8604f', ['sudoku', 'killersudoku', 'kakuro', 'starbattle']],
   'marauders':     ['Space Marauders', 'marauders-card.svg', '#2bff60', ['pacific', 'skyshield', 'asteroidz', 'scavenger']],
   'scavenger':     ['Star Scavenger', 'scavenger-card.webp', '#3ee0ff', ['snake', 'marauders', 'asteroidz', 'pacific']],
