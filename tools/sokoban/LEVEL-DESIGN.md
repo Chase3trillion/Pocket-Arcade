@@ -18,6 +18,7 @@ Read this before making, choosing or changing any Sokoban level. The test levels
    - A promise to the player (every tile has a job) holds in every level; it says WHAT is needed, never HOW or WHEN.
    - Difficulty is not the number of pushes. Know which levels are a jump.
    - After playing the test levels: **one** easier level per mechanic, and even that one must be interesting ("dummy easy" is out); the next is a real problem. From level 30 on players know the game: don't baby them.
+   - **After a new mechanic, only the first and probably the second level are easier than the ones before it; then the difficulty picks up where it left off.** How easy depends on the place in the game (owner, Dec 30, 2026, after test levels 11-18).
    - Nothing that only confuses at the start. A hole that just swallows a spare crate is a bin, not a mechanic (test level 6).
 6. **Two test levels per mechanic**, for the owner and friends to play, "so you have proper feedback".
 
@@ -81,3 +82,4 @@ These 36 are the first to replace, once the test levels are approved.
 | Dec 30, 2026 | `judge.js`: new check `must.road` | owner about test level 6: the hole "doesnt provide anything really and it just confuses the player"; the old check passed it because a crate had to go in |
 | Dec 30, 2026 | Bug fixed in `judge.js` and `rules.js`: a stuck crate was always counted as lost, also when there are more crates than X's and it is a spare | test level 6 can be won in 21 pushes without touching its hole, just as the owner said. Two new hole levels with the same fault were thrown out before anybody saw them. The least moves shown in the game were not affected |
 | Dec 30, 2026 | Eight more test levels, 11-18 | owner's verdicts on the first ten |
+| Dec 30, 2026 | `trial.js` refuses a board with a gap in its wall; test level 13 got its corner | owner: "why is there no corner for the wall" |

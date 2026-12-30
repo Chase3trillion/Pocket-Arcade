@@ -17,7 +17,7 @@ const TRIAL = [
   {kind: 'Plates and gates', name: 'Behind the Gate', land: 4, min: 99, b: '  ####/ ##  ###/## $  .#/# p $# #/#  #   #/#@ # ###/#.g  #/######'},
   {round: 2, kind: 'Only crates', name: 'Four in a Column', land: 0, min: 62, b: '#########/#   #   #/#   .   #/## #*####/#   * $ #/#   * @ #/#########'},
   {round: 2, kind: 'Only crates', name: 'Two Rooms', land: 1, min: 68, b: '########/#.   .##/#@# # ##/# $ # ##/##  #  #/ #$    #/ #  #  #/ #######'},
-  {round: 2, kind: 'Holes', name: 'Bridge the Gap', land: 3, min: 47, b: '########/#.   _.#/#$ # ###/# $$ #/#@   #/ ######'},
+  {round: 2, kind: 'Holes', name: 'Bridge the Gap', land: 3, min: 47, b: '########/#.   _.#/#$ # ###/# $$ #/#@   #/#######'},
   {round: 2, kind: 'Holes', name: 'Build the Road', land: 3, min: 68, b: '#####/#   ####/#    $@#/# $$ # ##/###  __.#/  #######'},
   {round: 2, kind: 'Plates and gates', name: 'The Doorkeeper', land: 4, min: 40, b: ' ####/ #. ######/ # $   $@#/ #.  pg  #/ #########'},
   {round: 2, kind: 'Plates and gates', name: 'One Lets the Other In', land: 4, min: 52, b: ' ######/ # g  ###/ #@p$   #/ #.# $  #/ ##### .#/     ####'},
@@ -26,7 +26,9 @@ const TRIAL = [
 ];
 const NEW = Math.max(...TRIAL.map(t => t.round || 1)), FIRST = TRIAL.findIndex(t => (t.round || 1) === NEW) + 1;      // the page opens on the newest round
 const rowsOf = t => { const a = t.b.split('/'), w = Math.max(...a.map(r => r.length)), e = ' '.repeat(w + 2); return [e, ...a.map(r => ' ' + r.padEnd(w) + ' '), e]; };   // an empty rim, as in levels.js
-let bad = 0; TRIAL.forEach((t, i) => { const j = judge(rowsOf(t), 30000), no = t.bin ? [] : Object.entries(j.need || {}).filter(e => e[1]).map(e => e[0]); if (j.must && j.must.road && !t.bin) no.push('hole is only a bin'); if (!j.push || no.length) bad++; console.log(i + 1, t.name, `pushes ${j.push} moves ${t.min} beginner wins ${j.sense}%`, no.length ? 'CAN IGNORE: ' + no : ''); });
+/* squares next to the floor, corners too, that are neither wall nor floor: a gap in the wall (owner, Dec 30, 2026: "why is there no corner for the wall") */
+function gaps(rows){ const L = R.compileS(rows), seen = new Set([L.start]), out = new Set(); for (const c of seen) for (const d of ['up', 'down', 'left', 'right']){ const n = R.nextCell(L, c, d); if (n >= 0 && L.t[n] !== '#') seen.add(n); } for (const c of seen) for (const y of [-L.W, 0, L.W]) for (const x of [-1, 0, 1]) if (L.t[c + x + y] !== '#' && !seen.has(c + x + y)) out.add(c + x + y); return out.size; }
+let bad = 0; TRIAL.forEach((t, i) => { const j = judge(rowsOf(t), 30000), no = t.bin ? [] : Object.entries(j.need || {}).filter(e => e[1]).map(e => e[0]); if (j.must && j.must.road && !t.bin) no.push('hole is only a bin'); if (gaps(rowsOf(t))) no.push('nothing, but the wall has a gap'); if (!j.push || no.length) bad++; console.log(i + 1, t.name, `pushes ${j.push} moves ${t.min} beginner wins ${j.sense}%`, no.length ? 'CAN IGNORE: ' + no : ''); });
 if (bad) throw new Error(bad + ' bad boards');
 let g = here('game.js'); const sub = (a, b) => { const n = g.split(a).length - 1; if (n !== 1) throw new Error(n + ' x ' + a); g = g.replace(a, () => b); };
 const cut = (from, to, by) => { const a = g.indexOf(from), z = g.indexOf(to); if (a < 0 || z < a) throw new Error('cut ' + from); g = g.slice(0, a) + by + g.slice(z); };

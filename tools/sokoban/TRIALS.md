@@ -31,14 +31,18 @@ The owner's own tries (moves / least, time; all won): 1 63/41, third try. 2 72/5
 ## Round 2 (Dec 30, 2026): after the owner's verdicts
 | # | Mechanic | Name | Pushes / moves | You'd think..., but... | Owner / friends |
 |---|---|---|---|---|---|
-| 11 | crates | Four in a Column | 16 / 62 | three crates are on their X already, but they are the wall in your way, so they have to leave | |
-| 12 | crates | Two Rooms | 18 / 68 | level 6 without its hole and spare crate: same rooms, only crates | |
-| 13 | holes | Bridge the Gap | 15 / 47 | first hole level with something to work out: one X lies behind the hole, so a crate is given up to make the road, but the crates are packed tight | |
-| 14 | holes | Build the Road | 28 / 68 | one X behind two holes in a row: all three crates go the same way, and the order and the room to turn are the problem | |
-| 15 | gates | The Doorkeeper | 18 / 40 | the plate crate opens the gate, but it has an X of its own, and there is hardly room to pass | |
-| 16 | gates | One Lets the Other In | 20 / 52 | the X on the left can only be filled from above, and the way there is through the gate, so the other crate has to stand on the plate first | |
-| 17 | ice | Two Tiles of Ice | 18 / 63 | the X's are close, but on the ice a crate only stops where another crate stands | |
-| 18 | one-way | Two Arrows | 30 / 92 | both arrows are needed to get behind the crates; the longest one | |
+| 11 | crates | Four in a Column | 16 / 62 | three crates are on their X already, but they are the wall in your way, so they have to leave | Owner, Dec 30: definitely not too easy; probably harder than 12 |
+| 12 | crates | Two Rooms | 18 / 68 | level 6 without its hole and spare crate: same rooms, only crates | Owner, Dec 30: definitely not too easy |
+| 13 | holes | Bridge the Gap | 15 / 47 | first hole level with something to work out: one X lies behind the hole, so a crate is given up to make the road, but the crates are packed tight | Owner, Dec 30: fine as a first hole level, depending on where in the game it comes (its missing wall corner is fixed) |
+| 14 | holes | Build the Road | 28 / 68 | one X behind two holes in a row: all three crates go the same way, and the order and the room to turn are the problem | Owner, Dec 30: even better than 13 to introduce holes: still needs a good solution, fills two holes, and simple because there is only one X |
+| 15 | gates | The Doorkeeper | 18 / 40 | the plate crate opens the gate, but it has an X of its own, and there is hardly room to pass | Owner, Dec 30: alright, not too bad to introduce gates |
+| 16 | gates | One Lets the Other In | 20 / 52 | the X on the left can only be filled from above, and the way there is through the gate, so the other crate has to stand on the plate first | Owner, Dec 30: a bit tough, but a good puzzle |
+| 17 | ice | Two Tiles of Ice | 18 / 63 | the X's are close, but on the ice a crate only stops where another crate stands | Owner, Dec 30: good; not easy for sure, not a beginner puzzle; solved by intuition from how the crates stood and where there was room |
+| 18 | one-way | Two Arrows | 30 / 92 | both arrows are needed to get behind the crates; the longest one | Owner, Dec 30: very hard, not solved yet; good to keep for a higher difficulty round |
+
+**The curve (owner, Dec 30, 2026):** when a new mechanic comes in, only the first and probably the second level are easier than the levels just before it; then the difficulty picks up where it left off. How easy depends on how far into the game it is: the player is good by then, and a tip says what the tile does.
+
+The owner's tries (moves / least, time of the win): 11 third try, 66/62, 35 s. 12 136/68, 173 s. 13 47/47, 104 s. 14 92/68, 57 s. 15 46/40, 36 s. 16 fourth try, 68/52, 31 s. 17 second try, 89/63, 71 s. 18 five tries, not solved.
 
 Number 11 was copied from two photos the owner took of another Sokoban site (its game 5); the position in the second photo is reached in exactly 31 moves and 8 pushes, so it is copied right. It is someone else's level: settle that with the owner before it goes in the game.
 
