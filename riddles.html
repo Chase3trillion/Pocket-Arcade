@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clever Riddles: every clue fits the answer | ThinkLab Arcade</title>
+<meta name="description" content="Free riddles that play fair: every line fits the answer, a wrong guess shows you which line rules it out, and every solution is explained. A new riddle every day and a big collection.">
+<!-- share -->
+<link rel="canonical" href="https://thinklabarcade.com/riddles.html">
+<meta property="og:site_name" content="ThinkLab Arcade">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Clever Riddles: every clue fits the answer">
+<meta property="og:description" content="Free riddles that play fair: every line fits the answer, a wrong guess shows you which line rules it out, and every solution is explained. A new riddle every day and a big collection.">
+<meta property="og:url" content="https://thinklabarcade.com/riddles.html">
+<meta property="og:image" content="https://thinklabarcade.com/img/share/riddles.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Young+Serif&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="riddles.css">
+</head>
+<body class="rd">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1>Clever Riddles <small>Every line fits the answer</small></h1>
+    <div class="stats"></div>
+  </div>
+  <section class="stage">
+    <div class="gi-layout">
+      <aside class="gi-side">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Every line of a riddle is <b>true of the answer</b>. Find the word that fits <b>all of them</b>.</li>
+            <li>There are no trick questions, and you don’t need special knowledge. But words can have <b>more than one meaning</b>.</li>
+            <li>Guess as often as you like. A likely guess that’s wrong gets a mark at every line: a tick where it fits, a dash where it doesn’t.</li>
+            <li>Hints are free: first a nudge, then the number of letters, then the answer.</li>
+            <li>When it’s over, each line shows <b>why</b> it fits.</li>
+            <li><b>Today’s riddle</b> is the same for everyone. The next day it joins the collection.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Look at the <b>underlined words</b>. Think of everything else they could mean.</li>
+            <li>Start with the oddest line. The easy ones fit too many things.</li>
+            <li>If a word fits most of the lines, look for its close relatives.</li>
+            <li>In a letter riddle, begin with the last line and work back up.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="rd-tabs"><button type="button" data-v="today" aria-pressed="true">Today’s riddle</button><button type="button" data-v="all" aria-pressed="false">All riddles</button></div>
+        <div class="rd-play" id="rdplay">
+          <div class="rd-top" id="rdtop"></div>
+          <ol class="rd-lines" id="rdlines"></ol>
+          <form class="rd-form" id="rdform"><label for="rdin" id="rdask"></label><div class="rd-in"><input id="rdin" type="text" placeholder="Your answer" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40"><button type="submit" class="rd-btn main">Guess</button></div>
+            <ul class="rd-hints" id="rdhints" aria-live="polite"></ul><button type="button" class="rd-link" id="rdhint">Give me a hint</button></form>
+          <p class="rd-say" id="rdsay" role="status"></p>
+          <div class="rd-end" id="rdend" hidden></div>
+        </div>
+        <div class="rd-shelf" id="rdshelf" hidden></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/phone.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/sfx/wordgames.js"></script>
+<script src="js/sfx.js" data-nokey></script>
+<script src="js/wordkit.js"></script>
+<script src="js/riddles-data.js"></script>
+<script src="js/riddles.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>

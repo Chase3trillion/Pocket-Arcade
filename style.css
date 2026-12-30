@@ -6928,3 +6928,5 @@ main.pf{max-width:1060px}
 /* Sokoban: Previous Level / Next Level (Jan 2027). Phones only: two rows upright, and no wider than the other buttons sideways, so nothing covers the board or the tip */
 .ph-tall .stage>.row:has(#sprev){gap:8px}.ph-tall .row:has(#sprev) .btn{font-size:.84rem;padding-inline:12px}
 .ph-land .stage>.row:has(#sprev){gap:5px;max-width:140px}.ph-land .row:has(#sprev) .btn{font-size:.74rem;padding-inline:6px;white-space:nowrap}
+
+.game.pic.rdz{background:linear-gradient(to top,rgba(37,16,47,.98) 0%,rgba(37,16,47,.93) 38%,rgba(37,16,47,.35) 51%,rgba(37,16,47,0) 58%),url("riddles-card.webp") center top/cover no-repeat;min-height:400px;image-rendering:auto}
