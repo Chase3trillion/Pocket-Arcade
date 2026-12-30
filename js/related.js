@@ -50,7 +50,7 @@ var GAMES = {
   'kakuro':        ['Kakuro', 'kakuro-card.webp', '#ffd23f', ['killersudoku', 'mathcrossword', 'sudoku', 'masyu']],
   'killersudoku':  ['Killer Sudoku', 'killersudoku-card.webp', '#e0607a', ['sudoku', 'kakuro', 'suguru', 'mathcrossword']],
   'masyu':         ['Masyu', 'masyu-card.webp?v=2', '#4fd0d2', ['looseends', 'bridges', 'pipes', 'suguru']],
-  'starbattle':    ['Star Battle', 'starbattle-card.webp', '#ffd85a', ['suguru', 'mortarlogic', 'bridges', 'minesweeper']],
+  'starbattle':    ['Star Battle', 'starbattle-card.webp', '#ffd85a', ['suguru', 'mortarlogic', 'findthecriminals', 'minesweeper']],
   'mortarlogic':   ['Mortar Logic', 'mortarlogic-card.webp', '#f08a3c', ['battle-brigade', 'starbattle', 'bridges', 'minesweeper']],
   'bridges':       ['Bridges (Hashi)', 'bridges-card.webp', '#ff8a70', ['masyu', 'pipes', 'starbattle', 'mortarlogic']],
   'findthecriminals': ['Find the Criminals', 'findthecriminals-card.webp', '#ff8470', ['starbattle', 'suguru', 'minesweeper', 'groupsoffour']],
