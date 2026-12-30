@@ -6901,3 +6901,6 @@ main.pf{max-width:1060px}
 .bp-la{width:max-content}
 .gi-main:has(>.bpx){width:min(920px,calc(100vw - 24px))}@media (max-width:640px){.gi-main:has(>.bpx){width:auto}}
 @media (max-width:640px){.bpx .bp-nums b.bp-val{font-size:23px;padding-left:4px;padding-right:4px;justify-content:center}}
+
+.game.pic.rrz{min-height:400px;image-rendering:auto}
+.game.pic.rrz{background:linear-gradient(to top,rgba(42,26,62,.98) 0%,rgba(42,26,62,.95) 44%,rgba(42,26,62,.8) 53%,rgba(42,26,62,0) 63%),url("rhymeriddles-card.webp") center top/cover no-repeat}

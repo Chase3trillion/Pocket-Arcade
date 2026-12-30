@@ -72,7 +72,7 @@ const say = t => t.replace(/\bpress (?:space|enter|esc|p)(?: or tab)?(?:,? or cl
   .replace(/\bright[- ]click/gi, m => same(m, 'press and hold')).replace(/\bmouse to move\b/gi, m => same(m[0] + 'x', 'slide to move'))
   .replace(/\b(click)(s|ing|ed)?\b(?! speed)/gi, (m, w, e) => { const l = (e || '').toLowerCase(); return same(m, l === 's' ? 'taps' : l === 'ing' ? 'tapping' : l === 'ed' ? 'tapped' : 'tap'); });
 // never inside .cmt: those are the players' own words
-const words = /^(typing|spelling|verbal|wordless|wordsmith|gettingwarmer|rarewords|closestsynonym|boggle|anagram|crossword|cryptoquote|punchline|quiz-credits|quiz.*|classictrivia|party|whoami|werewolf|bingo|dontsayit|charades|surveysays|categories|neverhaveiever|wouldyourather|realorfake|dontpressthebutton|chrono)$/.test(page);      // games about words: only their help boxes
+const words = /^(typing|spelling|verbal|wordless|wordsmith|gettingwarmer|rarewords|closestsynonym|rhymeriddles|boggle|anagram|crossword|cryptoquote|punchline|quiz-credits|quiz.*|classictrivia|party|whoami|werewolf|bingo|dontsayit|charades|surveysays|categories|neverhaveiever|wouldyourather|realorfake|dontpressthebutton|chrono)$/.test(page);      // games about words: only their help boxes
 {
   const has = /click|mouse to move/i;
   const fix = n => { if (n.nodeType === 3){ if (has.test(n.data) && !/^(H1|TITLE|SCRIPT|STYLE)$/.test(n.parentNode ? n.parentNode.tagName : '')){ const t = say(n.data); if (t !== n.data) n.data = t; } } else if (n.nodeType === 1 && !n.classList.contains('cmt') && has.test(n.textContent)) for (const c of [...n.childNodes]) fix(c); };

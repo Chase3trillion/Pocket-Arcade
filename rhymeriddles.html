@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rhyme Riddles (Hinky Pinky): two words that rhyme | ThinkLab Arcade</title>
+<meta name="description" content="A free rhyming word game, also known as Hinky Pinky: read a silly clue and answer with two words that rhyme. An overweight feline? Fat cat! Five new riddles every day.">
+<!-- share -->
+<link rel="canonical" href="https://thinklabarcade.com/rhymeriddles.html">
+<meta property="og:site_name" content="ThinkLab Arcade">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rhyme Riddles (Hinky Pinky): two words that rhyme">
+<meta property="og:description" content="A free rhyming word game, also known as Hinky Pinky: read a silly clue and answer with two words that rhyme. An overweight feline? Fat cat! Five new riddles every day.">
+<meta property="og:url" content="https://thinklabarcade.com/rhymeriddles.html">
+<meta property="og:image" content="https://thinklabarcade.com/img/share/rhymeriddles.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400..900&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="wordgames.css">
+</head>
+<body class="rr">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1>Rhyme Riddles <small>(Hinky Pinky)</small></h1>
+    <div class="stats"></div>
+  </div>
+  <section class="stage">
+    <div class="gi-layout">
+      <aside class="gi-side">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Every clue is a silly description. The answer is <b>two words that rhyme</b>: “an overweight feline” is a <b>fat cat</b>.</li>
+            <li>Each box is one letter. Type the first word, then the second.</li>
+            <li>The line above the clue tells how long the words sound: <b>one, two or three syllables each</b>. People call those a hink pink, a hinky pinky and a hinkety pinkety.</li>
+            <li>Get one of the two words right and it <b>stays put</b>. Wrong tries cost nothing.</li>
+            <li><b>Today’s five</b>: 200 points a riddle, from easy to nasty. Each letter you buy costs 25.</li>
+            <li><b>Beat the clock</b>: as many as you can in two minutes. A letter or a skip costs 5 seconds.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Start with the half you’re <b>surest</b> of. In “a rabbit that tells jokes”, the rabbit is easier than the jokes.</li>
+            <li>Then run through the alphabet in front of the ending: <b>b</b>unny, <b>f</b>unny, <b>h</b>oney...</li>
+            <li>Most clues give the describing word <b>first</b> in the answer and the thing itself last.</li>
+            <li>Rhymes go by <b>sound</b>, not spelling: “blue” and “shoe” are a perfect pair.</li>
+            <li>The letters go to the word you’re typing in, so click the harder one before you buy.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="rr-game" id="rrgame">
+          <div class="rr-menu" id="rrmenu"></div>
+          <div id="rrplay" hidden>
+            <div class="rr-top" id="rrtop"></div><p class="rr-kind" id="rrkind"></p><p class="rr-clue" id="rrclue" aria-live="polite"></p>
+            <div class="rr-pair" id="rrpair"></div><p class="wk-msg" id="rrmsg" role="status"></p><p class="sr" id="rrsay" aria-live="polite"></p><div class="rr-row rr-out" id="rrout"></div>
+          </div>
+          <div class="rr-sum" id="rrsum" hidden></div>
+        </div>
+        <div class="dc-brag" id="rrbrag" hidden></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/phone.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/sfx/wordgames.js"></script>
+<script src="js/sfx.js" data-nokey></script>
+<script src="js/wordkit.js"></script>
+<script src="js/rhymeriddles-words.js"></script>
+<script src="js/rhymeriddles.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
