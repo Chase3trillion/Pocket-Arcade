@@ -6779,3 +6779,9 @@ main.pf{max-width:1060px}
 .topr-c{color:var(--ink);font-weight:800;font-size:1.05rem;text-decoration:none;padding:6px 2px}.topr-c:hover{text-decoration:underline;text-underline-offset:4px}.topr-c:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
 .topr~.find{top:96px}
 @media (max-width:760px){.topr{position:static;justify-content:flex-end;margin:0 0 12px;gap:14px}.topr .me{max-width:200px}.topr~.find{top:auto}}
+
+/* profile pictures: 240 to pick from (js/avatars.js), Dec 29, 2026 */
+.pf-pick{display:grid;width:100%;grid-template-columns:170px minmax(0,1fr);gap:22px;align-items:start}.pf-now{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}.pf-now img{width:150px;height:150px;border-radius:50%}.pf-now b{min-height:2.6em;line-height:1.3}
+.pf-shelf{min-width:0}.pf-shelf .pf-sorts{margin-bottom:12px;flex-wrap:wrap}.pf-pics{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:14px;max-height:346px;overflow-y:auto;overscroll-behavior:contain;padding:12px;border-radius:14px;background:#0003}.pf-pics button[hidden]{display:none}.pf-pics{color-scheme:dark;scrollbar-color:#4f7f96 #0000}
+.pf-l small{font-weight:400}
+@media (max-width:640px){.pf-pick{grid-template-columns:minmax(0,1fr);gap:14px}.pf-now{flex-direction:row;text-align:left}.pf-now img{width:84px;height:84px;flex:none}.pf-now b{flex:1;min-height:0}.pf-pics{grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:12px;max-height:320px}}

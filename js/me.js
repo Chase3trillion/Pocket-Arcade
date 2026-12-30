@@ -38,20 +38,20 @@ function sync(rename){
   return busy;
 }
 var pic = function(svg){ return 'data:image/svg+xml,' + encodeURIComponent(svg); };
-var NOBODY = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#24506a" d="M0 0h100v100H0z"/><circle cx="50" cy="40" r="19" fill="#9fc6da"/><path d="M12 104c0-28 17-40 38-40s38 12 38 40z" fill="#9fc6da"/></svg>';
-/* pictures to pick from: [face (js/guess/faces.js), background]. Only add at the end: profiles keep the number */
-var PICS = [['c #7ed957 one feelers', '#2f2a63'], ['p 1 side blond grin #394a7a', '#ffd98a'], ['p 4 afro black phones grin #7f9f3a', '#f7b9c4'], ['c #ff9ec4 fur', '#1f4d57'], ['c #6cb8f5 feelers spots', '#ffe08a'], ['p 0 wavy red freckles grin #3f8f6a', '#a9dff0'],
-  ['c #e5482f teeth horns angry', '#2b1d3a'], ['p 3 side black grin #d8703a', '#bfe3a8'], ['c #58a6f0 tongue', '#ffd0a8'], ['p 2 bun white glasses earring #7c5ab8', '#ffd98a'], ['c #ff7a3a stripes tail', '#1f4d57'], ['c #f2703a spots fur round', '#bfe3f7'],
-  ['p 5 crop black grin #e8b93a', '#a9dff0'], ['c #9a6be0 one horn', '#d9f2b0'], ['p 1 long blond glasses #b05c9a', '#bfe3a8'], ['c #ffd84d three feelers', '#5a2a48'], ['p 1 crop brown beanie scarf #8a6fc0', '#f7b9c4'], ['c #3f7fd0 stripes teeth', '#ffe3a0'],
-  ['p 3 curly brown earring grin #e4667f', '#a9dff0'], ['c #55b86a wings', '#fbd3e0'], ['c #ffe08a spots hat', '#3b2f63'], ['p 0 messy blond phones grin #38a39a', '#ffd98a'], ['c #8a6a50 teeth angry fur', '#bfe3f7'], ['c #b58bff wings ears', '#2f4a2f']];
-function face(i){ var f = PICS[i] || PICS[0], s = window.GMF.face(f[0]); return s.replace(/<svg[^>]*>/, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="' + f[1] + '" d="M0 0h100v100H0z"/>'); }
+/* nobody yet: a ghost with a question mark (owner: no picture may look like a person) */
+var NOBODY = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#24506a" d="M0 0h100v100H0z"/><path d="M50 16c22 0 32 15 32 36v34l-11-7-10 8-11-8-11 8-10-8-11 7V52c0-21 10-36 32-36z" fill="#9fc6da"/><path d="M41 42c0-13 19-12 19 0 0 8-10 8-10 16M50 68v.1" fill="none" stroke="#24506a" stroke-width="6.5" stroke-linecap="round"/></svg>';
+/* the pictures are in js/avatars.js (which needs js/guess/faces.js). A profile keeps its picture as p.svg; art = which set it was drawn from, so an older drawing is made again */
+var ART = 2, at = (document.currentScript && document.currentScript.src || '').replace(/me\.js.*$/, '') || 'js/', add = function(src){ return new Promise(function(a, b){ var s = document.createElement('script'); s.src = at + src; s.onload = a; s.onerror = b; document.head.appendChild(s); }); };
+function face(i){ return window.TLA && window.GMF ? TLA.svg(i) : NOBODY; }
+function dress(p){ p.svg = face(p.pic); p.art = window.TLA && window.GMF ? ART : 0; return p; }
+function dressed(){ var p = get(); if (!p || p.svg && p.art === ART) return Promise.resolve(); return Promise.all([window.GMF ? 0 : add('guess/faces.js'), window.TLA ? 0 : add('avatars.js')]).then(function(){ var q = get(); if (q) put(dress(q)); }).catch(function(){}); }
 /* the homepage's corner button */
 var b = document.getElementById('me');
 if (b){
   if (CODE.test(location.hash.slice(1))) location.replace('profile.html' + location.hash);                        // the square code on the "secret code" card
   var draw = function(){ var p = get(); b.innerHTML = '<img alt="" width="44" height="44"><span></span>'; b.firstChild.src = pic(p && p.svg || NOBODY); b.lastChild.textContent = p ? p.name : 'My profile'; if (p) b.lastChild.className = 'notranslate'; b.setAttribute('aria-label', p ? p.name + ', open your profile' : 'My profile'); };
-  draw(); addEventListener('pageshow', function(e){ if (e.persisted) draw(); });
-  var me = get(); if (me && Date.now() - (me.at || 0) > 6e5) addEventListener('load', function(){ setTimeout(function(){ var s = document.createElement('script'); s.src = 'js/scores.js'; s.onload = function(){ sync().then(draw); }; document.head.appendChild(s); }, 1500); });
+  draw(); dressed().then(draw); addEventListener('pageshow', function(e){ if (e.persisted) draw(); });
+  var me = get(); if (me && Date.now() - (me.at || 0) > 6e5) addEventListener('load', function(){ setTimeout(function(){ var s = document.createElement('script'); s.src = 'js/scores.js'; s.onload = function(){ sync().then(dressed).then(draw); }; document.head.appendChild(s); }, 1500); });
 }
-return {get: get, put: put, local: local, time: time, merged: merged, sync: sync, post: post, call: call, PICS: PICS, face: face, pic: pic, NOBODY: NOBODY, CODE: CODE, better: better, URL: URL_};
+return {get: get, put: put, local: local, time: time, merged: merged, sync: sync, post: post, call: call, face: face, dress: dress, dressed: dressed, pic: pic, NOBODY: NOBODY, CODE: CODE, better: better, URL: URL_};
 })();

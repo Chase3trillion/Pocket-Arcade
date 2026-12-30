@@ -6,7 +6,7 @@ window.statsCheck = async function(){
   var get = async function(q){ return (await TL_SERVER('https://plays.thinklabarcade.com/c/list' + q)).json(); }, code = function(n){ return 'TIGER-PIZZA-MOON-' + (1000 + n); }, ip = function(n){ return {ip: '9.9.9.' + n}; };
   await get('?g=x1'); for (var t of ['comments', 'clikes', 'creps', 'cbans', 'cmods', 'profiles', 'pscores', 'pwrong']) await TL_SQL('DELETE FROM ' + t);
   var late = function(){ return TL_SQL('UPDATE comments SET at = at - 30000'); };                       // half a minute later
-  for (var i = 0; i < 9; i++) is('new profile', (await go('/p/new', {code: code(i), name: 'Player ' + i, pic: i}, ip(i))).ok, 1);
+  for (var i = 0; i < 9; i++) is('new profile', (await go('/p/new', {code: code(i), name: 'Player ' + i, pic: i * 50}, ip(i))).ok, 1);
   var post = function(n, text, g){ return go('/c/post', {code: code(n), g: g || 'snake', t: text}); };
   // who may
   is('no profile', (await post(77, 'hello there')).error, 'none'); is('bad code', (await go('/c/post', {code: 'x', g: 'snake', t: 'hi'})).error, 'code'); is('other site', (await go('/c/post', {code: code(0), g: 'snake', t: 'hi'}, {origin: 'https://evil.example'})).s, 403); is('no site', (await go('/c/post', {code: code(0), g: 'snake', t: 'hi'}, {origin: ''})).s, 403);

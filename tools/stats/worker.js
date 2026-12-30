@@ -61,7 +61,7 @@ async function profiles(req, env, path, cors){
   }
   if (req.method !== 'POST') return out({error: 'no'}, 404);
   const {o, pid, count, bad} = await player(req, env, 40000); if (bad) return out({error: bad[0]}, bad[1]);
-  const pic = int(o.pic, 0, 99) ? o.pic : 0;
+  const pic = int(o.pic, 0, 999) ? o.pic : 0;
   if (path === '/p/new'){
     const name = nick(o.name); if (!name) return out({error: 'name'}, 400); await count();      // new profiles count too: nobody needs 40 an hour
     const r = await db.prepare("INSERT INTO profiles (pid, name, pic, made, seen, dev) VALUES (?, ?, ?, ?, ?, '{}') ON CONFLICT(pid) DO NOTHING").bind(pid, name, pic, day, day).run();

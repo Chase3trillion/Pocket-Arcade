@@ -3,7 +3,7 @@
 (function(){
 var $ = function(id){ return document.getElementById(id); }, me = $('pfme'), G = window.TL_GAMES || {}, SHOW = window.TL_SHOW, AVG = {}, sort = 'high', msg = '', open_ = {};
 var esc = function(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
-var PICS = TLP.PICS, face = TLP.face;
+var face = TLP.face, group = '';
 var W = ('ACE ACORN ALBUM AMBER ANCHR APPLE APRIL ARROW ATLAS BACON BADGE BAGEL BAKER BANJO BARN BASIL BEACH BEAR BELL BERRY BIKE BINGO BIRD BLOOM BLUE BOAT BOOK BOOT BREAD BRICK BROOM BRUSH BUNNY BUS CABIN CACAO CAKE CAMEL CAMP CANDY CANOE CARD CEDAR CHAIR CHALK CHESS CLAY CLIFF CLOCK CLOUD CLOVE COAST COCOA COIN COMET CORAL CORN CRANE CROWN DAISY DANCE DELTA DENIM DESK DOVE DRUM DUNE EAGLE EARTH EMBER FABLE FERN FERRY FIELD FLAME FLUTE FOG FOREST FOX FROST FUDGE GECKO GIANT GLASS GLOBE GLOVE GOAT GOLD GRAPE GRASS GREEN GUAVA HARBR HAT HAWK HAZEL HEART HERON HONEY HOTEL ICE IGLOO IVORY IVY JADE JAZZ JEEP JELLY JUICE KAYAK KITE KIWI KOALA LAKE LAMP LEAF LEMON LILAC LIME LION LLAMA LOTUS LUNAR MAGIC MANGO MAPLE MARCH MELON MEDAL MINT MOON MOOSE MOTOR MOUSE MUSIC NINJA NORTH NOVA OASIS OCEAN OLIVE ONION OPAL OPERA ORBIT OTTER OWL PANDA PAPER PARTY PEACH PEARL PETAL PIANO PILOT PINE PIZZA PLANE PLUM POLAR POND PONY POPPY PUPPY QUEEN QUILT RADIO RAIN RAVEN REEF RIVER ROBIN ROBOT ROSE RUBY SALAD SAND SCARF SEAL SHELL SHIP SILK SKY SNOW SOLAR SOUP SPICE SPOON STAR STONE STORM SUGAR SUN SWAN TABLE TANGO TEA TIGER TOAST TOPAZ TORCH TOWER TRAIN TREE TULIP TUNA VIOLA VIOLET WAFER WALNT WATER WAVE WHALE WHEAT WIND WOLF YACHT ZEBRA ZERO').split(' ').filter(function(w){ return w.length >= 3 && w.length <= 5 && !/ANCHR|HARBR|WALNT/.test(w); });
 var rnd = function(n){ var a = new Uint32Array(1), top = Math.floor(4294967296 / n) * n; do crypto.getRandomValues(a); while (a[0] >= top); return a[0] % n; };
 var newCode = function(){ return W[rnd(W.length)] + '-' + W[rnd(W.length)] + '-' + W[rnd(W.length)] + '-' + (1000 + rnd(9000)); };
@@ -13,13 +13,18 @@ function badName(s){ if (s.length < 2) return 'Your nickname needs at least 2 le
 var A1 = 'Turbo Lucky Sneaky Cosmic Mighty Sleepy Rocket Pixel Sunny Speedy Ninja Funky'.split(' '), A2 = 'Panda Tiger Otter Llama Falcon Pickle Wizard Waffle Gecko Comet Moose Noodle'.split(' ');
 
 /* ---------- who you are ---------- */
-var view = '', draft = {name: '', pic: rnd(PICS.length)};
+var view = '', draft = {name: '', pic: rnd(TLA.n)};
 function form(edit){
   return '<form class="pf-card pf-form" id="pfform"><h2>' + (edit ? 'Change your name or picture' : 'Make your profile') + '</h2>' + (edit ? '' : '<p>Pick a nickname and a picture. No email and no password.</p>') +
     '<label class="pf-l" for="pfname">Nickname <small>(not your real name)</small></label><div class="pf-row"><input id="pfname" class="notranslate" translate="no" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" value="' + esc(draft.name) + '"><button type="button" class="btn" data-a="rnd">Pick one for me</button></div>' +
-    '<span class="pf-l">Picture</span><div class="pf-pics" role="group" aria-label="Picture">' + PICS.map(function(x, i){ return '<button type="button" data-p="' + i + '" aria-pressed="' + (i === draft.pic) + '" aria-label="Picture ' + (i + 1) + '"><img alt="" src="' + TLP.pic(face(i)) + '"></button>'; }).join('') + '</div>' +
+    '<span class="pf-l">Picture <small>(' + TLA.n + ' to pick from)</small></span><div class="pf-pick"><div class="pf-now"><img id="pfnow" alt="" src="' + TLP.pic(face(draft.pic)) + '"><b id="pfwho">' + esc(TLA.name(draft.pic)) + '</b><button type="button" class="btn" data-a="pic">Surprise me</button></div><div class="pf-shelf"><div class="pf-sorts" role="group" aria-label="Kind of picture">' + TLA.GROUPS.map(function(g){ return '<button type="button" data-g="' + g[0] + '" aria-pressed="' + (g[0] === group) + '">' + g[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="pf-pics" id="pfpics" role="group" aria-label="Picture">' + Array.from({length: TLA.n}, function(x, i){ return '<button type="button" data-p="' + i + '" data-k="' + TLA.group(i) + '" aria-pressed="' + (i === draft.pic) + '" aria-label="' + esc(TLA.name(i)) + '" title="' + esc(TLA.name(i)) + '"' + (group && group !== TLA.group(i) ? ' hidden' : '') + '><img alt="" src="' + TLP.pic(face(i)) + '"></button>'; }).join('') + '</div></div></div>' +
     '<p class="pf-err" role="alert">' + esc(msg) + '</p><div class="pf-row"><button class="btn go">' + (edit ? 'Save' : 'Make my profile') + '</button>' + (edit ? '<button type="button" class="btn" data-a="back">Cancel</button>' : '<button type="button" class="btn" data-a="join">I already have a profile</button>') + '</div></form>';
 }
+/* the chosen picture in sight: only the box scrolls, never the page */
+function show(){ var x = $('pfpics'), b = x && x.querySelector('[aria-pressed=true]'); if (b && !b.hidden) x.scrollTop = b.offsetTop - x.offsetTop - x.clientHeight / 2 + b.offsetHeight / 2; }
+function pick(i, go){ draft.pic = i; [].forEach.call(me.querySelectorAll('[data-p]'), function(x){ x.setAttribute('aria-pressed', +x.dataset.p === i); }); $('pfnow').src = TLP.pic(face(i)); $('pfwho').textContent = TLA.name(i); if (go) show(); }
+function shelf(g){ group = g; [].forEach.call(me.querySelectorAll('[data-g]'), function(x){ x.setAttribute('aria-pressed', x.dataset.g === g); }); [].forEach.call(me.querySelectorAll('[data-p]'), function(x){ x.hidden = !!g && x.dataset.k !== g; }); $('pfpics').scrollTop = 0; show(); }
 function draw(){
   var p = TLP.get(), h = '';
   if (view === 'join') h = '<form class="pf-card pf-form" id="pfjoin"><h2>Open your profile</h2><p>Type the secret code from your other device. You find it there on this page, under \u201cMy secret code\u201d.</p>' + (p ? '<p><b>This device is using ' + esc(p.name) + '\u2019s profile.</b> Opening another one takes its place here.</p>' : '') + '<label class="pf-l" for="pfcode">Secret code</label><div class="pf-row"><input id="pfcode" class="notranslate" translate="no" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TIGER-PIZZA-MOON-4821" value="' + esc(draft.code || '') + '"></div><p class="pf-err" role="alert">' + esc(msg) + '</p><div class="pf-row"><button class="btn go">Open my profile</button><button type="button" class="btn" data-a="back">Back</button></div></form>';
@@ -27,24 +32,24 @@ function draw(){
   else if (!p) h = form();
   else if (view === 'edit') h = form(1);
   else {
-    h = '<div class="pf-card pf-id"><img class="pf-face" alt="" src="' + TLP.pic(p.svg || face(p.pic)) + '"><div><h2 class="notranslate" translate="no">' + esc(p.name) + '</h2><p>Playing since ' + new Date(p.made + 'T12:00:00').toLocaleDateString('en-US', {day: 'numeric', month: 'long', year: 'numeric'}) + '<br><span class="pf-sync">' + (p.on ? 'Saved online' : 'Not saved online yet. We try again every time you come here.') + '</span></p><div class="pf-row"><button class="btn" data-a="code">My secret code</button><button class="btn" data-a="edit">Change name or picture</button></div></div></div>';
+    h = '<div class="pf-card pf-id"><img class="pf-face" alt="" src="' + TLP.pic(face(p.pic)) + '"><div><h2 class="notranslate" translate="no">' + esc(p.name) + '</h2><p>Playing since ' + new Date(p.made + 'T12:00:00').toLocaleDateString('en-US', {day: 'numeric', month: 'long', year: 'numeric'}) + '<br><span class="pf-sync">' + (p.on ? 'Saved online' : 'Not saved online yet. We try again every time you come here.') + '</span></p><div class="pf-row"><button class="btn" data-a="code">My secret code</button><button class="btn" data-a="edit">Change name or picture</button></div></div></div>';
     if (view === 'code' || !p.seen) h += '<div class="pf-card pf-code"><div class="pf-qr">' + qr('https://thinklabarcade.com/#' + p.code) + '</div><div><h2>My secret code</h2><b class="pf-c notranslate" translate="no">' + p.code + '</b><p>You don\u2019t need it on this device. It opens your profile on another phone or computer, or brings it back if this browser forgets you. Point your phone\u2019s camera at the square, or type the code there.</p><p><b>Keep it somewhere safe and don\u2019t share it.</b> Without it, a lost profile can\u2019t be brought back.</p><div class="pf-row"><button class="btn go" data-a="save">Save as a picture</button><button class="btn" data-a="copy">Copy the code</button><button class="btn" data-a="hide">Done</button></div></div></div>';
     if (view === 'code') h += '<div class="pf-row pf-end"><button class="btn" data-a="out">Leave this profile on this device</button><button class="btn' + (draft.sure ? ' warn' : '') + '" data-a="del">' + (draft.sure ? 'Yes, delete it for good' : 'Delete my profile') + '</button></div>' + (draft.sure ? '<p class="pf-err">This removes your nickname, scores and time from our server. It can\u2019t be undone. The scores kept on this device stay.</p>' : msg ? '<p class="pf-err" role="alert">' + esc(msg) + '</p>' : '');
   }
-  me.innerHTML = h;
+  me.innerHTML = h; show();
 }
 var hex = function(){ var s = ''; while (s.length < 12) s += '0123456789abcdef'[rnd(16)]; return s; };
 var old = function(){ var s = {}, l = TLP.local(true); Object.keys(l).forEach(function(k){ s[k] = l[k][0]; }); return {s: s, t: TLP.time(true).g}; };
 var count = function(){ var o = {}; Object.keys(TLP.local(true)).forEach(function(k){ o[k.split('.')[0]] = 1; }); return Object.keys(o).length; };
 function make(keep){
-  var d = new Date(), p = {code: newCode(), name: draft.name, pic: draft.pic, svg: face(draft.pic), made: d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), dev: hex()}; if (!keep) p.base = old();
+  var d = new Date(), p = {code: newCode(), name: draft.name, pic: draft.pic, made: d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), dev: hex()}; TLP.dress(p); if (!keep) p.base = old();
   if (!TLP.put(p)){ msg = 'This browser doesn\u2019t let the site save anything, so a profile can\u2019t be kept here. Private windows often do that.'; view = ''; return draw(); }
   msg = view = ''; all(); after();
 }
 function join(keep){
-  var q = draft.got, p = {code: draft.code, name: q.name, pic: q.pic, svg: face(q.pic), made: q.made, dev: hex(), on: 1, r: q.scores, d: q.dev, seen: 1}; if (!keep) p.base = old(); TLP.put(p); msg = view = ''; all(); after();
+  var q = draft.got, p = {code: draft.code, name: q.name, pic: q.pic, made: q.made, dev: hex(), on: 1, r: q.scores, d: q.dev, seen: 1}; TLP.dress(p); if (!keep) p.base = old(); TLP.put(p); msg = view = ''; all(); after();
 }
-function after(r){ return TLP.sync(r).then(function(s){ var p = TLP.get(); if (p && !p.svg){ p.svg = face(p.pic); TLP.put(p); } if (s === 'gone') msg = 'This profile was deleted on another device.'; if (s === 'name' && p){ msg = 'Please pick another nickname.'; draft.name = p.name; draft.pic = p.pic; view = 'edit'; } if (!/^(edit|join|whose)$/.test(view) || s === 'name') draw(); stats(); }); }
+function after(r){ return TLP.sync(r).then(function(s){ var p = TLP.get(); if (p && !p.svg){ TLP.put(TLP.dress(p)); } if (s === 'gone') msg = 'This profile was deleted on another device.'; if (s === 'name' && p){ msg = 'Please pick another nickname.'; draft.name = p.name; draft.pic = p.pic; view = 'edit'; } if (!/^(edit|join|whose)$/.test(view) || s === 'name') draw(); stats(); }); }
 me.addEventListener('submit', function(e){
   e.preventDefault();
   if (e.target.id === 'pfjoin'){
@@ -53,20 +58,22 @@ me.addEventListener('submit', function(e){
     return TLP.post('sync', {code: c}).then(function(j){ if (j.error){ msg = j.error === 'none' ? 'No profile has that code. Check every word.' : j.error === 'wait' ? 'Too many tries. Please wait an hour.' : 'Something went wrong. Please try again.'; return draw(); } draft.got = j; draft.n = count(); msg = ''; var p = TLP.get(); if (p && p.code === c){ view = ''; return draw(); } if (!draft.n) return join(true); view = 'whose'; draw(); }).catch(function(){ msg = 'No connection. Please try again.'; draw(); });
   }
   draft.name = $('pfname').value.replace(/\s+/g, ' ').trim(); msg = badName(draft.name); if (msg) return draw();
-  var p = TLP.get(); if (view === 'edit' && p){ p.name = draft.name; p.pic = draft.pic; p.svg = face(p.pic); TLP.put(p); view = ''; draw(); return after(1); }
+  var p = TLP.get(); if (view === 'edit' && p){ p.name = draft.name; p.pic = draft.pic; TLP.put(TLP.dress(p)); view = ''; draw(); return after(1); }
   draft.got = null; draft.n = count(); var was = 0; try { was = localStorage.tlProfileWas; } catch (x) {} if (was && draft.n){ view = 'whose'; return draw(); } make(true);
 });
 me.addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b) return; var a = b.dataset.a, p = TLP.get();
-  if (b.dataset.p){ draft.name = $('pfname').value; draft.pic = +b.dataset.p; [].forEach.call(me.querySelectorAll('[data-p]'), function(x){ x.setAttribute('aria-pressed', x === b); }); return; }
+  if (b.dataset.p) return pick(+b.dataset.p);
+  if (b.dataset.g !== undefined) return shelf(b.dataset.g);
   if (!a) return;
   if (a === 'rnd') return void ($('pfname').value = A1[rnd(A1.length)] + ' ' + A2[rnd(A2.length)]);
+  if (a === 'pic'){ var l = [].filter.call(me.querySelectorAll('[data-p]'), function(x){ return !x.hidden && +x.dataset.p !== draft.pic; }); return pick(+l[rnd(l.length)].dataset.p, 1); }
   if (a === 'mine' || a === 'notmine') return (draft.got ? join : make)(a === 'mine');
   if (a === 'copy') return void (navigator.clipboard ? navigator.clipboard.writeText(p.code).then(function(){ b.textContent = 'Copied!'; }, function(){ sel(); }) : sel());
   if (a === 'save') return card(p);
   if (a === 'hide'){ p.seen = 1; TLP.put(p); view = ''; draft.sure = 0; return draw(); }
-  if (a === 'out'){ return after().then(function(){ if (!(TLP.get() || {}).on){ msg = 'We can\u2019t reach our server, so your profile isn\u2019t saved online yet. Leaving now would lose it. Please try again later.'; return draw(); } TLP.put(null); localStorage.tlProfileWas = 1; view = ''; draft = {name: '', pic: rnd(PICS.length)}; all(); }); }
-  if (a === 'del'){ if (!draft.sure){ draft.sure = 1; return draw(); } b.disabled = true; var gone = function(){ TLP.put(null); view = msg = ''; draft = {name: '', pic: rnd(PICS.length)}; all(); }; if (!p.on) return gone(); return TLP.post('del', {code: p.code}).then(function(j){ if (j.ok || j.error === 'none') return gone(); throw 0; }).catch(function(){ draft.sure = 0; msg = 'No connection, so nothing was deleted. Please try again.'; draw(); }); }
+  if (a === 'out'){ return after().then(function(){ if (!(TLP.get() || {}).on){ msg = 'We can\u2019t reach our server, so your profile isn\u2019t saved online yet. Leaving now would lose it. Please try again later.'; return draw(); } TLP.put(null); localStorage.tlProfileWas = 1; view = ''; draft = {name: '', pic: rnd(TLA.n)}; all(); }); }
+  if (a === 'del'){ if (!draft.sure){ draft.sure = 1; return draw(); } b.disabled = true; var gone = function(){ TLP.put(null); view = msg = ''; draft = {name: '', pic: rnd(TLA.n)}; all(); }; if (!p.on) return gone(); return TLP.post('del', {code: p.code}).then(function(j){ if (j.ok || j.error === 'none') return gone(); throw 0; }).catch(function(){ draft.sure = 0; msg = 'No connection, so nothing was deleted. Please try again.'; draw(); }); }
   msg = ''; draft.sure = 0; if (a === 'edit'){ draft.name = p.name; draft.pic = p.pic; } if (a === 'code') { view = view === 'code' ? '' : 'code'; if (!view && !p.seen){ p.seen = 1; TLP.put(p); } } else view = a === 'back' ? '' : a; draw(); var i = me.querySelector('input'); if (i && !(window.PH && PH.touch)) i.focus();
 });
 function sel(){ var r = document.createRange(); r.selectNodeContents(me.querySelector('.pf-c')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
@@ -125,7 +132,7 @@ $('pfscores').addEventListener('click', function(e){ var b = e.target.closest('[
 $('pfscores').addEventListener('toggle', function(e){ if (e.target.dataset.g) open_[e.target.dataset.g] = e.target.open; }, true);
 function all(){ draw(); stats(); }
 if (readCode(location.hash)){ var c0 = readCode(location.hash), p0 = TLP.get(); history.replaceState(null, '', location.pathname); if (!p0 || p0.code !== c0){ view = 'join'; draft.code = c0; } }
-all(); if (TLP.get()) after();
+TLP.dressed(); all(); if (TLP.get()) after();
 fetch(TLP.URL + 'avg').then(function(r){ return r.ok ? r.json() : {}; }).then(function(j){ AVG = j && !j.error ? j : {}; stats(); }).catch(function(){});
 addEventListener('pageshow', function(e){ if (e.persisted) all(); });
 })();
