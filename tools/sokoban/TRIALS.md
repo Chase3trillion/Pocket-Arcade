@@ -8,23 +8,39 @@ On `sokoban-trial.html` (not linked, not in the sitemap), built by `node tools/s
 | 2 | crates | The Spare Room | 22 / 59 | two crates start next to their X, but nobody can get round them, so the room above is for parking, and one crate leaves its X again | Owner, Dec 30: good; easier than 1, which is fine |
 | 3 | ice | First Slide | 10 / 40 | the middle crate goes right, but the ice needs the right one gone first; the slide carries it onto the X | Owner, Dec 30: great, liked it a lot, keep; may overwhelm someone just starting |
 | 4 | ice | One Tile of Ice | 18 / 48 | the upper crate only has to go up, but you can't get under it; pushed down it slides past, so the lower crate has to stand there as a brake, leave, and come back | Owner, Dec 30: quite easy, and right for that: a good level soon after ice is introduced, to learn how it works |
-| 5 | holes | Mind the Gaps | 9 / 22 | the hole by the X is the only one that matters, but you need to stand on the other one to push the last crate up | |
-| 6 | holes | Two Rooms, One Road | 23 / 92 | a crate belongs on the X next to the hole, but then you can't get behind the others; the first crate goes over the X into the hole to make room for you | |
-| 7 | one-way | This Way Only | 9 / 27 | each crate goes up to the X above it, but one of them is needed on the other side of the arrow | |
-| 8 | one-way | A Single Arrow | 26 / 68 | the arrow shows a short cut to the left, but every crate belongs on the right; you use it to get behind them | |
-| 9 | gates | Hold the Door | 9 / 22 | both crates stand next to an X, but you are on the wrong side; one holds the door while you go round | |
-| 10 | gates | Behind the Gate | 27 / 99 | one crate holds the door and one goes in, but the door crate has its own X, and the two have to swap jobs | |
+| 5 | holes | Mind the Gaps | 9 / 22 | the hole by the X is the only one that matters, but you need to stand on the other one to push the last crate up | Owner, Dec 30: "as easy as it should ever get": at most the very first hole level, then an actual challenge |
+| 6 | holes | Two Rooms, One Road | 23 / 92 | a crate belongs on the X next to the hole, but then you can't get behind the others; the first crate goes over the X into the hole to make room for you | Owner, Dec 30: quite challenging, not too much: not obvious, but people can work it out. The hole at the top right does nothing and only confuses at the start |
+| 7 | one-way | This Way Only | 9 / 27 | each crate goes up to the X above it, but one of them is needed on the other side of the arrow | Owner, Dec 30: quite good, one of the first arrow levels |
+| 8 | one-way | A Single Arrow | 26 / 68 | the arrow shows a short cut to the left, but every crate belongs on the right; you use it to get behind them | Owner, Dec 30: solid, keep; not the easiest, took the longest |
+| 9 | gates | Hold the Door | 9 / 22 | both crates stand next to an X, but you are on the wrong side; one holds the door while you go round | Owner, Dec 30: definitely too easy; gates need a more interesting first level |
+| 10 | gates | Behind the Gate | 27 / 99 | one crate holds the door and one goes in, but the door crate has its own X, and the two have to swap jobs | Owner, Dec 30: good, keep; may stump some |
 
 Found with `ideas.js` (about 190 candidates), then picked by hand. Tries: `SELECT * FROM tries WHERE g = 'sokoban-trial'`; votes: `g = 'sokoban-trial-vote'` (moves = how hard: 1 too easy, 2 just right, 3 too hard; x = fun: 1 boring, 2 OK, 3 fun; win = had solved it).
 
-### What the owner said (Dec 30, 2026; levels 5-10 still to be played, nothing new to be made before that)
+### What the owner said (Dec 30, 2026; after playing all ten)
 - These are much better than the levels made before for 34-144.
 - By difficulty: 2 is easier than 1. For ice, 4 comes before 3 (the other way round than planned).
 - After a new mechanic comes a level that lets people understand how it works; that understanding is the tool they use on the harder ones. A hard level right away is too confusing.
+- One easier level per mechanic is enough, and even that one has to be interesting. From level 30 on players know the game: don't baby them.
+- Nothing on the board that does no real work, like the hole in level 6: it only confuses at the start.
+- Best kind (level 6): not obvious, but people won't get stuck.
 - The owner got better while playing, so a level that feels fine to them may still be too much for a beginner.
 
-### Asked for by the owner, not made yet
-From two photos of another Sokoban site (its game 5). Only crates; three of the four start on a target. Checked: solvable in 62 moves, and the position in the second photo is reached in exactly 31 moves and 8 pushes, so the board is copied right. It is someone else's level: settle that with the owner before it goes in the game.
+The owner's own tries (moves / least, time; all won): 1 63/41, third try. 2 72/59, 45 s. 3 64/40, 94 s. 4 50/48, 15 s. 5 26/22, 5 s. 6 166/92, 257 s. 7 55/27, 58 s. 8 second try, 82/68, after 293 s on the first. 9 24/22, 6 s. 10 109/99, 89 s.
+
+## Round 2 (Dec 30, 2026): after the owner's verdicts
+| # | Mechanic | Name | Pushes / moves | You'd think..., but... | Owner / friends |
+|---|---|---|---|---|---|
+| 11 | crates | Four in a Column | 16 / 62 | three crates are on their X already, but they are the wall in your way, so they have to leave | |
+| 12 | crates | Two Rooms | 18 / 68 | level 6 without its hole and spare crate: same rooms, only crates | |
+| 13 | holes | Bridge the Gap | 15 / 47 | first hole level with something to work out: one X lies behind the hole, so a crate is given up to make the road, but the crates are packed tight | |
+| 14 | holes | Build the Road | 28 / 68 | one X behind two holes in a row: all three crates go the same way, and the order and the room to turn are the problem | |
+| 15 | gates | The Doorkeeper | 18 / 40 | the plate crate opens the gate, but it has an X of its own, and there is hardly room to pass | |
+| 16 | gates | One Lets the Other In | 20 / 52 | the X on the left can only be filled from above, and the way there is through the gate, so the other crate has to stand on the plate first | |
+| 17 | ice | Two Tiles of Ice | 18 / 63 | the X's are close, but on the ice a crate only stops where another crate stands | |
+| 18 | one-way | Two Arrows | 30 / 92 | both arrows are needed to get behind the crates; the longest one | |
+
+Number 11 was copied from two photos the owner took of another Sokoban site (its game 5); the position in the second photo is reached in exactly 31 moves and 8 pushes, so it is copied right. It is someone else's level: settle that with the owner before it goes in the game.
 
     #########
     #   #   #

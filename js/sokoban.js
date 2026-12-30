@@ -1861,7 +1861,7 @@ function solveS(L, cap = 1.5e6){
       const back = nextCell(L, c, {up: 'down', down: 'up', left: 'right', right: 'left'}[d]);
       if (back < 0 || L.t[back] === '#' || (ARROW[L.t[c]] && ARROW[L.t[c]] !== d)) continue;
       let t = nextCell(L, c, d); if (t < 0 || L.t[t] === '#' || (ARROW[L.t[t]] && ARROW[L.t[t]] !== d)) continue;
-      if (L.t[t] !== '_') while (L.t[t] === '~'){ const t2 = nextCell(L, t, d); if (t2 < 0 || L.t[t2] === '#' || (ARROW[L.t[t2]] && ARROW[L.t[t2]] !== d)) break; t = t2; if (L.t[t] === '_') break; }
+      if (L.t[t] !== '_') while (L.t[t] === '~'){ const t2 = nextCell(L, t, d); if (t2 < 0 || L.t[t2] === '#' || (ARROW[L.t[t2]] && ARROW[L.t[t2]] !== d)) break; outs.push(t); t = t2; if (L.t[t] === '_') break; }
       outs.push(t);
     }
     pushable.set(c, outs);
@@ -1899,7 +1899,7 @@ function solveS(L, cap = 1.5e6){
     const bset = new Set(st.b);
     for (const c of cells) for (let kk = 0; kk < 4; kk++){
       const n = NB[kk][c]; if (n < 0 || !bset.has(n)) continue;
-      const d = DN[kk], r = stepS(L, {p: c, b: st.b, f: st.f}, d); if (!r || (!r.fell && !live.has(r.to) && L.t[r.to] !== '.')) continue;
+      const d = DN[kk], r = stepS(L, {p: c, b: st.b, f: st.f}, d); if (!r || r.st.b.filter(v => live.has(v) || L.t[v] === '.').length < L.goals.length) continue;   // a spare crate may get stuck (missed until Dec 30, 2026)
       const k2 = key2(r.st, fastReach(r.st)[1]); if (seen.has(k2)) continue;
       seen.set(k2, {k, c, d, st: r.st});
       if (wonS(L, r.st)){

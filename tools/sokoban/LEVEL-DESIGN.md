@@ -17,6 +17,8 @@ Read this before making, choosing or changing any Sokoban level. The test levels
    - Every special tile on the board has a job. No decoys.
    - A promise to the player (every tile has a job) holds in every level; it says WHAT is needed, never HOW or WHEN.
    - Difficulty is not the number of pushes. Know which levels are a jump.
+   - After playing the test levels: **one** easier level per mechanic, and even that one must be interesting ("dummy easy" is out); the next is a real problem. From level 30 on players know the game: don't baby them.
+   - Nothing that only confuses at the start. A hole that just swallows a spare crate is a bin, not a mechanic (test level 6).
 6. **Two test levels per mechanic**, for the owner and friends to play, "so you have proper feedback".
 
 ### What is different from Bloxorium
@@ -56,13 +58,14 @@ These 36 are the first to replace, once the test levels are approved.
 
 ## Computer checks (`judge.js`: they can fail a level, never pass one)
 - `need` is 0 for every special tile: refuse to use it and the level can't be won.
+- `must.road` is 0 when there is a hole: someone has to cross a filled hole. If not, the hole is only a bin. In the game this fails 37, 45, 86, 96, 100, 103, 108 and 123 (and 31, which is the owner's and stays); 37, 96, 100, 103 and 108 are new on the list to replace, which makes 41.
 - `sense` (tries out of 100 that a simulated beginner wins): under 10 for the first level of a mechanic, under 1 for the real ones. *Proposal, from the levels the owner likes.*
 - `long` (pushes that only exist because things are in each other's way) above 0; pushes 9 to 14 for a first level, about 18 to 40 for a real one. *Proposal.*
 - Not too much walking: moves under about 4 times the pushes.
 - Real players decide: tries, wins, time, give-ups (`plays.js`) and the two questions on the test page.
 
 ## Still open (the owner has not decided)
-- Which of the test levels are good, and which old ones they replace.
+- Which old levels the liked test levels replace.
 - Where lands start: today each land begins easy again.
 - More than one undo per try. It would make long levels friendlier: one slip near the end costs everything now.
 
@@ -75,3 +78,6 @@ These 36 are the first to replace, once the test levels are approved.
 | Dec 30, 2026 | 8, 11, 16 are now 24, 36, 35; the levels in between moved up; wins and bests moved along (`MOVED` in `game.js`) | owner: harder than their place |
 | Dec 30, 2026 | Ten test levels on `sokoban-trial.html` | owner asked for two per mechanic, to play with friends |
 | Dec 30, 2026 | `rules.js`: the solver now lets crates cross a filled hole | the game always allowed it, the solver thought it was a dead end |
+| Dec 30, 2026 | `judge.js`: new check `must.road` | owner about test level 6: the hole "doesnt provide anything really and it just confuses the player"; the old check passed it because a crate had to go in |
+| Dec 30, 2026 | Bug fixed in `judge.js` and `rules.js`: a stuck crate was always counted as lost, also when there are more crates than X's and it is a spare | test level 6 can be won in 21 pushes without touching its hole, just as the owner said. Two new hole levels with the same fault were thrown out before anybody saw them. The least moves shown in the game were not affected |
+| Dec 30, 2026 | Eight more test levels, 11-18 | owner's verdicts on the first ten |

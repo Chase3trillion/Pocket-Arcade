@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Sokoban: 10 test levels</title>
+<title>Sokoban: 18 test levels</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="New Sokoban puzzles to try out. Tell us which ones made you think.">
-<meta property="og:title" content="Sokoban: 10 test levels"><meta property="og:description" content="New Sokoban puzzles to try out. Tell us which ones made you think."><meta property="og:type" content="website">
+<meta property="og:title" content="Sokoban: 18 test levels"><meta property="og:description" content="New Sokoban puzzles to try out. Tell us which ones made you think."><meta property="og:type" content="website">
 <meta property="og:url" content="https://thinklabarcade.com/sokoban-trial.html"><meta property="og:image" content="https://thinklabarcade.com/img/share/sokoban.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico" sizes="48x48">
@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shojumaru&display=swap">
 <link rel="stylesheet" href="style.css">
 <style>
-.tp{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;margin:16px auto 0;max-width:900px}.tp div{text-align:center}.tp span{display:block;color:var(--mute);margin-bottom:5px}
+.tp{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;margin:16px auto 0;max-width:900px}.tp h2{width:100%;text-align:center;margin:8px 0 0;font-size:1.15rem}.tp div{text-align:center}.tp span{display:block;color:var(--mute);margin-bottom:5px}
 .tp button,.tq button{font:inherit;font-weight:700;min-height:44px;min-width:48px;padding:6px 12px;border-radius:10px;border:2px solid #4a6b80;background:#1b3a4e;color:#fff;cursor:pointer;margin:0 3px}
 .tp button:hover,.tq button:hover{background:#28506a}.tp button.won{border-color:#ffd23f;color:#ffd23f}.tp button.on,.tq button.on{background:#ffd23f;border-color:#ffd23f;color:#13293a}.tp button:focus-visible,.tq button:focus-visible{outline:3px solid #fff}
 #tname{margin:0 0 10px;text-align:center;font-size:1.25rem}#tname b{color:#ffd23f;margin-right:.4em}
@@ -24,7 +24,7 @@
   <div class="bar">
     <a class="btn" href="sokoban.html">The real game</a>
     <h1>Sokoban test levels</h1>
-    <div class="stats"><span class="lvl-only"><span id="slw">Level</span> <strong id="sl">1/10</strong></span><span class="lvl-only">Time <strong id="stime">0:00</strong></span><span class="lvl-only">Moves <strong id="sm">0</strong></span><span class="lvl-only">Pushes <strong id="sp">0</strong></span></div>
+    <div class="stats"><span class="lvl-only"><span id="slw">Level</span> <strong id="sl">1/18</strong></span><span class="lvl-only">Time <strong id="stime">0:00</strong></span><span class="lvl-only">Moves <strong id="sm">0</strong></span><span class="lvl-only">Pushes <strong id="sp">0</strong></span></div>
   </div>
   <div class="stage">
     <p id="tname"></p>
@@ -38,7 +38,7 @@
       <button class="u" data-d="up" aria-label="Up">▲</button><button class="l" data-d="left" aria-label="Left">◀</button><button class="d" data-d="down" aria-label="Down">▼</button><button class="r" data-d="right" aria-label="Right">▶</button>
     </div>
     <div id="tvhome"><div id="tvote"><div class="tq"><span>How hard was it?</span><div><button type="button" data-q="hard" data-v="1" aria-pressed="false">Too easy</button><button type="button" data-q="hard" data-v="2" aria-pressed="false">Just right</button><button type="button" data-q="hard" data-v="3" aria-pressed="false">Too hard</button></div></div><div class="tq"><span>Was it fun?</span><div><button type="button" data-q="fun" data-v="1" aria-pressed="false">Boring</button><button type="button" data-q="fun" data-v="2" aria-pressed="false">It was OK</button><button type="button" data-q="fun" data-v="3" aria-pressed="false">Fun</button></div></div><p id="tthx" aria-live="polite"></p></div></div>
-    <nav class="tp" aria-label="Test levels"><div><span>Only crates</span><button type="button">1</button><button type="button">2</button></div><div><span>Ice</span><button type="button">3</button><button type="button">4</button></div><div><span>Holes</span><button type="button">5</button><button type="button">6</button></div><div><span>One-way tiles</span><button type="button">7</button><button type="button">8</button></div><div><span>Plates and gates</span><button type="button">9</button><button type="button">10</button></div></nav>
+    <nav class="tp" aria-label="Test levels"><h2>New levels</h2><div><span>Only crates</span><button type="button" data-i="10">11</button><button type="button" data-i="11">12</button></div><div><span>Ice</span><button type="button" data-i="16">17</button></div><div><span>Holes</span><button type="button" data-i="12">13</button><button type="button" data-i="13">14</button></div><div><span>One-way tiles</span><button type="button" data-i="17">18</button></div><div><span>Plates and gates</span><button type="button" data-i="14">15</button><button type="button" data-i="15">16</button></div><h2>Round 1</h2><div><span>Only crates</span><button type="button" data-i="0">1</button><button type="button" data-i="1">2</button></div><div><span>Ice</span><button type="button" data-i="2">3</button><button type="button" data-i="3">4</button></div><div><span>Holes</span><button type="button" data-i="4">5</button><button type="button" data-i="5">6</button></div><div><span>One-way tiles</span><button type="button" data-i="6">7</button><button type="button" data-i="7">8</button></div><div><span>Plates and gates</span><button type="button" data-i="8">9</button><button type="button" data-i="9">10</button></div></nav>
     <p class="hint kb">Push every crate onto a red X. Arrow keys or WASD to move, R to restart, Z to undo (once per try).</p>
     <p class="t-note">Couldn't solve one? Please answer the two questions anyway, that helps just as much. To make the levels better, each try and your answers are saved. Nothing says who you are.</p>
     <div hidden><canvas id="sk3"></canvas><div id="stitle"></div><p id="snode"></p><p id="sland"></p><span id="sdone"></span><button id="smap"></button><button id="splay"></button><button id="sdaily"></button><button id="sdaily2"></button><button id="swhole"></button></div>

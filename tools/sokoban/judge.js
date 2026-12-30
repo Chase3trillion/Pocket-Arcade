@@ -10,7 +10,7 @@
        lost          share of the positions a player can get into from which the level can't be won any more
        need          per special tile, what happens when a player REFUSES to use it: 0 = can't be won (good), otherwise the pushes of the way round it (= the tile is useless)
                      ice: no crate ever pushed onto it. gate: nobody and nothing goes through a gate. arrow: nobody and nothing on a one-way tile. hole: no crate in it
-       must          the same for ways of using things: brake = a crate stopped on the ice by another crate, plate = a crate pushed off a plate again, aim = a crate pushed off a target again. 0 = can't be won without it
+       must          the same for ways of using things: brake = a crate stopped on the ice by another crate, plate = a crate pushed off a plate again, aim = a crate pushed off a target again, road = somebody or something crosses a hole after it was filled (not 0 = the hole is only a bin for a spare crate: useless, however much it is "needed"). 0 = can't be won without it
        ease          per special tile, pushes saved when it is plain floor (99 = then it solves in another way entirely); low = it hardly changes anything
        used          per special tile, how often it is used in the shortest solution */
 const fs = require('fs'), path = require('path');
@@ -22,7 +22,7 @@ function Board(rows, ban = ''){
   { const q = [L.start]; id[L.start] = 0; cells.push(L.start); for (let h = 0; h < q.length; h++) for (const d of DN){ const m = R.nextCell(L, q[h], d); if (m >= 0 && L.t[m] !== '#' && id[m] < 0){ id[m] = cells.length; cells.push(m); q.push(m); } } }
   const n = cells.length, T = cells.map(c => L.t[c]), nb = new Int16Array(n * 4); cells.forEach((c, i) => DN.forEach((d, k) => { const m = R.nextCell(L, c, d); nb[i * 4 + k] = m >= 0 ? id[m] : -1; }));
   const AR = {'^': 0, v: 1, '<': 2, '>': 3}, ar = T.map(c => c in AR ? AR[c] : -1), holes = [], hi = T.map(c => c === '_' ? holes.push(1) - 1 : -1), plates = T.map((c, i) => c === 'p' ? i : -1).filter(i => i >= 0), goals = T.map((c, i) => c === '.' ? i : -1).filter(i => i >= 0);
-  return {L, n, T, nb, ar, hi, plates, goals, boxes: L.boxes.map(b => id[b]).filter(b => b >= 0), start: 0, bans: {ice: ban.includes('~'), gate: ban.includes('g'), arrow: ban.includes('a'), hole: ban.includes('_'), brake: ban.includes('b'), plate: ban.includes('l'), aim: ban.includes('t')}, cells, arrows: ar.some(a => a >= 0), nh: holes.length};
+  return {L, n, T, nb, ar, hi, plates, goals, boxes: L.boxes.map(b => id[b]).filter(b => b >= 0), start: 0, bans: {ice: ban.includes('~'), gate: ban.includes('g'), arrow: ban.includes('a'), hole: ban.includes('_'), brake: ban.includes('b'), plate: ban.includes('l'), aim: ban.includes('t'), road: ban.includes('f')}, cells, arrows: ar.some(a => a >= 0), nh: holes.length};
 }
 function Table(cap){ let size = 1 << 12; while (size < cap * 2) size *= 2; const k = new Float64Array(size).fill(-1), v = new Int32Array(size), mask = size - 1; return {get(x){ let h = (Math.imul(x % 4294967296 | 0, 0x9E3779B1) ^ Math.imul(x / 4294967296 | 0, 0x85EBCA6B)); h = (h ^ h >>> 15) & mask; while (k[h] !== -1){ if (k[h] === x) return v[h]; h = h + 1 & mask; } this.h = h; return -1; }, put(x, i){ k[this.h] = x; v[this.h] = i; }}; }
 /* pushes needed for one crate alone from every cell to every aim (walls, arrows and ice count, other crates don't, gates open) */
@@ -40,7 +40,7 @@ function explore(B, cap, full){
   const base = n + 1; let big = n * 2 ** B.nh; for (let i = 0; i < K; i++) big *= base; if (big > 9e15) return {big: true};
   const S = [], occ = new Uint8Array(n), stamp = new Int32Array(n), qa = new Int32Array(n); let tick = 0; const tab = Table(cap + 5);
   const open = b => { for (const p of plates) if (!b.includes(p)) return false; return plates.length > 0; };
-  const can = (i, k, box, op, f) => { if (i < 0) return 0; const c = T[i]; if (hi[i] >= 0 && !(f >> hi[i] & 1)) return box && !bans.hole ? 2 : 0; if (c === 'g' && (!op || bans.gate)) return 0; if (ar[i] >= 0 && (ar[i] !== k || bans.arrow)) return 0; if (box && c === '~' && bans.ice) return 0; return 1; };
+  const can = (i, k, box, op, f) => { if (i < 0) return 0; const c = T[i]; if (hi[i] >= 0 && !(f >> hi[i] & 1)) return box && !bans.hole ? 2 : 0; if (hi[i] >= 0 && bans.road) return 0; if (c === 'g' && (!op || bans.gate)) return 0; if (ar[i] >= 0 && (ar[i] !== k || bans.arrow)) return 0; if (box && c === '~' && bans.ice) return 0; return 1; };
   const reach = (p, b, f) => { tick++; const op = open(b); for (const x of b) occ[x] = 1; let m = 1, mn = p; qa[0] = p; stamp[p] = tick; for (let h = 0; h < m; h++){ const c = qa[h]; for (let k = 0; k < 4; k++){ const u = nb[c * 4 + k]; if (u < 0 || stamp[u] === tick || occ[u] || can(u, k, 0, op, f) !== 1) continue; stamp[u] = tick; qa[m++] = u; if (u < mn) mn = u; } } for (const x of b) occ[x] = 0; return [m, mn]; };
   const key = (p, b, f, mn) => { let x = arrows ? p : mn; for (const c of b) x = x * base + c + 1; for (let i = b.length; i < K; i++) x *= base; return x * 2 ** B.nh + f; };
   const won = b => { for (const g of goals) if (!b.includes(g)) return false; return true; };
@@ -56,7 +56,7 @@ function explore(B, cap, full){
     const s = S[h]; if (full) s.out = []; if (s.won) continue; if (S.length > cap) return {S, B, D, capped: true, goal};
     const m = reach(s.p, s.b, s.f)[0], from = Array.from(qa.subarray(0, m));
     for (const c of from) for (let k = 0; k < 4; k++){ const x = nb[c * 4 + k]; if (x < 0 || !s.b.includes(x)) continue; const o = push(c, k, s.b, s.f); if (!o) continue;
-      if (!o.fell && !live[o.to] || o.b.length < goals.length){ if (full) s.out.push(-1); continue; } o.at = c; o.k = k; const len = S.length, j = add(o, h); if (full) s.out.push({j, from: o.from, to: o.to, fell: o.fell, ice: o.ice, k});
+      let alive = 0; for (const y of o.b) alive += live[y]; if (alive < goals.length){ if (full) s.out.push(-1); continue; } o.at = c; o.k = k; const len = S.length, j = add(o, h); if (full) s.out.push({j, from: o.from, to: o.to, fell: o.fell, ice: o.ice, k});
       if (goal < 0 && S[j].won){ goal = j; if (!full) return {S, B, D, goal}; } }
   }
   return {S, B, D, goal, reach, push};
@@ -83,7 +83,7 @@ function judge(rows, cap = 60000, opt = {}){
   o.need = {}; o.ease = {}; const cost = m => { const n = least(swap(rows, m)); return n <= 0 ? n === 0 ? 99 : 0 : o.push - n; };
   o.must = {aim: least(rows, 't')}; if (t.includes('~')) o.must.brake = least(rows, 'b'); if (t.includes('p')) o.must.plate = least(rows, 'l');
   if (t.includes('~')){ o.need.ice = least(rows, '~'); o.ease.ice = cost({'~': ' '}); } if (t.includes('g')){ o.need.gate = least(rows, 'g'); o.ease.gate = cost({g: ' ', p: ' '}); }
-  if (/[\^v<>]/.test(t)){ o.need.arrow = least(rows, 'a'); o.ease.arrow = cost({'^': ' ', v: ' ', '<': ' ', '>': ' '}); } if (t.includes('_')){ o.need.hole = least(rows, '_'); }
+  if (/[\^v<>]/.test(t)){ o.need.arrow = least(rows, 'a'); o.ease.arrow = cost({'^': ' ', v: ' ', '<': ' ', '>': ' '}); } if (t.includes('_')){ o.need.hole = least(rows, '_'); o.must.road = least(rows, 'f'); }
   return o;
 }
 module.exports = {judge, Board, explore, least, swap, rng, R};

@@ -10,14 +10,23 @@ const TRIAL = [
   {kind: 'Ice', name: 'First Slide', land: 5, min: 40, b: '########/# @  . #/#  ##~ #/# $.$$.#/#   #  #/########'},
   {kind: 'Ice', name: 'One Tile of Ice', land: 5, min: 48, b: '    #####/    # @.#/######$ #/#   # ~ #/#   $ . #/#########'},
   {kind: 'Holes', name: 'Mind the Gaps', land: 3, min: 22, b: '########/#    _.#/# $#$###/#@$ _#/######'},
-  {kind: 'Holes', name: 'Two Rooms, One Road', land: 3, min: 92, b: '########/#.   ._#/#@# # ##/# $ # ##/##  #  #/ #$  $ #/ #  #  #/ #######'},
+  {bin: 1, kind: 'Holes', name: 'Two Rooms, One Road', land: 3, min: 92, b: '########/#.   ._#/#@# # ##/# $ # ##/##  #  #/ #$  $ #/ #  #  #/ #######'},
   {kind: 'One-way tiles', name: 'This Way Only', land: 2, min: 27, b: ' ######/## .>.#/#  $$ #/#  @ ##/###  #/  ####'},
   {kind: 'One-way tiles', name: 'A Single Arrow', land: 2, min: 68, b: '  ######/ ##@  .#/##     #/# $ # .#/#  $<$ #/#   ##.#/########'},
   {kind: 'Plates and gates', name: 'Hold the Door', land: 4, min: 22, b: '    ####/#####  #/#     g#/# p $$.#/#####.@#/    ####'},
   {kind: 'Plates and gates', name: 'Behind the Gate', land: 4, min: 99, b: '  ####/ ##  ###/## $  .#/# p $# #/#  #   #/#@ # ###/#.g  #/######'},
+  {round: 2, kind: 'Only crates', name: 'Four in a Column', land: 0, min: 62, b: '#########/#   #   #/#   .   #/## #*####/#   * $ #/#   * @ #/#########'},
+  {round: 2, kind: 'Only crates', name: 'Two Rooms', land: 1, min: 68, b: '########/#.   .##/#@# # ##/# $ # ##/##  #  #/ #$    #/ #  #  #/ #######'},
+  {round: 2, kind: 'Holes', name: 'Bridge the Gap', land: 3, min: 47, b: '########/#.   _.#/#$ # ###/# $$ #/#@   #/ ######'},
+  {round: 2, kind: 'Holes', name: 'Build the Road', land: 3, min: 68, b: '#####/#   ####/#    $@#/# $$ # ##/###  __.#/  #######'},
+  {round: 2, kind: 'Plates and gates', name: 'The Doorkeeper', land: 4, min: 40, b: ' ####/ #. ######/ # $   $@#/ #.  pg  #/ #########'},
+  {round: 2, kind: 'Plates and gates', name: 'One Lets the Other In', land: 4, min: 52, b: ' ######/ # g  ###/ #@p$   #/ #.# $  #/ ##### .#/     ####'},
+  {round: 2, kind: 'Ice', name: 'Two Tiles of Ice', land: 5, min: 63, b: '  #####/  #   ##/ ##$   #/ #..$# #/ # $~~.#/ ##@   #/  ######'},
+  {round: 2, kind: 'One-way tiles', name: 'Two Arrows', land: 2, min: 92, b: ' #####/ #  .####/ ## .$ .#/ # $$   #/ #  #v ##/ # @## #/ ## >  #/  ######'},
 ];
+const NEW = Math.max(...TRIAL.map(t => t.round || 1)), FIRST = TRIAL.findIndex(t => (t.round || 1) === NEW) + 1;      // the page opens on the newest round
 const rowsOf = t => { const a = t.b.split('/'), w = Math.max(...a.map(r => r.length)), e = ' '.repeat(w + 2); return [e, ...a.map(r => ' ' + r.padEnd(w) + ' '), e]; };   // an empty rim, as in levels.js
-let bad = 0; TRIAL.forEach((t, i) => { const j = judge(rowsOf(t), 30000), no = Object.entries(j.need || {}).filter(e => e[1]).map(e => e[0]); if (!j.push || no.length) bad++; console.log(i + 1, t.name, `pushes ${j.push} moves ${t.min} beginner wins ${j.sense}%`, no.length ? 'CAN IGNORE: ' + no : ''); });
+let bad = 0; TRIAL.forEach((t, i) => { const j = judge(rowsOf(t), 30000), no = t.bin ? [] : Object.entries(j.need || {}).filter(e => e[1]).map(e => e[0]); if (j.must && j.must.road && !t.bin) no.push('hole is only a bin'); if (!j.push || no.length) bad++; console.log(i + 1, t.name, `pushes ${j.push} moves ${t.min} beginner wins ${j.sense}%`, no.length ? 'CAN IGNORE: ' + no : ''); });
 if (bad) throw new Error(bad + ' bad boards');
 let g = here('game.js'); const sub = (a, b) => { const n = g.split(a).length - 1; if (n !== 1) throw new Error(n + ' x ' + a); g = g.replace(a, () => b); };
 const cut = (from, to, by) => { const a = g.indexOf(from), z = g.indexOf(to); if (a < 0 || z < a) throw new Error('cut ' + from); g = g.slice(0, a) + by + g.slice(z); };
@@ -30,17 +39,18 @@ sub('Level ${k} complete!', 'Solved!'); sub('You finished every level!', 'You so
 sub('function toMap(){', 'function toMap(){ return;'); sub("  $('swin').hidden = true; $('stitle').hidden = true;\n  const tip", "  voteIn(false); picked(); $('swin').hidden = true; $('stitle').hidden = true;\n  const tip");
 cut('WORLD = SKWORLD(', '/* ---------- controls', 'WORLD = {at(){}, won(){}, run(){}, step(){}, size(){}, hold(){}, whole(){}, here: () => -1};\n');
 cut('/* the opening screen sits over the map */', 'if (document.fonts)', `/* ---------- the test page: choosing a level, and the two questions ---------- */
-function picked(){ $('tname').innerHTML = '<b>' + TRIAL[lvl].kind + '</b> ' + TRIAL[lvl].name; document.querySelectorAll('.tp button').forEach((b, i) => { b.classList.toggle('on', i === lvl); b.setAttribute('aria-pressed', i === lvl); b.classList.toggle('won', isDone(i)); b.setAttribute('aria-label', TRIAL[i].kind + ', ' + TRIAL[i].name + (isDone(i) ? ', solved' : '')); }); const v = votes[lvl] || {}; document.querySelectorAll('#tvote button').forEach(b => { const on = v[b.dataset.q] === +b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); $('tthx').textContent = v.hard && v.fun ? 'Thank you! You can still change it.' : ''; }
+function picked(){ $('tname').innerHTML = '<b>' + TRIAL[lvl].kind + '</b> ' + TRIAL[lvl].name; document.querySelectorAll('.tp button').forEach(b => { const i = +b.dataset.i; b.classList.toggle('on', i === lvl); b.setAttribute('aria-pressed', i === lvl); b.classList.toggle('won', isDone(i)); b.setAttribute('aria-label', TRIAL[i].kind + ', ' + TRIAL[i].name + (isDone(i) ? ', solved' : '')); }); const v = votes[lvl] || {}; document.querySelectorAll('#tvote button').forEach(b => { const on = v[b.dataset.q] === +b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); $('tthx').textContent = v.hard && v.fun ? 'Thank you! You can still change it.' : ''; }
 const votes = load_('skTrialVotes', {});
 function voteIn(card){ const v = $('tvote'); if (card && window.PH && PH.touch) $('skw').after(v); else if (card) $('swin').querySelector('.sk-card').insertBefore(v, $('swin').querySelector('.row')); else if (v.parentNode !== $('tvhome')) $('tvhome').appendChild(v); picked(); }
-document.querySelectorAll('.tp button').forEach((b, i) => b.onclick = () => { b.blur(); load(i); });
+document.querySelectorAll('.tp button').forEach(b => b.onclick = () => { b.blur(); load(+b.dataset.i); });
 document.querySelectorAll('#tvote button').forEach(b => b.onclick = () => { b.blur(); const v = votes[lvl] = votes[lvl] || {}; v[b.dataset.q] = +b.dataset.v; save_('skTrialVotes', votes); picked();
   if (v.hard && v.fun && SENDING) try { navigator.sendBeacon(STATS_URL, JSON.stringify({v: 2, g: 'sokoban-trial-vote', n: lvl, b: rowsOf(lvl).join('/'), min: minOf(lvl), win: isDone(lvl) ? 1 : 0, again: 0, nth: triesHere[lvl] || 1, secs: 0, moves: v.hard, x: v.fun, p: ''})); } catch (e) {} });
-load(Math.min(NL, Math.max(1, +location.hash.slice(1) || 1)) - 1);
+load(Math.min(NL, Math.max(1, +location.hash.slice(1) || ${FIRST})) - 1);
 `);
 const js = `/* Sokoban test levels. Built by tools/sokoban/trial.js: edit that or the game's parts, not this file. */\nconst LEVELS = ${JSON.stringify(TRIAL.map(rowsOf))};\nconst TRIAL = ${JSON.stringify(TRIAL.map(({kind, name, land}) => ({kind, name, land})))};\n` + here('rules.js') + here('art.js') + g;
 fs.writeFileSync(path.join(root, 'js/sokoban-trial.js'), js);
 const kinds = [...new Set(TRIAL.map(t => t.kind))], ask = (q, text, a) => `<div class="tq"><span>${text}</span><div>${a.map((x, i) => `<button type="button" data-q="${q}" data-v="${i + 1}" aria-pressed="false">${x}</button>`).join('')}</div></div>`;
+const nav = [NEW, ...Array.from({length: NEW - 1}, (_, i) => NEW - 1 - i)].map(n => `<h2>${n === NEW ? 'New levels' : 'Round ' + n}</h2>` + kinds.map(k => { const b = TRIAL.map((t, i) => t.kind === k && (t.round || 1) === n ? `<button type="button" data-i="${i}">${i + 1}</button>` : '').join(''); return b && `<div><span>${k}</span>${b}</div>`; }).join('')).join('');
 const title = `Sokoban: ${TRIAL.length} test levels`, desc = 'New Sokoban puzzles to try out. Tell us which ones made you think.';
 fs.writeFileSync(path.join(root, 'sokoban-trial.html'), `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -55,7 +65,7 @@ fs.writeFileSync(path.join(root, 'sokoban-trial.html'), `<!doctype html>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shojumaru&display=swap">
 <link rel="stylesheet" href="style.css">
 <style>
-.tp{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;margin:16px auto 0;max-width:900px}.tp div{text-align:center}.tp span{display:block;color:var(--mute);margin-bottom:5px}
+.tp{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;margin:16px auto 0;max-width:900px}.tp h2{width:100%;text-align:center;margin:8px 0 0;font-size:1.15rem}.tp div{text-align:center}.tp span{display:block;color:var(--mute);margin-bottom:5px}
 .tp button,.tq button{font:inherit;font-weight:700;min-height:44px;min-width:48px;padding:6px 12px;border-radius:10px;border:2px solid #4a6b80;background:#1b3a4e;color:#fff;cursor:pointer;margin:0 3px}
 .tp button:hover,.tq button:hover{background:#28506a}.tp button.won{border-color:#ffd23f;color:#ffd23f}.tp button.on,.tq button.on{background:#ffd23f;border-color:#ffd23f;color:#13293a}.tp button:focus-visible,.tq button:focus-visible{outline:3px solid #fff}
 #tname{margin:0 0 10px;text-align:center;font-size:1.25rem}#tname b{color:#ffd23f;margin-right:.4em}
@@ -82,7 +92,7 @@ fs.writeFileSync(path.join(root, 'sokoban-trial.html'), `<!doctype html>
       <button class="u" data-d="up" aria-label="Up">▲</button><button class="l" data-d="left" aria-label="Left">◀</button><button class="d" data-d="down" aria-label="Down">▼</button><button class="r" data-d="right" aria-label="Right">▶</button>
     </div>
     <div id="tvhome"><div id="tvote">${ask('hard', 'How hard was it?', ['Too easy', 'Just right', 'Too hard'])}${ask('fun', 'Was it fun?', ['Boring', 'It was OK', 'Fun'])}<p id="tthx" aria-live="polite"></p></div></div>
-    <nav class="tp" aria-label="Test levels">${kinds.map(k => `<div><span>${k}</span>${TRIAL.map((t, i) => t.kind === k ? `<button type="button">${i + 1}</button>` : '').join('')}</div>`).join('')}</nav>
+    <nav class="tp" aria-label="Test levels">${nav}</nav>
     <p class="hint kb">Push every crate onto a red X. Arrow keys or WASD to move, R to restart, Z to undo (once per try).</p>
     <p class="t-note">Couldn't solve one? Please answer the two questions anyway, that helps just as much. To make the levels better, each try and your answers are saved. Nothing says who you are.</p>
     <div hidden><canvas id="sk3"></canvas><div id="stitle"></div><p id="snode"></p><p id="sland"></p><span id="sdone"></span>${['smap', 'splay', 'sdaily', 'sdaily2', 'swhole'].map(i => `<button id="${i}"></button>`).join('')}</div>

@@ -1,12 +1,12 @@
 /* Looks for boards where an idea HAS to be used (see LEVEL-DESIGN.md). It only finds candidates; a person picks.
      node tools/sokoban/ideas.js OUT.jsonl SEED SECONDS [idea,idea]      run several with other SEEDs to use more cores
-   Every idea = parts + musts. A must is something that, when forbidden, makes the level impossible: ~ ice, g gate, a one-way tile, _ hole, b a crate as brake on the ice, l taking a crate off a plate again, t taking a crate off a target again. */
+   Every idea = parts + musts. A must is something that, when forbidden, makes the level impossible: ~ ice, g gate, a one-way tile, _ hole, b a crate as brake on the ice, l taking a crate off a plate again, t taking a crate off a target again, f crossing a hole after it was filled. */
 const fs = require('fs'); require('./make.js'); const {judge, Board, explore, least, swap} = require('./judge.js');
 const IDEAS = {
   home: {boxes: 3, must: 't'}, home4: {boxes: 4, must: 't'},
   brake: {boxes: 2, ice: 4, must: '~b'}, brake3: {boxes: 3, ice: 4, must: '~b'}, slide: {boxes: 2, ice: 5, must: '~'}, slide3: {boxes: 3, ice: 5, must: '~'},
   doorman: {boxes: 2, plates: 1, gates: 1, goals: 2, must: 'gl'}, doorman3: {boxes: 3, plates: 1, gates: 1, goals: 3, must: 'gl'}, twoplates: {boxes: 2, plates: 2, gates: 1, goals: 2, must: 'gl'}, stay: {boxes: 3, plates: 1, gates: 2, goals: 2, must: 'g'},
-  hole: {boxes: 3, holes: 1, goals: 2, must: '_t'}, holes2: {boxes: 3, holes: 2, goals: 1, must: '_'}, hole4: {boxes: 4, holes: 2, goals: 2, must: '_'},
+  hole: {boxes: 3, holes: 1, goals: 2, must: '_f'}, holes2: {boxes: 3, holes: 2, goals: 1, must: '_f'}, hole4: {boxes: 4, holes: 2, goals: 2, must: '_f'},
   oneway: {boxes: 2, arrows: 3, must: 'a'}, oneway3: {boxes: 3, arrows: 3, must: 'at'},
   icehole: {boxes: 3, ice: 4, holes: 1, goals: 2, must: '~_'}, icedoor: {boxes: 2, ice: 4, plates: 1, gates: 1, goals: 2, must: '~gl'}, holedoor: {boxes: 3, holes: 1, plates: 1, gates: 1, goals: 2, must: '_gl'}, arrowdoor: {boxes: 2, arrows: 2, plates: 1, gates: 1, goals: 2, must: 'agl'}, arrowhole: {boxes: 3, arrows: 2, holes: 1, goals: 2, must: 'a_'}};
 const FLAT = {'~': {'~': ' '}, g: {g: ' ', p: ' '}, a: {'^': ' ', v: ' ', '<': ' ', '>': ' '}};
