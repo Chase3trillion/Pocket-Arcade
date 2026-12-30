@@ -300,3 +300,4 @@ Owner's order: nickname + picture + secret code, **no email, no password; never 
 - The comparison ("Better than 60% of players", the average player = the middle one) shows on a game once 20 profiles have a score in it. Never show made-up numbers.
 - A shared device: opening a profile where scores already exist asks "Are these scores yours?"; "no" remembers what was there (`base`) and leaves it out.
 - Anything new that is saved about players must be added to `about.html` first.
+- Bloxorium (Dec 30, 2026): two obelisks can never go for the same tile (`clash`), and what stands in a socket stays there for good. After a change to the rules, solve all levels and daily puzzles again: boards may have become impossible.

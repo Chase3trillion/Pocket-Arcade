@@ -132,13 +132,13 @@ const LEVELS = [
  {rows: [' WW', ' SG..', 'W.GS', '  .W'], min: 14},
  {rows: ['* WW', '. .G', '   .', '  .G', '.WT.', 'S.*.', '  ..'], min: 18},
  {rows: ['      S', '      .', '... ...', 'GG. ...', '......', 'M.'], min: 15},
- {rows: ['...', '...', 'S..', ' ..G.G', '    ..M'], min: 14},
- {rows: ['    ...', '  S...F', '  F....', ' ..G..', '.F.^G', '... M', 'F..'], min: 16},
- {rows: ['..', '1SG1', '..G1a', '  1..1.', '   1.M.', '     ..'], min: 19},
+ {rows: ['...', '...', 'S..', '#..G.G.', '    ..M'], min: 16},
+ {rows: ['    ...', '  S...F', '  F....', ' G....', '.F.^G', '... M', 'F..'], min: 16},
+ {rows: ['..', '1SG1', 'G..1a', '  1..1#', '   1.M.', '     ..'], min: 19},
  {rows: ['    ...', '    a..', 'M   Gau', 'G..   S', 'aa.   .', '.u.'], min: 14},
  {rows: ['.G..', 'S... .', '.... .', '.  .G.', '* *..M', '    ..'], min: 14},
  {rows: ['..MG.', '  G...', '  S.h'], min: 15},
- {rows: ['     .W', '..GW W.', '.M...S.', 'W....', '..G..'], min: 15},
+ {rows: ['     .W', '..GW W.', '.....S.', 'W....', 'M.G.#'], min: 15},
  {rows: [' aa', ' 1aP  1', '1  1 1', '   ^aG..', '   haS.', '   P..', '    ..a'], min: 15},
  {rows: ['P', '1', '.G', '.h1.', ' a..', '  S.aP.a.', '  .. .1'], min: 15},
  {rows: ['.', 'a.', 'Gah', 'Sh1..', '  1', '  .'], min: 13},
@@ -186,7 +186,7 @@ const IDEAS = [
   {name: 'Shards and stone', text: 'The shards are still out there, but now stones and bridges decide which of them you can reach, and when.', mix: 1},
   {name: 'Loose planks', text: 'A wooden plank carries you once. The moment you leave it, it drops into the clouds, so plan your way back before you set off.'},
   {name: 'Planks and company', text: 'Planks that carry you once, together with shards, switches and wells. The order you do things in is everything.', mix: 1},
-  {name: 'The echo', text: 'The white obelisk is an echo. It rolls when you roll, always the opposite way. If something blocks it, it waits: use that to line the two up. Bring both of them home.'},
+  {name: 'The echo', text: 'The white obelisk is an echo. It rolls when you roll, always the opposite way. If something blocks it, it waits: use that to line the two up. If both want the same tile, neither moves. Bring both of them home.'},
   {name: 'The gathering', text: 'Everything you have met comes back, two or three ideas at a time. Ask what each part is for before you roll.', mix: 1}
 ];
 const PER = 12, ideaOf = n => IDEAS[(n / PER | 0) * 2 + (n % PER > 4 ? 1 : 0)];
@@ -217,6 +217,7 @@ const CARRY = {0: 0, 1: 1, 2: 2, 3: 3, 4: 5, 5: 4, 6: 7, 9: 11, 10: 12, 11: 13, 
 const REDONE = new Set([15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 32, 33, 34, 36, 37, 38, 39, 40, 41, 43, 44, 46, 47, 51, 59, 63, 65, 66, 68, 82, 85, 87, 90, 95, 96, 97, 98, 100, 101, 102, 103, 104, 106, 107, 113, 115, 116, 119, 123, 130, 138, 140, 143]);      // boards replaced on Dec 27, 2026 because an obstacle on them did not matter: these have to be won again (numbers from 0)
 const REDONE2 = new Set([0, 1, 3, 4, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 21, 27, 28, 30, 32, 33, 34]);      // replaced later that day so that every level fits the limits in tools/bloxorium/ (limits in labworker.js)
 const REDONE4 = [48, 49, 50, 52, 55, 57, 74, 76];                      // replaced later that day (levels 49, 50, 51, 53, 56, 58, 75, 77; the old 77 is now 75): bxRev 2
+const REDONE5 = [133, 134, 135, 139];                                      // repaired on Dec 30, 2026, when two obelisks could no longer grab the same tile (levels 134, 135, 136, 140): the win stays, the fewest moves start over: bxRev 3
 const REDONE3 = [72, 73, 77, 127];                                        // replaced on Dec 30, 2026 (levels 73, 74, 78, 128): their old wins are cleared once, see bxRev
 let DONE = new Set(), BEST = {};
 try {
@@ -229,11 +230,12 @@ try {
     if (!d){ const six = get('bxDone6'), o = six || get('bxDone5') || [], ob = get(six ? 'bxBest6' : 'bxBest5') || {}; d = []; b = {}; for (const n of o) if (n in STAYED && (six || n < 50)){ d.push(STAYED[n]); b[STAYED[n]] = ob[n]; } }
     for (const n of d) if (n in CARRY && !gone(CARRY[n])){ DONE.add(CARRY[n]); if (b[n]) BEST[CARRY[n]] = b[n]; }
   }
-  if (!(get('bxRev') >= 2)){
-    const log = get('bxLog') || {}; const was = DONE.has(76), wb = BEST[76];
-    for (const n of (get('bxRev') >= 1 ? [] : REDONE3).concat(REDONE4)){ DONE.delete(n); delete BEST[n]; delete log[n]; }
+  if (!(get('bxRev') >= 3)){
+    const log = get('bxLog') || {}; const was = !(get('bxRev') >= 2) && DONE.has(76), wb = BEST[76];
+    for (const n of (get('bxRev') >= 1 ? [] : REDONE3).concat(get('bxRev') >= 2 ? [] : REDONE4)){ DONE.delete(n); delete BEST[n]; delete log[n]; }
     if (was){ DONE.add(74); if (wb) BEST[74] = wb; }
-    for (const [k, v] of [['bxDone10', [...DONE]], ['bxBest10', BEST], ['bxLog', log], ['bxRev', 2]]) localStorage.setItem(k, JSON.stringify(v));
+    for (const n of REDONE5) delete BEST[n];
+    for (const [k, v] of [['bxDone10', [...DONE]], ['bxBest10', BEST], ['bxLog', log], ['bxRev', 3]]) localStorage.setItem(k, JSON.stringify(v));
   }
   lvl = +localStorage.getItem('bxLevel') || 0;
 } catch (e) {}
@@ -366,12 +368,25 @@ function below(L, b, occ, x, y, z){
   for (let h = z - 1; h >= Math.max(g, -3); h--) if (occ.has(K3(x, y, h))) return h + 1;
   return g;
 }
-/* one move: the obelisk and its echo roll together, one after the other in the rules, at the same time on screen (steps) */
+/* the cubes a piece would fill after rolling, as if its partner were not there; null when it can't roll or falls */
+function aim(L, st, q, d, other){
+  const [t, o, x, y, z] = q, b = bridgeBits(L, st.p, st.f), occ = occOf(st.p.filter(w => w !== q && w !== other)), r = rollP(LEN[t], o, x, y, d, t);
+  const hit = zz => vox(t, r[0], r[1], r[2], zz).some(v => occ.has(K3(v[0], v[1], v[2])) || v[2] < groundTop(L, b, v[0], v[1]));
+  let nz = z; if (hit(z)){ if (o !== 0 || hit(z + 1)) return null; nz = z + 1; }
+  const H = restH(L, b, occ, t, r[0], r[1], r[2], nz); return H < 0 ? null : vox(t, r[0], r[1], r[2], H).map(v => K3(v[0], v[1], v[2]));
+}
+/* would the obelisk and its echo come down on the same tile? then neither of them may move */
+function clash(L, st, d){
+  const e = st.p.find(w => w[0] === 'm'), s = st.p.find(w => w[0] === 'o'); if (!e || !s) return false;
+  const opp = {U: 'D', D: 'U', L: 'R', R: 'L'}[d], A = aim(L, st, s, d, e), B = aim(L, st, e, opp, s); return !!(A && B && A.some(v => B.includes(v)));
+}
+/* one move: the obelisk and its echo roll together, one after the other in the rules, at the same time on screen (steps). If both would come down on the same tile, neither of them moves */
 function move(L, st, i, d){
   const q = st.p[i]; if (!q) return null;
   const e = st.p.find(w => w[0] === 'm'), s = st.p.find(w => w[0] === 'o'); if (!e || !s || q !== s && q !== e) return roll1(L, st, i, d);
   if (q === e) return null;                                                // you steer the obelisk, the echo follows
   const opp = {U: 'D', D: 'U', L: 'R', R: 'L'}[d], go = (t, id, dd) => { const n = t.p.findIndex(w => w[5] === id); return n < 0 ? null : roll1(L, t, n, dd); }, steps = [];
+  if (clash(L, st, d)) return null;
   let cur = st; const run = (id, dd) => { const r = go(cur, id, dd); if (!r) return false; steps.push({who: id, d: dd, res: r, from: cur}); cur = r.st; return r.kind; };
   let a = run(s[5], d); if (a !== 'fall'){ const b = run(e[5], opp); if (!a && b && b !== 'fall') run(s[5], d); }   // blocked by the echo? then it may go first
   if (!steps.length) return null; const z = steps[steps.length - 1].res;
@@ -381,6 +396,7 @@ function move(L, st, i, d){
 function roll1(L, st, i, d){
   const q = st.p[i]; if (!q) return null;
   const [t, o, x, y, z, id] = q, b0 = bridgeBits(L, st.p, st.f), occ = occOf(st.p, i);
+  if (z < 0) return null;                                                   // what stands in a socket stays there for good, the tall pillar too
   for (const v of vox(t, o, x, y, z)) if (occ.has(K3(v[0], v[1], v[2] + 1))) return null;   // something is resting on it
   const r = rollP(LEN[t], o, x, y, d, t);
   const hit = zz => vox(t, r[0], r[1], r[2], zz).some(v => occ.has(K3(v[0], v[1], v[2])) || v[2] < groundTop(L, b0, v[0], v[1]));
@@ -1273,6 +1289,7 @@ function renderBlocks(now){
     if (!hero) o.style = 'helper';
     const two = a && a.phase === 'roll' && a.steps ? a.steps.find(s => s.who === q[5]) : null;
     if (two){ o.d = two.d; o.th = ease(t) * Math.PI / 2; o.pivot = fullBox(q); o.dz = (two.landed[4] - q[4]) * Math.sin(Math.min(1, t * 1.25) * Math.PI / 2); }
+    else if (a && a.clash && (q[0] === 'o' || q[0] === 'm')){ o.d = q[0] === 'm' ? {U: 'D', D: 'U', L: 'R', R: 'L'}[a.d] : a.d; o.th = Math.sin(t * Math.PI) * .16; o.pivot = fullBox(q); o.dz = 0; }
     else if (a && a.phase === 'roll' && !a.steps && a.who === q[5]){ o.d = a.d; o.th = ease(t) * Math.PI / 2; o.pivot = fullBox(q); o.dz = (a.landed[4] - q[4]) * Math.sin(Math.min(1, t * 1.25) * Math.PI / 2); }
     if (a && a.phase === 'drop' && a.who === q[5]) o.dz = a.res.drop * (1 - (q[4] < 0 ? ease(t) : t * t));   // into a socket it slides, slow at both ends
     if (a && a.phase === 'fall' && a.res.who === q[5]){ if (debris) return; const ft = Math.max(0, (now - a.t0 - 120) / 1000); o.dz = -ft * ft * 18; o.alpha = Math.max(0, 1 - ft * 1.5); }
@@ -1636,7 +1653,11 @@ function act(d){
     if (!MAPW.free(x, y) || Math.abs(MAPW.h(x, y) - MAPW.h(q[2], q[3])) > .6){ walk = []; anim = {phase: 'bump', t0: performance.now(), dur: 150, d}; sound('bump'); return; }
     anim = {phase: 'roll', t0: performance.now(), dur: 135, d, from: state, res: {kind: 'ok', st: {p: [['c', 0, x, y, 0, 0]], f: 0}}, who: 0, landed: ['c', 0, x, y, 0, 0], before: null}; sound('roll'); return;
   }
-  const i = state.p.findIndex(q => q[5] === ctl), res = move(LV, state, i, d); if (!res) return;   // something is in the way: nothing happens
+  const i = state.p.findIndex(q => q[5] === ctl), res = move(LV, state, i, d);
+  if (!res){                                                              // something is in the way: nothing happens; two obelisks after the same tile lean towards it and rock back
+    if (HERO(state.p[i][0]) && clash(LV, state, d)){ anim = {phase: 'bump', t0: performance.now(), dur: 230, d, clash: true}; sound('bump'); }
+    return;
+  }
   if (!runT0 && !inMap) runT0 = performance.now();                         // the clock starts with the first roll
   recStep(d);
   const q = state.p[i], r = rollP(LEN[q[0]], q[1], q[2], q[3], d, q[0]);

@@ -18,14 +18,32 @@ const KIND={
  pillar2:{W:7,H:5,must:'SGH',t:'......1a',need:[['H','.'],['1','.']],tag:who('l'),use:4,len:[14,24],dead:.12,max:{'1':3,a:4}},
  back:{W:6,H:5,must:'SG',t:'......1Aa',need:[['1','.'],['A',' '],['A','.',3]],tag:brid,use:4,len:[13,22],dead:.05,max:{'1':3,a:3,A:3}},
  back2:{W:6,H:5,must:'SGh',t:'......1A',need:[['A','.',5],['A',' '],['h','.',-1]],tag:brid,use:3,len:[14,24],dead:.12,max:{'1':3,A:4}},
- heavy:{W:6,H:5,must:'SGhX',t:'......a',need:[['X','.'],['h','.'],['X','1',3]],tag:who('h'),use:4,len:[14,24],dead:.15,max:{a:4}}};
+ heavy:{W:6,H:5,must:'SGhX',t:'......a',need:[['X','.'],['h','.'],['X','1',3]],tag:who('h'),use:4,len:[14,24],dead:.15,max:{a:4}},
+ // round 9: first meetings (easy) and proper ones for the twin, the echo, the pillar and the backwards bridge
+ twin1:{W:6,H:4,must:'SNGG',t:'......#',need:[],tag:(L,s,j,d,r)=>r.steps&&r.steps.length===1&&s.p.length>1,use:1,len:[5,8],m:.4,dead:.12,max:{'#':3}},
+ twin2:{W:6,H:5,must:'SNGG',t:'......#',need:[],tag:(L,s,j,d,r)=>r.steps&&r.steps.length===1&&s.p.length>1,use:2,len:[10,13],dead:.12,max:{'#':4}},
+ twin3:{W:7,H:5,must:'SNGG',t:'......#',need:[],tag:(L,s,j,d,r)=>r.steps&&r.steps.length===1&&s.p.length>1,use:3,len:[15,20],dead:.12,max:{'#':5}},
+ echo1:{W:6,H:4,must:'SMGG',t:'......#',need:[],tag:(L,s,j,d,r)=>r.steps&&r.steps.length===1&&s.p.length>1,use:1,len:[5,8],m:.4,dead:.12,max:{'#':3}},
+ echo2:{W:6,H:5,must:'SMGG',t:'......#',need:[],tag:(L,s,j,d,r)=>r.steps&&r.steps.length===1&&s.p.length>1,use:2,len:[10,13],dead:.12,max:{'#':4}},
+ door1:{W:6,H:4,must:'SGu',t:'......aA',need:[['u','.'],['a','.',2]],tag:sw,use:1,len:[6,8],m:.4,dead:.05,max:{a:2,A:0},norock:1},
+ hold1:{W:6,H:4,must:'SGuh',t:'......a',need:[['u','.'],['h','.']],tag:sw,use:1,len:[6,9],m:.3,dead:.3,max:{a:3},both:'h',bothN:1},
+ shard1:{W:5,H:4,must:'SG**',t:'.......',need:[['*','.',3]],tag:star,use:2,len:[7,9],m:.4,dead:.02,max:{}},
+ heavy1:{W:6,H:4,must:'SGhX',t:'......a',need:[['X','.'],['h','.']],tag:who('h'),use:2,len:[6,9],m:.3,dead:.12,max:{a:3}},
+ back1:{W:6,H:4,must:'SG',t:'......1A',need:[['1','.',2],['A',' ']],tag:brid,use:1,len:[7,9],m:.35,dead:.05,max:{'1':1,A:1}},
+ back3:{W:6,H:5,must:'SG',t:'......1A',need:[['1','.',4],['A',' '],['A','.',4]],tag:brid,use:2,len:[13,20],dead:.05,max:{'1':3,A:3}},
+ back4:{W:6,H:5,must:'SGh1',t:'......A',need:[['1','.',2],['A',' '],['A','.',3],['h','.',3]],tag:who('h'),use:3,len:[11,18],dead:.2,max:{A:3}},
+ pil1:{W:6,H:4,must:'SGHO',t:'......#',need:[['O',' '],['H','.']],tag:who('l'),use:2,len:[6,10],m:.3,dead:.45,max:{'#':3},extra:plug,seed:['      ..','G..#O...','      .S','     .H.']},
+ pilw:{W:7,H:5,must:'SGHO',t:'.....##',need:[['O',' '],['H','.']],tag:who('l'),use:3,len:[13,22],dead:.45,max:{'#':6},extra:plug,seed:['     ...','G..#O...','     ..S','     .H.','        ']}};
+// the socket lies in the floor (something on at least three sides) and the obelisk uses the pillar as a step after it has gone in
+function plug(rows,G,p){const y=rows.findIndex(r=>r.includes('O')),x=rows[y].indexOf('O'),nb=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>((rows[y+b]||'')[x+a]||' ')!==' ').length;
+ return nb>=2&&p.some(q=>{const P=G.S[q[0]].p,l=P.find(w=>w[0]==='l'),o=P.find(w=>w[0]==='o');return l&&o&&l[4]<0&&o[4]===1&&R.bottoms(...o).some(c=>c[0]===x&&c[1]===y)})}
 const has=(rows,c)=>rows.join('').split(c).length-1,sub=(rows,c,to)=>rows.map(r=>r.split(c).join(to).replace(/ +$/,''));
 const solve=rows=>{let G;try{G=graph(rows,null,9000)}catch(e){return 0}return G?dist(G)[0]:0};
 function judge(rows,J){let G;try{G=graph(rows,J.tag,9000)}catch(e){return{f:-99}}if(!G)return{f:-60};const D=dist(G),l=D[0];if(l===Infinity)return{f:-50+Math.min(9,G.S.length/40)};
  const p=path(G,D),n=p.filter(x=>x[3]).length,dead=D.filter(x=>x===Infinity).length/D.length,m=mash(G),turns=p.filter((x,i)=>i&&x[2]!==p[i-1][2]).length;
  let und=0,sws=0;if(J.tag===sw)G.E.forEach((e,i)=>e.forEach(x=>{if(x[0]<0||!x[3])return;sws++;const k=G.S[x[0]],P=JSON.stringify(k.p);if(G.E[x[0]].some(y=>y[0]>=0&&G.E[y[0]].some(z=>z[0]>=0&&z[0]!==x[0]&&JSON.stringify(G.S[z[0]].p)===P&&G.S[z[0]].f>>8===k.f>>8)))und++}));const undo=sws?und/sws:0;
  const pos=p.map(x=>JSON.stringify(G.S[x[0]].p)),rock=pos.some((q,i)=>i>1&&pos[i-2]===q);
- const C=[n>=J.use,dead<=J.dead,m<(J.m||.08),!rock,J.undo===undefined||undo<=J.undo,l>=J.len[0],J.both?p.filter(x=>x[4].who!==G.L.start[0][5]).length>=3:true];
+ const C=[n>=J.use,dead<=J.dead,m<(J.m||.08),!rock,J.undo===undefined||undo<=J.undo,l>=J.len[0],J.both?p.filter(x=>x[4].who!==G.L.start[0][5]).length>=(J.bothN||3):true,J.extra?J.extra(rows,G,p):true];
  for(const [c,to,k] of J.need)C.push(!has(rows,c)&&k===0?false:has(rows,c)>0&&(v=>k===undefined?v===Infinity:k===0?true:k<0?v!==0:v<=l-k)(solve(sub(rows,c,to))));
  const ok=C.every(Boolean),tiles=rows.join('').replace(/ /g,'').length;
  return{f:Math.min(l,J.len[1])-Math.max(0,l-J.len[1])*2+Math.min(n,J.use+3)*1+turns*.35-m*40-tiles*.25-dead*6-(ok?0:26-16*C.filter(Boolean).length/C.length),ok,l,n,m,dead,undo,tiles,C:C.map(Number).join('')}}
@@ -37,7 +55,7 @@ if(k==='show'){const a=[],J=KIND[sd];for(const f of fs.readdirSync('.'))if(new R
 const J=KIND[k];if(process.argv[5])J.len=[+process.argv[5],+process.argv[6]];if(process.argv[7])J.m=+process.argv[7];let seed=+sd*7919+1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,ri=n=>Math.floor(rnd()*n),end=Date.now()+ +sec*1000,best=new Map(),part={};
 const FIX=J.must+'G';const put=(g,c)=>{let x,y;do{x=ri(J.W);y=ri(J.H)}while(FIX.includes(g[y][x]));g[y][x]=c};
 const wells=g=>{for(let t=0;t<40;t++){const v=rnd()<.5,x=ri(J.W-(v?0:2)),y=ri(J.H-(v?2:0)),X=x+(v?0:2),Y=y+(v?2:0);if(FIX.includes(g[y][x])||FIX.includes(g[Y][X]))continue;g[y][x]=g[Y][X]='G';return true}return false};
-const make=()=>{const g=Array.from({length:J.H},()=>Array.from({length:J.W},()=>rnd()<.62?J.t[ri(J.t.length)]:' '));for(const c of J.must)put(g,c);if(J.twin&&!wells(g))return make();return g};
+const make=()=>{if(J.seed){J.W=8;J.H=J.seed.length;return J.seed.map(r=>[...r])}const g=Array.from({length:J.H},()=>Array.from({length:J.W},()=>rnd()<.62?J.t[ri(J.t.length)]:' '));for(const c of J.must)put(g,c);if(J.twin&&!wells(g))return make();return g};
 const okmax=g=>{const s=g.map(r=>r.join('')).join('');return Object.entries(J.max).every(([c,n])=>s.split(c).length-1<=n)};
 const mut=g0=>{const g=g0.map(r=>r.slice());for(let n=1+ri(3);n--;){if(J.twin&&rnd()<.12){g.forEach(r=>r.forEach((c,x)=>{if(c==='G')r[x]='.'}));if(!wells(g))return g0;continue}const x=ri(J.W),y=ri(J.H),c=g[y][x];if(J.twin&&c==='G')continue;if(FIX.includes(c)){const X=ri(J.W),Y=ri(J.H);if(J.twin&&g[Y][X]==='G')continue;const o=g[Y][X];g[Y][X]=c;g[y][x]=o}else g[y][x]=rnd()<.42?' ':J.t[ri(J.t.length)]}return g};
 const rowsOf=g=>g.map(r=>r.join('').replace(/ +$/,''));let it=0;

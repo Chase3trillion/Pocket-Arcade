@@ -10,5 +10,10 @@ rep("if (t === 'r' && nq[1] && bt.length === 2 && !sealed(L, f)){","if ((t === '
 // 'U' = a one-time switch: the first touch flips the 'a' bridges for good, then it is a plain dark tile
 rep("if (ch === 'W' || ch === '*'){ const b","if (ch === 'W' || ch === '*' || ch === 'U'){ const b");
 rep("    else if (ch === 'u' || ch === 'v'){","    else if (ch === 'U'){ if (!(f & L.mem.get(k))){ f |= L.mem.get(k); f ^= 16; ev.sw = true; } }\n    else if (ch === 'u' || ch === 'v'){");
+// 'N' = the twin (type w): a second black obelisk that rolls together with 'S', always the same way
+rep("LEN = {n: 2,","LEN = {n: 2, w: 2,");rep("s: 'n'}[ch];","s: 'n', N: 'w'}[ch];");rep("t !== 'm' && t !== 'n')","t !== 'm' && t !== 'w' && t !== 'n')");
+rep("  const e = st.p.find(w => w[0] === 'm'), s = st.p.find(w => w[0] === 'o'); if (!e || !s) return false;\n  const opp = {U: 'D', D: 'U', L: 'R', R: 'L'}[d],","  const e = st.p.find(w => w[0] === 'm' || w[0] === 'w'), s = st.p.find(w => w[0] === 'o'); if (!e || !s) return false;\n  const opp = e[0] === 'w' ? d : {U: 'D', D: 'U', L: 'R', R: 'L'}[d],");
+rep("  const e = st.p.find(w => w[0] === 'm'), s = st.p.find(w => w[0] === 'o'); if (!e || !s || q","  const e = st.p.find(w => w[0] === 'm' || w[0] === 'w'), s = st.p.find(w => w[0] === 'o'); if (!e || !s || q");
+rep("  const opp = {U: 'D', D: 'U', L: 'R', R: 'L'}[d], go =","  const opp = e[0] === 'w' ? d : {U: 'D', D: 'U', L: 'R', R: 'L'}[d], go =");
 return body;};
 if(require.main===module)process.stdout.write(module.exports(require('fs').readFileSync(0,'utf8')));

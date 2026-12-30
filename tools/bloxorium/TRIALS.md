@@ -106,6 +106,17 @@ Verdict (Dec 30, 2026): "Put all seven in". Now levels 49, 50, 51 (Stone Garden)
 
 An ordinary switch can always be flipped back by rolling off and on again (93 to 100% of touches on the boards found), so 27 to 29 only make sure that this gives no shortcut. The one-time switch is the way out if the owner finds that weak. Spikes are left out: for the rules they are a hole.
 
+Verdict: 29 is a lot harder than 27 and 28 ("ok but you need to know that"). Round switch (30, 31): not an interesting challenge; may stay in a few levels only, unless it gets a more interesting use. 34: likes the idea and that white = opposite, but a black twin that moves the SAME way must come first, and two obelisks after the same tile must both be stopped. 35: ideas good, level not great; the socket off on its own looks like a mistake; the pillar must stay in for good once it is in. 37: hard to see what needs doing, not satisfying. Every part needs much easier first levels.
+
+**Round 9 (levels 39 to 52, Dec 30, 2026):** answers to round 8. New rules in the game itself: `clash` (two obelisks after the same tile: neither moves, they lean and rock back) and nothing leaves a socket. Those made 4 levels and 7 daily puzzles impossible (they only worked because one obelisk grabbed the tile); `ideas/repair.js` found the smallest changes. Trial 34 got a new board for the same reason (17 moves).
+| Trial | Name | Part | Moves | Random |
+|---|---|---|---|---|
+| 39 / 40 / 41 | My Twin / Two of a Kind / Side by Side | black twin (new, letter N) | 7 / 13 / 20 | 23% / 7% / 1% |
+| 42 / 43 (then 34) | Hello, Opposite / Out of Step | white opposite | 7 / 13 | 15% / 13% |
+| 44 / 45 / 46 | The Missing Step / Make Room / Tight Quarters | pillar as the missing step in a wall (`ideas/pillarstep.js`) | 8 / 11 / 19 | 78% / 5% / <0.1% |
+| 47 / 48 | Mind the Plate / Let Me Through | backwards bridge right in front of the well | 9 / 18 | 14% / 0.3% |
+| 49 / 50 / 51 / 52 | First Switch / A Friend Over There / First Shards / Stand on the X | easy first levels | 7 / 9 / 9 / 7 | 39% / 12% / 29% / 11% |
+
 Verdict: (waiting).
 
 **Tools** (`ideas/`): `node gen.js jam 3 45` searches 45 s for boards of one idea (list `IDEA`: `tag` marks the move the idea is about, `need` the conditions; seed 3),

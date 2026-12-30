@@ -1,6 +1,6 @@
 // node trimparts.js KIND 'row/row' ... : drops every tile that changes nothing, then walks through the shortest solution
 const {R,graph,dist,path,mash}=require('./lib.js'),{KIND,judge}=require('./parts.js');
-const a=process.argv.slice(2);for(let i=0;i<a.length;i+=2){const J=KIND[a[i]];J.m=.2;J.len=[8,40];let rows=a[i+1].split('/');const w=Math.max(...rows.map(r=>r.length));rows=rows.map(r=>r.padEnd(w));
+const a=process.argv.slice(2);for(let i=0;i<a.length;i+=2){const J=KIND[a[i]];J.m=Math.max(.2,J.m||0);J.len=[4,40];let rows=a[i+1].split('/');const w=Math.max(...rows.map(r=>r.length));rows=rows.map(r=>r.padEnd(w));
  const info=q=>{const G=graph(q,null,60000),D=dist(G);return[D[0],G.S.length,D.filter(x=>x===Infinity).length/D.length]},put=(x,y,c)=>rows.map((r,k)=>k===y?r.slice(0,x)+c+r.slice(x+1):r);let b=info(rows),go=true;
  while(go){go=false;for(let y=0;y<rows.length;y++)for(let x=0;x<w;x++){const c=rows[y][x];if(' SGhHMrQT'.includes(c))continue;for(const to of c==='.'?[' ']:[' ','.']){const q=put(x,y,to);let n;try{n=info(q)}catch(e){continue}if(n[0]===b[0]&&n[1]>=b[1]*.8&&n[1]<=b[1]&&n[2]<=b[2]+.02&&judge(q,J).ok){rows=q;b=n;go=true;break}}}}
  rows=rows.map(r=>r.replace(/ +$/,''));while(!rows[0])rows.shift();while(!rows[rows.length-1])rows.pop();const m=Math.min(...rows.filter(Boolean).map(r=>r.search(/\S/)));rows=rows.map(r=>r.slice(m));const G=graph(rows,J.tag,60000),D=dist(G),p=path(G,D),e=judge(rows,J);

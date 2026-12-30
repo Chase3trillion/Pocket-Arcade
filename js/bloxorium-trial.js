@@ -32,11 +32,25 @@ const LEVELS = [
  {rows: ["     ..", "..S  ..", "..U.a..", " G.A.U."], min: 19, look: 8, name: "Out and In Again", idea: "You’d think the second switch only spoils what the first one did. That is just what you need: the first lets you across to turn round, the second gives you back the tile on the way home.", text: () => "The round switch works only once. The first touch flips the bridges of its colour for good, then it goes dark."},
  {rows: [" *..*", "..*..", "G..F", ". ..", "S"], min: 17, look: 9, name: "Three Shards", idea: "You’d think the shards are the puzzle, but you have all three quickly. The long part is getting from the last one into the well, because the crack won’t let you stand up where you’d like to.", text: () => "The well stays shut until every star shard has been picked up. Any part of you that touches a shard takes it. Cracked tiles break if you stand up on one."},
  {rows: [". ..", "r.G.G", "....", "* .. *", ".... *"], min: 26, look: 9, name: "Two Collectors", idea: "You’d think you go to the shards one after the other. But your halves are always two apart, so the two that lie side by side go one right after the other, and the third needs you to come round again in another row.", text: () => "You start out split. The well stays shut until every star shard has been picked up. Any part of you that touches a shard takes it. Both halves have to land on the two wells at the same time."},
- {rows: ["G..", "...", "S.M.G", "# .", " #.#"], min: 16, look: 11, name: "Opposite Ways", idea: "You’d think the echo only gets in the way. But a block, or you yourself, can hold it still while you go on rolling, and that is how you bring the two into line.", text: () => "The white obelisk is your echo: when you roll, it rolls the opposite way. If something blocks it, it waits. Both have to get home, and once one is home you steer the other."},
+ {rows: ["...", "....G", "M.G..#", " #...", "  ..S"], min: 17, look: 11, name: "Opposite Ways", idea: "You’d think the echo only gets in the way. But a block, or you yourself, can hold it still while you go on rolling, and that is how you bring the two into line.", text: () => "The white obelisk is your echo: when you roll, it rolls the opposite way. If something blocks it, it waits. If both want the same tile, neither moves. Both have to get home, and once one is home you steer the other."},
  {rows: ["  ...", "O#..H", "  #S.", "   G.", "   .."], min: 16, look: 8, name: "A Step That Moves", idea: "You’d think the pillar is just too big for this little room. But lying down it is a step you can climb on, and at the end you tip it over the blocks and it is out of your way in the hole.", text: () => "The yellow pillar is three cubes long, and you can move it too. A piece standing upright can tip up onto something one step high. A socket is a hole two deep. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
  {rows: ["    .G", "    ..", "  .aS.", "H1...."], min: 17, look: 8, name: "The Long Arm", idea: "You’d think the pillar just has to lie on the plate and wait. But it is so long that its other end lies right across your path, so it has to let you by, come round, and then hold the plate a second time.", text: () => "The yellow pillar is three cubes long, and you can move it too. The bridge is out while anything rests on the plate of its colour. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
  {rows: ["...1", "..1a", ".AS", " .", " G"], min: 16, look: 5, name: "Now You Don\u2019t", idea: "You’d think you can count on a bridge that is already there. But it goes the moment you touch a plate, so you have to be off every plate again before you come back over it.", text: () => "A bridge with a double rim works backwards: it is there until something rests on a plate of its colour, and then it is gone. The other bridge is only there while you do rest on one."},
- {rows: [" ..X.", " a...", "S...h", " G"], min: 17, look: 5, name: "Only Standing Up", idea: "You’d think you park the stone on the plate and walk home. But you are on the wrong side, so you stand on the plate yourself, climb over the stone while it lies there, and only then does it stand up for you.", text: () => "A plate with an X only works for a piece standing upright on it. The bridge is out while it does. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'}
+ {rows: [" ..X.", " a...", "S...h", " G"], min: 17, look: 5, name: "Only Standing Up", idea: "You’d think you park the stone on the plate and walk home. But you are on the wrong side, so you stand on the plate yourself, climb over the stone while it lies there, and only then does it stand up for you.", text: () => "A plate with an X only works for a piece standing upright on it. The bridge is out while it does. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: ["N...", " S.G#", " .G.#"], min: 7, look: 6, name: "My Twin", idea: "You’d think rolling the same way keeps you side by side forever. But when a block stops your twin and not you, the space between you changes, and that is how you fit both into the holes.", text: () => "The other black obelisk is your twin: it rolls whenever you roll, the same way. If something blocks it, it waits. If both want the same tile, neither moves. Both have to get home, and once one is home you steer the other."},
+ {rows: ["   #", " N...", "..G..G", "S...", ".#.."], min: 13, look: 6, name: "Two of a Kind", idea: "You’d think you can bring the first one home and worry about the other later. But you start out of step, so something has to hold one of you back at just the right moments.", text: () => "The other black obelisk is your twin: it rolls whenever you roll, the same way. If something blocks it, it waits. If both want the same tile, neither moves. Both have to get home, and once one is home you steer the other."},
+ {rows: [" .#..", " ....G", "#...", "G.SN"], min: 20, look: 6, name: "Side by Side", idea: "You’d think starting right next to each other helps. But the holes are at opposite corners, so you spend the level getting out of step. Every time you use a block or an edge of your twin, look at what the space between you becomes.", text: () => "The other black obelisk is your twin: it rolls whenever you roll, the same way. If something blocks it, it waits. If both want the same tile, neither moves. Both have to get home, and once one is home you steer the other."},
+ {rows: [" #M..", " .G..", "G..S.", "  ..."], min: 7, look: 11, name: "Hello, Opposite", idea: "You’d think it runs away from you and that’s that. But the block holds it still for a moment while you go on, and then the two of you line up with the two holes.", text: () => "The white obelisk is the opposite of you: when you roll, it rolls the other way. If something blocks it, it waits. If both want the same tile, neither moves. Both have to get home, and once one is home you steer the other."},
+ {rows: ["....", "G.S", "..G", ".M..#", " #.."], min: 13, look: 11, name: "Out of Step", idea: "You’d think you steer yourself and see what the white one does. Here you have to watch both, because the moves where only one of you rolls are the ones that solve it.", text: () => "The white obelisk is the opposite of you: when you roll, it rolls the other way. If something blocks it, it waits. If both want the same tile, neither moves. Both have to get home, and once one is home you steer the other."},
+ {rows: ["     ....", "  G#OS..H"], min: 8, look: 8, name: "The Missing Step", idea: "You’d think the block shuts you out. But a step only works if there is a second one next to it to lie down on. The pillar in the socket is that second step, and you climb over the wall.", text: () => "The tall yellow pillar is yours to move too. Stand it in the square socket and it stays there for good, one step high. A piece standing upright can tip over onto a step. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: ["     .", "  G#OS..", "     ...H", "     ...."], min: 11, look: 8, name: "Make Room", idea: "You’d think you just push the pillar in. But it needs three free tiles in a row in front of the socket to tip in, and you are standing on one of them.", text: () => "The tall yellow pillar is yours to move too. Stand it in the square socket and it stays there for good, one step high. A piece standing upright can tip over onto a step. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: ["  G#OS...", "     ....", "     H...", "     ...."], min: 19, look: 8, name: "Tight Quarters", idea: "You’d think there is plenty of space. But the pillar can hardly turn in this room, so you and it have to keep changing places until it lies in the right row, and you still have to be on the right tile afterwards.", text: () => "The tall yellow pillar is yours to move too. Stand it in the square socket and it stays there for good, one step high. A piece standing upright can tip over onto a step. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: ["..", "GA..", ".S1.", " ..."], min: 9, look: 5, name: "Mind the Plate", idea: "You’d think you go straight over the bridge. But you come at it the wrong way round, and turning takes you over the plate, so you have to be off it again before you go home.", text: () => "The bridge with the double rim is there until something rests on the plate. Then it is gone."},
+ {rows: ["....", "....S", "Ah A", ".1 G"], min: 18, look: 5, name: "Let Me Through", idea: "You’d think the way is open: the bridge lies right in front of the hole. But you’d get there the wrong way round. The left side is where you turn, and the stone is standing in it, so it has to move out, let you by and get out of your way again.", text: () => "The bridges with the double rim are there until something rests on the plate. Then they are gone. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: ["..G", ".a...S", ".au..."], min: 7, look: 6, name: "First Switch", idea: "You’d think you go to the hole. You go to the switch first, but in such a way that you leave it lying the right way round for the bridge.", text: () => "Every time a piece touches the diamond switch, the bridges of its colour flip: one that is there goes away, a missing one appears. A dashed outline shows where a missing bridge will be."},
+ {rows: ["S..  .", " Ga..u", " ..a.h", "  ..."], min: 9, look: 3, name: "A Friend Over There", idea: "You’d think you need the switch, but it’s on the other side of the gap. The stone is over there already, so it touches the switch for you.", text: () => "Every time a piece touches the diamond switch, the bridges of its colour flip: one that is there goes away, a missing one appears. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: ["...", "...*", "..SG", "  .*"], min: 9, look: 9, name: "First Shards", idea: "You’d think you stand on each shard. But lying down you cover two tiles, so with the right run-up you pick up both and are already on your way back to the hole.", text: () => "The well stays shut until every star shard has been picked up. Any part of you that touches a shard takes it."},
+ {rows: ["  S", "X..h.", "..G.", "..a"], min: 7, look: 5, name: "Stand on the X", idea: "You’d think you hold the plate down yourself. But then you’re not on the bridge, so the stone stands on it for you.", text: () => "A plate with an X only works while a piece is standing upright on it. Then the bridge is out. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'}
 ];
 
 
@@ -80,7 +94,7 @@ const IDEAS = [
   {name: 'Shards and stone', text: 'The shards are still out there, but now stones and bridges decide which of them you can reach, and when.', mix: 1},
   {name: 'Loose planks', text: 'A wooden plank carries you once. The moment you leave it, it drops into the clouds, so plan your way back before you set off.'},
   {name: 'Planks and company', text: 'Planks that carry you once, together with shards, switches and wells. The order you do things in is everything.', mix: 1},
-  {name: 'The echo', text: 'The white obelisk is an echo. It rolls when you roll, always the opposite way. If something blocks it, it waits: use that to line the two up. Bring both of them home.'},
+  {name: 'The echo', text: 'The white obelisk is an echo. It rolls when you roll, always the opposite way. If something blocks it, it waits: use that to line the two up. If both want the same tile, neither moves. Bring both of them home.'},
   {name: 'The gathering', text: 'Everything you have met comes back, two or three ideas at a time. Ask what each part is for before you roll.', mix: 1}
 ];
 const PER = 12, ideaOf = n => IDEAS[(n / PER | 0) * 2 + (n % PER > 4 ? 1 : 0)];
@@ -111,6 +125,7 @@ const CARRY = {0: 0, 1: 1, 2: 2, 3: 3, 4: 5, 5: 4, 6: 7, 9: 11, 10: 12, 11: 13, 
 const REDONE = new Set([15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 32, 33, 34, 36, 37, 38, 39, 40, 41, 43, 44, 46, 47, 51, 59, 63, 65, 66, 68, 82, 85, 87, 90, 95, 96, 97, 98, 100, 101, 102, 103, 104, 106, 107, 113, 115, 116, 119, 123, 130, 138, 140, 143]);      // boards replaced on Dec 27, 2026 because an obstacle on them did not matter: these have to be won again (numbers from 0)
 const REDONE2 = new Set([0, 1, 3, 4, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 21, 27, 28, 30, 32, 33, 34]);      // replaced later that day so that every level fits the limits in tools/bloxorium/ (limits in labworker.js)
 const REDONE4 = [48, 49, 50, 52, 55, 57, 74, 76];                      // replaced later that day (levels 49, 50, 51, 53, 56, 58, 75, 77; the old 77 is now 75): bxRev 2
+const REDONE5 = [133, 134, 135, 139];                                      // repaired on Dec 30, 2026, when two obelisks could no longer grab the same tile (levels 134, 135, 136, 140): the win stays, the fewest moves start over: bxRev 3
 const REDONE3 = [72, 73, 77, 127];                                        // replaced on Dec 30, 2026 (levels 73, 74, 78, 128): their old wins are cleared once, see bxRev
 let DONE = new Set(), BEST = {};
 try {
@@ -123,11 +138,12 @@ try {
     if (!d){ const six = get('bxTrialDone6'), o = six || get('bxTrialDone5') || [], ob = get(six ? 'bxTrialBest6' : 'bxTrialBest5') || {}; d = []; b = {}; for (const n of o) if (n in STAYED && (six || n < 50)){ d.push(STAYED[n]); b[STAYED[n]] = ob[n]; } }
     for (const n of d) if (n in CARRY && !gone(CARRY[n])){ DONE.add(CARRY[n]); if (b[n]) BEST[CARRY[n]] = b[n]; }
   }
-  if (!(get('bxTrialRev') >= 2)){
-    const log = get('bxTrialLog') || {}; const was = DONE.has(76), wb = BEST[76];
-    for (const n of (get('bxTrialRev') >= 1 ? [] : REDONE3).concat(REDONE4)){ DONE.delete(n); delete BEST[n]; delete log[n]; }
+  if (!(get('bxTrialRev') >= 3)){
+    const log = get('bxTrialLog') || {}; const was = !(get('bxTrialRev') >= 2) && DONE.has(76), wb = BEST[76];
+    for (const n of (get('bxTrialRev') >= 1 ? [] : REDONE3).concat(get('bxTrialRev') >= 2 ? [] : REDONE4)){ DONE.delete(n); delete BEST[n]; delete log[n]; }
     if (was){ DONE.add(74); if (wb) BEST[74] = wb; }
-    for (const [k, v] of [['bxTrialDone10', [...DONE]], ['bxTrialBest10', BEST], ['bxTrialLog', log], ['bxTrialRev', 2]]) localStorage.setItem(k, JSON.stringify(v));
+    for (const n of REDONE5) delete BEST[n];
+    for (const [k, v] of [['bxTrialDone10', [...DONE]], ['bxTrialBest10', BEST], ['bxTrialLog', log], ['bxTrialRev', 3]]) localStorage.setItem(k, JSON.stringify(v));
   }
   lvl = +localStorage.getItem('bxTrialLevel') || 0;
 } catch (e) {}
@@ -172,7 +188,7 @@ function saveProgress(){ try { if (lvl < 0) return; localStorage.setItem('bxTria
    An obelisk that ends up standing in an empty socket breaks (it used to get stuck in there for good). */
 const K = (x, y) => x + ',' + y;
 const DIRV = {R: [1, 0], L: [-1, 0], D: [0, 1], U: [0, -1]};
-const LEN = {n: 2, o: 2, h: 2, r: 3, c: 1, q: 2, l: 3, m: 2};          // 'c' = the single cube you roll around the world map
+const LEN = {n: 2, w: 2, o: 2, h: 2, r: 3, c: 1, q: 2, l: 3, m: 2};          // 'c' = the single cube you roll around the world map
 const PLATE = {'1': 1, '2': 2, '3': 4, '4': 8, X: 1, Y: 2};
 const NOFLOOR = -99;
 const HERO = t => t !== 'h' && t !== 'q' && t !== 'l';      // the pieces that have to go down a pit
@@ -206,7 +222,7 @@ function compile(def){
   let id = 0;
   def.rows.forEach((r, y) => [...r].forEach((ch, x) => {
     if (ch === ' ') return;
-    const pc = {S: 'o', M: 'm', r: 'r', h: 'h', H: 'l', Q: 'q', s: 'n'}[ch];
+    const pc = {S: 'o', M: 'm', r: 'r', h: 'h', H: 'l', Q: 'q', s: 'n', N: 'w'}[ch];
     if (pc){ L.start.push([pc, 0, x, y, 0, id++]); ch = '.'; }
     if (ch === 'L'){ L.long = true; ch = 'G'; } if (ch === 'g'){ L.white = K(x, y); ch = 'G'; }
     L.tile.set(K(x, y), ch);
@@ -261,12 +277,25 @@ function below(L, b, occ, x, y, z){
   for (let h = z - 1; h >= Math.max(g, -3); h--) if (occ.has(K3(x, y, h))) return h + 1;
   return g;
 }
-/* one move: the obelisk and its echo roll together, one after the other in the rules, at the same time on screen (steps) */
+/* the cubes a piece would fill after rolling, as if its partner were not there; null when it can't roll or falls */
+function aim(L, st, q, d, other){
+  const [t, o, x, y, z] = q, b = bridgeBits(L, st.p, st.f), occ = occOf(st.p.filter(w => w !== q && w !== other)), r = rollP(LEN[t], o, x, y, d, t);
+  const hit = zz => vox(t, r[0], r[1], r[2], zz).some(v => occ.has(K3(v[0], v[1], v[2])) || v[2] < groundTop(L, b, v[0], v[1]));
+  let nz = z; if (hit(z)){ if (o !== 0 || hit(z + 1)) return null; nz = z + 1; }
+  const H = restH(L, b, occ, t, r[0], r[1], r[2], nz); return H < 0 ? null : vox(t, r[0], r[1], r[2], H).map(v => K3(v[0], v[1], v[2]));
+}
+/* would the obelisk and its echo come down on the same tile? then neither of them may move */
+function clash(L, st, d){
+  const e = st.p.find(w => w[0] === 'm' || w[0] === 'w'), s = st.p.find(w => w[0] === 'o'); if (!e || !s) return false;
+  const opp = e[0] === 'w' ? d : {U: 'D', D: 'U', L: 'R', R: 'L'}[d], A = aim(L, st, s, d, e), B = aim(L, st, e, opp, s); return !!(A && B && A.some(v => B.includes(v)));
+}
+/* one move: the obelisk and its echo roll together, one after the other in the rules, at the same time on screen (steps). If both would come down on the same tile, neither of them moves */
 function move(L, st, i, d){
   const q = st.p[i]; if (!q) return null;
-  const e = st.p.find(w => w[0] === 'm'), s = st.p.find(w => w[0] === 'o'); if (!e || !s || q !== s && q !== e) return roll1(L, st, i, d);
+  const e = st.p.find(w => w[0] === 'm' || w[0] === 'w'), s = st.p.find(w => w[0] === 'o'); if (!e || !s || q !== s && q !== e) return roll1(L, st, i, d);
   if (q === e) return null;                                                // you steer the obelisk, the echo follows
-  const opp = {U: 'D', D: 'U', L: 'R', R: 'L'}[d], go = (t, id, dd) => { const n = t.p.findIndex(w => w[5] === id); return n < 0 ? null : roll1(L, t, n, dd); }, steps = [];
+  const opp = e[0] === 'w' ? d : {U: 'D', D: 'U', L: 'R', R: 'L'}[d], go = (t, id, dd) => { const n = t.p.findIndex(w => w[5] === id); return n < 0 ? null : roll1(L, t, n, dd); }, steps = [];
+  if (clash(L, st, d)) return null;
   let cur = st; const run = (id, dd) => { const r = go(cur, id, dd); if (!r) return false; steps.push({who: id, d: dd, res: r, from: cur}); cur = r.st; return r.kind; };
   let a = run(s[5], d); if (a !== 'fall'){ const b = run(e[5], opp); if (!a && b && b !== 'fall') run(s[5], d); }   // blocked by the echo? then it may go first
   if (!steps.length) return null; const z = steps[steps.length - 1].res;
@@ -276,6 +305,7 @@ function move(L, st, i, d){
 function roll1(L, st, i, d){
   const q = st.p[i]; if (!q) return null;
   const [t, o, x, y, z, id] = q, b0 = bridgeBits(L, st.p, st.f), occ = occOf(st.p, i);
+  if (z < 0) return null;                                                   // what stands in a socket stays there for good, the tall pillar too
   for (const v of vox(t, o, x, y, z)) if (occ.has(K3(v[0], v[1], v[2] + 1))) return null;   // something is resting on it
   const r = rollP(LEN[t], o, x, y, d, t);
   const hit = zz => vox(t, r[0], r[1], r[2], zz).some(v => occ.has(K3(v[0], v[1], v[2])) || v[2] < groundTop(L, b0, v[0], v[1]));
@@ -307,7 +337,7 @@ function roll1(L, st, i, d){
     const k = K(nq[2], nq[3]), ch = L.tile.get(k);
     if (ch === 'F') return {kind: 'fall', st: {p, f}, ...ev, fragile: [nq[2], nq[3]]};
     if (ch === 'G' && !pitFull(L, f, k) && !sealed(L, f) && !L.twin && (!L.white || (t === 'n') === (k === L.white))){
-      if (t !== 'o' && t !== 'm' && t !== 'n') return null;                      // only an obelisk fits down a pit
+      if (t !== 'o' && t !== 'm' && t !== 'w' && t !== 'n') return null;                      // only an obelisk fits down a pit
       p.splice(i, 1); ev.home = [[nq[2], nq[3]]]; f |= 1 << L.pits.indexOf(k);
     } else if (ch === 'P' && t !== 'r' && L.ports.length === 2){
       const [px, py] = L.ports.find(c => c[0] !== nq[2] || c[1] !== nq[3]);
@@ -1041,7 +1071,7 @@ function load(n, keep){                                               // keep: a
   if (!keep) BXMUSIC.play(def.look);
   saveProgress(); if (!keep && !same){ turn = null; resize(); chooseCam(); ang0 = camAng; setLight(ang0); } resize(); ui();   // starting over keeps the view you turned to
 }
-const pieceIds = () => { const lead = state.p.some(q => q[0] === 'o'); return state.p.filter(q => !(q[0] === 'm' && lead)).map(q => q[5]); };   // the echo can't be chosen while there is an obelisk to follow
+const pieceIds = () => { const lead = state.p.some(q => q[0] === 'o'); return state.p.filter(q => !((q[0] === 'm' || q[0] === 'w') && lead)).map(q => q[5]); };   // the echo can't be chosen while there is an obelisk to follow
 function fixCtl(){ const ps = pieceIds(); if (!ps.includes(ctl)) ctl = ps[0]; }
 function ui(){
   $('bl').textContent = inMap ? '–' : lvl < 0 ? 'Daily' : `${lvl + 1}/${LEVELS.length}`; $('bm').textContent = inMap ? '–' : moves;
@@ -1187,10 +1217,11 @@ function renderBlocks(now){
   const addPiece = (q, o, lift) => {
     const P = partsOf(q, lift), hero = HERO(q[0]);
     if (q[0] === 'q') o.slab = true; if (q[0] === 'm') o.pearl = true; if (q[0] === 'n') o.blue = true;
-    o.hl = many && q[5] === ctl && status === 'play' ? hlAt(now) : 0;
+    o.hl = many && (q[5] === ctl || q[0] === 'w') && status === 'play' ? hlAt(now) : 0;
     if (!hero) o.style = 'helper';
     const two = a && a.phase === 'roll' && a.steps ? a.steps.find(s => s.who === q[5]) : null;
     if (two){ o.d = two.d; o.th = ease(t) * Math.PI / 2; o.pivot = fullBox(q); o.dz = (two.landed[4] - q[4]) * Math.sin(Math.min(1, t * 1.25) * Math.PI / 2); }
+    else if (a && a.clash && (q[0] === 'o' || q[0] === 'm' || q[0] === 'w')){ o.d = q[0] === 'm' ? {U: 'D', D: 'U', L: 'R', R: 'L'}[a.d] : a.d; o.th = Math.sin(t * Math.PI) * .16; o.pivot = fullBox(q); o.dz = 0; }
     else if (a && a.phase === 'roll' && !a.steps && a.who === q[5]){ o.d = a.d; o.th = ease(t) * Math.PI / 2; o.pivot = fullBox(q); o.dz = (a.landed[4] - q[4]) * Math.sin(Math.min(1, t * 1.25) * Math.PI / 2); }
     if (a && a.phase === 'drop' && a.who === q[5]) o.dz = a.res.drop * (1 - (q[4] < 0 ? ease(t) : t * t));   // into a socket it slides, slow at both ends
     if (a && a.phase === 'fall' && a.res.who === q[5]){ if (debris) return; const ft = Math.max(0, (now - a.t0 - 120) / 1000); o.dz = -ft * ft * 18; o.alpha = Math.max(0, 1 - ft * 1.5); }
@@ -1556,7 +1587,11 @@ function act(d){
     if (!MAPW.free(x, y) || Math.abs(MAPW.h(x, y) - MAPW.h(q[2], q[3])) > .6){ walk = []; anim = {phase: 'bump', t0: performance.now(), dur: 150, d}; sound('bump'); return; }
     anim = {phase: 'roll', t0: performance.now(), dur: 135, d, from: state, res: {kind: 'ok', st: {p: [['c', 0, x, y, 0, 0]], f: 0}}, who: 0, landed: ['c', 0, x, y, 0, 0], before: null}; sound('roll'); return;
   }
-  const i = state.p.findIndex(q => q[5] === ctl), res = move(LV, state, i, d); if (!res) return;   // something is in the way: nothing happens
+  const i = state.p.findIndex(q => q[5] === ctl), res = move(LV, state, i, d);
+  if (!res){                                                              // something is in the way: nothing happens; two obelisks after the same tile lean towards it and rock back
+    if (HERO(state.p[i][0]) && clash(LV, state, d)){ anim = {phase: 'bump', t0: performance.now(), dur: 230, d, clash: true}; sound('bump'); }
+    return;
+  }
   if (!runT0 && !inMap) runT0 = performance.now();                         // the clock starts with the first roll
   recStep(d);
   const q = state.p[i], r = rollP(LEN[q[0]], q[1], q[2], q[3], d, q[0]);
@@ -1748,4 +1783,4 @@ cv.addEventListener('touchend', e => {
 testUi();
 $('bview').onclick = () => M3 && M3.toggleView();
 $('bxmap').hidden = !M3;
-today(); load(Math.max(0, Math.min(LEVELS.length, parseInt(location.hash.slice(1), 10) || 27) - 1)); requestAnimationFrame(frame);
+today(); load(Math.max(0, Math.min(LEVELS.length, parseInt(location.hash.slice(1), 10) || 39) - 1)); requestAnimationFrame(frame);

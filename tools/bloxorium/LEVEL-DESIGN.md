@@ -241,3 +241,10 @@ puzzle. So 1 works best when a piece has two jobs, or a job that is not the obvi
 | Dec 30, 2026 | New kind of split level: travel split, blocks pass between the halves; trial 20 to 26 | owner: not too many levels that split and join again just to reach one square |
 | Dec 30, 2026 | The side a level is seen from now counts what blocks and pieces hide; ÷, portals, plates and wells come first | blocks were counted as flat by mistake, a ÷ was hidden on a new board |
 | Dec 30, 2026 | Trial 20 to 26 went into the game: 49, 50, 51, 53, 56, 58, 77 (the old 77 is now 75) | owner: "Put all seven in"; placed so that each group climbs and ends on its hardest |
+
+## Owner's notes on round 8 (Dec 30, 2026)
+- Order of the pieces: the black twin (moves the same way) comes before the white opposite.
+- Every part gets a much easier first level, then one in the middle, then the real problem. Two obstacles that can both be steered (29) are a big jump in difficulty, more than the move count shows.
+- What has to be done should be visible: put the bridge in front of the well, the hole in the path. A socket or tile off on its own looks like a mistake.
+- What goes into a socket stays there. Two obelisks can never go for the same tile.
+- One-time switch: rarely, or not at all.

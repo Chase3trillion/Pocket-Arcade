@@ -1,0 +1,8 @@
+// The rule "two obelisks after the same tile: neither moves" (Dec 30, 2026) made 11 echo boards impossible. This finds the smallest change that makes each one work again.
+// node repair.js 'rows' oldmin seconds
+const {graph,dist,path,mash}=require('./lib.js');const [,,r0,m0,sec]=process.argv,rows=r0.split('/'),min=+m0,W=Math.max(...rows.map(r=>r.length));const g0=rows.map(r=>r.padEnd(W));
+let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,end=Date.now()+ +sec*1000,seen=new Set(),out=[];
+const cells=[];g0.forEach((r,y)=>[...r].forEach((c,x)=>cells.push([x,y])));const near=(g,x,y)=>[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>((g[y+b]||'')[x+a]||' ')!==' ');
+const one=g=>{const h=g.map(r=>[...r]),[x,y]=cells[Math.floor(rnd()*cells.length)],c=h[y][x];if(c==='.')h[y][x]=rnd()<.5?' ':'#';else if(c===' '&&near(g,x,y))h[y][x]=rnd()<.6?'.':'#';else if('SMGh1aAF*W'.includes(c)){const [X,Y]=cells[Math.floor(rnd()*cells.length)];if(h[Y][X]!=='.')return null;h[Y][X]=c;h[y][x]='.'}else return null;return h.map(r=>r.join(''))};
+while(Date.now()<end){let g=g0,n=1+Math.floor(rnd()*(+process.argv[5]||3));for(let i=0;i<n&&g;i++)g=one(g);if(!g)continue;const k=g.join('/');if(seen.has(k))continue;seen.add(k);const G=graph(g,null,20000);if(!G)continue;const D=dist(G);if(D[0]<min-1||D[0]>min+4)continue;const m=mash(G),dead=D.filter(x=>x===Infinity).length/D.length;if(m>.05||dead>.35)continue;out.push([n*4+Math.abs(D[0]-min)+dead*8,n,D[0],m,dead,k])}
+out.sort((a,b)=>a[0]-b[0]);console.log(`## ${r0} was ${min}, tried ${seen.size}, fit ${out.length}`);for(const o of out.slice(0,3))console.log(`  changes ${o[1]} moves ${o[2]} random ${(o[3]*100).toFixed(1)}% stuck ${(o[4]*100).toFixed(0)}% ${o[5].split('/').map(r=>r.trimEnd()).join('/')}`);
