@@ -248,3 +248,4 @@ puzzle. So 1 works best when a piece has two jobs, or a job that is not the obvi
 - What has to be done should be visible: put the bridge in front of the well, the hole in the path. A socket or tile off on its own looks like a mistake.
 - What goes into a socket stays there. Two obelisks can never go for the same tile.
 - One-time switch: rarely, or not at all.
+- Put in the game the same day (15 boards, see the end of round 9 in TRIALS.md). The last island now goes twin (133-135), opposite (136, 137, own text `OPPOSITE`), then the mix. Taken out: old 100 (its socket lay off on its own) and 14 more, first of all the ones where a part was met for the first time in a level that was too hard.

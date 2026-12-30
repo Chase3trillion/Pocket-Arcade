@@ -152,6 +152,6 @@ if 'site' in sys.argv:
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thinklabarcade.com/bloxorium-trial.html">
 '''+'\n'.join(re.findall(r'<meta (?:property="og:image[^>]*|name="twitter:(?:card|image)[^>]*)>',h))+'\n<link rel="icon" href="favicon.ico" sizes="48x48">',p)
-    p=p.replace('<span></span>','<a class="btn" href="index.html">Back to games</a>',1).replace('js/bloxorium.js"','js/bloxorium-trial.js?v=11"')
+    p=p.replace('<span></span>','<a class="btn" href="index.html">Back to games</a>',1).replace('js/bloxorium.js"','js/bloxorium-trial.js?v=12"')
     p=re.sub(r'<p class="trial-note">.*?</p>','<p class="trial-note">52 trial levels: 39 to 52 are the newest. 39 to 41 bring in the black twin, 42 and 43 the white opposite, 44 to 46 the tall pillar, 47 and 48 the backwards bridge, and 49 to 52 are easy first levels for the other parts. Arrow keys roll the piece, 1 and 2 turn the view, R starts over. On a phone, use the arrows under the board. After each win, say how you solved it, then open the idea behind the level. When you are done, press Copy play report and send it to whoever gave you this link.</p>',p)
     open(S+'bloxorium-trial.html','w').write(p)

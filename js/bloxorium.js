@@ -35,7 +35,7 @@ const LEVELS = [
  {rows: ['##', '##', '.G.#', '   ...', '   ##hS', '   .#.'], min: 16},
  {rows: ['  .##h', '..#', '###', '...S.', '  ..G'], min: 18},
  {rows: ['S..', ' G..#', '   ..', '   ..', '    h'], min: 13},
- {rows: ['X.1aS', 'hXG', ' 1.', ' ..'], min: 11},
+ {rows: ['  S', 'X..h.', '..G.', '..a'], min: 7},
  {rows: ['     X', '     .', '..^S.h', 'a.....', '.G.'], min: 16},
  {rows: ['    S', '  ..a', 'Q..11', '..X', '  G', '  .'], min: 16},
  {rows: ['    .1X', '    Ga.', '    1', '..a..1S', '1Q.', 'X..'], min: 19},
@@ -59,17 +59,17 @@ const LEVELS = [
   {rows: ['    .#G.', '   ..#..', '...P.#G', 'T... ...', '###.P..S', '....#'], min: 24},
  {rows: ['    PF..', '  . .FF.', '. . ^...', 'F.....F', 'P..G.FF', ' S'], min: 16},
  {rows: ['a.1', 'P1a', 'Ph', 'a', '1', 'G', 'S'], min: 14},
- {rows: ['     ..', 'S......', '    uu.', '     a', '   ..G', '   ...'], min: 13},
- {rows: ['u..', 'GuS', 'aa.'], min: 10},
+ {rows: ['..G', '.a...S', '.au...'], min: 7},
+ {rows: ['S..  .', ' Ga..u', ' ..a.h', '  ...'], min: 9},
  {rows: ['F..', 'GaS', 'a.u.', '  .'], min: 16},
  {rows: ['u', 'G  ..', '.a ..', 'hauSa', ' .a.'], min: 13},
  {rows: ['  ah', 'u.GS', '..u.', '  .'], min: 14},
- {rows: ['    S.1', '   .1', ' AAGa', 'h...'], min: 13},
+ {rows: ['..', 'GA..', '.S1.', ' ...'], min: 9},
  {rows: ['hA', 'GA.', '.S.', ' 1', ' 1', ' .'], min: 15},
  {rows: ['   aa', 'Su...', ' A...u', '..G', '...'], min: 19},
  {rows: ['2b  12.', '....h.S', 'aG2   .', '      1'], min: 14},
  {rows: ['S', '.', 'a  ...', '1  ...', '..h.G1', '.AA.'], min: 19},
- {rows: ['h', 'G..', 'A...AS.', '  1  1.', '  .  a.', '  .'], min: 13},
+ {rows: ['....', '....S', 'Ah A', '.1 G'], min: 18},
  {rows: ['     ..', '    ...', '2.S.ab..', '     .21', '     hbG'], min: 16},
   {rows: ['G.G.', '....', '.', 'S...', 'T'], min: 13},
   {rows: ['  # #.', '  G.G.', ' S...', '   ...', 'T....'], min: 15},
@@ -95,11 +95,11 @@ const LEVELS = [
  {rows: ['..', '..', '.Gaa', ' SuS', ' .', ' G'], min: 15},
  {rows: ['1', 'aa1', 'G1S', 'SG1', '  .'], min: 15},
  {rows: ['1', '.GG', 'S1.', '..^  1.', 'S1a....', '1a11...'], min: 22},
- {rows: ['  G..', '...H...', '  ..S'], min: 15},
- {rows: ['HG..', '...S.', '.. .', '   .'], min: 11},
+ {rows: ['     ....', '  G#OS..H'], min: 8},
+ {rows: ['     .', '  G#OS..', '     ...H', '     ....'], min: 11},
  {rows: ['##', '....', '..GH', '  ..S', '   .'], min: 19},
- {rows: ['G..H S', '  #.^.', '  ....', '   ...', '   O'], min: 19},
  {rows: ['###', '##.', '  ..', '  .G', ' ..S', ' ..H'], min: 16},
+ {rows: ['  G#OS...', '     ....', '     H...', '     ....'], min: 19},
  {rows: ['.a.u', 'SGa. .', '.a   .', '     u', '     H'], min: 12},
  {rows: ['.Ga.H', '2...b', '.  1a', '1', 'S'], min: 13},
  {rows: [' aa.', 'H.G.u..', 'aa  aa', 'S   aa'], min: 17},
@@ -107,7 +107,7 @@ const LEVELS = [
  {rows: ['H2.a.', '..b^.S', '  1..2', '  ..G2', '     .'], min: 20},
  {rows: ['   .a.', ' .GSau', '.u.H.a.'], min: 13},
  {rows: ['   H', '  21', ' b.G', '122.S', '..a.', ' ..'], min: 15},
- {rows: ['  *..', '  S..', '...^G', '... *', '    *'], min: 14},
+ {rows: ['...', '...*', '..SG', '  .*'], min: 9},
  {rows: ['     S', '     ..', '     ..', ' *.....', '*......', '    .G*'], min: 16},
  {rows: [' ..* ..', ' ... .*', '..F..GS', '.*', '..'], min: 16},
  {rows: ['  *', '...', '', '.*.', 'T.. .TS', '*..G..'], min: 19},
@@ -131,11 +131,11 @@ const LEVELS = [
  {rows: ['     *', '     W', '     S', '.W.  .', '*..  .', '..*G..'], min: 12},
  {rows: [' WW', ' SG..', 'W.GS', '  .W'], min: 14},
  {rows: ['* WW', '. .G', '   .', '  .G', '.WT.', 'S.*.', '  ..'], min: 18},
- {rows: ['      S', '      .', '... ...', 'GG. ...', '......', 'M.'], min: 15},
- {rows: ['...', '...', 'S..', '#..G.G.', '    ..M'], min: 16},
- {rows: ['    ...', '  S...F', '  F....', ' G....', '.F.^G', '... M', 'F..'], min: 16},
- {rows: ['..', '1SG1', 'G..1a', '  1..1#', '   1.M.', '     ..'], min: 19},
- {rows: ['    ...', '    a..', 'M   Gau', 'G..   S', 'aa.   .', '.u.'], min: 14},
+ {rows: ['N...', ' S.G#', ' .G.#'], min: 7},
+ {rows: ['   #', ' N...', '..G..G', 'S...', '.#..'], min: 13},
+ {rows: [' .#..', ' ....G', '#...', 'G.SN'], min: 20},
+ {rows: [' #M..', ' .G..', 'G..S.', '  ...'], min: 7},
+ {rows: ['....', 'G.S', '..G', '.M..#', ' #..'], min: 13},
  {rows: ['.G..', 'S... .', '.... .', '.  .G.', '* *..M', '    ..'], min: 14},
  {rows: ['..MG.', '  G...', '  S.h'], min: 15},
  {rows: ['     .W', '..GW W.', '.....S.', 'W....', 'M.G.#'], min: 15},
@@ -180,17 +180,18 @@ const IDEAS = [
   {name: 'Wells and obstacles', text: 'Twin wells again, and now other parts stand between you and them. Find out what has to be ready before you split.', mix: 1},
   {name: 'Two obelisks', text: 'Two obelisks, two wells. ' + PHT('Tap one', 'Press Space or Tab') + ' to switch. They get in each other’s way, they can climb on each other, and the first one home turns its well into floor.'},
   {name: 'Two and a bridge', text: 'Two obelisks that need each other: while one waits on a plate or a switch, the way is open for the other.', mix: 1},
-  {name: 'The tall pillar', text: 'The yellow pillar is three cubes long. Lying down it takes up three tiles in a row, and standing in a socket it still sticks out one step high.'},
+  {name: 'The tall pillar', text: 'The yellow pillar is three cubes long, and you can move it too. Stand it in a socket and it stays there for good, one step high. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch.'},
   {name: 'Pillar and plates', text: 'The tall pillar meets plates, bridges and blocks. Lying down it is long enough to do more than one job.', mix: 1},
   {name: 'Star shards', text: 'The well is sealed until every star shard has been picked up. Any part of the obelisk that touches a shard takes it.'},
   {name: 'Shards and stone', text: 'The shards are still out there, but now stones and bridges decide which of them you can reach, and when.', mix: 1},
   {name: 'Loose planks', text: 'A wooden plank carries you once. The moment you leave it, it drops into the clouds, so plan your way back before you set off.'},
   {name: 'Planks and company', text: 'Planks that carry you once, together with shards, switches and wells. The order you do things in is everything.', mix: 1},
-  {name: 'The echo', text: 'The white obelisk is an echo. It rolls when you roll, always the opposite way. If something blocks it, it waits: use that to line the two up. If both want the same tile, neither moves. Bring both of them home.'},
+  {name: 'The twin', text: 'The other black obelisk is your twin. It rolls when you roll, always the same way. If something blocks it, it waits. If both want the same tile, neither moves. Bring both of them home.'},
   {name: 'The gathering', text: 'Everything you have met comes back, two or three ideas at a time. Ask what each part is for before you roll.', mix: 1}
 ];
-const PER = 12, ideaOf = n => IDEAS[(n / PER | 0) * 2 + (n % PER > 4 ? 1 : 0)];
-const isNewIdea = n => n >= PER && (n % PER === 0 || n % PER === 5);
+const OPPOSITE = {name: 'The opposite', text: 'The white obelisk is your opposite. When you roll, it rolls the other way. If something blocks it, it waits. If both want the same tile, neither moves. Bring both of them home.'};   // comes right after the twin (levels 136 and 137)
+const PER = 12, ideaOf = n => n === 135 || n === 136 ? OPPOSITE : IDEAS[(n / PER | 0) * 2 + (n % PER > 4 ? 1 : 0)];
+const isNewIdea = n => n >= PER && (n % PER === 0 || n % PER === 5 || n === 135);
 const isChallenge = n => n >= PER && (n % PER === 4 || n % PER === 11);    // the last one before something new is the hard one
 const $ = id => document.getElementById(id);
 const cv = $('bx'); let cx = cv.getContext('2d');
@@ -218,6 +219,7 @@ const REDONE = new Set([15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 
 const REDONE2 = new Set([0, 1, 3, 4, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 21, 27, 28, 30, 32, 33, 34]);      // replaced later that day so that every level fits the limits in tools/bloxorium/ (limits in labworker.js)
 const REDONE4 = [48, 49, 50, 52, 55, 57, 74, 76];                      // replaced later that day (levels 49, 50, 51, 53, 56, 58, 75, 77; the old 77 is now 75): bxRev 2
 const REDONE5 = [133, 134, 135, 139];                                      // repaired on Dec 30, 2026, when two obelisks could no longer grab the same tile (levels 134, 135, 136, 140): the win stays, the fewest moves start over: bxRev 3
+const REDONE6 = [36, 60, 61, 65, 70, 96, 97, 99, 100, 108, 132, 133, 134, 135, 136];   // replaced on Dec 30, 2026 (levels 37, 61, 62, 66, 71, 97, 98, 101, 109, 133-137; the old 101 is now 100): bxRev 4
 const REDONE3 = [72, 73, 77, 127];                                        // replaced on Dec 30, 2026 (levels 73, 74, 78, 128): their old wins are cleared once, see bxRev
 let DONE = new Set(), BEST = {};
 try {
@@ -230,12 +232,15 @@ try {
     if (!d){ const six = get('bxDone6'), o = six || get('bxDone5') || [], ob = get(six ? 'bxBest6' : 'bxBest5') || {}; d = []; b = {}; for (const n of o) if (n in STAYED && (six || n < 50)){ d.push(STAYED[n]); b[STAYED[n]] = ob[n]; } }
     for (const n of d) if (n in CARRY && !gone(CARRY[n])){ DONE.add(CARRY[n]); if (b[n]) BEST[CARRY[n]] = b[n]; }
   }
-  if (!(get('bxRev') >= 3)){
+  if (!(get('bxRev') >= 4)){
     const log = get('bxLog') || {}; const was = !(get('bxRev') >= 2) && DONE.has(76), wb = BEST[76];
     for (const n of (get('bxRev') >= 1 ? [] : REDONE3).concat(get('bxRev') >= 2 ? [] : REDONE4)){ DONE.delete(n); delete BEST[n]; delete log[n]; }
     if (was){ DONE.add(74); if (wb) BEST[74] = wb; }
-    for (const n of REDONE5) delete BEST[n];
-    for (const [k, v] of [['bxDone10', [...DONE]], ['bxBest10', BEST], ['bxLog', log], ['bxRev', 3]]) localStorage.setItem(k, JSON.stringify(v));
+    if (!(get('bxRev') >= 3)) for (const n of REDONE5) delete BEST[n];
+    const was101 = DONE.has(100), wb101 = BEST[100];
+    for (const n of REDONE6){ DONE.delete(n); delete BEST[n]; delete log[n]; }
+    if (was101){ DONE.add(99); if (wb101) BEST[99] = wb101; }
+    for (const [k, v] of [['bxDone10', [...DONE]], ['bxBest10', BEST], ['bxLog', log], ['bxRev', 4]]) localStorage.setItem(k, JSON.stringify(v));
   }
   lvl = +localStorage.getItem('bxLevel') || 0;
 } catch (e) {}
@@ -250,7 +255,7 @@ function dayWon(m){                                                          // 
   if (window.TL_DONE) TL_DONE();
   const n = DAILY.no; BXDAYS[n] = Math.min(BXDAYS[n] || 1e9, m); try { localStorage.setItem('bxDays', JSON.stringify(BXDAYS)); } catch (e) {} let s = 0; while (BXDAYS[n - s]) s++; return s;
 }
-const PARTS = [['F', 'cracked tiles'], ['h', 'a stone block'], ['Q', 'the great square'], ['H', 'the tall pillar'], ['#', 'stone steps'], ['O', 'sockets'], ['T', 'the split'], ['P', 'portals'], ['W', 'loose planks'], ['*', 'star shards'], ['M', 'an echo'], ['uv', 'switches'], ['AB', 'backwards bridges'], ['abcd', 'bridges']];
+const PARTS = [['F', 'cracked tiles'], ['h', 'a stone block'], ['Q', 'the great square'], ['H', 'the tall pillar'], ['#', 'stone steps'], ['O', 'sockets'], ['T', 'the split'], ['P', 'portals'], ['W', 'loose planks'], ['*', 'star shards'], ['N', 'a twin'], ['M', 'an echo'], ['uv', 'switches'], ['AB', 'backwards bridges'], ['abcd', 'bridges']];
 const partsOfDef = d => { const s = d.rows.join(''), o = PARTS.filter(p => [...p[0]].some(c => s.includes(c))).map(p => p[1]); return o.length ? o.join(', ') : 'just you and the tiles'; };
 const newLit = new Set();                                         // solved since the map was last open: these turn gold in front of you
 function saveProgress(){ try { if (lvl < 0) return; localStorage.setItem('bxDone10', JSON.stringify([...DONE])); localStorage.setItem('bxBest10', JSON.stringify(BEST)); localStorage.setItem('bxLevel', lvl); } catch (e) {} }
@@ -269,7 +274,7 @@ function saveProgress(){ try { if (lvl < 0) return; localStorage.setItem('bxDone
    '*' a star shard: any piece picks it up by touching it. The pits stay sealed (plain floor) until every shard is taken.
    Twin wells (two pits, one obelisk): a whole obelisk stays standing on top (nothing is drawn over the hole: the owner didn't want the blue bars); only the two halves of a split one, lying over both, go through.
    Pieces (all start upright): 'S' the obelisk (1x1x2, must reach a pit), 'h' a stone block (1x1x2, same size, no goal), 'r' a split obelisk (cube, gap, cube),
-   'H' the tall pillar (1x1x3, no goal), 'M' the echo: an obelisk that rolls together with 'S', always the opposite way, until one of them is home.
+   'H' the tall pillar (1x1x3, no goal), 'M' the echo: an obelisk that rolls together with 'S', always the opposite way, until one of them is home. 'N' the twin: the same, but it rolls the same way.
    What the board remembers is kept in st.f: bits 0-3 filled pits, 4-7 switches, 8 and up planks that are gone and shards that are taken (L.mem).
    Physics: a piece rolls over its bottom edge. It can tip up onto something one cube higher only from standing upright.
    Classic rule: every bottom cube must have something right under it at the same height (a split obelisk needs both end cubes; its gap may be over nothing).
@@ -280,7 +285,7 @@ function saveProgress(){ try { if (lvl < 0) return; localStorage.setItem('bxDone
    An obelisk that ends up standing in an empty socket breaks (it used to get stuck in there for good). */
 const K = (x, y) => x + ',' + y;
 const DIRV = {R: [1, 0], L: [-1, 0], D: [0, 1], U: [0, -1]};
-const LEN = {o: 2, h: 2, r: 3, c: 1, q: 2, l: 3, m: 2};          // 'c' = the single cube you roll around the world map
+const LEN = {w: 2, o: 2, h: 2, r: 3, c: 1, q: 2, l: 3, m: 2};          // 'c' = the single cube you roll around the world map
 const PLATE = {'1': 1, '2': 2, '3': 4, '4': 8, X: 1, Y: 2};
 const NOFLOOR = -99;
 const HERO = t => t !== 'h' && t !== 'q' && t !== 'l';      // the pieces that have to go down a pit
@@ -314,7 +319,7 @@ function compile(def){
   let id = 0;
   def.rows.forEach((r, y) => [...r].forEach((ch, x) => {
     if (ch === ' ') return;
-    const pc = {S: 'o', M: 'm', r: 'r', h: 'h', H: 'l', Q: 'q'}[ch];
+    const pc = {S: 'o', M: 'm', r: 'r', h: 'h', H: 'l', Q: 'q', N: 'w'}[ch];
     if (pc){ L.start.push([pc, 0, x, y, 0, id++]); ch = '.'; }
     L.tile.set(K(x, y), ch);
   }));
@@ -377,15 +382,15 @@ function aim(L, st, q, d, other){
 }
 /* would the obelisk and its echo come down on the same tile? then neither of them may move */
 function clash(L, st, d){
-  const e = st.p.find(w => w[0] === 'm'), s = st.p.find(w => w[0] === 'o'); if (!e || !s) return false;
-  const opp = {U: 'D', D: 'U', L: 'R', R: 'L'}[d], A = aim(L, st, s, d, e), B = aim(L, st, e, opp, s); return !!(A && B && A.some(v => B.includes(v)));
+  const e = st.p.find(w => w[0] === 'm' || w[0] === 'w'), s = st.p.find(w => w[0] === 'o'); if (!e || !s) return false;
+  const opp = e[0] === 'w' ? d : {U: 'D', D: 'U', L: 'R', R: 'L'}[d], A = aim(L, st, s, d, e), B = aim(L, st, e, opp, s); return !!(A && B && A.some(v => B.includes(v)));
 }
 /* one move: the obelisk and its echo roll together, one after the other in the rules, at the same time on screen (steps). If both would come down on the same tile, neither of them moves */
 function move(L, st, i, d){
   const q = st.p[i]; if (!q) return null;
-  const e = st.p.find(w => w[0] === 'm'), s = st.p.find(w => w[0] === 'o'); if (!e || !s || q !== s && q !== e) return roll1(L, st, i, d);
+  const e = st.p.find(w => w[0] === 'm' || w[0] === 'w'), s = st.p.find(w => w[0] === 'o'); if (!e || !s || q !== s && q !== e) return roll1(L, st, i, d);
   if (q === e) return null;                                                // you steer the obelisk, the echo follows
-  const opp = {U: 'D', D: 'U', L: 'R', R: 'L'}[d], go = (t, id, dd) => { const n = t.p.findIndex(w => w[5] === id); return n < 0 ? null : roll1(L, t, n, dd); }, steps = [];
+  const opp = e[0] === 'w' ? d : {U: 'D', D: 'U', L: 'R', R: 'L'}[d], go = (t, id, dd) => { const n = t.p.findIndex(w => w[5] === id); return n < 0 ? null : roll1(L, t, n, dd); }, steps = [];
   if (clash(L, st, d)) return null;
   let cur = st; const run = (id, dd) => { const r = go(cur, id, dd); if (!r) return false; steps.push({who: id, d: dd, res: r, from: cur}); cur = r.st; return r.kind; };
   let a = run(s[5], d); if (a !== 'fall'){ const b = run(e[5], opp); if (!a && b && b !== 'fall') run(s[5], d); }   // blocked by the echo? then it may go first
@@ -427,7 +432,7 @@ function roll1(L, st, i, d){
     const k = K(nq[2], nq[3]), ch = L.tile.get(k);
     if (ch === 'F') return {kind: 'fall', st: {p, f}, ...ev, fragile: [nq[2], nq[3]]};
     if (ch === 'G' && !pitFull(L, f, k) && !sealed(L, f) && !L.twin){
-      if (t !== 'o' && t !== 'm') return null;                      // only an obelisk fits down a pit
+      if (t !== 'o' && t !== 'm' && t !== 'w') return null;                      // only an obelisk fits down a pit
       p.splice(i, 1); ev.home = [[nq[2], nq[3]]]; f |= 1 << L.pits.indexOf(k);
     } else if (ch === 'P' && t !== 'r' && L.ports.length === 2){
       const [px, py] = L.ports.find(c => c[0] !== nq[2] || c[1] !== nq[3]);
@@ -1139,7 +1144,7 @@ function load(n, keep){                                               // keep: a
   if (!keep) BXMUSIC.play(n < 0 ? DAILY.no % 12 : n / PER | 0);
   saveProgress(); if (!keep && !same){ turn = null; resize(); chooseCam(); ang0 = camAng; setLight(ang0); } resize(); ui();   // starting over keeps the view you turned to
 }
-const pieceIds = () => { const lead = state.p.some(q => q[0] === 'o'); return state.p.filter(q => !(q[0] === 'm' && lead)).map(q => q[5]); };   // the echo can't be chosen while there is an obelisk to follow
+const pieceIds = () => { const lead = state.p.some(q => q[0] === 'o'); return state.p.filter(q => !((q[0] === 'm' || q[0] === 'w') && lead)).map(q => q[5]); };   // the echo can't be chosen while there is an obelisk to follow
 function fixCtl(){ const ps = pieceIds(); if (!ps.includes(ctl)) ctl = ps[0]; }
 function ui(){
   $('bl').textContent = inMap ? '–' : lvl < 0 ? 'Daily' : `${lvl + 1}/${LEVELS.length}`; $('bm').textContent = inMap ? '–' : moves;
@@ -1285,11 +1290,11 @@ function renderBlocks(now){
   const addPiece = (q, o, lift) => {
     const P = partsOf(q, lift), hero = HERO(q[0]);
     if (q[0] === 'q') o.slab = true; if (q[0] === 'm') o.pearl = true;
-    o.hl = many && q[5] === ctl && status === 'play' ? hlAt(now) : 0;
+    o.hl = many && (q[5] === ctl || q[0] === 'w') && status === 'play' ? hlAt(now) : 0;
     if (!hero) o.style = 'helper';
     const two = a && a.phase === 'roll' && a.steps ? a.steps.find(s => s.who === q[5]) : null;
     if (two){ o.d = two.d; o.th = ease(t) * Math.PI / 2; o.pivot = fullBox(q); o.dz = (two.landed[4] - q[4]) * Math.sin(Math.min(1, t * 1.25) * Math.PI / 2); }
-    else if (a && a.clash && (q[0] === 'o' || q[0] === 'm')){ o.d = q[0] === 'm' ? {U: 'D', D: 'U', L: 'R', R: 'L'}[a.d] : a.d; o.th = Math.sin(t * Math.PI) * .16; o.pivot = fullBox(q); o.dz = 0; }
+    else if (a && a.clash && (q[0] === 'o' || q[0] === 'm' || q[0] === 'w')){ o.d = q[0] === 'm' ? {U: 'D', D: 'U', L: 'R', R: 'L'}[a.d] : a.d; o.th = Math.sin(t * Math.PI) * .16; o.pivot = fullBox(q); o.dz = 0; }
     else if (a && a.phase === 'roll' && !a.steps && a.who === q[5]){ o.d = a.d; o.th = ease(t) * Math.PI / 2; o.pivot = fullBox(q); o.dz = (a.landed[4] - q[4]) * Math.sin(Math.min(1, t * 1.25) * Math.PI / 2); }
     if (a && a.phase === 'drop' && a.who === q[5]) o.dz = a.res.drop * (1 - (q[4] < 0 ? ease(t) : t * t));   // into a socket it slides, slow at both ends
     if (a && a.phase === 'fall' && a.res.who === q[5]){ if (debris) return; const ft = Math.max(0, (now - a.t0 - 120) / 1000); o.dz = -ft * ft * 18; o.alpha = Math.max(0, 1 - ft * 1.5); }

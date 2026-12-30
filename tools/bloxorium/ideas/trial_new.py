@@ -44,7 +44,3 @@ r("function markerSwitch(x, y, ch){","""function markerOnce(x, y){
 }
 function markerSwitch(x, y, ch){""")
 
-# the twin (type w): a second black obelisk; it can't be chosen while you are there to lead, glows together with you, and leans with you when both want the same tile
-r("!(q[0] === 'm' && lead)","!((q[0] === 'm' || q[0] === 'w') && lead)")
-r("many && q[5] === ctl && status === 'play'","many && (q[5] === ctl || q[0] === 'w') && status === 'play'")
-r("a.clash && (q[0] === 'o' || q[0] === 'm')","a.clash && (q[0] === 'o' || q[0] === 'm' || q[0] === 'w')")

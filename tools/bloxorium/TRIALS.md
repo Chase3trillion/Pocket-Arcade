@@ -117,7 +117,7 @@ Verdict: 29 is a lot harder than 27 and 28 ("ok but you need to know that"). Rou
 | 47 / 48 | Mind the Plate / Let Me Through | backwards bridge right in front of the well | 9 / 18 | 14% / 0.3% |
 | 49 / 50 / 51 / 52 | First Switch / A Friend Over There / First Shards / Stand on the X | easy first levels | 7 / 9 / 9 / 7 | 39% / 12% / 29% / 11% |
 
-Verdict: (waiting).
+Verdict: "Keep all fourteen". In the game since Dec 30, 2026, each easy one opening its part's section: 39 → 133, 40 → 134, 41 → 135, 42 → 136, 43 → 137, 44 → 97, 45 → 98, 46 → 101, 47 → 66, 48 → 71, 49 → 61, 50 → 62, 51 → 109, 52 → 37. The old 101 moved to 100. Trial 34 (new board) and 27 to 29, 32, 33, 36, 38 have no verdict on going into the game.
 
 **Tools** (`ideas/`): `node gen.js jam 3 45` searches 45 s for boards of one idea (list `IDEA`: `tag` marks the move the idea is about, `need` the conditions; seed 3),
 `node top.js jam 6 14` prints the best 6 of at most 14 moves, `node show.js 'row/row/...'` any board with its solution. `python3 trial.py` builds the private trial page in `ideas/site/`.
