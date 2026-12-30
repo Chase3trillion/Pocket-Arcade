@@ -3,13 +3,14 @@
      est  "Take a guess": a number for one of those facts (Classic only)
      big  "How many?": a number you can work out (BP_BIG), with a built-in calculator
      size "Real size": pull a picture to its true size next to another one (BP_THINGS in ballpark-size.js)
+     crowd "The crowd": answer yourself, then guess how many out of 100 said the same (BP_CROWD in ballpark-crowd.js; without that file the round is left out)
      map  "On the map": put a pin on a country that fits, rare answers score more (BP_MAPQ in ballpark-map.js)
-   Modes: mix (4 rounds), daily (the same, seeded by date), big / size / map (5 of one kind), streak, play (= Classic, the first version). */
+   Modes: mix (4 rounds, 5 with the crowd), daily (the same, seeded by date), big / size / map (5 of one kind), streak, play (= Classic, the first version). */
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
 const board = $('bpboard');
-const KEY = window.BP_KEY || 'ballpark';      // the test page keeps its own daily
+const CR = window.BP_CROWD, KEY = window.BP_KEY || 'ballpark';      // the test page keeps its own daily
 const LS = {
   get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -168,13 +169,14 @@ const SND = {
 
 /* ---------- game state ---------- */
 const G = {mode: 'play', qs: [], i: 0, score: 0, log: [], streak: 0, seen: {}, lastCat: null, busy: false, phase: 'menu', q: null};
-const best = () => Object.assign({mix: 0, big: 0, size: 0, map: 0, play: 0, streak: 0}, LS.get('bpBest', {}));
+const best = () => Object.assign({mix: 0, big: 0, size: 0, map: 0, crowd: 0, play: 0, streak: 0}, LS.get('bpBest', {}));
 const MODES = {
   mix: ['Full game', 2000, '4 rounds, 13 questions'], daily: ['Daily', 2000, 'The same full game for everyone today'],
   big: ['How Many?', 1000, 'Work out a wild number'], size: ['Real Size', 1000, 'Stretch it to its true size'], map: ['On the Map', 1000, 'Rare answers score more'],
   streak: ['Streak', 0, 'More or less until you miss'], play: ['Classic', 2000, '5 subjects, 15 questions']
 };
-const KIND = {cmp: ['⚖️', 'More or less?'], est: ['🎯', 'Take a guess'], big: ['🧮', 'How many?'], size: ['📐', 'Real size'], map: ['🌍', 'On the map']};
+if (CR){ MODES.mix[2] = '5 rounds, 13 questions'; MODES.crowd = ['The Crowd', 1000, 'How many people agree?']; }
+const KIND = {crowd: ['📣', 'The crowd'], cmp: ['⚖️', 'More or less?'], est: ['🎯', 'Take a guess'], big: ['🧮', 'How many?'], size: ['📐', 'Real size'], map: ['🌍', 'On the map']};
 const maxOf = q => q.type === 'cmp' ? q.pts || 100 : 200;
 const RANKS = [[0, 'Wild guesser'], [.3, 'Rookie'], [.45, 'Good eye'], [.6, 'Sharp estimator'], [.75, 'Human almanac'], [.88, 'Ballpark legend']];      // share of all points
 const SRANKS = [[0, 'Swing and a miss'], [3, 'Warming up'], [6, 'Good eye'], [10, 'On a hot streak'], [15, 'Know-it-all'], [25, 'Walking encyclopedia']];
@@ -201,7 +203,7 @@ function menu(){
     <p class="bp-sub">Nobody knows the exact number. How close can you get?</p>
     <div class="bp-modes two">${mbtn('mix', '⚾', 1, b('mix', '2,000 points to win'))}${mbtn('daily', '📅', 1, td.best != null ? 'Today: ' + td.best.toLocaleString() : 'New one in ' + PA.untilNext())}</div>
     <p class="bp-or2"><span>or play one kind</span></p>
-    <div class="bp-modes five">${mbtn('big', '🧮', 0, b('big', '5 questions'))}${mbtn('size', '📐', 0, b('size', '5 questions'))}${mbtn('map', '🌍', 0, b('map', '5 questions'))}${mbtn('streak', '🔥', 0, b('streak', 'How far can you go?'))}${mbtn('play', '🎯', 0, b('play', '2,000 facts'))}</div>
+    <div class="bp-modes five${CR ? ' six' : ''}">${CR ? mbtn('crowd', '📣', 0, b('crowd', '5 questions')) : ''}${mbtn('big', '🧮', 0, b('big', '5 questions'))}${mbtn('size', '📐', 0, b('size', '5 questions'))}${mbtn('map', '🌍', 0, b('map', '5 questions'))}${mbtn('streak', '🔥', 0, b('streak', 'How far can you go?'))}${mbtn('play', '🎯', 0, b('play', '2,000 facts'))}</div>
   </div>`;
   board.querySelectorAll('.bp-mode').forEach(b => b.addEventListener('click', () => { SND.pick(); start(b.dataset.m); }));
 }
@@ -216,6 +218,7 @@ function some(list, n, key, daily, name){
 }
 const curves = (n, daily, pts) => some(BP_CURVE, n, '~curve', daily, x => x.a.name).map(x => rnd() < .5 ? {type: 'cmp', cat: x.cat, a: x.a, b: x.b, pts} : {type: 'cmp', cat: x.cat, a: x.b, b: x.a, pts});
 const bigs = (n, daily) => some(BP_BIG, n, '~big', daily, x => x.q).map(x => ({type: 'big', x, cat: {fmt: 'big', unit: x.u, how: 'big'}}));
+const crowds = (n, daily) => some(CR, n, '~crowd', daily, x => x.q).map(x => ({type: 'crowd', x}));
 const maps = (n, daily) => some(BP_MAPQ, n, '~map', daily, x => x[0]).map(x => ({type: 'map', x}));
 /* two things of quite different size, but not more than 8 times: first the easier pairs, then the ones where the difference is small and hard to judge */
 function sizes(n, daily){
@@ -233,13 +236,13 @@ function sizes(n, daily){
 function facts2(daily){
   return shuffle(CATS).slice(0, 2).map((cat, i) => { const p = pair(cat, 1 + i, daily ? new Set() : fresh(cat)) || pair(cat, 1, new Set()); if (!daily) remember(cat, p); return {type: 'cmp', cat, a: p[0], b: p[1], pts: 50}; });
 }
-function buildMix(daily){ const c = curves(2, daily, 50), f = facts2(daily); return [c[0], f[0], c[1], f[1], ...bigs(3, daily), ...sizes(3, daily), ...maps(3, daily)]; }
+function buildMix(daily){ const c = curves(2, daily, 50), f = facts2(daily); if (CR) return [c[0], f[0], c[1], f[1], ...crowds(3, daily), ...bigs(2, daily), ...sizes(2, daily), ...maps(2, daily)]; return [c[0], f[0], c[1], f[1], ...bigs(3, daily), ...sizes(3, daily), ...maps(3, daily)]; }
 
 function start(mode){
   G.mode = mode; G.i = 0; G.score = 0; G.log = []; G.streak = 0; G.seen = {}; G.lastCat = null;
   rnd = mode === 'daily' ? PA.rng(PA.seed('ballpark')) : Math.random;
   const day = mode === 'daily';
-  G.qs = mode === 'streak' ? [] : mode === 'play' ? buildGame(false) : mode === 'big' ? bigs(5) : mode === 'size' ? sizes(5) : mode === 'map' ? maps(5) : buildMix(day);
+  G.qs = mode === 'streak' ? [] : mode === 'play' ? buildGame(false) : mode === 'big' ? bigs(5) : mode === 'size' ? sizes(5) : mode === 'map' ? maps(5) : mode === 'crowd' ? crowds(5) : buildMix(day);
   if (G.qs.some(q => q.type === 'map')) loadMap();
   rnd = Math.random;
   ask();
@@ -247,7 +250,7 @@ function start(mode){
 function ask(){
   G.busy = false;
   G.q = G.mode === 'streak' ? streakQ(G.streak) : G.qs[G.i];
-  ({cmp: showCmp, est: showEst, big: showEst, size: showSize, map: showMap})[G.q.type]();
+  ({cmp: showCmp, est: showEst, big: showEst, size: showSize, map: showMap, crowd: showCrowd})[G.q.type]();
   const r = $('bpstage').getBoundingClientRect(); if (r.top < -20) window.scrollTo({top: window.scrollY + r.top - 8});
 }
 
@@ -396,6 +399,7 @@ function short(x){
   if (q.type === 'cmp') return [q.a.name + ' or ' + q.b.name + '?', fmt(q.a.v, q.cat) + ' against ' + fmt(q.b.v, q.cat)];
   if (q.type === 'big') return [q.x.q, fmt(x.a, q.cat) + '. You said ' + fmt(x.g, q.cat)];
   if (q.type === 'size') return [q.b.name, len(q.b.m) + ' ' + q.b.way + '. You made it ' + len(x.g)];
+  if (q.type === 'crowd') return [q.x.q, q.x.p + ' of 100 ' + q.x.who + ' ' + q.x.say + '. You said ' + x.g];
   return [q.x[0], x.name + ': ' + x.word.replace('!', '').toLowerCase()];
 }
 function over(){
@@ -618,11 +622,42 @@ function burst(el){
   }
 }
 
+/* ---------- the crowd ----------
+   First your own answer (no points), then a stand with 100 people: light up as many as you think said the same as the crowd line. */
+function showCrowd(){
+  G.phase = 'crowd'; const x = G.q.x;
+  board.innerHTML = hud() + `<div class="bp-est"><div class="bp-emo">${x.e}</div><p class="bp-ask">${esc(x.q)}</p><div class="bp-two"><button type="button" data-v="a">${esc(x.a)}</button><button type="button" data-v="b">${esc(x.b)}</button></div></div>
+    <div class="bp-foot" id="bpfoot"><p class="bp-note">First your own answer. Then guess the crowd.</p></div>`;
+  board.querySelectorAll('.bp-two button').forEach(b => b.addEventListener('click', () => { if (G.phase === 'crowd') stand(b.dataset.v); })); pop();
+}
+const FAN = Array.from({length: 100}, (_, i) => { const c = i / 5 | 0, r = i % 5; return `<path d="M${c * 20 + 3} ${r * 23 + 21}v-4a7 7 0 0 1 14 0v4z M${c * 20 + 10} ${r * 23 + 1.5}a4.4 4.4 0 1 0 .01 0z"/>`; }).join('');      // filled seat row by seat row from the left
+function stand(v){
+  G.mine = v; G.crowd = 50; G.phase = 'stand'; SND.pick(); const x = G.q.x;
+  board.innerHTML = hud() + `<p class="bp-own">${x.e} ${esc(x.q)} <b>You: ${esc(v === 'a' ? x.a : x.b)}</b></p><h2 class="bp-q">How many out of 100 ${esc(x.who)} ${esc(x.say)}?</h2>
+    <div class="bp-stand" id="bpstand"><svg viewBox="0 0 400 116" aria-hidden="true">${FAN}</svg><p id="bppct"></p></div>
+    <div class="bp-ctl"><button type="button" class="bp-pm" id="bpless" aria-label="Fewer">−</button><input type="range" id="bpslide" min="0" max="100" step="1" value="50" aria-label="Out of 100"><button type="button" class="bp-pm" id="bpmore" aria-label="More">+</button><button type="button" class="bp-go" id="bplock">Lock it in</button></div>
+    <div class="bp-foot" id="bpfoot"><p class="bp-note">Drag across the stand, or use the slider or the arrow keys.</p></div>`;
+  $('bpslide').addEventListener('input', e => crowdTo(+e.target.value)); $('bpless').onclick = () => crowdTo(G.crowd - 1); $('bpmore').onclick = () => crowdTo(G.crowd + 1); $('bplock').onclick = lockCrowd;
+  const S2 = $('bpstand'), at = e => { const r = S2.querySelector('svg').getBoundingClientRect(); crowdTo((e.clientX - r.left) / r.width * 100); }; let on = false;
+  S2.addEventListener('pointerdown', e => { if (G.phase !== 'stand') return; on = true; S2.setPointerCapture(e.pointerId); at(e); }); S2.addEventListener('pointermove', e => { if (on) at(e); }); ['pointerup', 'pointercancel'].forEach(n => S2.addEventListener(n, () => { on = false; }));
+  crowdTo(50, true); pop();
+}
+function crowdTo(v, quiet){ if (G.phase !== 'stand') return; v = Math.max(0, Math.min(100, Math.round(v))); if (v !== G.crowd && !quiet) SND.slide(); G.crowd = v; $('bpslide').value = v; $('bppct').innerHTML = `<b>${v}</b> out of 100`; board.querySelectorAll('.bp-stand path').forEach((e, i) => e.classList.toggle('on', i < v)); }
+const rateCrowd = d => { const pts = d <= 1 ? 200 : Math.round(200 * Math.max(0, 1 - (d - 1) / 34)); return {pts, bull: pts === 200, word: pts === 200 ? 'Bullseye!' : pts >= 170 ? 'So close!' : pts >= 135 ? 'Nice one!' : pts >= 85 ? 'In the ballpark' : pts > 0 ? 'Way off' : 'Not even close'}; };
+function lockCrowd(){
+  if (G.phase !== 'stand') return; G.phase = 'wait'; const q = G.q, x = q.x, g = G.crowd, d = Math.abs(g - x.p), R = rateCrowd(d); G.score += R.pts; G.log.push({q, g, pts: R.pts, word: R.word});
+  board.querySelector('.bp-ctl').remove(); const fans = [...board.querySelectorAll('.bp-stand path')], t0 = performance.now(); let was = -1, tick = 0; fans.forEach((e, i) => { e.classList.remove('on'); e.classList.toggle('you', i < g); });
+  (function up(){ const k = Math.min(1, (performance.now() - t0) / 1000), n = Math.round(x.p * (1 - (1 - k) ** 3)); if (n !== was){ was = n; fans.forEach((e, i) => e.classList.toggle('yes', i < n)); $('bppct').innerHTML = `<b>${n}</b> out of 100 <span>You said ${g}</span>`; if (performance.now() - tick > 70){ tick = performance.now(); SND.tick(); } } if (k < 1) requestAnimationFrame(up); })();
+  setTimeout(() => settled(R, $('bpstand'), d ? d + ' off' : 'spot on', `<p class="bp-story">${G.mine === 'a' ? 'You are one of them.' : 'You are not one of them.'} ${esc(x.story)}</p><p class="bp-note">Survey: ${esc(x.s)}</p>`), 1080);
+}
+
 /* ---------- keys ---------- */
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   
-  if (G.phase === 'size'){
+  if (G.phase === 'crowd'){ if (e.key === '1' || e.key === '2'){ e.preventDefault(); stand(e.key === '1' ? 'a' : 'b'); } }
+  else if (G.phase === 'stand'){ const d = {ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1}[e.key]; if (d){ e.preventDefault(); crowdTo(G.crowd + d * (e.shiftKey ? 5 : 1)); } else if (e.key === 'Enter' && document.activeElement.tagName !== 'BUTTON'){ e.preventDefault(); lockCrowd(); } }
+  else if (G.phase === 'size'){
     const d = {ArrowUp: .03, ArrowRight: .03, ArrowDown: -.03, ArrowLeft: -.03}[e.key];
     if (d){ e.preventDefault(); sizeBy(e.shiftKey ? d * 4 : d); } else if (e.key === 'Enter' && document.activeElement.id !== 'bplock'){ e.preventDefault(); lockSize(); }
   } else if (G.phase === 'map'){ if (e.key === 'Enter' && G.pin && !/BUTTON|INPUT/.test(document.activeElement.tagName)){ e.preventDefault(); lockMap(); }
@@ -638,6 +673,6 @@ document.addEventListener('keydown', e => {
 });
 
 CATS.forEach(c => { if (c.name === 'How Many?') c.name = 'Counts'; });
-window.BP = {G, CATS, parse, calc, rate, fmt, buildGame, buildMix, pair, start, choose, menu, sizes, sizeSet: v => { Z.k = v; drawSize(); }, lockSize, pinAt, lockMap, next};
+window.BP = {G, CATS, parse, calc, rate, fmt, buildGame, buildMix, pair, start, choose, menu, sizes, sizeSet: v => { Z.k = v; drawSize(); }, lockSize, pinAt, lockMap, stand, crowdTo, lockCrowd, next};
 menu(); if (location.hash === '#daily' && PA.today(KEY).best == null) start('daily');
 })();

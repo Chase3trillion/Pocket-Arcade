@@ -6907,3 +6907,10 @@ main.pf{max-width:1060px}
 
 .game.pic.gfz{min-height:400px;image-rendering:auto}
 .game.pic.gfz{background:linear-gradient(to top,rgba(31,36,64,.98) 0%,rgba(31,36,64,.95) 44%,rgba(31,36,64,.8) 53%,rgba(31,36,64,0) 63%),url("groupsoffour-card.webp") center top/cover no-repeat}
+
+/* Ballpark: The crowd (100 people in a stand) */
+.bp-modes.five.six{grid-template-columns:repeat(6,1fr)}.bp-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(620px,100%);margin-top:18px}.bp-two button{min-height:78px;padding:10px 14px;font:800 25px/1.1 "Barlow Condensed",sans-serif;color:#0b2a20;background:#fff6d8;border:3px solid #0b2a20;border-radius:12px;box-shadow:0 5px 0 #0b2a20;cursor:pointer}.bp-two button:hover{background:#ffc24a}.bp-two button:active{transform:translateY(3px);box-shadow:0 2px 0 #0b2a20}
+.bp-own{margin:12px 0 0;text-align:center;font-size:19px;color:#d9e8dc}.bp-own b{color:#fff6d8;white-space:nowrap;margin-left:6px}
+.bp-stand{padding:16px 16px 8px;background:#071a13;border:3px solid #f3ead2;border-radius:14px;box-shadow:0 6px 0 #0b2a20;cursor:ew-resize;touch-action:pan-y;user-select:none}.bp-stand svg{display:block;width:100%}.bp-stand path{fill:#3d5c50;transition:fill .12s}.bp-stand .on{fill:#ffc24a}.bp-stand .you{fill:#8a6a24}.bp-stand .yes{fill:#4ade80}
+.bp-stand p{margin:8px 0 0;text-align:center;font-size:22px;font-weight:600;color:#d9e8dc}.bp-stand p b{font-size:46px;font-weight:800;line-height:1;color:#ffc24a;font-variant-numeric:tabular-nums}.bp-stand p span{margin-left:14px;color:#ffc24a}
+@media (max-width:640px){.bp-modes.five.six{grid-template-columns:1fr 1fr}.six .bp-mode:last-child{grid-column:auto!important}.bp-two{gap:10px}.bp-two button{font-size:21px;min-height:68px}.bp-stand{padding:12px 10px 6px}}
