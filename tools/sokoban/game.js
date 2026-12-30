@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const cv = $('sk'), cv3 = $('sk3'), NL = LEVELS.length;
 /* fewest moves that can solve each level (exhaustive search, tools/sokoban/make.js moves) */
-const MIN_MOVES = [2, 18, 50, 37, 55, 61, 77, 64, 65, 83, 90, 66, 107, 104, 152, 134, 104, 116, 64, 117, 86, 77, 116, 68, 84, 149, 97, 100, 72, 127, 95, 94, 89, 35, 70, 68, 32, 45, 39, 40, 72, 55, 61, 72, 53, 67, 70, 103, 46, 32, 41, 58, 46, 41, 41, 46, 70, 85, 66, 87, 53, 53, 51, 38, 57, 40, 42, 67, 65, 62, 67, 77, 38, 39, 38, 47, 38, 45, 42, 70, 90, 62, 70, 76, 45, 37, 75, 35, 51, 47, 66, 77, 86, 98, 82, 92, 43, 51, 35, 42, 49, 71, 84, 87, 70, 79, 114, 120, 50, 46, 40, 53, 66, 57, 77, 68, 92, 101, 88, 115, 38, 44, 47, 55, 66, 87, 38, 77, 84, 137, 130, 171, 54, 41, 65, 73, 102, 85, 116, 161, 156, 179, 199, 170];
+const MIN_MOVES = [2, 18, 50, 37, 55, 61, 77, 65, 83, 66, 107, 104, 152, 104, 116, 64, 117, 86, 77, 116, 68, 84, 149, 64, 97, 100, 72, 127, 95, 94, 89, 35, 70, 68, 134, 90, 32, 45, 39, 40, 72, 55, 61, 72, 53, 67, 70, 103, 46, 32, 41, 58, 46, 41, 41, 46, 70, 85, 66, 87, 53, 53, 51, 38, 57, 40, 42, 67, 65, 62, 67, 77, 38, 39, 38, 47, 38, 45, 42, 70, 90, 62, 70, 76, 45, 37, 75, 35, 51, 47, 66, 77, 86, 98, 82, 92, 43, 51, 35, 42, 49, 71, 84, 87, 70, 79, 114, 120, 50, 46, 40, 53, 66, 57, 77, 68, 92, 101, 88, 115, 38, 44, 47, 55, 66, 87, 38, 77, 84, 137, 130, 171, 54, 41, 65, 73, 102, 85, 116, 161, 156, 179, 199, 170];
 /* before Dec 28, 2026 there were 100 levels in another order: OLD_NEW[old - 1] = the level's number now, 0 = replaced */
 const OLD_NEW = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 118, 0, 0, 81, 138, 0, 108, 0, 0, 83, 0, 119, 0, 0, 96, 0, 0, 0, 0, 0, 107, 0, 0, 129, 0, 130, 0, 0, 128, 0, 0, 139, 0, 0, 0, 120, 0, 0, 0, 0, 0, 0, 131, 0, 0, 140, 0, 0, 0, 0, 0, 0, 0, 132, 0, 0, 0, 0, 0, 0, 142, 0, 0, 0, 0, 143, 144];
 /* and for some hours that day levels 1-33 were others: TWO_NEW[number then - 1] = the number now */
@@ -22,6 +22,12 @@ if (!Array.isArray(doneSet)){                                                   
 }
 doneSet = new Set(doneSet); best = best || {};
 if (load_('sokobanSwap', 0) < 1){ for (const k of SWAPPED){ doneSet.delete(k); delete best[k]; } save_('sokobanDone3', [...doneSet]); save_('sokobanBest3', best); save_('sokobanSwap', 1); }
+/* Dec 30, 2026: three levels moved further back (owner: too hard for their place) and the ones after them moved up. MOVED[number - 1] = the level that is there now, by its number before that day. The lists above still speak of the numbers before it */
+const MOVED = [1, 2, 3, 4, 5, 6, 7, 9, 10, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 8, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 16, 11];
+if (load_('sokobanOrder', 0) < 1){
+  const had = new Set(doneSet), b0 = {...best}; MOVED.forEach((was, i) => { const k = i + 1; if (had.has(was)) doneSet.add(k); else doneSet.delete(k); if (b0[was]) best[k] = b0[was]; else delete best[k]; });
+  save_('sokobanDone3', [...doneSet]); save_('sokobanBest3', best); save_('sokobanOrder', 1);
+}
 const isDone = i => doneSet.has(i + 1);                                              // i counts from 0
 const landDone = r => { let n = 0; for (let i = r * PERS; i < (r + 1) * PERS; i++) if (isDone(i)) n++; return n; };
 

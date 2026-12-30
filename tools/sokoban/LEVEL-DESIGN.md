@@ -1,0 +1,77 @@
+# Sokoban: how levels are designed, and why
+
+Read this before making, choosing or changing any Sokoban level. The test levels and what people said about them are in `TRIALS.md`.
+**Keep it up to date:** when levels change, add a line to "What changed and why", with the reason. Mark what the owner decided and what is only a proposal. Don't delete old entries.
+
+## What the owner decided (Dec 30, 2026)
+1. **The first 33 old levels are good.** "I have beaten them all and I know they are good." Never change those boards. They are now levels 1-31, 35 and 36.
+2. **Old levels 8, 11 and 16 were too hard for their place** and moved back (now 24, 36 and 35), so that difficulty climbs properly.
+3. **A mechanic has to be needed.** In many levels after 33 the obstacles are "completely useless ... they dont even need to be used to solve the puzzle".
+4. **No dummy easy levels.** "Some of the puzzles are just beyond dummy easy, no fun at all." Named as bad: 61 and 62.
+5. **The Bloxorium rules count here too** ("pretty much all of the logic and points I brought up regarding the bloxorium level generation should mostly apply"). In `tools/bloxorium/LEVEL-DESIGN.md` in full; for Sokoban they mean:
+   - The player works WITH a mechanic and has to work out what it changes. "Used once" is not enough.
+   - The board is a fair clue. Simple is often better: few parts, a small floor.
+   - Never do something only to undo it. Pushing a crate back is fine when something changed in between.
+   - Logic, not trying things out: every push can be foreseen from the board and the tip.
+   - One new thing at a time, first in a much easier level, then the real problem. Easier is not the same as empty: it still has one thing to work out.
+   - Every special tile on the board has a job. No decoys.
+   - A promise to the player (every tile has a job) holds in every level; it says WHAT is needed, never HOW or WHEN.
+   - Difficulty is not the number of pushes. Know which levels are a jump.
+6. **Two test levels per mechanic**, for the owner and friends to play, "so you have proper feedback".
+
+### What is different from Bloxorium
+- **A push can't be taken back** (only one undo per try), and a crate in a corner is lost. So dead ends belong to Sokoban, but they must be easy to see. The old good levels have them too: 14% to 79% of the reachable positions are lost.
+- **The target squares are an extra clue** and an extra trap: a crate that stands on one may have to leave it again.
+- **The crates are the tools.** Brake, plug, weight, wall: ask which job each crate has.
+
+## What was wrong with the levels after 33 (measured Dec 30, 2026 with `judge.js`)
+| Middle value | the 33 old levels | the other 111 |
+|---|---|---|
+| pushes | 31 | 18 |
+| floor squares | 33 | 24 |
+
+Both kinds switch crates about as often (7 times), so the newer ones are the same sort of puzzle cut short.
+- **A special tile that can be ignored (26 levels):** 32, 45, 56, 61, 62, 66, 68, 74, 77, 78, 79, 81, 88, 89, 91, 95, 98, 104, 109, 123, 124, 125, 127, 128, 133, 142. In 61 and 62 the shortest solution never touches the ice.
+- **Too easy, though the tile is needed (10 more):** 40, 49, 52, 53, 54, 64, 65, 85, 86, 110: a simulated beginner who just pushes crates towards the targets wins more than 25% of the tries.
+- **Why the old check let them through:** `worth.js` turned the tile into plain floor and looked whether the solution got shorter. A patch of ice that is only something to walk round passes that test. The question has to be: *what happens if the player refuses to use it?*
+- Two tiles of the first 33 can be ignored as well, and four of those levels are easy for the simulated beginner (1, 2 and the old 6 and 32). The owner likes them; they stay. So the computer never overrules the owner.
+
+These 36 are the first to replace, once the test levels are approved.
+
+## What each mechanic can do that nothing else can (build a level on one of these)
+| Mechanic | Ideas |
+|---|---|
+| Only crates | A crate leaves its target again to let another through. A room to park a crate. Who goes first. |
+| Ice | A crate stops where you could never push it. It slides PAST the place you want, so another crate has to stand there as a brake. Once it slid to the wall it can't come back. |
+| Holes | A crate turns into floor: a road for the others, or the spot you have to stand on. Which crate do you give up, and when? |
+| One-way tiles | A place you can enter but not leave. A road that is open for a crate and shut for you on the way back. |
+| Plates and gates | Somebody has to hold the door. The crate on the plate is needed elsewhere too, so the crates take turns. The door shuts behind you. |
+
+## How to make a level
+1. **Look for boards where the idea is forced:** `ideas.js`. Each idea has a "must": when that thing is forbidden, the level can't be won. It finds candidates, it doesn't choose.
+2. **Walk through the solution** push by push and say the idea in one sentence: *"You'd think you should ___, but ___, so you have to ___."* No sentence, no level.
+3. **Every special tile alone:** made into floor or into wall, the level must change. If not, take it off.
+4. **Same idea twice?** Keep the better one.
+5. **Let people play it** on the test page before it goes into the game.
+
+## Computer checks (`judge.js`: they can fail a level, never pass one)
+- `need` is 0 for every special tile: refuse to use it and the level can't be won.
+- `sense` (tries out of 100 that a simulated beginner wins): under 10 for the first level of a mechanic, under 1 for the real ones. *Proposal, from the levels the owner likes.*
+- `long` (pushes that only exist because things are in each other's way) above 0; pushes 9 to 14 for a first level, about 18 to 40 for a real one. *Proposal.*
+- Not too much walking: moves under about 4 times the pushes.
+- Real players decide: tries, wins, time, give-ups (`plays.js`) and the two questions on the test page.
+
+## Still open (the owner has not decided)
+- Which of the test levels are good, and which old ones they replace.
+- Where lands start: today each land begins easy again.
+- More than one undo per try. It would make long levels friendlier: one slip near the end costs everything now.
+
+## What changed and why
+| Date | Change | Why |
+|---|---|---|
+| Dec 28, 2026 | 144 levels, 1-33 the old ones, difficulty measured by `think.js` | level 5 was five times as hard as level 1 |
+| Dec 28, 2026 | 60 levels replaced, `worth.js` | owner, about two gate levels: "you literally dont even need to do anything to beat it" |
+| Dec 30, 2026 | This file, `judge.js` and `ideas.js` | owner: the mechanics are still useless in many levels; the way of making levels had to change |
+| Dec 30, 2026 | 8, 11, 16 are now 24, 36, 35; the levels in between moved up; wins and bests moved along (`MOVED` in `game.js`) | owner: harder than their place |
+| Dec 30, 2026 | Ten test levels on `sokoban-trial.html` | owner asked for two per mechanic, to play with friends |
+| Dec 30, 2026 | `rules.js`: the solver now lets crates cross a filled hole | the game always allowed it, the solver thought it was a dead end |

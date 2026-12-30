@@ -92,6 +92,7 @@ function solveS(L, cap = 1.5e6){
     for (let h = 0; h < qq.length && !ok; h++){ const u = qq[h]; if (L.t[u] === '.' || L.t[u] === '_'){ ok = true; break; } for (const v of pushable.get(u) || []) if (!seenC.has(v)){ seenC.add(v); qq.push(v); } }
     if (ok) live.add(c);
   }
+  L.holes.forEach(h => live.add(h));                                // a filled hole is floor: crates may cross it (missed until Dec 30, 2026)
   /* fast walking area: typed arrays, one stamp per search */
   const NB = [[], [], [], []], DN = ['up', 'down', 'left', 'right'];
   for (let c = 0; c < N; c++) DN.forEach((d, k) => NB[k][c] = nextCell(L, c, d));
