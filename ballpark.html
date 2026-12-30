@@ -7,14 +7,14 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ballpark: more or less? and guess the number trivia | ThinkLab Arcade</title>
-<meta name="description" content="Free knowledge game in your browser: pick which is bigger, taller, faster or older, then guess the real number. Mountains, populations, animals, food, history, space and more. Daily game and streak mode.">
+<title>Ballpark: estimation game, guess the number, real size and map rounds | ThinkLab Arcade</title>
+<meta name="description" content="Free estimation game in your browser: work out wild numbers, stretch things to their real size, pin rare countries on the map and pick which is bigger, faster or older. New daily game every day.">
 <!-- share -->
 <link rel="canonical" href="https://thinklabarcade.com/ballpark.html">
 <meta property="og:site_name" content="ThinkLab Arcade">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Ballpark: more or less? and guess the number trivia">
-<meta property="og:description" content="Free knowledge game in your browser: pick which is bigger, taller, faster or older, then guess the real number. Mountains, populations, animals, food, history, space and more. Daily game and streak mode.">
+<meta property="og:title" content="Ballpark: estimation game, guess the number, real size and map rounds">
+<meta property="og:description" content="Free estimation game in your browser: work out wild numbers, stretch things to their real size, pin rare countries on the map and pick which is bigger, faster or older. New daily game every day.">
 <meta property="og:url" content="https://thinklabarcade.com/ballpark.html">
 <meta property="og:image" content="https://thinklabarcade.com/img/share/ballpark.jpg">
 <meta property="og:image:width" content="1200">
@@ -30,7 +30,7 @@
   <div class="bar">
     <a class="btn" href="index.html">Back to games</a>
     <h1 class="bp-logo">Ballpark</h1>
-    <div class="stats"><button class="btn" id="bpsound">Sound: on</button></div>
+    <div class="stats"></div>
   </div>
 
   <section class="stage">
@@ -39,27 +39,27 @@
         <details class="gi-box" open>
           <summary>How to play</summary>
           <ul>
-            <li>Two kinds of questions: <b>More or less?</b> Click the one that is bigger, taller, faster, older… (keys <b>1</b> / <b>2</b> or ← →).</li>
-            <li><b>Take a guess:</b> type a number and press <b>Enter</b>. Shortcuts like <b>24k</b>, <b>1.3m</b> or <b>2b</b> work.</li>
-            <li>A right pick scores <b>100</b>. A guess scores up to <b>200</b>: the closer you are, the more you get. Within 3% is a <b>Bullseye!</b></li>
-            <li><b>Play:</b> 5 categories, 3 questions each (two picks, then a guess), 2,000 points max. Later picks are closer calls.</li>
-            <li><b>Daily:</b> the same 15 questions for everyone today. <b>Streak:</b> more-or-less picks until your first miss; they get closer as you go.</li>
-            <li><b>M</b> mutes.</li>
+            <li><b>Full game:</b> four rounds, 13 questions, 2,000 points. The <b>Daily</b> is the same full game for everyone today.</li>
+            <li><b>More or less?</b> Two cards: pick the bigger, older or longer one (keys <b>1</b> / <b>2</b>). Watch out for the curveballs.</li>
+            <li><b>How many?</b> A number nobody knows by heart. Work it out: you can type whole sums like <b>340m × 2 ÷ 365</b> (k = thousand, m = million, b = billion, t = trillion). Twice too much still earns over half the points. A first step costs a quarter of them.</li>
+            <li><b>Real size:</b> one thing has its true size. Pull the other one until it is right next to it: drag it, use the slider or the arrow keys.</li>
+            <li><b>On the map:</b> tap a country that fits, or type its name. Every right answer scores, and the ones people rarely think of score most: single 80, double 120, triple 160, home run 200.</li>
+            <li><b>Streak:</b> more or less until your first miss. <b>Classic:</b> 5 subjects with 3 questions each.</li>
           </ul>
         </details>
         <details class="gi-box">
           <summary>Strategy tips</summary>
           <ul>
-            <li><b>Anchor on something you know.</b> Know Everest is about 8,800 m? Most mountains are a fraction of that.</li>
-            <li>For guesses, being off by <b>10%</b> still gets you most of the points. Getting the <b>size</b> right (thousands or millions?) matters most.</li>
-            <li>If you're unsure, guess on the <b>middle of your range</b>, not the edge.</li>
-            <li>Flight distances: the Earth is about <b>40,000 km</b> around, so nothing is more than 20,000 km away.</li>
-            <li>For years, think of what else happened around then: two events in the same decade are hard, so judge them by the order you learned them.</li>
+            <li><b>Break it up.</b> "How many a year?" is people × how often × 365. Three rough numbers beat one wild guess.</li>
+            <li>Handy numbers: <b>8.2 billion</b> people on Earth, <b>340 million</b> in the US, <b>86,400</b> seconds in a day, <b>31.5 million</b> in a year, <b>40,000 km</b> round the Earth.</li>
+            <li>Not sure if it is 1 million or 100 million? Say <b>10 million</b>: the middle, counted in zeros.</li>
+            <li>For real size, find a person in your head: how many of you stacked up make a giraffe, a door, a bus?</li>
+            <li>On the map, skip your first idea. Think of the small, the far and the forgotten ones.</li>
           </ul>
         </details>
       </aside>
       <div class="gi-main">
-        <div class="bp-stage" id="bpstage">
+        <div class="bp-stage bpx" id="bpstage">
           <div class="bp-board" id="bpboard"></div>
         </div>
       </div>
@@ -68,9 +68,14 @@
 </main>
 <script src="js/phone.js"></script>
 <script src="js/daily.js"></script>
+<script src="js/sfx/ballpark.js"></script>
+<script src="js/sfx.js"></script>
 <script src="js/ballpark-data.js"></script>
 <script src="js/ballpark-data2.js"></script>
-<script src="js/ballpark.js?v=2"></script>
+<script src="js/ballpark-big.js"></script>
+<script src="js/ballpark-size.js"></script>
+<script src="js/ballpark-map.js"></script>
+<script src="js/ballpark-game.js"></script>
 <script src="js/related.js"></script>
 </body>
 </html>
