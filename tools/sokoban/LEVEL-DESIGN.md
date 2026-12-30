@@ -24,7 +24,7 @@ Read this before making, choosing or changing any Sokoban level. The test levels
 
 7. **Lands 10, 11 and 12 (109-144) get bigger boards** (Dec 30, 2026), so the view is zoomed out a little to fit everything in; the difficulty must be scaled properly, because size can make it explode.
 
-### Big boards: how the difficulty is kept in hand (Claude's way, not judged by the owner yet)
+### Big boards: how the difficulty is kept in hand (owner, Dec 30, 2026, about the four test boards and this plan: "i like it all, put it all in")
 - Two small problems with one doorway between them. A player can think about one room at a time.
 - At least one crate must change rooms, so it is one puzzle and not two glued together. `turns` = how often the solution goes from one room to the other.
 - What goes up step by step: first the crates and the rooms, then pushes and `turns`. Not all at once. About 28 pushes at the start of land 10, about 60 at the end of land 12 (*proposal*).
@@ -48,6 +48,9 @@ Both kinds switch crates about as often (7 times), so the newer ones are the sam
 - Two tiles of the first 33 can be ignored as well, and four of those levels are easy for the simulated beginner (1, 2 and the old 6 and 32). The owner likes them; they stay. So the computer never overrules the owner.
 
 These 36 are the first to replace, once the test levels are approved.
+
+**State on Dec 30, 2026 (evening):** 14 of the 41 are replaced by liked test levels, and four big boards are in. Game level <- test level: 32<-7, 37<-14, 40<-13, 45<-8, 49<-15, 52<-1, 53<-16, 56<-10, 61<-4, 62<-3, 65<-12, 66<-17, 68<-2, 108<-18, 117<-20, 120<-19, 132<-21, 143<-22. Test level 11 stays out (someone else's design).
+Still to replace before land 10: 54, 64, 74, 77, 78, 79, 81, 85, 86, 88, 89, 91, 95, 96, 98, 100, 103, 104. Lands 10-12: everything but 117, 120, 132 and 143 still needs a big board (32 levels).
 
 ## What each mechanic can do that nothing else can (build a level on one of these)
 | Mechanic | Ideas |
@@ -92,3 +95,6 @@ These 36 are the first to replace, once the test levels are approved.
 | Dec 30, 2026 | Eight more test levels, 11-18 | owner's verdicts on the first ten |
 | Dec 30, 2026 | `trial.js` refuses a board with a gap in its wall; test level 13 got its corner | owner: "why is there no corner for the wall" |
 | Dec 30, 2026 | `big.js`, four big test levels (19-22) | owner: lands 10-12 at a bigger scale |
+| Dec 30, 2026 | 18 levels swapped in (list above), their old wins dropped once (`SWAPPED2` in `game.js`) | owner: "i like it all, put it all in" |
+| Dec 30, 2026 | `think.js`: a spare crate in a corner is no longer a loss | it stopped on level 32 |
+| Dec 30, 2026 | Neon City: lighter purple walls, and `calm` in `art.js`: fewer, faded things outside the walls, no pink specks, less rain | owner: the stuff outside was distracting, and "I dont like it when colors of things are too similar to the color of another thing [it] is touching, that makes things seem too blurry at a glance" |

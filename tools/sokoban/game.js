@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const cv = $('sk'), cv3 = $('sk3'), NL = LEVELS.length;
 /* fewest moves that can solve each level (exhaustive search, tools/sokoban/make.js moves) */
-const MIN_MOVES = [2, 18, 50, 37, 55, 61, 77, 65, 83, 66, 107, 104, 152, 104, 116, 64, 117, 86, 77, 116, 68, 84, 149, 64, 97, 100, 72, 127, 95, 94, 89, 35, 70, 68, 134, 90, 32, 45, 39, 40, 72, 55, 61, 72, 53, 67, 70, 103, 46, 32, 41, 58, 46, 41, 41, 46, 70, 85, 66, 87, 53, 53, 51, 38, 57, 40, 42, 67, 65, 62, 67, 77, 38, 39, 38, 47, 38, 45, 42, 70, 90, 62, 70, 76, 45, 37, 75, 35, 51, 47, 66, 77, 86, 98, 82, 92, 43, 51, 35, 42, 49, 71, 84, 87, 70, 79, 114, 120, 50, 46, 40, 53, 66, 57, 77, 68, 92, 101, 88, 115, 38, 44, 47, 55, 66, 87, 38, 77, 84, 137, 130, 171, 54, 41, 65, 73, 102, 85, 116, 161, 156, 179, 199, 170];
+const MIN_MOVES = [2, 18, 50, 37, 55, 61, 77, 65, 83, 66, 107, 104, 152, 104, 116, 64, 117, 86, 77, 116, 68, 84, 149, 64, 97, 100, 72, 127, 95, 94, 89, 27, 70, 68, 134, 90, 68, 45, 39, 47, 72, 55, 61, 72, 68, 67, 70, 103, 40, 32, 41, 41, 52, 41, 41, 99, 70, 85, 66, 87, 48, 40, 51, 38, 68, 63, 42, 59, 65, 62, 67, 77, 38, 39, 38, 47, 38, 45, 42, 70, 90, 62, 70, 76, 45, 37, 75, 35, 51, 47, 66, 77, 86, 98, 82, 92, 43, 51, 35, 42, 49, 71, 84, 87, 70, 79, 114, 92, 50, 46, 40, 53, 66, 57, 77, 68, 107, 101, 88, 85, 38, 44, 47, 55, 66, 87, 38, 77, 84, 137, 130, 130, 54, 41, 65, 73, 102, 85, 116, 161, 156, 179, 169, 170];
 /* before Dec 28, 2026 there were 100 levels in another order: OLD_NEW[old - 1] = the level's number now, 0 = replaced */
 const OLD_NEW = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 118, 0, 0, 81, 138, 0, 108, 0, 0, 83, 0, 119, 0, 0, 96, 0, 0, 0, 0, 0, 107, 0, 0, 129, 0, 130, 0, 0, 128, 0, 0, 139, 0, 0, 0, 120, 0, 0, 0, 0, 0, 0, 131, 0, 0, 140, 0, 0, 0, 0, 0, 0, 0, 132, 0, 0, 0, 0, 0, 0, 142, 0, 0, 0, 0, 143, 144];
 /* and for some hours that day levels 1-33 were others: TWO_NEW[number then - 1] = the number now */
@@ -28,6 +28,9 @@ if (load_('sokobanOrder', 0) < 1){
   const had = new Set(doneSet), b0 = {...best}; MOVED.forEach((was, i) => { const k = i + 1; if (had.has(was)) doneSet.add(k); else doneSet.delete(k); if (b0[was]) best[k] = b0[was]; else delete best[k]; });
   save_('sokobanDone3', [...doneSet]); save_('sokobanBest3', best); save_('sokobanOrder', 1);
 }
+/* Dec 30, 2026, later: these numbers got other levels (the test levels the owner liked), so old wins and bests on them are dropped once. Next time: a new list and sokobanSwap 3 */
+const SWAPPED2 = [32, 37, 40, 45, 49, 52, 53, 56, 61, 62, 65, 66, 68, 108, 117, 120, 132, 143];
+if (load_('sokobanSwap', 0) < 2){ for (const k of SWAPPED2){ doneSet.delete(k); delete best[k]; } save_('sokobanDone3', [...doneSet]); save_('sokobanBest3', best); save_('sokobanSwap', 2); }
 const isDone = i => doneSet.has(i + 1);                                              // i counts from 0
 const landDone = r => { let n = 0; for (let i = r * PERS; i < (r + 1) * PERS; i++) if (isDone(i)) n++; return n; };
 
@@ -129,13 +132,14 @@ function paintBack(){
     const spot = spots.find(([x, y]) => { const vis = Math.max(0, Math.min(x + w, VW) - Math.max(x, 0)) * Math.max(0, Math.min(y + h, VH) - Math.max(y, 0)); if (vis < w * h * .68) return false; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (!out(x + i, y + j)) return false; return true; });
     if (spot){ take(spot[0], spot[1], w, h); items.push({n, x: spot[0] * 16 + Math.round((w * 16 - s.w) / 2), y: (spot[1] + h) * 16 - s.h - 1}); bigs++; count[n] = (count[n] || 0) + 1; }
   }
-  for (let y = 0; y <= VH; y++) for (let x = -1; x <= VW; x++) if (out(x, y) && R(x, y, 6) < .56){
+  for (let y = 0; y <= VH; y++) for (let x = -1; x <= VW; x++) if (out(x, y) && R(x, y, 6) < (TH.calm ? .3 : .56)){
     const n = TH.small[Math.floor(R(x, y, 7) * TH.small.length)], s = SPR[n], w = Math.ceil(s.w / 16 - .15), h = Math.ceil(s.h / 16 - .15); let ok = true;
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (!out(x + i, y - j)) ok = false; if (!ok) continue;
     take(x, y - h + 1, w, h); items.push({n, x: x * 16 + Math.round((w * 16 - s.w) / 2 + (R(x, y, 8) - .5) * 3), y: (y + 1) * 16 - s.h - 1});
   }
   items.sort((a, b) => a.y + SPR[a.n].h - b.y - SPR[b.n].h);
-  for (const o of items){ const s = SPR[o.n]; if (s.fx){ movers.push({...o, fx: s.fx, k: R(o.x, o.y, 9) * 6.28}); if (s.fx === 'glow' || s.fx === 'blink') cx.drawImage(pic(o.n), o.x - 1, o.y - 1); continue; } P('rgba(10,8,20,.25)', o.x + 2, o.y + s.h - 2, s.w - 3, 3); cx.drawImage(pic(o.n), o.x - 1, o.y - 1); }
+  /* calm (0 to 1): how strongly the things outside show; the rest of them fades into the land, so the board stands out */
+  for (const o of items){ const s = SPR[o.n]; if (TH.calm){ cx.globalAlpha = TH.calm; cx.drawImage(pic(o.n), o.x - 1, o.y - 1); cx.globalAlpha = 1; continue; } if (s.fx){ movers.push({...o, fx: s.fx, k: R(o.x, o.y, 9) * 6.28}); if (s.fx === 'glow' || s.fx === 'blink') cx.drawImage(pic(o.n), o.x - 1, o.y - 1); continue; } P('rgba(10,8,20,.25)', o.x + 2, o.y + s.h - 2, s.w - 3, 3); cx.drawImage(pic(o.n), o.x - 1, o.y - 1); }
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
     const i = y * W + x, c = L.t[i], X = x + OX, Y = y + OY; if (X < 0 || Y < 0 || X >= VW || Y >= VH) continue;
     if (c === '#'){ at(X, Y, () => { cx.translate(-x * T, -y * T); wall(x, y); }); if (y + 1 < H && inside[i + W]) P('rgba(0,0,0,.18)', X * 16, Y * 16 + 14, 16, 2); }
@@ -152,7 +156,7 @@ const AIR = {
 const mod = (a, n) => ((a % n) + n) % n;
 function drawAir(t){
   const A = AIR[TH.air], w = VW * 16 + 20, h = VH * 16 + 20, cols = A.c || TH.leaf; cx.save(); cx.clip(airClip);
-  const n = Math.round(A.n * Math.min(1.6, VW * VH / 170));
+  const n = Math.round(A.n * Math.min(1.6, VW * VH / 170) * (TH.calm ? .4 : 1)); if (TH.calm) cx.globalAlpha = TH.calm;
   for (let i = 0; i < n; i++){ const a = hash(i, 1, 90), b = hash(i, 2, 91), q = .7 + hash(i, 3, 92) * .6, x = mod(a * w + t * A.vx * q + Math.sin(t * 1.3 + i) * A.sway, w) - 10, y = mod(b * h + t * A.vy * q, h) - 10; if (A.wink && Math.sin(t * 2.2 + i * 1.7) < -.25) continue; P(cols[i % cols.length], x, y, A.s, A.l || A.s); }
   if (TH.air === 'fireworks') for (let k = 0; k < 3; k++){ const T0 = 2.6 + k * .5, q = t / T0 + k * .37, f = q % 1, i = Math.floor(q), X = 12 + hash(i, k, 93) * (w - 40), Y = 10 + hash(i, k, 94) * h * .55, c = ['#ff6f91', '#ffd23f', '#7fe3ff', '#a5ff8a'][(i + k) % 4]; if (f > .5) continue; const r = 4 + Math.sqrt(f * 2) * 22; for (let j = 0; j < 14; j++){ const u = j * .449; P(f > .36 ? sh(c, -.3) : c, X + Math.cos(u) * r, Y + Math.sin(u) * r + f * 16, 2, 2); P('#ffffff', X + Math.cos(u) * r * .6, Y + Math.sin(u) * r * .6 + f * 10, 1, 1); } }
   cx.restore();

@@ -21,7 +21,7 @@ function think(rows, cap = 60000, runs = 300){
   const goalsLeft = st => st.b.length < L.goals.length;
   /* the whole graph, when it is small enough */
   const id = new Map(), list = [], to = [], from = []; let capped = false; const add = st => { const p = pushesFrom(L, st), k = p.key; if (id.has(k)) return id.get(k); const i = list.length; id.set(k, i); list.push({st, out: p.out, won: wonS(L, st)}); to.push(null); from.push([]); return i; };
-  add(s0); for (let h = 0; h < list.length; h++){ if (list[h].won){ to[h] = []; continue; } if (list.length > cap){ capped = true; break; } to[h] = list[h].out.map(r => { if (goalsLeft(r.st)) return -1; if (cornered(L, r)) return -1; const j = add(r.st); from[j].push(h); return j; }); }
+  add(s0); for (let h = 0; h < list.length; h++){ if (list[h].won){ to[h] = []; continue; } if (list.length > cap){ capped = true; break; } to[h] = list[h].out.map(r => { if (goalsLeft(r.st)) return -1; if (cornered(L, r) && r.st.b.length <= L.goals.length) return -1; const j = add(r.st); from[j].push(h); return j; }); }
   if (!capped){
     const good = new Uint8Array(list.length), q = []; list.forEach((n, i) => { if (n.won){ good[i] = 1; q.push(i); } }); for (let h = 0; h < q.length; h++) for (const p of from[q[h]]) if (!good[p]){ good[p] = 1; q.push(p); }
     let st = s0, at0 = s0, tr = 0, n = 0, hid = 0, open = 0; if (sol.pushes > 0) for (const d of sol.path){ const o = stepS(L, st, d); if (o.push){ const i = id.get(pushesFrom(L, at0).key), t = to[i]; const lost = t.filter(j => j < 0 || !good[j]).length, sly = t.filter(j => j >= 0 && !good[j]).length; tr += lost / t.length; open += t.length; if (sly) hid++; n++; at0 = o.st; } st = o.st; }

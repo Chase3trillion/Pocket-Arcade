@@ -62,3 +62,5 @@ Two small problems joined by one doorway, and at least one crate has to change r
 | 20 | 11 x 10 | The Way Round | 5 | 28 / 107 | only a plate and a gate, but the room at the top right has to be cleared first and the plate crate has to go up and out again | |
 | 21 | 14 x 9 | Over and Across | 6 | 46 / 130 | two holes between the rooms: which crates become the road, and one crate has to travel all the way over it | |
 | 22 | 15 x 8 | The Long Haul | 5 | 59 / 169 | the crates on the right make the road, then two of the others go the whole way to the left, past the gate | |
+
+Owner on round 3 (Dec 30, 2026): "i like it all, put it all in". All four and the 14 liked smaller ones are in the real game now; which went where is in LEVEL-DESIGN.md.

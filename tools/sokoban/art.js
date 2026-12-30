@@ -140,8 +140,8 @@ const LANDS = [
     out: ['#342850', '#40325f', '#2a2044'], small: ['grave', 'dead', 'flame', 'kasa', 'bakelamp', 'grave', 'flame'], big: ['skull', 'dead', 'kasa'], air: 'spirits', sky: '#4a3674', light: '#c4b4f0', night: 1},
   {name: 'Demon Volcano', jp: '鬼ヶ島', wall: 'lava', mortar: '#ff7a1c', brick: '#38262a', brickHi: '#5c4348', brickLo: '#1e1214', brickSpot: '#ff5a1c', grass: '#c9b3a4', grassHi: '#d8c4b6', grassLo: '#b7a090', tuftD: '#94796a', tuftL: '#ffb468', crate: tint('#bfe0ff', '#3f82d2', '#1f4a86', '#081a36', '#66a3ea', '#163764'),
     out: ['#c8401a', '#ff8a2c', '#a02c12'], sea: 2, small: ['burnt', 'club', 'rock', 'oni', 'burnt', 'club'], big: ['bigoni', 'volcano', 'oni'], air: 'embers', sky: '#d8653a', light: '#ffd9c0'},
-  {name: 'Neon City', jp: '電気街', wall: 'neon', mortar: '#2c0630', brick: '#b02a92', brickHi: '#ffb0f0', brickLo: '#6fe9ff', brickSpot: '#ffd23f', grass: '#3a4078', grassHi: '#454c88', grassLo: '#313668', tuftD: '#282c58', tuftL: '#8ff0ff', crate: tint('#f4ffc0', '#a8dc3a', '#5f8a12', '#1e2e02', '#c3ee62', '#476a0a'),
-    out: ['#1a1c3a', '#24274a', '#ff4fd0'], small: ['vending', 'neon', 'robot', 'neon', 'vending', 'polelamp'], big: ['building', 'tower', 'kaiju'], air: 'rain', sky: '#2a1f5e', light: '#c0b8ff', night: 1},
+  {name: 'Neon City', jp: '電気街', wall: 'neon', mortar: '#2c0630', brick: '#cb68d2', brickHi: '#fbd6ff', brickLo: '#c4f4ff', brickSpot: '#fff0a8', grass: '#3a4078', grassHi: '#454c88', grassLo: '#313668', tuftD: '#282c58', tuftL: '#8ff0ff', crate: tint('#f4ffc0', '#a8dc3a', '#5f8a12', '#1e2e02', '#c3ee62', '#476a0a'),
+    out: ['#1a1c3a', '#24274a', '#ff4fd0'], small: ['vending', 'neon', 'robot', 'neon', 'vending', 'polelamp'], big: ['building', 'tower', 'kaiju'], air: 'rain', sky: '#2a1f5e', light: '#c0b8ff', night: 1, calm: .42},
   {name: 'Golden Heaven', jp: '高天原', wall: 'gold', mortar: '#7a4a08', brick: '#d23c34', brickHi: '#ffd45a', brickLo: '#941f22', brickSpot: '#ffe9a0', grass: '#fbf6ea', grassHi: '#ffffff', grassLo: '#ece2cc', tuftD: '#d8c89c', tuftL: '#ffe08a', crate: tint('#a8f5cf', '#2aa574', '#126043', '#04281a', '#4ec795', '#0c4932'),
     out: ['#a9cdf7', '#c4def9', '#8fbaf0'], small: ['cloud', 'goldpine', 'fox', 'cloud', 'crane', 'goldpine'], big: ['dragon', 'goldtemple', 'cloud'], air: 'gold', sky: '#ffe9b0', light: '#fffaf0'},
 ];
@@ -177,7 +177,7 @@ const WALLS = {
   castle(x, y){ [[0, 0, 8, 7], [9, 0, 7, 7], [0, 8, 4, 8], [5, 8, 11, 8]].forEach(([a, b, w, h], i) => { P(i % 2 ? TH.brick : sh(TH.brick, -.1), a, b, w, h); P(TH.brickHi, a, b, w, 1); P(TH.brickHi, a, b, 1, h); P(TH.brickLo, a, b + h - 1, w, 1); P(TH.brickLo, a + w - 1, b, 1, h); }); if (hash(x, y, 17) < .2){ P('#c9d3ea', 11, 3, 3, 1); P('#c9d3ea', 12, 2, 1, 3); } },
   seal(x, y){ bricks(x, y); if (hash(x, y, 18) < .34){ P('#fff1c8', 5, 2, 6, 12); P('#d8c48a', 10, 2, 1, 12); P('#c2362e', 7, 4, 2, 1); P('#c2362e', 6, 6, 4, 1); P('#c2362e', 7, 8, 2, 4); } else if (hash(x, y, 19) < .3) P('#7fae5a', 1, 0, 6, 1); },
   lava(x, y){ [[0, 0, 7, 6], [8, 0, 8, 5], [0, 7, 5, 4], [6, 6, 10, 5], [0, 12, 9, 4], [10, 12, 6, 4]].forEach(([a, b, w, h], i) => { P(TH.brick, a, b, w, h); P(TH.brickHi, a, b, w, 1); P(TH.brickLo, a, b + h - 1, w, 1); P(sh(TH.brick, -.15), a + w - 1, b, 1, h); }); P('#ffd04a', 7, 2, 1, 3); P('#ffd04a', 2, 11, 5, 1); P('#ffd04a', 9, 12, 1, 3); },
-  neon(x, y){ P(TH.brick, 1, 1, 14, 14); P(sh(TH.brick, .18), 1, 1, 14, 1); P(sh(TH.brick, -.3), 1, 14, 14, 1); const c = (x + y) % 3 ? TH.brickHi : TH.brickLo; P(c, 3, 4, 10, 1); P(c, 3, 11, 10, 1); P(sh(c, .6), 5, 4, 5, 1); P(sh(c, -.55), 3, 5, 10, 1); P(sh(c, -.55), 3, 12, 10, 1); if (hash(x, y, 20) < .4) P(TH.brickSpot, 7, 7, 2, 2); else P('#5a1050', 4, 7, 8, 2); },
+  neon(x, y){ P(TH.brick, 1, 1, 14, 14); P(sh(TH.brick, .18), 1, 1, 14, 1); P(sh(TH.brick, -.3), 1, 14, 14, 1); const c = (x + y) % 3 ? TH.brickHi : TH.brickLo; P(c, 3, 4, 10, 1); P(c, 3, 11, 10, 1); P(sh(c, .6), 5, 4, 5, 1); P(sh(TH.brick, -.35), 3, 5, 10, 1); P(sh(TH.brick, -.35), 3, 12, 10, 1); if (hash(x, y, 20) < .4) P(TH.brickSpot, 7, 7, 2, 2); else P(sh(TH.brick, -.35), 4, 7, 8, 2); },
   gold(x, y){ bricks(x, y); if (hash(x, y, 21) < .28){ P('#ffffff', 3, 6, 10, 4); P('#ffffff', 5, 4, 5, 2); P('#e4d8ff', 3, 9, 10, 1); } },
 };
 function wall(x, y){ at(x, y, () => { P(TH.mortar, 0, 0, 16, 16); cx.beginPath(); cx.rect(0, 0, 16, 16); cx.clip(); WALLS[TH.wall](x, y); }); }
@@ -185,6 +185,7 @@ function wall(x, y){ at(x, y, () => { P(TH.mortar, 0, 0, 16, 16); cx.beginPath()
 function outside(x, y){
   at(x, y, () => {
     const [a, b, c] = TH.out; P(a, 0, 0, 16, 16);
+    if (TH.calm){ for (let k = 0; k < 4; k++) P(b, Math.floor(hash(x, y, 30 + k) * 15), Math.floor(hash(x, y, 50 + k) * 16), 2, 1); return; }      // a quiet land: no bright specks
     if (TH.sea) for (let k = 0; k < 5; k++){ const wx = Math.floor(hash(x, y, 80 + k) * 11), wy = 1 + k * 3; P(b, wx, wy, 5, 1); if (k % 2) P(TH.sea === 2 ? '#ffd04a' : '#a9d8ff', wx + 1, wy, 2, 1); else P(c, wx + 2, wy + 1, 4, 1); }
     else { for (let k = 0; k < 16; k++) P(k % 2 ? b : TH.night || TH.name === 'Snow Country' ? c : sh(a, -.12), Math.floor(hash(x, y, 30 + k) * 16), Math.floor(hash(x, y, 50 + k) * 16), 1 + k % 2, 1); if (hash(x, y, 70) < .4) P(c, 3 + Math.floor(hash(x, y, 71) * 9), 3 + Math.floor(hash(x, y, 72) * 9), 2, 1); }
   });
