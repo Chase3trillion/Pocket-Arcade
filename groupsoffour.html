@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Groups of Four: sort 16 words into 4 hidden groups | ThinkLab Arcade</title>
+<meta name="description" content="A free word game: sort sixteen words into four hidden groups of four. Watch out, some words seem to fit in two places. A new puzzle every day and twenty more that get harder.">
+<!-- share -->
+<link rel="canonical" href="https://thinklabarcade.com/groupsoffour.html">
+<meta property="og:site_name" content="ThinkLab Arcade">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Groups of Four: sort 16 words into 4 hidden groups">
+<meta property="og:description" content="A free word game: sort sixteen words into four hidden groups of four. Watch out, some words seem to fit in two places. A new puzzle every day and twenty more that get harder.">
+<meta property="og:url" content="https://thinklabarcade.com/groupsoffour.html">
+<meta property="og:image" content="https://thinklabarcade.com/img/share/groupsoffour.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400..900&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="wordgames.css">
+</head>
+<body class="gf">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1>Groups of Four <small>What belongs together?</small></h1>
+    <div class="stats"></div>
+  </div>
+  <section class="stage">
+    <div class="gi-layout">
+      <aside class="gi-side">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>The 16 words belong in <b>four groups of four</b>. What the groups are is a secret.</li>
+            <li>Pick four words that go together and press <b>Check</b>.</li>
+            <li>If they are a group, they go into a folder with its name on it.</li>
+            <li>“One away” means that <b>three of your four</b> belong together.</li>
+            <li>Four mistakes and the puzzle is over.</li>
+            <li>Folders go from green, the plainest group, to blue, red and purple, the sneakiest.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Count first. If <b>five words</b> fit a group, one of them belongs somewhere else, so leave that group for later.</li>
+            <li>Look for the <b>odd words</b> that only fit one thing and build from there.</li>
+            <li>The purple group is often about the words themselves: a missing half, a hidden word, a sound.</li>
+            <li>Shuffle. A new order breaks up pairs that only look right.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="gf-game" id="gfgame">
+          <div class="gw-tabs gf-tabs"><button type="button" data-m="day">Daily puzzle</button><button type="button" data-m="num">20 more puzzles</button></div>
+          <div class="gf-nums" id="gfnums" hidden></div>
+          <div class="gf-board" id="gfboard"></div>
+          <p class="wk-msg" id="gfmsg" role="status"></p>
+          <div class="gf-foot" id="gffoot"></div>
+        </div>
+        <div class="dc-brag" id="gfbrag" hidden></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/phone.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/sfx/wordgames.js"></script>
+<script src="js/sfx.js" data-nokey></script>
+<script src="js/wordkit.js"></script>
+<script src="js/groupsoffour-words.js"></script>
+<script src="js/groupsoffour.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>

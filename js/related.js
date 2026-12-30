@@ -67,6 +67,7 @@ var GAMES = {
   'rarewords':     ['Rare Words', 'rarewords-card.webp', '#e8c778', ['boggle', 'anagram', 'gettingwarmer', 'spelling']],
   'closestsynonym': ['Closest Synonym', 'closestsynonym-card.webp', '#8fb0ff', ['gettingwarmer', 'rhymeriddles', 'rarewords', 'crossword']],
   'rhymeriddles':  ['Rhyme Riddles', 'rhymeriddles-card.webp', '#ff8a73', ['closestsynonym', 'gettingwarmer', 'crossword', 'punchline']],
+  'groupsoffour':  ['Groups of Four', 'groupsoffour-card.webp', '#f6c945', ['rhymeriddles', 'closestsynonym', 'wordless', 'crossword']],
   'wordsmith':     ['Wordsmith', 'wordsmith-card.webp', '#dcc084', ['boggle', 'crossword', 'anagram', 'wordless']],
   'spelling':      ['Spelling Bee', 'spelling-card.webp', '#f1c75b', ['hangman', 'typing', 'verbal', 'wordless']],
   'flags':         ['Flags of the World Test', 'flags-card.webp', '#7cc4ff', ['stateflags', 'capitals', 'namecountry', 'findcountry']],

@@ -6904,3 +6904,6 @@ main.pf{max-width:1060px}
 
 .game.pic.rrz{min-height:400px;image-rendering:auto}
 .game.pic.rrz{background:linear-gradient(to top,rgba(42,26,62,.98) 0%,rgba(42,26,62,.95) 44%,rgba(42,26,62,.8) 53%,rgba(42,26,62,0) 63%),url("rhymeriddles-card.webp") center top/cover no-repeat}
+
+.game.pic.gfz{min-height:400px;image-rendering:auto}
+.game.pic.gfz{background:linear-gradient(to top,rgba(31,36,64,.98) 0%,rgba(31,36,64,.95) 44%,rgba(31,36,64,.8) 53%,rgba(31,36,64,0) 63%),url("groupsoffour-card.webp") center top/cover no-repeat}

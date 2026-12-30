@@ -1,0 +1,4 @@
+/* Groups of Four: checks the puzzles (four groups of four, no word twice in a puzzle, nothing too long for a phone). node tools/wordgames/groups.js */
+const fs = require('fs'), path = require('path'), window = {}; new Function('window', fs.readFileSync(path.join(__dirname, '../../js/groupsoffour-words.js'), 'utf8'))(window); let bad = 0;
+for (const k of ['GF_NUM', 'GF_DAY']){ const L = window[k].trim().split('\n'); L.forEach((l, i) => { const g = l.split('|').map(x => x.slice(x.indexOf(':') + 1).split(',').map(s => s.trim())), w = g.flat(), say = m => { bad++; console.log(k, i + 1, m); }; if (g.length !== 4 || g.some(x => x.length !== 4)) say('not four by four: ' + l); if (new Set(w).size !== 16) say('twice: ' + w.filter((x, j) => w.indexOf(x) !== j)); w.filter(x => x.split(/[ -]/).some(p => p.length > 12)).forEach(x => say('long: ' + x)); }); console.log(k, L.length); }
+console.log(bad, 'problems');
