@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridges (Hashi): free island logic puzzles online | ThinkLab Arcade</title>
+<meta name="description" content="Play Bridges, also known as Hashi or Hashiwokakero, free in your browser: join all the islands with the right number of bridges. 200 puzzles from Easy to Expert and a new one every day, with the rules in pictures and hints that explain.">
+<!-- share -->
+<link rel="canonical" href="https://thinklabarcade.com/bridges.html">
+<meta property="og:site_name" content="ThinkLab Arcade">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bridges (Hashi): free island logic puzzles online">
+<meta property="og:description" content="Play Bridges, also known as Hashi or Hashiwokakero, free in your browser: join all the islands with the right number of bridges. 200 puzzles from Easy to Expert and a new one every day, with the rules in pictures and hints that explain.">
+<meta property="og:url" content="https://thinklabarcade.com/bridges.html">
+<meta property="og:image" content="https://thinklabarcade.com/img/share/bridges.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="gg-page br-page">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="gg-logo">Bridges <small>(Hashi)</small></h1>
+    <div class="stats"></div>
+  </div>
+  <section class="stage">
+    <div class="gi-layout">
+      <aside class="gi-side">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <div id="ggrules"><ol class="my-ol gg-ol br-ol">
+            <li><h4>The number is how many bridges</h4><p>Every island has a number. That's <b>exactly</b> how many bridges must end there.</p>
+            <div class="figs">
+              <figure data-fig="3 3|0,0,2 2,0,2 0,2,1 2,2,1|0,0-2,0,1 0,0-0,2,1 2,0-2,2,1||o"><figcaption>Every number is right</figcaption></figure>
+              <figure data-fig="3 3|0,0,2 2,0,2 0,2,1 2,2,1|0,0-2,0,2 0,0-0,2,1 2,0-2,2,1|0,0 2,0|x"><figcaption>The 2s have three bridges</figcaption></figure>
+              <figure data-fig="3 3|0,0,2 2,0,2 0,2,1 2,2,1|0,0-2,0,1 0,0-0,2,1|2,0 2,2|x"><figcaption>Not enough bridges</figcaption></figure>
+            </div></li>
+            <li><h4>One or two bridges between two islands</h4><p>Two islands can be joined by one bridge or by two. Never by three.</p>
+            <div class="figs">
+              <figure data-fig="3 1|0,0,1 2,0,1|0,0-2,0,1||o"><figcaption>One bridge</figcaption></figure>
+              <figure data-fig="3 1|0,0,2 2,0,2|0,0-2,0,2||o"><figcaption>Two bridges</figcaption></figure>
+            </div></li>
+            <li><h4>Straight, and only to the next island</h4><p>Bridges run left to right or up and down, to the <b>nearest</b> island that way. They never run over an island or diagonally.</p>
+            <div class="figs">
+              <figure data-fig="5 1|0,0,1 2,0,2 4,0,1|0,0-2,0,1 2,0-4,0,1||o"><figcaption>From island to island</figcaption></figure>
+              <figure data-fig="3 3|0,0,1 2,2,1|0,0-2,2,1||x"><figcaption>Never diagonally</figcaption></figure>
+            </div></li>
+            <li><h4>Bridges never cross</h4><p>Where one bridge runs, no other can go across.</p>
+            <div class="figs">
+              <figure data-fig="3 3|1,0,1 0,1,1 2,1,1 1,2,1|0,1-2,1,1||o"><figcaption>Only one can go here</figcaption></figure>
+              <figure data-fig="3 3|1,0,1 0,1,1 2,1,1 1,2,1|0,1-2,1,1 1,0-1,2,1||x"><figcaption>They cross</figcaption></figure>
+            </div></li>
+            <li><h4>All islands hang together</h4><p>In the end you must be able to walk from <b>any</b> island to <b>every</b> other one. No group may be cut off.</p>
+            <div class="figs">
+              <figure data-fig="3 3|0,0,1 2,0,3 0,2,1 2,2,3|0,0-2,0,1 2,0-2,2,2 0,2-2,2,1||o"><figcaption>All joined together</figcaption></figure>
+              <figure data-fig="3 3|0,0,2 2,0,2 0,2,2 2,2,2|0,0-2,0,2 0,2-2,2,2||x"><figcaption>The numbers are right, but there are two groups</figcaption></figure>
+            </div></li>
+            <li><h4>How to play</h4><p><b>Drag from one island to the next</b> to build a bridge. Do it again for the second one, and again to take them away. You can also <b>tap between two islands</b>, or tap one island and then the other. With a mouse, the <b>right button</b> takes one bridge away.</p><p>An island turns <b>gold</b> when it has all its bridges, and red when it has too many. <b>Check</b> marks mistakes. <b>Hint</b> shows where to look and why.</p><p>You win as soon as all bridges are right.</p>
+</li>
+          </ol></div>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>An 8 has two bridges on all four sides. A 6 with three neighbours and a 4 with two also have two on every side.</li>
+            <li>An island in a corner has only two ways out. A 3 there gets at least one bridge each way.</li>
+            <li>A 7 always has at least one bridge on every side. The same goes for a 5 with three neighbours.</li>
+            <li>Two 1s can't be joined to each other: they would be cut off from the rest. The same goes for two 2s with two bridges.</li>
+            <li>Every bridge you build may close the way for another. Look at the islands beside it again.</li>
+            <li>Every puzzle has exactly one answer and never needs guessing. Your puzzle is saved when you close the page.</li>
+            <li>Keys: <b>arrows</b> go from island to island, <b>Shift</b> with an arrow builds a bridge, <b>Z</b> undoes, <b>H</b> hint, <b>R</b> rules, <b>M</b> mutes.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main"><div id="gridgame"></div></div>
+    </div>
+  </section>
+</main>
+<script src="js/phone.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/sfx/bridges.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/gridlogic.js"></script>
+<script src="js/bridges-levels.js"></script>
+<script src="js/gridgame.js"></script>
+<script src="js/bridges.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>

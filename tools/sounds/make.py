@@ -1,5 +1,5 @@
 """Cuts the real recordings used by the quiet games (2048, Snake, Minesweeper, Memory Match, Gridlock, Sliding Puzzle, Sudoku, Typing Test, Word Grid,
-Tic-Tac-Toe, Masyu, The Plumbers Puzzle) into js/sfx/<game>.js.   python3 -I tools/sounds/make.py <folder with one unpacked folder per page>   (needs numpy and ffmpeg)
+Tic-Tac-Toe, Masyu, The Plumbers Puzzle, Star Battle, Mortar Logic, Bridges) into js/sfx/<game>.js.   python3 -I tools/sounds/make.py <folder with one unpacked folder per page>   (needs numpy and ffmpeg)
 Every recording is CC0 (public domain), from opengameart.org/content/<page>; the page is the first part of each file in SRC (maker in brackets):
   54-casino-sound-effects-cards-dice-chips (Kenney) | 100-cc0-metal-and-wood-sfx, 75-cc0-breaking-falling-hit-sfx, 80-cc0-rpg-sfx, 100-cc0-sfx, 100-cc0-sfx-2, 30-cc0-sfx-loops (rubberduck)
   pencil-sounds (AntumDeluge) | 7-eating-crunches, 10-book-page-flips (StarNinjas) | bell-dingschimes (PWL) | chunky-explosion (Joth)
@@ -27,6 +27,9 @@ G = {
  'sliding': {'tile': (-6, [('cas', f'die-throw-{n}.ogg', 120) for n in (1, 3, 4)] + [('cas', 'chip-lay-3.ogg', 120)]), 'start': (-6, [('cas', 'dice-shake-2.ogg', 800)]), 'win': BELL(-3)},
  'sudoku': {'write': (-5, PEN), 'note': (-10, [('pen', 'pencil_write.flac', 120, 140), ('pen', 'pencil_write.flac', 120, 640)]), 'rub': RUB, 'page': FLIP, 'win': BELL(-3)},
  'masyu': {'step': (-8, [('cas', f'chip-lay-{n}.ogg', 110) for n in (1, 2, 3)]), 'cross': (-10, [('pen', 'pencil_write.flac', 120, 140), ('pen', 'pencil_write.flac', 120, 640)]), 'rub': RUB, 'page': FLIP, 'win': BELL(-3), 'string': (-5, [('cas', 'chips-handle-5.ogg', 700)])},
+ 'starbattle': {'star': (-7, [('v2', 'sfx100v2_glass_01.ogg', 260), ('v2', 'sfx100v2_glass_02.ogg', 260)]), 'dot': (-12, [('pen', 'pencil_write.flac', 110, 885), ('pen', 'pencil_write.flac', 110, 1000)]), 'rub': RUB, 'page': FLIP, 'win': BELL(-3)},
+ 'mortarlogic': {'ship': (-6, [('mw', 'metal_hit_01.ogg', 170), ('mw', 'metal_hit_03.ogg', 170)]), 'water': (-12, [('v1', 'splash_01.ogg', 260), ('v1', 'splash_02.ogg', 260)]), 'rub': RUB, 'page': FLIP, 'boom': (0, [('boom', 'Chunky_Explosion.mp3', 1500)]), 'win': BELL(-3)},
+ 'bridges': {'lay': (-5, [('mw', 'wood_hit_05.ogg', 200), ('mw', 'wood_hit_01.ogg', 180), ('mw', 'wood_hammer_01.ogg', 200)]), 'rub': (-9, [('rpg', 'wood_05.ogg', 180)]), 'splash': (-6, [('v1', 'splash_01.ogg', 900), ('v1', 'splash_02.ogg', 900)]), 'page': FLIP, 'win': BELL(-3)},
  'pipes': {'turn': (-8, [('mw', 'metal_hit_01.ogg', 130), ('mw', 'metal_sheet_05.ogg', 130), ('v2', 'sfx100v2_metal_02.ogg', 160)]), 'join': (-12, [('v1', 'splash_01.ogg', 260), ('v1', 'splash_02.ogg', 260)]), 'pin': (-9, [('mw', 'metal_hit_03.ogg', 180)]),
            'low': (-13, [('mw', 'metal_spring_01.ogg', 300), ('mw', 'metal_spring_02.ogg', 300)]), 'water': (-5, [('v2', 'sfx100v2_loop_water_02.ogg', 3000, 400)]), 'burst': (0, [('mw', 'metal_slam_01.ogg', 560)]), 'spill': (-3, [('v2', 'sfx100v2_loop_water_01.ogg', 3200, 300)]), 'win': BELL(-3)},
  'tictactoe': {'x1': (-4, [('pen', 'pencil_write.flac', 120, 885)]), 'x2': (-4, [('pen', 'pencil_write.flac', 125, 1000)]), 'o': (-5, [('pen', 'pencil_write.flac', 230, 40)]), 'line': (-4, [('pen', 'pencil_write.flac', 250, 885)]), 'page': FLIP, 'win': BELL(-5)},

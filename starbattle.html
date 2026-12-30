@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Battle: free star logic puzzles online | ThinkLab Arcade</title>
+<meta name="description" content="Play Star Battle free in your browser: put stars in every row, column and coloured area so that none of them touch. 200 puzzles from Easy to Expert and a new one every day, with the rules in pictures and hints that explain.">
+<!-- share -->
+<link rel="canonical" href="https://thinklabarcade.com/starbattle.html">
+<meta property="og:site_name" content="ThinkLab Arcade">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Star Battle: free star logic puzzles online">
+<meta property="og:description" content="Play Star Battle free in your browser: put stars in every row, column and coloured area so that none of them touch. 200 puzzles from Easy to Expert and a new one every day, with the rules in pictures and hints that explain.">
+<meta property="og:url" content="https://thinklabarcade.com/starbattle.html">
+<meta property="og:image" content="https://thinklabarcade.com/img/share/starbattle.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="gg-page sb-page">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1 class="gg-logo">Star Battle</h1>
+    <div class="stats"></div>
+  </div>
+  <section class="stage">
+    <div class="gi-layout">
+      <aside class="gi-side">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <div id="ggrules"><ol class="my-ol gg-ol sb-ol">
+            <li><h4>Every row and every column gets its stars</h4><p>Easy and Medium: exactly <b>one star</b> in every row and every column. Hard and Expert: exactly <b>two stars</b>. The box next to the board says which.</p>
+            <div class="figs">
+              <figure data-fig="aabb/aacb/dccb/ddcc|1,0 3,1 0,2 2,3||||o"><figcaption>One star in every row and column</figcaption></figure>
+              <figure data-fig="aabb/aacb/dccb/ddcc|1,0 3,0 0,2 2,3||1,0 3,0||x"><figcaption>Two stars in one row, none in the next</figcaption></figure>
+              <figure data-fig="aabb/aacb/dccb/ddcc|1,0 3,1 1,2 3,3||1,0 1,2||x"><figcaption>Two stars in one column</figcaption></figure>
+            </div></li>
+            <li><h4>Every coloured area gets its stars too</h4><p>The thick lines divide the board into coloured areas. Each area gets just as many stars as each row: one, or two in Hard and Expert.</p>
+            <div class="figs">
+              <figure data-fig="aabb/aacb/dccb/ddcc|1,0 3,1 0,2 2,3||||o"><figcaption>One star in every area</figcaption></figure>
+              <figure data-fig="aabb/aabb/ccdd/ccdd|1,0 3,1 0,2 2,3||||o"><figcaption>Here too</figcaption></figure>
+              <figure data-fig="abbb/aacb/dccb/dccc|1,0 3,1 0,2 2,3||1,0 3,1||x"><figcaption>Two stars in one area</figcaption></figure>
+            </div></li>
+            <li><h4>Stars never touch</h4><p>No star can be in a square next to another star. <b>Not even at a corner.</b> So every star keeps all eight squares around it empty.</p>
+            <div class="figs">
+              <figure data-fig="aaa/aaa/aaa|1,1|0,0 1,0 2,0 0,1 2,1 0,2 1,2 2,2|||o"><figcaption>All eight squares around a star stay empty</figcaption></figure>
+              <figure data-fig="aaa/abb/bbb|0,0 1,1||0,0 1,1||x"><figcaption>They touch at a corner</figcaption></figure>
+              <figure data-fig="aab/abb/bbb|0,1 1,1||0,1 1,1||x"><figcaption>They touch at the side</figcaption></figure>
+            </div></li>
+            <li><h4>How to play</h4><p><b>Tap a square once</b> for a dot: 'no star here'. <b>Tap again</b> for a star, and once more to empty it. <b>Drag</b> to put dots in many squares. With a mouse, the <b>right button</b> puts in a star straight away.</p><p>Dots are only notes for yourself. Switch <b>Auto dots</b> on if you want the plain ones done for you: around every star, and in finished rows, columns and areas.</p><p>If you break a rule, the stars turn <b>red</b> and the reason is shown. <b>Check</b> marks mistakes. <b>Hint</b> shows where to look and why.</p><p>You win as soon as every star is in the right place.</p>
+</li>
+          </ol></div>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Start with the smallest areas. They have the fewest squares to choose from.</li>
+            <li>If all open squares of an area lie in one row, that row's star is in that area. So the rest of the row stays empty. The same goes for columns.</li>
+            <li>Two areas that together fit inside two rows use up both rows. Everything else in those rows is empty.</li>
+            <li>Look at a square just outside a small area. Would a star there block the whole area? Then it stays empty.</li>
+            <li>With two stars: an area only a few squares long has few ways to hold two stars that don't touch. Try them all.</li>
+            <li>Every puzzle has exactly one answer and never needs guessing. Your puzzle is saved when you close the page.</li>
+            <li>Keys: <b>arrows</b> move, <b>Space</b> goes dot, star, empty, <b>S</b> star, <b>X</b> dot, <b>Z</b> undoes, <b>H</b> hint, <b>A</b> auto dots, <b>R</b> rules, <b>M</b> mutes.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main"><div id="gridgame"></div></div>
+    </div>
+  </section>
+</main>
+<script src="js/phone.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/sfx/starbattle.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/gridlogic.js"></script>
+<script src="js/star-levels.js"></script>
+<script src="js/gridgame.js"></script>
+<script src="js/starbattle.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
