@@ -64,3 +64,26 @@ Two small problems joined by one doorway, and at least one crate has to change r
 | 22 | 15 x 8 | The Long Haul | 5 | 59 / 169 | the crates on the right make the road, then two of the others go the whole way to the left, past the gate | |
 
 Owner on round 3 (Dec 30, 2026): "i like it all, put it all in". All four and the 14 liked smaller ones are in the real game now; which went where is in LEVEL-DESIGN.md.
+
+## Round 4 (Dec 30, 2026): for the 18 weak levels before land 10
+Not in the game yet. "For" = the level it would replace. D = difficulty by `think.js`. Found with `ideas.js`, which got mixes of two and three mechanics; every special tile was tried as floor and as wall, and changes the level both times.
+| # | For | Mechanic | Name | Pushes / moves | D | What it is about | Owner / friends |
+|---|---|---|---|---|---|---|---|
+| 23 | 54 | gates | Hold It Open | 16 / 55 | 91 | both X's are behind the gate: one crate keeps it open while you walk round to send the other one over, then they swap | |
+| 24 | 64 | ice | Slippery Middle | 16 / 57 | 99 | two ice tiles in the middle: crates get in each other's way there, and one has to stop another | |
+| 25 | 74 | arrow and gate | Left Turn Only | 15 / 65 | 93 | the plate crate has to come off again, and the arrow lets you through one way only | |
+| 26 | 77 | ice and gate | Stop Right There | 18 / 73 | 93 | a single ice tile in the only wide spot: a crate pushed onto it goes one further than you want, and both crates have to pass by the gate | |
+| 27 | 78 | arrow and gate | The Short Way Down | 18 / 68 | 96 | the arrow is your short cut to get behind the crates, the gate crate has to be used twice | |
+| 28 | 79 | ice and gate | Back Over the Ice | 18 / 68 | 98 | the crate on the plate has an X of its own, across the ice | |
+| 29 | 81 | arrows and hole | Up, Down, Gone | 21 / 63 | 120 | one crate fills the hole so you can stand there, the arrows decide which side you come out on | |
+| 30 | 85 | hole and gate | Four Crates, One Gone | 18 / 44 | 110 | the hole blocks the way behind the gate, so one crate goes through the gate first to fill it | |
+| 31 | 86 | hole and gate | Corner Shop | 19 / 65 | 112 | the X in the corner can only be filled over the filled hole, through the gate | |
+| 32 | 88 | arrow and gate | Taking Turns | 20 / 71 | 107 | only two crates, but they change places on the plate again and again | |
+| 33 | 89 | arrows and gate | Round and Round | 23 / 77 | 109 | two arrows make a one-way road round the board; the lower crate has to go up and hold the gate | |
+| 34 | 91 | arrow and gate | The Side Door | 23 / 72 | 116 | three crates packed together, and one X outside that you reach only through the gate | |
+| 35 | 95 | ice and arrow | Three in a Row | 27 / 78 | 138 | three X's side by side: which one is filled first; the arrow and the ice carry the crates up one after the other | |
+| 36 | 96 | hole and gate | Down the Stairs | 28 / 91 | 147 | four crates, one for the hole and three down to the corner; the gate shuts whenever the plate crate leaves | |
+| 37 | 98 | ice and gate | Thin Ice | 20 / 87 | 107 | only two crates; one has to stop the other on the ice, and one of them ends below, past the plate | |
+| 38 | 100 | ice, hole and gate | Tiny but Tricky | 19 / 74 | 115 | the smallest board with three mechanics: one crate for the hole, one for the gate, and hardly any room | |
+| 39 | 103 | ice, hole and gate | The Long Shelf | 24 / 72 | 125 | the crate for the hole has to come first, and the gate leads round to the other side | |
+| 40 | 104 | ice and gate | Two Below | 27 / 97 | 133 | two X's below the ice and one above; every crate has to cross the middle | |
