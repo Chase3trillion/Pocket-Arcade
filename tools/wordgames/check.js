@@ -1,0 +1,7 @@
+/* Checks for the three word games: load in the game's page, then wordCheck() (returns only problems, plus some numbers). */
+window.wordCheck = () => {
+  const bad = [], n = location.pathname;
+  if (/gettingwarmer/.test(n)){ GW.LIST.forEach(w => { const o = WV.order(WV.sims(WV.idx(w))); if (WV.words[o[0]] !== w) bad.push(w + ' is not its own closest word'); if (WV.sim(o[0], o[5]) < .4) bad.push(w + ' has hardly any close words: ' + [...o.slice(1, 6)].map(i => WV.words[i])); if (WK.shy(w)) bad.push(w); }); const d = GW.MIX.length; if (new Set(GW.MIX).size !== d || d % 7 === 0) bad.push('daily order repeats'); return {secrets: d, bad}; }
+  if (/closestsynonym/.test(n)){ const r = PA.rng(11); let k = 0, fam = 0; for (let i = 0; i < 40; i++) CS.make(r).forEach(q => { const t = CS.table(q.clues, q.fam); k++; const w = WV.words[t.o[0]]; if (q.fam.includes(w)) fam++; else bad.push(q.clues.join('+') + ' -> ' + w); const rest = q.fam.filter(x => !q.clues.includes(x) && !t.bad[WV.idx(x)]); if (rest.length && Math.max(...rest.map(x => CS.points(t, WV.idx(x)))) < 700) bad.push('low family: ' + q.clues.join('+')); }); return {rounds: k, bestFromFamily: fam, bad}; }
+  if (/rarewords/.test(n)){ let lo = 1e9, hard = 0; for (let i = 0; i < 366; i++){ const w = RW.words(RW.board((i * 2654435761) >>> 0)); lo = Math.min(lo, w.length); if (w.filter(k => RW.PTS.get(RW.WORDS[k]) > 60 && RW.GR[k] < 5).length < 40) hard++; } return {boards: 366, fewestWords: lo, poorBoards: hard, bad}; }
+};

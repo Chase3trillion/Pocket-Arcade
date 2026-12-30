@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting Warmer: guess the secret word by its meaning | ThinkLab Arcade</title>
+<meta name="description" content="A free word game: guess the secret word by meaning. Every guess gets a temperature, and the closer its meaning, the hotter it gets. A new word every day, or play endlessly.">
+<!-- share -->
+<link rel="canonical" href="https://thinklabarcade.com/gettingwarmer.html">
+<meta property="og:site_name" content="ThinkLab Arcade">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Getting Warmer: guess the secret word by its meaning">
+<meta property="og:description" content="A free word game: guess the secret word by meaning. Every guess gets a temperature, and the closer its meaning, the hotter it gets. A new word every day, or play endlessly.">
+<meta property="og:url" content="https://thinklabarcade.com/gettingwarmer.html">
+<meta property="og:image" content="https://thinklabarcade.com/img/share/gettingwarmer.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="wordgames.css">
+</head>
+<body class="gw">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1>Getting Warmer <small>The secret word game</small></h1>
+    <div class="stats"></div>
+  </div>
+  <section class="stage">
+    <div class="gi-layout">
+      <aside class="gi-side">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>There is a <b>secret word</b>. Type any word to get closer to it.</li>
+            <li>Each guess gets a <b>temperature</b>. It only looks at the <b>meaning</b>, never at the spelling.</li>
+            <li>“12th closest” means only 11 of the 16,000 words are closer to the secret word. <b>100°</b> is the word itself.</li>
+            <li>On the map the secret word is in the middle. The nearer your guess, the closer it lands.</li>
+            <li>Guess as often as you like. <b>Hint</b> gives you a word that is warmer than your best one.</li>
+            <li><b>Daily word:</b> the same for everyone, new every day. <b>Random word:</b> as many as you like.</li>
+            <li>What words mean comes from <a href="https://conceptnet.io" rel="noopener" target="_blank">ConceptNet Numberbatch</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener" target="_blank">CC BY-SA 4.0</a>).</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Start with very different words: animal, food, place, feeling, tool.</li>
+            <li>When something is warm, try its neighbours: things you find with it, do with it or say instead of it.</li>
+            <li>Opposites are often warm too, because they are about the same thing.</li>
+            <li>Compare your two warmest words. What do they have in common?</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="gw-game" id="gwgame">
+          <div class="gw-map"><canvas id="gwcv" aria-hidden="true"></canvas></div>
+          <div class="gw-side">
+            <div class="gw-tabs"><button type="button" data-m="daily" aria-pressed="true">Daily word</button><button type="button" data-m="free" aria-pressed="false">Random word</button></div>
+            <form class="gw-form" id="gwform"><input id="gwin" type="text" placeholder="Type a word" aria-label="Your guess" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="24"><button type="submit" class="wk-btn main">Guess</button>
+              <div class="gw-help"><button type="button" id="gwhint">Hint</button><button type="button" id="gwquit">Give up</button></div></form>
+            <div class="gw-end" id="gwend" hidden></div>
+            <div class="gw-stat" id="gwstat"></div>
+            <ol class="gw-list" id="gwlist"></ol>
+            <p class="wk-msg" id="gwmsg" role="status"></p><p class="sr" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="dc-brag" id="gwbrag" hidden></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/phone.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/sfx/wordgames.js"></script>
+<script src="js/sfx.js" data-nokey></script>
+<script src="js/wordkit.js"></script>
+<script src="js/wordvec-data.js"></script>
+<script src="js/wordvec.js"></script>
+<script src="js/gettingwarmer-words.js"></script>
+<script src="js/gettingwarmer.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>

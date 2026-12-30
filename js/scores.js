@@ -130,6 +130,9 @@ var G = {
   verbal: one('vmBest', 'Words remembered', 'words'),
   wobblywaiter: function(){ var b = J('wwBest'); return [['hard', 'Dad’s shoes', at(b, 'hard', 'd') || null, 'm'], ['normal', 'Work shoes', at(b, 'normal', 'd') || null, 'm'], ['easy', 'Sensible shoes', at(b, 'easy', 'd') || null, 'm']]; },
   wordless: function(){ var s = J('wlStats'), v = vals(s), f = null; v.forEach(function(x){ (x.dist || []).some(function(n, i){ if (n > 0){ f = f == null ? i + 1 : Math.min(f, i + 1); return true; } }); }); return [['won', 'Words found', sum(v.map(function(x){ return x.won; })), 'words'], ['streak', 'Longest streak', top(v.map(function(x){ return x.max || 0; })) || null, 'in a row'], ['guess', 'Fewest guesses', f, 'guesses', 1]]; },
+  gettingwarmer: function(){ var s = J('gwStats'), o = [s.daily, s.free].filter(Boolean), b = o.map(function(x){ return x.best; }).filter(Boolean); return [['best', 'Fewest guesses', b.length ? Math.min.apply(null, b) : null, 'guesses', 1], ['won', 'Words found', sum(o.map(function(x){ return x.won; })), 'found']]; },
+  rarewords: function(){ var b = J('rwBest'); return [['daily', 'Best daily board', b.daily || null, ''], ['free', 'Best random board', b.free || null, '']]; },
+  closestsynonym: function(){ var b = J('csBest'); return [['daily', 'Best daily five', b.daily || null, ''], ['free', 'Best endless five', b.free || null, '']]; },
   wordsmith: function(){ var v = vals(J('wwrRec')); return [['hi', 'Highest score in a game', top(v.map(function(x){ return x.hi || 0; })) || null, ''], ['wins', 'Games won', sum(v.map(function(x){ return x.w; })), 'wins'], ['foes', 'Opponents beaten', v.filter(function(x){ return x.w > 0; }).length || null, 'beaten']]; },
   zigzag: one('zzBest', 'Best score')
 };

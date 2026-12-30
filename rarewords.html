@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rare Words: the rarer the word, the higher the score | ThinkLab Arcade</title>
+<meta name="description" content="A free word game: 25 letters, ten words, and only rarity counts. Spell the rarest words you can find and fill your drawer with gems. A new board every day, or play endlessly.">
+<!-- share -->
+<link rel="canonical" href="https://thinklabarcade.com/rarewords.html">
+<meta property="og:site_name" content="ThinkLab Arcade">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rare Words: the rarer the word, the higher the score">
+<meta property="og:description" content="A free word game: 25 letters, ten words, and only rarity counts. Spell the rarest words you can find and fill your drawer with gems. A new board every day, or play endlessly.">
+<meta property="og:url" content="https://thinklabarcade.com/rarewords.html">
+<meta property="og:image" content="https://thinklabarcade.com/img/share/rarewords.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Instrument+Sans:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="wordgames.css">
+</head>
+<body class="rw">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1>Rare Words <small>The rarer, the better</small></h1>
+    <div class="stats"></div>
+  </div>
+  <section class="stage">
+    <div class="gi-layout">
+      <aside class="gi-side">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>Spell <b>ten words</b> from the 25 letters. Each needs at least <b>4 letters</b>.</li>
+            <li>The letters <b>don’t have to touch</b>. You can use a letter as often as it is on the board.</li>
+            <li>Only <b>rarity</b> counts, not length: a word everybody uses is worth a few points, one hardly anybody uses up to <b>100</b>. Ten perfect finds make 1000.</li>
+            <li>An ending like -s, -ed or -ing doesn’t make a plain word rare.</li>
+            <li>Words that aren’t in the dictionary cost nothing. Every word that is takes one of your ten places.</li>
+            <li><b>Daily board:</b> the same for everyone. <b>Random board:</b> as many as you like.</li>
+            <li>Keys: type the letters, <b>Enter</b>, <b>Backspace</b>, <b>Space</b> to mix, <b>Esc</b> to clear.</li>
+            <li>Rarity is counted in film and TV subtitles (<a href="https://github.com/hermitdave/FrequencyWords" rel="noopener" target="_blank">FrequencyWords</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener" target="_blank">CC BY-SA 4.0</a>) and old books.</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>Don’t take the first word you see. It is the first one everybody sees.</li>
+            <li>Think of special subjects: sailing, sewing, cooking, castles, birds, rocks.</li>
+            <li>Unusual endings help: -let, -ous, -ine, -oid, -ate.</li>
+            <li>A guess that may not exist is free, so be bold.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="rw-game" id="rwgame">
+          <div class="rw-left">
+            <div class="rw-tabs"><button type="button" data-m="daily" aria-pressed="true">Daily board</button><button type="button" data-m="free" aria-pressed="false">Random board</button></div>
+            <div class="rw-play rw-left" id="rwplay">
+              <div class="rw-word" id="rwword"></div><div class="rw-grid" id="rwgrid"></div>
+              <div class="rw-row"><button type="button" class="wk-btn" id="rwclear">Clear</button><button type="button" class="wk-btn main" id="rwenter">Add word</button><button type="button" class="wk-btn" id="rwmix">Mix</button><button type="button" class="wk-btn" id="rwstop">Finish</button></div>
+              <p class="wk-msg" id="rwmsg" role="status"></p>
+            </div>
+            <div class="rw-end" id="rwend" hidden></div>
+          </div>
+          <div class="rw-left"><div class="rw-score" id="rwscore"></div><ol class="rw-tray" id="rwtray"></ol></div>
+        </div>
+        <div class="dc-brag" id="rwbrag" hidden></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/phone.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/sfx/wordgames.js"></script>
+<script src="js/sfx.js" data-nokey></script>
+<script src="js/wordkit.js"></script>
+<script src="js/wordsmith-words.js"></script>
+<script src="js/rarewords-data.js"></script>
+<script src="js/rarewords.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>

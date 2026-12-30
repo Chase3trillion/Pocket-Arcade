@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Closest Synonym: find the word that means the same | ThinkLab Arcade</title>
+<meta name="description" content="A free synonym game: you see one, two or three words and name the word closest in meaning to all of them. The closer your word, the more points. Five new rounds every day.">
+<!-- share -->
+<link rel="canonical" href="https://thinklabarcade.com/closestsynonym.html">
+<meta property="og:site_name" content="ThinkLab Arcade">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Closest Synonym: find the word that means the same">
+<meta property="og:description" content="A free synonym game: you see one, two or three words and name the word closest in meaning to all of them. The closer your word, the more points. Five new rounds every day.">
+<meta property="og:url" content="https://thinklabarcade.com/closestsynonym.html">
+<meta property="og:image" content="https://thinklabarcade.com/img/share/closestsynonym.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="wordgames.css">
+</head>
+<body class="cs">
+<main class="wide">
+  <div class="bar">
+    <a class="btn" href="index.html">Back to games</a>
+    <h1>Closest Synonym <small>Shades of meaning</small></h1>
+    <div class="stats"></div>
+  </div>
+  <section class="stage">
+    <div class="gi-layout">
+      <aside class="gi-side">
+        <details class="gi-box">
+          <summary>How to play</summary>
+          <ul>
+            <li>You see <b>one, two or three words</b> that mean nearly the same.</li>
+            <li>Type the word that comes <b>closest to all of them</b>. You have one guess per round.</li>
+            <li>There is no single right answer: the closer the meaning, the more points, up to <b>1000</b>. Five rounds make 5000.</li>
+            <li>Your paint chip takes on the colour of the others. The better it matches, the closer you were.</li>
+            <li>Other forms of a word on the table don’t count, like “happiness” for “happy”.</li>
+            <li><b>First letter</b> shows how the closest word begins and costs 150 points.</li>
+            <li>What words mean comes from <a href="https://conceptnet.io" rel="noopener" target="_blank">ConceptNet Numberbatch</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener" target="_blank">CC BY-SA 4.0</a>).</li>
+          </ul>
+        </details>
+        <details class="gi-box">
+          <summary>Strategy tips</summary>
+          <ul>
+            <li>With two or three words, look for what they <b>share</b>. A word that fits only one of them scores low.</li>
+            <li>Keep to the same kind of word: if the clues are actions, answer with an action.</li>
+            <li>Match the strength too. “Furious” is closer to “enraged” than “annoyed” is.</li>
+            <li>Plain, common synonyms usually beat fancy ones.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="gi-main">
+        <div class="cs-game" id="csgame">
+          <div class="cs-menu" id="csmenu"></div>
+          <div id="csplay" hidden>
+            <div class="cs-pips" id="cspips"></div><p class="cs-q" id="csq"></p><div id="cschips"></div>
+            <p class="wk-msg" id="csmsg" role="status"></p><div class="cs-out" id="csout" aria-live="polite"></div>
+          </div>
+          <div class="cs-sum" id="cssum" hidden></div>
+        </div>
+        <div class="dc-brag" id="csbrag" hidden></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/phone.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/sfx/wordgames.js"></script>
+<script src="js/sfx.js" data-nokey></script>
+<script src="js/wordkit.js"></script>
+<script src="js/wordvec-data.js"></script>
+<script src="js/wordvec.js"></script>
+<script src="js/closestsynonym-words.js"></script>
+<script src="js/closestsynonym.js"></script>
+<script src="js/related.js"></script>
+</body>
+</html>
