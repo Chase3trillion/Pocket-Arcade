@@ -47,16 +47,16 @@ const LEVELS = [
  {rows: [' ##O', ' ##.', '  ^.', '#..h', '##SG', '  ..'], min: 17},
  {rows: ['h', '.', '.O.G', '....S', '   ..', '   ..'], min: 16},
  {rows: ['h.GO.', ' ...', ' S.h'], min: 17},
- {rows: ['STG', '..TT..T'], min: 12},
- {rows: ['  ..', 'T...T..S', ' .G.'], min: 10},
- {rows: ['TS .', '.T .', 'TG .', '..', 'T.'], min: 10},
+  {rows: ['  ....', '.#S..T', '.#....', 'G#G###', '  ....'], min: 9},
+  {rows: ['........', '.G#....#', '#....#..', '.G.#S..T', '.#....#.'], min: 14},
+  {rows: ['.#.....#', '.....#..', '...#..G.', '.#.....#', '....##G.', '...#....', '.#..r..#'], min: 20},
  {rows: ['SGT.', ' ^..', ' ...', ' ..', '..T..', '.....'], min: 17},
- {rows: ['  TS.', 'GT.T.', '. .TT# #'], min: 17},
+  {rows: ['G..#F.F.', ' ....# #', 'GS...F.F', 'F...T#F.', '   ..#F'], min: 22},
  {rows: ['   ..', '   .P', '   .P..', '   G...', 'S....'], min: 11},
  {rows: ['..P   S..', 'G..   .P.', '...   ..', '      ..'], min: 13},
- {rows: ['TSGT.', '.TPPT'], min: 12},
+  {rows: ['  .P#..P', '.#G....T', '.#..# #.', '.#GS.#..', '    .#..'], min: 20},
  {rows: ['.FP', 'PF.SG', ' ..F.', ' .F', ' ..'], min: 14},
- {rows: ['STTTPTP', ' ...TG'], min: 13},
+  {rows: ['    .#G.', '   ..#..', '...P.#G', 'T... ...', '###.P..S', '....#'], min: 24},
  {rows: ['    PF..', '  . .FF.', '. . ^...', 'F.....F', 'P..G.FF', ' S'], min: 16},
  {rows: ['a.1', 'P1a', 'Ph', 'a', '1', 'G', 'S'], min: 14},
  {rows: ['     ..', 'S......', '    uu.', '     a', '   ..G', '   ...'], min: 13},
@@ -73,9 +73,9 @@ const LEVELS = [
  {rows: ['     ..', '    ...', '2.S.ab..', '     .21', '     hbG'], min: 16},
   {rows: ['G.G.', '....', '.', 'S...', 'T'], min: 13},
   {rows: ['  # #.', '  G.G.', ' S...', '   ...', 'T....'], min: 15},
- {rows: ['  G.GT', 'SF.TF', ' .F....', '    ...'], min: 16},
- {rows: ['. .T. .', '. P.P .', '  .G', '  .T', '  .GS'], min: 15},
  {rows: ['   G.', '. .T..', '. .GPT', '. SP', '  ..', '  ..'], min: 14},
+ {rows: ['. .T. .', '. P.P .', '  .G', '  .T', '  .GS'], min: 15},
+  {rows: ['....#.T', '..#.G.G', '#.S....', '.....#.', '...#...'], min: 33},
   {rows: ['G', '...S', 'G', '..O.', '...T.h'], min: 20},
  {rows: [' ...', 'G.G', '.Tua', 'S Tu'], min: 12},
  {rows: ['TGah', ' . 1', '1G .', '.. S', '   T', '   .'], min: 14},
@@ -172,11 +172,11 @@ const IDEAS = [
   {name: 'Stone steps', text: 'Dark stones are one step high. From standing upright, the obelisk can tip up onto one. Coming down, it has to land flat.'},
   {name: 'Bridges and plates', text: 'A bridge is out while something rests on the plate of the same colour. A square plate with an X only works for a piece standing upright.'},
   {name: 'Sockets', text: 'A socket is a hole two deep. Stand a stone block up in it and it becomes solid floor.'},
-  {name: 'The split', text: 'Stand on the ÷ tile and the obelisk splits into two cubes, still joined by a beam. It rolls as one long piece, and its middle may pass over gaps, spikes and single blocks. Stand on ÷ again to join it back up: only a whole obelisk fits the well.'},
-  {name: 'Portals', text: 'Stand upright on a portal and you come out of the other one. Lying across a portal does nothing.'},
+  {name: 'The split', text: 'Stand on the ÷ tile and the obelisk splits into two cubes joined by a beam of light. The light goes through blocks, so a single block may pass between the halves. Two wells take both halves at once. One well only takes a whole obelisk: stand on ÷ again to join up.'},
+  {name: 'Portals', text: 'Stand upright on a portal and you come out of the other one. Lying across a portal does nothing, and a split obelisk is too long for it: it just walks over.'},
   {name: 'Switches', text: 'Every time a piece touches the diamond switch, the bridges of its colour flip over: in goes out, out goes in. Nobody has to stay on it, but touch it twice and you are back where you began.'},
   {name: 'Backwards bridges', text: 'A bridge with a double rim works backwards: it is there until something rests on the plate of its colour. A dashed outline shows where a missing bridge will be.'},
-  {name: 'Twin wells', text: 'Twin wells only work as a pair: a whole obelisk doesn’t drop in, it just stands on top. Split it on the ÷ tile, then lay both halves over the two wells at the same time.'},
+  {name: 'Over the wells', text: 'Twin wells only take a split obelisk, both halves at once. A whole one doesn’t drop in: it just stands on top, and can walk right over them.'},
   {name: 'Wells and obstacles', text: 'Twin wells again, and now other parts stand between you and them. Find out what has to be ready before you split.', mix: 1},
   {name: 'Two obelisks', text: 'Two obelisks, two wells. ' + PHT('Tap one', 'Press Space or Tab') + ' to switch. They get in each other’s way, they can climb on each other, and the first one home turns its well into floor.'},
   {name: 'Two and a bridge', text: 'Two obelisks that need each other: while one waits on a plate or a switch, the way is open for the other.', mix: 1},
@@ -216,6 +216,7 @@ const STAYED = {0: 0, 3: 1, 15: 15, 18: 19, 33: 33, 34: 34, 38: 38, 39: 39, 41: 
 const CARRY = {0: 0, 1: 1, 2: 2, 3: 3, 4: 5, 5: 4, 6: 7, 9: 11, 10: 12, 11: 13, 12: 15, 13: 14, 14: 16, 15: 17, 16: 18, 17: 20, 19: 23, 21: 25, 22: 27, 25: 29, 26: 31, 27: 33, 28: 32, 29: 35, 30: 36, 32: 38, 33: 46, 34: 40, 36: 43, 38: 47, 40: 48, 41: 49, 42: 50, 44: 82, 45: 53, 46: 54, 47: 57, 48: 58, 50: 60, 51: 61, 55: 65, 57: 68, 58: 69, 59: 71, 62: 75, 67: 126, 68: 139, 69: 128, 71: 92, 72: 86, 79: 136, 80: 97, 83: 103, 86: 125, 91: 138};      // the hundred-level save -> now (all numbers from 0)
 const REDONE = new Set([15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 32, 33, 34, 36, 37, 38, 39, 40, 41, 43, 44, 46, 47, 51, 59, 63, 65, 66, 68, 82, 85, 87, 90, 95, 96, 97, 98, 100, 101, 102, 103, 104, 106, 107, 113, 115, 116, 119, 123, 130, 138, 140, 143]);      // boards replaced on Dec 27, 2026 because an obstacle on them did not matter: these have to be won again (numbers from 0)
 const REDONE2 = new Set([0, 1, 3, 4, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 21, 27, 28, 30, 32, 33, 34]);      // replaced later that day so that every level fits the limits in tools/bloxorium/ (limits in labworker.js)
+const REDONE4 = [48, 49, 50, 52, 55, 57, 74, 76];                      // replaced later that day (levels 49, 50, 51, 53, 56, 58, 75, 77; the old 77 is now 75): bxRev 2
 const REDONE3 = [72, 73, 77, 127];                                        // replaced on Dec 30, 2026 (levels 73, 74, 78, 128): their old wins are cleared once, see bxRev
 let DONE = new Set(), BEST = {};
 try {
@@ -228,9 +229,11 @@ try {
     if (!d){ const six = get('bxDone6'), o = six || get('bxDone5') || [], ob = get(six ? 'bxBest6' : 'bxBest5') || {}; d = []; b = {}; for (const n of o) if (n in STAYED && (six || n < 50)){ d.push(STAYED[n]); b[STAYED[n]] = ob[n]; } }
     for (const n of d) if (n in CARRY && !gone(CARRY[n])){ DONE.add(CARRY[n]); if (b[n]) BEST[CARRY[n]] = b[n]; }
   }
-  if (!(get('bxRev') >= 1)){
-    const log = get('bxLog') || {}; for (const n of REDONE3){ DONE.delete(n); delete BEST[n]; delete log[n]; }
-    for (const [k, v] of [['bxDone10', [...DONE]], ['bxBest10', BEST], ['bxLog', log], ['bxRev', 1]]) localStorage.setItem(k, JSON.stringify(v));
+  if (!(get('bxRev') >= 2)){
+    const log = get('bxLog') || {}; const was = DONE.has(76), wb = BEST[76];
+    for (const n of (get('bxRev') >= 1 ? [] : REDONE3).concat(REDONE4)){ DONE.delete(n); delete BEST[n]; delete log[n]; }
+    if (was){ DONE.add(74); if (wb) BEST[74] = wb; }
+    for (const [k, v] of [['bxDone10', [...DONE]], ['bxBest10', BEST], ['bxLog', log], ['bxRev', 2]]) localStorage.setItem(k, JSON.stringify(v));
   }
   lvl = +localStorage.getItem('bxLevel') || 0;
 } catch (e) {}

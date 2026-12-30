@@ -86,7 +86,7 @@ Verdict (Dec 30, 2026): keep 15, 16, 18 (with a smoother slide of the stone into
 | 25 | 58 | The Other Side | portal out, then back across blocks and gaps | 24 | <0.1% |
 | 26 | 75 | So Close | wells next to the ÷, but you face the wrong way | 33 | <0.1% |
 
-Verdict: (waiting).
+Verdict (Dec 30, 2026): "Put all seven in". Now levels 49, 50, 51 (Stone Garden), 53 (Never on End), 56, 58 and 77 (So Close, the challenge of its half island). The old 77 moved to 75.
 
 **Tools** (`ideas/`): `node gen.js jam 3 45` searches 45 s for boards of one idea (list `IDEA`: `tag` marks the move the idea is about, `need` the conditions; seed 3),
 `node top.js jam 6 14` prints the best 6 of at most 14 moves, `node show.js 'row/row/...'` any board with its solution. `python3 trial.py` builds the private trial page in `ideas/site/`.
