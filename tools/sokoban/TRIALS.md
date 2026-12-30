@@ -87,3 +87,40 @@ Not in the game yet. "For" = the level it would replace. D = difficulty by `thin
 | 38 | 100 | ice, hole and gate | Tiny but Tricky | 19 / 74 | 115 | the smallest board with three mechanics: one crate for the hole, one for the gate, and hardly any room | |
 | 39 | 103 | ice, hole and gate | The Long Shelf | 24 / 72 | 125 | the crate for the hole has to come first, and the gate leads round to the other side | |
 | 40 | 104 | ice and gate | Two Below | 27 / 97 | 133 | two X's below the ice and one above; every crate has to cross the middle | |
+
+## Round 5 (Dec 30, 2026): 32 big boards, so all of 109-144 is big
+Not in the game yet. "For" = the level it would replace; 117, 120, 132 and 143 are the big ones that are in already. Made by `big.js`, 288 candidates, 274 passed the tile checks; picked for a steady climb, different mechanics and no room used twice. "Rooms" = how often the solution goes from one room to the other. The solutions were NOT walked through one by one, so there is no one-line idea yet: ask the owner what each one felt like.
+| # | For | Mechanic | Name | Size | Crates | Pushes / moves | Rooms | Owner / friends |
+|---|---|---|---|---|---|---|---|---|
+| 41 | 109 | only crates | Low Road, High Road | 15 x 9 | 6 | 24 / 87 | 2 | |
+| 42 | 110 | ice and gate | Upstairs Slide | 14 x 10 | 6 | 25 / 99 | 3 | |
+| 43 | 111 | holes and gate | Past the Hole | 11 x 9 | 5 | 25 / 74 | 6 | |
+| 44 | 112 | only crates | Three Corners | 15 x 9 | 6 | 23 / 115 | 2 | |
+| 45 | 113 | ice and holes | Ice in the Annex | 13 x 9 | 6 | 25 / 82 | 5 | |
+| 46 | 114 | gate and arrows | Two Arms | 13 x 8 | 5 | 25 / 72 | 3 | |
+| 47 | 115 | holes and arrows | The Back Corridor | 15 x 9 | 6 | 26 / 114 | 2 | |
+| 48 | 116 | ice and holes | Bottleneck | 13 x 7 | 6 | 28 / 87 | 3 | |
+| 49 | 118 | only crates | The Long Hall | 15 x 6 | 6 | 26 / 63 | 3 | |
+| 50 | 119 | holes, gate and arrows | Staircase | 14 x 10 | 5 | 28 / 90 | 3 | |
+| 51 | 121 | gate and arrows | Gate in the Gap | 13 x 9 | 5 | 29 / 86 | 4 | |
+| 52 | 122 | ice and holes | Upper and Lower | 7 x 11 | 6 | 30 / 66 | 6 | |
+| 53 | 123 | holes, gate and arrows | Around the Middle | 12 x 10 | 6 | 31 / 73 | 3 | |
+| 54 | 124 | gate | The Drawbridge | 13 x 10 | 5 | 35 / 134 | 3 | |
+| 55 | 125 | gate | Tower and Cellar | 11 x 10 | 5 | 34 / 129 | 4 | |
+| 56 | 126 | ice and gate | Three Halls | 13 x 9 | 5 | 35 / 109 | 4 | |
+| 57 | 127 | holes | The Crooked Corridor | 12 x 10 | 6 | 39 / 127 | 3 | |
+| 58 | 128 | gate | The Winding Way | 13 x 9 | 5 | 40 / 106 | 5 | |
+| 59 | 129 | holes, gate and arrows | Uphill Arrow | 12 x 11 | 5 | 39 / 150 | 3 | |
+| 60 | 130 | gate | The Courtyard | 13 x 7 | 5 | 40 / 149 | 3 | |
+| 61 | 131 | holes and gate | Back and Forth | 14 x 8 | 5 | 44 / 135 | 8 | |
+| 62 | 133 | gate | Deep Cellar | 11 x 10 | 5 | 43 / 123 | 4 | |
+| 63 | 134 | holes | Two Pits | 13 x 10 | 6 | 46 / 148 | 3 | |
+| 64 | 135 | ice and gate | Ice Wing | 14 x 9 | 5 | 46 / 154 | 4 | |
+| 65 | 136 | ice and holes | The Far Room | 15 x 8 | 6 | 47 / 131 | 4 | |
+| 66 | 137 | holes and gate | The Last Plank | 15 x 10 | 5 | 52 / 154 | 4 | |
+| 67 | 138 | ice, holes and gate | Frozen Gate | 12 x 10 | 6 | 50 / 139 | 7 | |
+| 68 | 139 | holes and gate | The Long Way Down | 15 x 10 | 6 | 54 / 141 | 5 | |
+| 69 | 140 | ice and gate | The Fishhook | 10 x 11 | 6 | 54 / 157 | 9 | |
+| 70 | 141 | holes and gate | Hidden Workshop | 12 x 10 | 6 | 55 / 184 | 3 | |
+| 71 | 142 | holes | Six Crates | 14 x 9 | 6 | 61 / 196 | 5 | |
+| 72 | 144 | holes | The Last Warehouse | 13 x 9 | 6 | 64 / 188 | 4 | |

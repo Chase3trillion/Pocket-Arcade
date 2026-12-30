@@ -32,7 +32,7 @@ while (Date.now() < end){
   const moved = new Set(), tr = B.boxes.slice(); for (const p of path){ const k = tr.indexOf(p.from); moved.add(k); tr[k] = p.fell ? -1 : p.to; } if (moved.size < B.boxes.length) continue;
   const rows = g.map(q => q.join('')), t = rows.join(''); const need = []; if (t.includes('~')) need.push('~'); if (t.includes('g')) need.push('g'); if (/[\^v<>]/.test(t)) need.push('a'); if (t.includes('_')) need.push('_', 'f'); if (need.some(m => least(rows, m, 60000) !== 0)) continue;
   let useful = true; for (let y = 0; y < g.length && useful; y++) for (let x = 0; x < W && useful; x++) if ('~_^v<>'.includes(g[y][x])) for (const c of ' #'){ const h = g.map(q => [...q]); h[y][x] = c; const n = least(h.map(q => q.join('')), '', 60000); if (n > 0 && Math.abs(n - P) < 2) useful = false; } if (!useful) continue;
-  for (let y = 1; y < g.length - 1; y++) for (let x = 1; x < W - 1; x++) if (g[y][x] === ' ' && room[y][x]){ g[y][x] = '#'; const n = look(g); if (!n || n.path.length !== P) g[y][x] = ' '; }        // floor nobody needs becomes wall
+  for (let y = 1; y < g.length - 1; y++) for (let x = 1; x < W - 1; x++) if (g[y][x] === ' ' && room[y][x] && rnd() < .6){ g[y][x] = '#'; const n = look(g); if (!n || n.path.length !== P) g[y][x] = ' '; }        // most of the floor nobody needs becomes wall (all of it made the rooms too narrow)
   fs.appendFileSync(out, JSON.stringify({rows: g.map(q => q.join('')), push: P, turns, states: r.states, crates: B.boxes.length}) + '\n');
 }
 console.log('tried', tried, 'solvable', solved);

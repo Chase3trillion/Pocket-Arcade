@@ -99,3 +99,4 @@ Still to replace before land 10: 54, 64, 74, 77, 78, 79, 81, 85, 86, 88, 89, 91,
 | Dec 30, 2026 | `think.js`: a spare crate in a corner is no longer a loss | it stopped on level 32 |
 | Dec 30, 2026 | Neon City: lighter purple walls, and `calm` in `art.js`: fewer, faded things outside the walls, no pink specks, less rain | owner: the stuff outside was distracting, and "I dont like it when colors of things are too similar to the color of another thing [it] is touching, that makes things seem too blurry at a glance" |
 | Dec 30, 2026 | `ideas.js`: mixes with ice + arrows, hole + gate, ice + hole + gate; hole ideas must also cross the filled hole. 18 test levels, 23-40, for the weak levels 54-104 | owner chose to fix the weak levels before making more big boards |
+| Dec 30, 2026 | 32 big test boards, 41-72, for the rest of 109-144. Pushes climb from 24 to 64; from 121 on at least 3 room changes. `big.js` leaves more open floor | owner: "Make more big boards" |

@@ -45,8 +45,41 @@ const TRIAL = [
   {round: 4, kind: 'Ice, hole and gate', name: 'Tiny but Tricky', land: 8, min: 74, b: '#####/#.$_###/#  p$@#/#g$~$ #/###.. #/  #####'},
   {round: 4, kind: 'Ice, hole and gate', name: 'The Long Shelf', land: 8, min: 72, b: '   ######/ ###_.$.#/## $$#@ #/#   ~ p #/#g    $.#/#########'},
   {round: 4, kind: 'Ice and gate', name: 'Two Below', land: 8, min: 97, b: '  #####/###  .#/# $  ###/# $$~~ #/# #p   #/# @g#..#/########'},
+  {round: 5, kind: 'Big: only crates', name: 'Low Road, High Road', land: 9, min: 87, b: '          #####/      #####   #/      ##. $ $ #/#######  .. $##/#.     .  #  #/## $$ ########/##$ #.#/ #  @##/ #####'},
+  {round: 5, kind: 'Big: ice and gate', name: 'Upstairs Slide', land: 9, min: 99, b: '####/#.@####/#$   g##/# $##$.#  ####/#     p####. #/####      .$ #/   ##### $~~ #/       # #$. #/       #  .# #/       #######'},
+  {round: 5, kind: 'Big: holes and gate', name: 'Past the Hole', land: 9, min: 74, b: '####/#  ###/# $ .###/#   ##.##/#$p ##_ ###/# g@    $ #/##### $ $.#/    ###   #/      #####'},
+  {round: 5, kind: 'Big: only crates', name: 'Three Corners', land: 9, min: 115, b: '           ####/       #####  #/       # $ $ $#/   ##### #  ..#/   # #.# ## # #/#### $  .  .  #/## . $$########/######@#/     ###'},
+  {round: 5, kind: 'Big: ice and holes', name: 'Ice in the Annex', land: 9, min: 82, b: '#######/## @$_#######/## $$_  .   #/ ###  # ~$#.#/   #  #.$ $.#/   #### ~## #/      ##    #/      ##### #/          ###'},
+  {round: 5, kind: 'Big: gate and arrows', name: 'Two Arms', land: 9, min: 72, b: '        #####/        # g #/######  # p$#/#.$>.####  .#/#.$ $     $ #/# . v  ###  #/### @### ####/  ####'},
+  {round: 5, kind: 'Big: holes and arrows', name: 'The Back Corridor', land: 9, min: 114, b: '       ########/       #..    #/  ###  # ##$< #/  ######^$ $  #/###  _.  #   ##/#  $ ###   ###/# $  ########/#   $.@#/########'},
+  {round: 5, kind: 'Big: ice and holes', name: 'Bottleneck', land: 9, min: 87, b: '        #####/  ####### . #/###_@    $~.#/# $  # ##.$ #/# $# $ ##_$ #/#_    ###   #/####### #####'},
+  {round: 5, kind: 'Big: only crates', name: 'The Long Hall', land: 9, min: 63, b: '#############/#.. $.@ .   ###/#### $ # $   .#/   # $ ## $ $ #/   ###.#####  #/     ###   ####'},
+  {round: 5, kind: 'Big: holes, gate and arrows', name: 'Staircase', land: 9, min: 90, b: '       #####/       #g..##/       #v   #/   #####  p #/  ##_@   $# ##/ ##   ## $  .#/##  $ ##  ####/#  $ ######/#_$ ##/#####'},
+  {round: 5, kind: 'Big: gate and arrows', name: 'Gate in the Gap', land: 10, min: 86, b: ' ###/ #.##/ #  #######/##$   ##. ##/#  #$ ##g  ##/#@$>. #   p #/####     $$.#/   ####.##  #/      #######'},
+  {round: 5, kind: 'Big: ice and holes', name: 'Upper and Lower', land: 10, min: 66, b: '#######/# . . #/# ~$$ #/# $._ #/##@# ##/ ### #/####_##/# $  ##/# $ $ #/#   ###/#####'},
+  {round: 5, kind: 'Big: holes, gate and arrows', name: 'Around the Middle', land: 10, min: 73, b: ' ######/ # _  # ####/##$$  ####.#/#@ # ###.$ #/# $   ##  ^#/###  _   p #/  ##### $ .#/      ##g# #/      #.$< #/      ######'},
+  {round: 5, kind: 'Big: gate', name: 'The Drawbridge', land: 10, min: 134, b: '#####/#   ##/#$ $ #/#.$# # ####/#  . # #  #/#  #.###  ###/## @.  p $ .#/ #####   $  #/     # g ####/     #####'},
+  {round: 5, kind: 'Big: gate', name: 'Tower and Cellar', land: 10, min: 129, b: '     ######/     #. ..#/     #  # #/ #####$ # #/ #  ##  $ #/ # $  .$ ##/##g  ##  #/# p$ #####/# .@##/#####'},
+  {round: 5, kind: 'Big: ice and gate', name: 'Three Halls', land: 10, min: 109, b: '   #####/ ###.@.######/ #    ##    #/ #$p$g   ~# #/##   ##  ~  #/#   ## ~$ $ #/# . ## ~$ ###/#######..####/      ####'},
+  {round: 5, kind: 'Big: holes', name: 'The Crooked Corridor', land: 10, min: 127, b: ' ###/ #.#/ # #  #####/ # ####   #/ #      #$##/##$$ #   $ #/#@$ .#   #.#/#######$  _#/      #  ..#/      ######'},
+  {round: 5, kind: 'Big: gate', name: 'The Winding Way', land: 10, min: 106, b: '     ########/     #.#   ##/ ##### $   ##/##@..# #  ###/# $p  .$ $#/# .g####  #/# $ #  ####/##  #/ ####'},
+  {round: 5, kind: 'Big: holes, gate and arrows', name: 'Uphill Arrow', land: 10, min: 150, b: '      ####/     ##  ###/     #.  $ #/###### ^ . #/#_ _   $#p #/#  ####.  g#/#    #######/# $$ #/##$  #/ #  @#/ #####'},
+  {round: 5, kind: 'Big: gate', name: 'The Courtyard', land: 10, min: 149, b: '######/#  . #######/#. # .  g  ##/#$$   # $   #/#.  $###$p  #/#  #@# #. ###/###### ####'},
+  {round: 5, kind: 'Big: holes and gate', name: 'Back and Forth', land: 10, min: 135, b: ' ####/ #  ####/##   $.#####/# $  # #.  #/# ## p@#.# ###/#     g  $$ _#/####  ##.$   #/   ###########'},
+  {round: 5, kind: 'Big: gate', name: 'Deep Cellar', land: 11, min: 123, b: '####/#..##/#. @#/#.$$#####/##$ ##. ##/ #   #g$ #/ #      p##/ ##  # $  #/  #####   #/      #####'},
+  {round: 5, kind: 'Big: holes', name: 'Two Pits', land: 11, min: 148, b: '     ######/     #. _ #/########_ ###/###@ _  $   #/####$_## $  #/##    ###$# #/#  #  # #  .#/# $ $ # #####/##   ##/ #####'},
+  {round: 5, kind: 'Big: ice and gate', name: 'Ice Wing', land: 11, min: 154, b: '#######/#.@#  #/# ~   # ######/# ~ ~ ###  ..#/# $#. ## p.###/#$~ $ ##  $  #/#  #      $  #/########### g#/          ####'},
+  {round: 5, kind: 'Big: ice and holes', name: 'The Far Room', land: 11, min: 131, b: '#####/#   #########/#   $   #.  #/##   $. ##  ###/ #####$_# ~~$ #/   #. @_   $$ #/   ######    .#/        #######'},
+  {round: 5, kind: 'Big: holes and gate', name: 'The Last Plank', land: 11, min: 154, b: '######/#   _#/#    #/##$$##     ####/#@$  #######  #/##   .  $  p .#/ ######  $#.  #/      ### . g##/        ######/        ####'},
+  {round: 5, kind: 'Big: ice, holes and gate', name: 'Frozen Gate', land: 11, min: 139, b: '    #######/    # ## .##/    #.  ~ ##/#####g## .##/#    ~p$$  #/# $_#   .$ #/# $ ########/#.~$@#/#   ##/#####'},
+  {round: 5, kind: 'Big: holes and gate', name: 'The Long Way Down', land: 11, min: 141, b: ' ####/ #  ###/ #  $ #####/ #. .   _g###/## #####  . #/# $$  ## $  ##/#_@ . ###$$  ##/####### #   p #/        ###   #/          #####'},
+  {round: 5, kind: 'Big: ice and gate', name: 'The Fishhook', land: 11, min: 157, b: '  ###/###.#/#.$ #/### #####/# $ #.. #/# $    p##/# @## $$ #/##### ~# #/    # $..#/    #g ###/    ####'},
+  {round: 5, kind: 'Big: holes and gate', name: 'Hidden Workshop', land: 11, min: 184, b: '#######/#  #..####/#  #$_   ###/#   $@#.  .#/##  $.#  # #/ #######  $#/      ## $ #/      # g$p#/      #    #/      ######'},
+  {round: 5, kind: 'Big: holes', name: 'Six Crates', land: 11, min: 196, b: '   ####/   #@.#####/ ###   _. ####/ # .$_##     #/##$# _## #$$ #/#  $ ###  $ ##/#    # ##   #/###  #  #####/  ####'},
+  {round: 5, kind: 'Big: holes', name: 'The Last Warehouse', land: 11, min: 188, b: '      ######/   ####__ .#/#### _  $  #/#.    ## ###/#$#@  #  $ ##/#  $# # $   #/# $   ### . #/#  #### #####/####'},
 ];
-const NEW = Math.max(...TRIAL.map(t => t.round || 1)), FIRST = TRIAL.findIndex(t => (t.round || 1) === NEW) + 1;      // the page opens on the newest round
+const ROUNDS = Math.max(...TRIAL.map(t => t.round || 1)), NEW = 4, FIRST = TRIAL.findIndex(t => t.round === NEW) + 1;      // NEW = the oldest round the owner has not judged yet: the page opens there
+
 const rowsOf = t => { const a = t.b.split('/'), w = Math.max(...a.map(r => r.length)), e = ' '.repeat(w + 2); return [e, ...a.map(r => ' ' + r.padEnd(w) + ' '), e]; };   // an empty rim, as in levels.js
 /* squares next to the floor, corners too, that are neither wall nor floor: a gap in the wall (owner, Dec 30, 2026: "why is there no corner for the wall") */
 function gaps(rows){ const L = R.compileS(rows), seen = new Set([L.start]), out = new Set(); for (const c of seen) for (const d of ['up', 'down', 'left', 'right']){ const n = R.nextCell(L, c, d); if (n >= 0 && L.t[n] !== '#') seen.add(n); } for (const c of seen) for (const y of [-L.W, 0, L.W]) for (const x of [-1, 0, 1]) if (L.t[c + x + y] !== '#' && !seen.has(c + x + y)) out.add(c + x + y); return out.size; }
@@ -74,7 +107,7 @@ load(Math.min(NL, Math.max(1, +location.hash.slice(1) || ${FIRST})) - 1);
 const js = `/* Sokoban test levels. Built by tools/sokoban/trial.js: edit that or the game's parts, not this file. */\nconst LEVELS = ${JSON.stringify(TRIAL.map(rowsOf))};\nconst TRIAL = ${JSON.stringify(TRIAL.map(({kind, name, land}) => ({kind, name, land})))};\n` + here('rules.js') + here('art.js') + g;
 fs.writeFileSync(path.join(root, 'js/sokoban-trial.js'), js);
 const kinds = [...new Set(TRIAL.map(t => t.kind))], ask = (q, text, a) => `<div class="tq"><span>${text}</span><div>${a.map((x, i) => `<button type="button" data-q="${q}" data-v="${i + 1}" aria-pressed="false">${x}</button>`).join('')}</div></div>`;
-const nav = [NEW, ...Array.from({length: NEW - 1}, (_, i) => NEW - 1 - i)].map(n => `<h2>${n === NEW ? 'New levels' : 'Round ' + n}</h2>` + kinds.map(k => { const b = TRIAL.map((t, i) => t.kind === k && (t.round || 1) === n ? `<button type="button" data-i="${i}">${i + 1}</button>` : '').join(''); return b && `<div><span>${k}</span>${b}</div>`; }).join('')).join('');
+const nav = [...Array.from({length: ROUNDS - NEW + 1}, (_, i) => NEW + i), ...Array.from({length: NEW - 1}, (_, i) => NEW - 1 - i)].map(n => `<h2>${n === 5 ? 'New: big boards for 109 to 144' : n === 4 ? 'New: for 54 to 104' : 'Round ' + n}</h2>` + (n >= 4 ? '<div>' + TRIAL.map((t, i) => t.round === n ? `<button type="button" data-i="${i}">${i + 1}</button>` : '').join('') + '</div>' : '') + kinds.filter(() => n < 4).map(k => { const b = TRIAL.map((t, i) => t.kind === k && (t.round || 1) === n ? `<button type="button" data-i="${i}">${i + 1}</button>` : '').join(''); return b && `<div><span>${k}</span>${b}</div>`; }).join('')).join('');
 const title = `Sokoban: ${TRIAL.length} test levels`, desc = 'New Sokoban puzzles to try out. Tell us which ones made you think.';
 fs.writeFileSync(path.join(root, 'sokoban-trial.html'), `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
