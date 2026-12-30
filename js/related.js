@@ -18,7 +18,7 @@ window.TL_DONE = function(g){ try {
   g = g || (location.pathname.split('/').pop() || '').replace('.html', ''); if (t.g.indexOf(g) < 0) t.g.push(g); t.b = Math.max(t.b || 0, t.s); localStorage.tlDays = JSON.stringify(t);
 } catch (e) {} };
 var GAMES = {
-  'reaction':      ['Reaction Time Test', 'reaction-card.svg', '#4dffa0', ['speedtests', 'aim', 'quickdraw', 'perception']],
+  'reaction':      ['Reaction Time Test', 'reaction-card.svg', '#4dffa0', ['speedtests', 'aim', 'quickdraw', 'cogni-test']],
   'snake':         ['Snake', 'snake-card.png', '#5eead4', ['scavenger', 'bricks', 'marauders', 'zigzag']],
   'typing':        ['Typing Speed Test', 'typing-card.svg', '#7cc4ff', ['spelling', 'speedtests', 'wordless', 'mathtest']],
   'sokoban':       ['Sokoban', 'sokoban-card.webp', '#c59bff', ['bloxorium', 'gridlock', 'sliding', 'pipes']],
@@ -77,12 +77,12 @@ var GAMES = {
   'pattern':       ['Pattern Memory', 'pattern-card.webp', '#5eead4', ['sequence', 'nback', 'chimp', 'memory']],
   'sequence':      ['Sequence Memory', 'sequence-card.webp', '#ffe680', ['pattern', 'nback', 'chimp', 'verbal']],
   'nback':         ['Dual N-Back', 'nback-card.png', '#3a7bd5', ['sequence', 'matrix', 'pattern', 'numbers']],
-  'matrix':        ['Pattern Matrix IQ Test', 'matrix-card.svg', '#ff5a3c', ['nextnum', 'nback', 'pattern', 'perception']],
+  'matrix':        ['Pattern Matrix IQ Test', 'matrix-card.svg', '#ff5a3c', ['nextnum', 'nback', 'pattern', 'cogni-test']],
   'nextnum':       ['What Comes Next?', 'nextnum-card.webp', '#ff7a1a', ['hitthenumber', 'mathtest', 'matrix', 'numbers']],
-  'perception':    ['The Perception Test', 'perception-card.webp', '#74dcff', ['ballpark', 'perfectstop', 'pattern', 'reaction']],
+  'cogni-test':    ['Cogni-test', 'cogni-test-card.webp', '#74dcff', ['ballpark', 'perfectstop', 'pattern', 'reaction']],
   'verbal':        ['Verbal Memory', 'verbal-card.webp', '#7cc4ff', ['numbers', 'sequence', 'spelling', 'chimp']],
   'numbers':       ['Number Memory', 'numbers-card.webp', '#c59bff', ['chimp', 'verbal', 'nback', 'mathtest']],
-  'stroop':        ['The Stroop Experiment', 'stroop-card.webp', '#b86bff', ['reaction', 'mathtest', 'chimp', 'perception']],
+  'stroop':        ['The Stroop Experiment', 'stroop-card.webp', '#b86bff', ['reaction', 'mathtest', 'chimp', 'cogni-test']],
   'mathcrossword': ['Math Crossword', 'mathcrossword-card.webp', '#f59aa6', ['kakuro', 'hitthenumber', 'killersudoku', 'crossword']],
   'hitthenumber':  ['Hit the Number', 'hitthenumber-card.webp', '#ffc93c', ['mathcrossword', 'mathtest', 'nextnum', '2048']],
   'mathtest':      ['The Mental Math Test', 'mathtest-card.webp', '#5eead4', ['hitthenumber', 'mathcrossword', 'nextnum', 'numbers']],
@@ -98,7 +98,7 @@ var GAMES = {
   'chess-bots':    ['Chess vs Bots', 'chess-bots-card.webp', '#ffd34a', ['chess', 'go', 'flipside', 'dropfour']],
   'aim':           ['Aim Trainer', 'aim-card.webp', '#ff5468', ['reaction', 'speedtests', 'quickdraw', 'asteroidz']],
   'quickdraw':     ['Quick Draw', 'quickdraw-card.webp', '#ffcf5a', ['reaction', 'aim', 'rally', 'perfectstop']],
-  'perfectstop':   ['Perfect Stop', 'perfectstop-card.webp', '#7df9ff', ['coreball', 'ebonykeys', 'reaction', 'perception']],
+  'perfectstop':   ['Perfect Stop', 'perfectstop-card.webp', '#7df9ff', ['coreball', 'ebonykeys', 'reaction', 'cogni-test']],
   'colourgate':    ['Colour Gate', 'colourgate-card.webp', '#ffc93c', ['coreball', 'terd', 'impossible', 'perfectstop']],
   'stickbridge':   ['Stick Bridge', 'stickbridge-card.jpg', '#ffd23f', ['zigzag', 'terd', 'scribble', 'perfectstop']],
   'zigzag':        ['Zig Zag', 'zigzag-card.jpg', '#ffb347', ['colourgate', 'stickbridge', 'impossible', 'perfectstop']],

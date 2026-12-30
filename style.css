@@ -6786,7 +6786,7 @@ main.pf{max-width:1060px}
 .pf-l small{font-weight:400}
 @media (max-width:640px){.pf-pick{grid-template-columns:minmax(0,1fr);gap:14px}.pf-now{flex-direction:row;text-align:left}.pf-now img{width:84px;height:84px;flex:none}.pf-now b{flex:1;min-height:0}.pf-pics{grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:12px;max-height:320px}}
 
-/* ---------- The Perception Test (perception.html): light on black glass; ice/cyan = the player, amber = the true answer ---------- */
+/* ---------- Cogni-test (cogni-test.html): light on black glass; ice/cyan = the player, amber = the true answer ---------- */
 .eb-page{--bg:#05070b;--panel:#0b121b;--line:#243140;--ink:#eaf4f9;--mute:#9db0c0;font-family:Saira,system-ui,sans-serif;background:radial-gradient(90% 700px at 50% 0,#101b2b 0,rgba(5,7,11,0) 100%) #05070b}
 .eb-page .bar .btn,.eb-page .gi-box,.eb-page .sfx-btn{border:1px solid #34475a;border-radius:4px;box-shadow:none;font-family:Saira,system-ui,sans-serif}.eb-page .bar .btn{font-weight:500;background:none}.eb-page .bar .btn:hover{border-color:#eaf4f9}.eb-page .sfx-btn{color:#eaf4f9}
 .eb-page .gi-box summary{font-weight:500;font-size:1.02rem}.eb-page .gi-box summary::after{color:#74dcff;font-weight:300}.eb-page .gi-box b{font-weight:600}
@@ -6838,4 +6838,4 @@ main.pf{max-width:1060px}
   .eb-ctl{padding:10px 12px 12px;gap:6px 12px}.three .eb-sl{flex:1 1 28%;min-width:0}.eb-card{padding:18px 20px 20px}.eb-res{gap:14px}.eb-num{font-size:2.4rem}.eb-lock{padding:12px 24px}}
 @media (max-height:480px) and (min-width:641px){.eb-menu,.eb-sum{min-height:0}#ebiris{width:190px}.eb-ctl{min-height:88px;padding:6px 14px}.eb-hint{display:none}.eb-lock{padding:9px 24px}.eb-press{padding:15px}.eb-card{width:min(97%,460px);padding:6px 12px 8px}.eb-card em{display:none}.eb-card p{font-size:.92rem;line-height:1.3;margin-bottom:5px}.eb-card h2{font-size:1.15rem;margin:0 0 2px}.eb-card .eb-note{margin-top:0;font-size:.88rem}}
 @media (prefers-reduced-motion:reduce){.eb-card,.eb-res,.eb-bars i u,.eb-radar .v{animation:none}}
-.game.pic.ebl{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(5,7,11,.98) 0%,rgba(5,7,11,.9) 38%,rgba(5,7,11,.3) 50%,rgba(5,7,11,0) 57%),url("perception-card.webp") center top/cover no-repeat}
+.game.pic.ebl{min-height:400px;image-rendering:auto;background:linear-gradient(to top,rgba(5,7,11,.98) 0%,rgba(5,7,11,.9) 38%,rgba(5,7,11,.3) 50%,rgba(5,7,11,0) 57%),url("cogni-test-card.webp") center top/cover no-repeat}

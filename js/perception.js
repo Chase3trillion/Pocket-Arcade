@@ -1,4 +1,4 @@
-/* The Perception Test: twelve short measurements of the mind, each scored 0 to 100 by how close you get.
+/* Cogni-test: twelve short measurements of the mind, each scored 0 to 100 by how close you get.
    E = the tests. Every test: make(r) = its numbers from a random maker (the same for everyone in the Daily Session), begin(S) when Begin is pressed,
    step(S, dt), down/move/up = the pointer, key(S, dir) = arrow keys, judge(S) -> {e: error, you, real}. D = how each one is drawn.
    How strict a test is: tol = error that still gives 100, half = error that gives 50.
@@ -346,7 +346,7 @@ function summary(again){
     <p class="eb-say">${top === low ? '' : `Strongest: <b>${E[top.k].name}</b>. Weakest: <b>${E[low.k].name}</b>.`}${run.kind === 'daily' ? ` Next session in ${PA.untilNext()}.` : ''}</p>
     <div class="eb-row">${run.kind === 'daily' ? '<button type="button" class="eb-btn eb-lock" data-a="five">Run a Random Five</button>' : `<button type="button" class="eb-btn eb-lock" data-a="${run.kind}">Run it again</button>`}<button type="button" class="eb-btn eb-ghost" data-a="menu">All tests</button></div>`;
   $('ebsum').querySelectorAll('[data-a]').forEach(b => b.onclick = () => b.dataset.a === 'menu' ? menu() : start(b.dataset.a)); show('sum'); if (!again) snd('pair', .7);
-  PA.brag($('ebbrag'), run.kind === 'daily' ? `The Perception Test, day ${PA.day()}: ${T}/500 ${R.map(r => SQ(r.s)).join('')}` : `The Perception Test: ${T}/${n * 100} ${R.map(r => SQ(r.s)).join('')}`, 'perception.html');
+  PA.brag($('ebbrag'), run.kind === 'daily' ? `Cogni-test, day ${PA.day()}: ${T}/500 ${R.map(r => SQ(r.s)).join('')}` : `Cogni-test: ${T}/${n * 100} ${R.map(r => SQ(r.s)).join('')}`, 'cogni-test.html');
 }
 
 /* ---------- size, pointer, keys, loop ---------- */

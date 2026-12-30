@@ -1,4 +1,4 @@
-/* Checks for The Perception Test. Load on perception.html in the local preview.
+/* Checks for Cogni-test. Load on cogni-test.html in the local preview.
    ebSheet()  -> covers the page with a picture of all twelve tests, while playing and at the answer (ebSheet(1) = only the ready screens).
    ebCheck(n) -> makes n puzzles of every test and checks: a perfect answer gives 100, a typical one 40-95, nothing is NaN or outside the picture. */
 (() => {

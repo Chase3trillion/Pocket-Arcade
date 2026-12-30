@@ -1,4 +1,4 @@
-/* Plays The Perception Test with real pointer and slider events, answering a little beside the truth. Load on perception.html in the local preview, then
+/* Plays Cogni-test with real pointer and slider events, answering a little beside the truth. Load on cogni-test.html in the local preview, then
    ebPlay('all'), ebPlay('five') or ebPlay('daily'); the result of every test is written to window.LOG (a full run of twelve takes about 80 s; near 100 = fine). */
 (() => {
 const Z = ms => new Promise(r => setTimeout(r, ms)), cv = document.getElementById('ebcv'), q = s => document.querySelector(s); window.LOG = [];
