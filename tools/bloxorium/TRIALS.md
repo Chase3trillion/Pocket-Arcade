@@ -88,5 +88,25 @@ Verdict (Dec 30, 2026): keep 15, 16, 18 (with a smoother slide of the stone into
 
 Verdict (Dec 30, 2026): "Put all seven in". Now levels 49, 50, 51 (Stone Garden), 53 (Never on End), 56, 58 and 77 (So Close, the challenge of its half island). The old 77 moved to 75.
 
+**Round 8 (levels 27 to 38, Dec 30, 2026):** owner: "make some trial levels with the switches, also make trial levels that involve any of the other functions that I have not tested yet". Made with `ideas/parts.js`, cut down with `ideas/trimparts.js`. Every part is needed.
+| Trial | Name | Part | Moves | Random | No way back |
+|---|---|---|---|---|---|
+| 27 | There and Back | switch, crossed three times | 12 | 9% | none |
+| 28 | One Foot on the Switch | switch + split | 16 | 4% | none |
+| 29 | Taking Turns | switch + stone | 17 | 2% | none |
+| 30 | No Second Chance | one-time switch (new, letter U) | 13 | 11% | none |
+| 31 | Out and In Again | two one-time switches | 19 | 1% | none |
+| 32 | Three Shards | shards + a crack | 17 | 3% | none |
+| 33 | Two Collectors | shards + split | 26 | <0.1% | none |
+| 34 | Opposite Ways | echo | 16 | 2% | 8% |
+| 35 | A Step That Moves | pillar, steps, socket | 16 | 0.5% | none |
+| 36 | The Long Arm | pillar + plate | 17 | 1% | none |
+| 37 | Now You Don't | backwards bridge | 16 | 2% | none |
+| 38 | Only Standing Up | X plate + stone | 17 | 0.1% | none |
+
+An ordinary switch can always be flipped back by rolling off and on again (100% of touches on every board tried, also with planks around it), so 27 to 29 only make sure that this gives no shortcut. The one-time switch is the way out if the owner finds that weak. Spikes are left out: for the rules they are a hole.
+
+Verdict: (waiting).
+
 **Tools** (`ideas/`): `node gen.js jam 3 45` searches 45 s for boards of one idea (list `IDEA`: `tag` marks the move the idea is about, `need` the conditions; seed 3),
 `node top.js jam 6 14` prints the best 6 of at most 14 moves, `node show.js 'row/row/...'` any board with its solution. `python3 trial.py` builds the private trial page in `ideas/site/`.

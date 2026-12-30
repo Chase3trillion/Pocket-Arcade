@@ -24,7 +24,19 @@ const LEVELS = [
  {rows: ["  .P#..P", ".#G....T", ".#..# #.", ".#GS.#..", "    .#.."], min: 20, look: 4, name: "No Way Back", idea: "You’d think you’ll go home the way you came, because the wells are right beside your start. But split, the portal won’t take you any more, so you have to walk the whole way back over the blocks.", text: () => "Stand upright on a portal and you come out of the other one. A split obelisk is too long for it and just walks over. Both halves have to land on the two wells at the same time."},
  {rows: ["G..#F.F.", " ....# #", "GS...F.F", "F...T#F.", "   ..#F"], min: 22, look: 4, name: "Never on End", idea: "You’d think you only plan where the two halves go. But every time you tip over lengthwise you stand on end for a moment, so the cracks decide where you may turn.", text: () => "Cracked tiles hold you while you lie down, but break under anything standing on end. A split obelisk stands on end too: one cube above the other. Both halves have to land on the two wells at the same time."},
  {rows: ["    .#G.", "   ..#..", "...P.#G", "T... ...", "###.P..S", "....#"], min: 24, look: 4, name: "The Other Side", idea: "You’d think you never have to cross that row of blocks and gaps, because the portal carries you past it. But the ÷ is on the far side, and split you have to come back across it on your own.", text: () => "Stand upright on a portal and you come out of the other one. A split obelisk is too long for it and just walks over. Both halves have to land on the two wells at the same time."},
- {rows: ["....#.T", "..#.G.G", "#.S....", ".....#.", "...#..."], min: 33, look: 6, name: "So Close", idea: "You’d think you are nearly done when you split, because the wells are right beside you. But you are facing the wrong way, so you go all the way round the field and come back turned.", text: () => "Stand on ÷ to split. The light goes through blocks, so a single block may stand between the halves. Both halves have to land on the two wells at the same time."}
+ {rows: ["....#.T", "..#.G.G", "#.S....", ".....#.", "...#..."], min: 33, look: 6, name: "So Close", idea: "You’d think you are nearly done when you split, because the wells are right beside you. But you are facing the wrong way, so you go all the way round the field and come back turned.", text: () => "Stand on ÷ to split. The light goes through blocks, so a single block may stand between the halves. Both halves have to land on the two wells at the same time."},
+ {rows: ["S..", "G.a", "Au..", " ..."], min: 12, look: 6, name: "There and Back", idea: "You’d think one touch of the switch gets you home. But every touch also takes a tile away somewhere else, so you have to cross it three times, and each time you need the other bridge.", text: () => "Every time a piece touches the diamond switch, the bridges of its colour flip: the one that is there goes away, the missing one appears. A dashed outline shows where a missing bridge will be."},
+ {rows: ["   #..", "   ..", "  . .r", "GAG.ua.", " . .. ."], min: 16, look: 6, name: "One Foot on the Switch", idea: "You’d think you have to keep away from the switch. But only one half has to touch it, so what matters is which half does, and where the other one is standing at that moment.", text: () => "You start out split. Every time a piece touches the diamond switch, the bridges of its colour flip: the one that is there goes away, the missing one appears. Both halves have to land on the two wells at the same time."},
+ {rows: ["...G", "a...", "Sau.Ah"], min: 17, look: 3, name: "Taking Turns", idea: "You’d think you go to the switch yourself, but you are locked in until the stone has touched it. From then on you take turns, and whoever isn’t on the switch has to be standing somewhere safe.", text: () => "Every time a piece touches the diamond switch, the bridges of its colour flip: the one that is there goes away, the missing one appears. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: [".a.", "SG.", "..U", "Aa."], min: 13, look: 8, name: "No Second Chance", idea: "You’d think a switch can always be put right again. This one can’t, and you can’t get past it either. So you work out first which tile you lose and which ones you gain, and then turn round on the new ones.", text: () => "The round switch works only once. The first touch flips the bridges of its colour for good, then it goes dark."},
+ {rows: ["     ..", "..S  ..", "..U.a..", " G.A.U."], min: 19, look: 8, name: "Out and In Again", idea: "You’d think the second switch only spoils what the first one did. That is just what you need: the first lets you across to turn round, the second gives you back the tile on the way home.", text: () => "The round switch works only once. The first touch flips the bridges of its colour for good, then it goes dark."},
+ {rows: [" *..*", "..*..", "G..F", ". ..", "S"], min: 17, look: 9, name: "Three Shards", idea: "You’d think the shards are the puzzle, but you have all three quickly. The long part is getting from the last one into the well, because the crack won’t let you stand up where you’d like to.", text: () => "The well stays shut until every star shard has been picked up. Any part of you that touches a shard takes it. Cracked tiles break if you stand up on one."},
+ {rows: [". ..", "r.G.G", "....", "* .. *", ".... *"], min: 26, look: 9, name: "Two Collectors", idea: "You’d think you go to the shards one after the other. But your halves are always two apart, so the two that lie side by side go one right after the other, and the third needs you to come round again in another row.", text: () => "You start out split. The well stays shut until every star shard has been picked up. Any part of you that touches a shard takes it. Both halves have to land on the two wells at the same time."},
+ {rows: ["G..", "...", "S.M.G", "# .", " #.#"], min: 16, look: 11, name: "Opposite Ways", idea: "You’d think the echo only gets in the way. But a block, or you yourself, can hold it still while you go on rolling, and that is how you bring the two into line.", text: () => "The white obelisk is your echo: when you roll, it rolls the opposite way. If something blocks it, it waits. Both have to get home, and once one is home you steer the other."},
+ {rows: ["  ...", "O#..H", "  #S.", "   G.", "   .."], min: 16, look: 8, name: "A Step That Moves", idea: "You’d think the pillar is just too big for this little room. But lying down it is a step you can climb on, and at the end you tip it over the blocks and it is out of your way in the hole.", text: () => "The yellow pillar is three cubes long, and you can move it too. A piece standing upright can tip up onto something one step high. A socket is a hole two deep. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: ["    .G", "    ..", "  .aS.", "H1...."], min: 17, look: 8, name: "The Long Arm", idea: "You’d think the pillar just has to lie on the plate and wait. But it is so long that its other end lies right across your path, so it has to let you by, come round, and then hold the plate a second time.", text: () => "The yellow pillar is three cubes long, and you can move it too. The bridge is out while anything rests on the plate of its colour. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: ["...1", "..1a", ".AS", " .", " G"], min: 16, look: 5, name: "Now You Don\u2019t", idea: "You’d think you can count on a bridge that is already there. But it goes the moment you touch a plate, so you have to be off every plate again before you come back over it.", text: () => "A bridge with a double rim works backwards: it is there until something rests on a plate of its colour, and then it is gone. The other bridge is only there while you do rest on one."},
+ {rows: [" ..X.", " a...", "S...h", " G"], min: 17, look: 5, name: "Only Standing Up", idea: "You’d think you park the stone on the plate and walk home. But you are on the wrong side, so you stand on the plate yourself, climb over the stone while it lies there, and only then does it stand up for you.", text: () => "A plate with an X only works for a piece standing upright on it. The bridge is out while it does. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'}
 ];
 
 
@@ -54,11 +66,11 @@ const IDEAS = [
   {name: 'Stone steps', text: 'Dark stones are one step high. From standing upright, the obelisk can tip up onto one. Coming down, it has to land flat.'},
   {name: 'Bridges and plates', text: 'A bridge is out while something rests on the plate of the same colour. A square plate with an X only works for a piece standing upright.'},
   {name: 'Sockets', text: 'A socket is a hole two deep. Stand a stone block up in it and it becomes solid floor.'},
-  {name: 'The split', text: 'Stand on the ÷ tile and the obelisk splits into two cubes, still joined by a beam. It rolls as one long piece, and its middle may pass over gaps, spikes and single blocks. Stand on ÷ again to join it back up: only a whole obelisk fits the well.'},
-  {name: 'Portals', text: 'Stand upright on a portal and you come out of the other one. Lying across a portal does nothing.'},
+  {name: 'The split', text: 'Stand on the ÷ tile and the obelisk splits into two cubes joined by a beam of light. The light goes through blocks, so a single block may pass between the halves. Two wells take both halves at once. One well only takes a whole obelisk: stand on ÷ again to join up.'},
+  {name: 'Portals', text: 'Stand upright on a portal and you come out of the other one. Lying across a portal does nothing, and a split obelisk is too long for it: it just walks over.'},
   {name: 'Switches', text: 'Every time a piece touches the diamond switch, the bridges of its colour flip over: in goes out, out goes in. Nobody has to stay on it, but touch it twice and you are back where you began.'},
   {name: 'Backwards bridges', text: 'A bridge with a double rim works backwards: it is there until something rests on the plate of its colour. A dashed outline shows where a missing bridge will be.'},
-  {name: 'Twin wells', text: 'Twin wells only work as a pair: a whole obelisk doesn’t drop in, it just stands on top. Split it on the ÷ tile, then lay both halves over the two wells at the same time.'},
+  {name: 'Over the wells', text: 'Twin wells only take a split obelisk, both halves at once. A whole one doesn’t drop in: it just stands on top, and can walk right over them.'},
   {name: 'Wells and obstacles', text: 'Twin wells again, and now other parts stand between you and them. Find out what has to be ready before you split.', mix: 1},
   {name: 'Two obelisks', text: 'Two obelisks, two wells. ' + PHT('Tap one', 'Press Space or Tab') + ' to switch. They get in each other’s way, they can climb on each other, and the first one home turns its well into floor.'},
   {name: 'Two and a bridge', text: 'Two obelisks that need each other: while one waits on a plate or a switch, the way is open for the other.', mix: 1},
@@ -98,6 +110,7 @@ const STAYED = {0: 0, 3: 1, 15: 15, 18: 19, 33: 33, 34: 34, 38: 38, 39: 39, 41: 
 const CARRY = {0: 0, 1: 1, 2: 2, 3: 3, 4: 5, 5: 4, 6: 7, 9: 11, 10: 12, 11: 13, 12: 15, 13: 14, 14: 16, 15: 17, 16: 18, 17: 20, 19: 23, 21: 25, 22: 27, 25: 29, 26: 31, 27: 33, 28: 32, 29: 35, 30: 36, 32: 38, 33: 46, 34: 40, 36: 43, 38: 47, 40: 48, 41: 49, 42: 50, 44: 82, 45: 53, 46: 54, 47: 57, 48: 58, 50: 60, 51: 61, 55: 65, 57: 68, 58: 69, 59: 71, 62: 75, 67: 126, 68: 139, 69: 128, 71: 92, 72: 86, 79: 136, 80: 97, 83: 103, 86: 125, 91: 138};      // the hundred-level save -> now (all numbers from 0)
 const REDONE = new Set([15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 32, 33, 34, 36, 37, 38, 39, 40, 41, 43, 44, 46, 47, 51, 59, 63, 65, 66, 68, 82, 85, 87, 90, 95, 96, 97, 98, 100, 101, 102, 103, 104, 106, 107, 113, 115, 116, 119, 123, 130, 138, 140, 143]);      // boards replaced on Dec 27, 2026 because an obstacle on them did not matter: these have to be won again (numbers from 0)
 const REDONE2 = new Set([0, 1, 3, 4, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 21, 27, 28, 30, 32, 33, 34]);      // replaced later that day so that every level fits the limits in tools/bloxorium/ (limits in labworker.js)
+const REDONE4 = [48, 49, 50, 52, 55, 57, 74, 76];                      // replaced later that day (levels 49, 50, 51, 53, 56, 58, 75, 77; the old 77 is now 75): bxRev 2
 const REDONE3 = [72, 73, 77, 127];                                        // replaced on Dec 30, 2026 (levels 73, 74, 78, 128): their old wins are cleared once, see bxRev
 let DONE = new Set(), BEST = {};
 try {
@@ -110,9 +123,11 @@ try {
     if (!d){ const six = get('bxTrialDone6'), o = six || get('bxTrialDone5') || [], ob = get(six ? 'bxTrialBest6' : 'bxTrialBest5') || {}; d = []; b = {}; for (const n of o) if (n in STAYED && (six || n < 50)){ d.push(STAYED[n]); b[STAYED[n]] = ob[n]; } }
     for (const n of d) if (n in CARRY && !gone(CARRY[n])){ DONE.add(CARRY[n]); if (b[n]) BEST[CARRY[n]] = b[n]; }
   }
-  if (!(get('bxTrialRev') >= 1)){
-    const log = get('bxTrialLog') || {}; for (const n of REDONE3){ DONE.delete(n); delete BEST[n]; delete log[n]; }
-    for (const [k, v] of [['bxTrialDone10', [...DONE]], ['bxTrialBest10', BEST], ['bxTrialLog', log], ['bxTrialRev', 1]]) localStorage.setItem(k, JSON.stringify(v));
+  if (!(get('bxTrialRev') >= 2)){
+    const log = get('bxTrialLog') || {}; const was = DONE.has(76), wb = BEST[76];
+    for (const n of (get('bxTrialRev') >= 1 ? [] : REDONE3).concat(REDONE4)){ DONE.delete(n); delete BEST[n]; delete log[n]; }
+    if (was){ DONE.add(74); if (wb) BEST[74] = wb; }
+    for (const [k, v] of [['bxTrialDone10', [...DONE]], ['bxTrialBest10', BEST], ['bxTrialLog', log], ['bxTrialRev', 2]]) localStorage.setItem(k, JSON.stringify(v));
   }
   lvl = +localStorage.getItem('bxTrialLevel') || 0;
 } catch (e) {}
@@ -199,7 +214,7 @@ function compile(def){
   L.start.sort((a, b) => HERO(b[0]) - HERO(a[0]) || a[5] - b[5]);          // the obelisks first, then the stone blocks
   L.pits = [...L.tile].filter(e => e[1] === 'G').map(e => e[0]);
   L.ports = [...L.tile].filter(e => e[1] === 'P').map(e => e[0].split(',').map(Number));
-  L.mem = new Map(); L.stars = 0; for (const [k, ch] of L.tile) if (ch === 'W' || ch === '*'){ const b = 1 << (8 + L.mem.size); L.mem.set(k, b); if (ch === '*') L.stars |= b; }
+  L.mem = new Map(); L.stars = 0; for (const [k, ch] of L.tile) if (ch === 'W' || ch === '*' || ch === 'U'){ const b = 1 << (8 + L.mem.size); L.mem.set(k, b); if (ch === '*') L.stars |= b; }
   L.gone = new Map([...L.mem].map(([k, b]) => [k, b >> 4]));               // the same bits as bridgeBits hands them on
   L.twin = L.pits.length === 2 && L.start.filter(q => HERO(q[0])).length === 1;
   L.open = [...(def.open || '')].reduce((m, g) => m | (1 << (g.charCodeAt(0) - 97)), 0);
@@ -285,6 +300,7 @@ function roll1(L, st, i, d){
   for (const c of bt){
     const k = K(c[0], c[1]), ch = L.tile.get(k);
     if (ch === '*' && !(f & L.mem.get(k))){ f |= L.mem.get(k); (ev.star = ev.star || []).push(c); if (!sealed(L, f)) ev.unseal = true; }
+    else if (ch === 'U'){ if (!(f & L.mem.get(k))){ f |= L.mem.get(k); f ^= 16; ev.sw = true; } }
     else if (ch === 'u' || ch === 'v'){ f ^= ch === 'u' ? 16 : 32; ev.sw = true; }
   }
   if (up && bt.length){
@@ -814,6 +830,7 @@ function drawTile(t, now){
   }
   if (ch === 'G'){ if (holeShown(x, y)) drawFilledPit(x, y); else { if (sealV < 1) drawPit(x, y, now); if (sealV > 0) drawLid(x, y, now); } ZT = 0; return; }
   if (ch === 'u' || ch === 'v') markerSwitch(x, y, ch);
+  if (ch === 'U') markerOnce(x, y);
   if (ch === '*') drawShard(x, y, z0, now);
   if (ch >= '1' && ch <= '4') markerPlate(x, y, ch);
   else if (ch === 'X' || ch === 'Y') markerHeavyPlate(x, y, ch);
@@ -854,6 +871,11 @@ function drawPlank(t){
   }
 }
 /* a switch: a raised gold diamond with two arrows, in the colour of the bridges it flips */
+function markerOnce(x, y){
+  const used = SF & LV.mem.get(K(x, y)), col = GROUP_COLOR.a, c = [x + .5, y + .5];
+  goldPoly(circle(c[0], c[1], .42, 0, 40)); cx.save(); if (!used){ cx.shadowColor = col; cx.shadowBlur = 12; } polygon(circle(c[0], c[1], .34, 0, 40), used ? '#2b2f37' : col, 'rgba(20,24,30,.8)'); cx.restore();
+  polygon([[.07, -.26], [-.15, .04], [-.02, .04], [-.07, .26], [.15, -.05], [.02, -.05]].map(p => PT(c[0] + p[0], c[1] + p[1], 0)), used ? '#565c68' : '#fff', 'rgba(20,30,40,.6)');
+}
 function markerSwitch(x, y, ch){
   const col = GROUP_COLOR[ch === 'u' ? 'a' : 'b'], on = SF & (ch === 'u' ? 16 : 32), c = [x + .5, y + .5], dia = r => [[0, -r], [r, 0], [0, r], [-r, 0]].map(p => PT(c[0] + p[0], c[1] + p[1], 0));
   goldPoly(dia(.44)); cx.save(); cx.shadowColor = col; cx.shadowBlur = on ? 16 : 5; polygon(dia(.35), col, 'rgba(40,30,5,.7)', on ? 1 : .85); cx.restore();
@@ -1057,7 +1079,7 @@ function fitView(ang, w, h){
   CX = (a0 + a1) / 2; CY = (b0 + b1) / 2; DIST = 4000;   // so far away that near and far look the same size
   cam = [CX - YS * DIST * CS, CY + YC * DIST * CS, DIST * SN];
   offX = 0; offY = 0; scale = 1;
-  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const zTop = LV.start.length > 1 || [...tile.values()].some(c => c === 'T' || c === '#') ? 3.1 : 2.1;
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const zTop = LV.start.length > 1 || [...tile.values()].some(c => c === 'T' || c === '#') || LV.start[0][0] === 'r' ? 3.1 : 2.1;
   for (const k of tile.keys()){
     const [x, y] = k.split(',').map(Number);
     for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) for (const z of [-1, zTop]){
@@ -1726,4 +1748,4 @@ cv.addEventListener('touchend', e => {
 testUi();
 $('bview').onclick = () => M3 && M3.toggleView();
 $('bxmap').hidden = !M3;
-today(); load(Math.max(0, Math.min(LEVELS.length, parseInt(location.hash.slice(1), 10) || 20) - 1)); requestAnimationFrame(frame);
+today(); load(Math.max(0, Math.min(LEVELS.length, parseInt(location.hash.slice(1), 10) || 27) - 1)); requestAnimationFrame(frame);

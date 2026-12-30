@@ -34,3 +34,12 @@ r("const q = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]].map(p => [p[0], p[
 # the view (turned 25, tilted 37, no perspective, thin boards) is the game's own since Dec 29, 2026: nothing to change here
 # level 7 (the red block) was taken out: move what this browser remembers of the levels after it
 r("const logOf = n =>","try { if (!localStorage.getItem('bxTrialV4')){ localStorage.setItem('bxTrialV4', '1'); const old = LOG; LOG = {}; for (const n of Object.keys(old).map(Number)) if (n !== 6) LOG[n > 6 ? n - 1 : n] = old[n]; localStorage.setItem('bxTrialLog', JSON.stringify(LOG)); } } catch (e) {}\nconst logOf = n =>")
+
+# a one-time switch: a round button with a bolt that glows until the first touch, then it is dark and pressed in
+r("  if (ch === 'u' || ch === 'v') markerSwitch(x, y, ch);","  if (ch === 'u' || ch === 'v') markerSwitch(x, y, ch);\n  if (ch === 'U') markerOnce(x, y);")
+r("function markerSwitch(x, y, ch){","""function markerOnce(x, y){
+  const used = SF & LV.mem.get(K(x, y)), col = GROUP_COLOR.a, c = [x + .5, y + .5];
+  goldPoly(circle(c[0], c[1], .42, 0, 40)); cx.save(); if (!used){ cx.shadowColor = col; cx.shadowBlur = 12; } polygon(circle(c[0], c[1], .34, 0, 40), used ? '#2b2f37' : col, 'rgba(20,24,30,.8)'); cx.restore();
+  polygon([[.07, -.26], [-.15, .04], [-.02, .04], [-.07, .26], [.15, -.05], [.02, -.05]].map(p => PT(c[0] + p[0], c[1] + p[1], 0)), used ? '#565c68' : '#fff', 'rgba(20,30,40,.6)');
+}
+function markerSwitch(x, y, ch){""")

@@ -1161,7 +1161,7 @@ function fitView(ang, w, h){
   CX = (a0 + a1) / 2; CY = (b0 + b1) / 2; DIST = 4000;   // so far away that near and far look the same size
   cam = [CX - YS * DIST * CS, CY + YC * DIST * CS, DIST * SN];
   offX = 0; offY = 0; scale = 1;
-  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const zTop = LV.start.length > 1 || [...tile.values()].some(c => c === 'T' || c === '#') ? 3.1 : 2.1;
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const zTop = LV.start.length > 1 || [...tile.values()].some(c => c === 'T' || c === '#') || LV.start[0][0] === 'r' ? 3.1 : 2.1;
   for (const k of tile.keys()){
     const [x, y] = k.split(',').map(Number);
     for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) for (const z of [-1, zTop]){
