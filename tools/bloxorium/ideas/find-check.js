@@ -1,0 +1,5 @@
+// do find.cpp and the game agree? node find-check.js FIND [file with boards]   compares shortest solution, number of positions, first rolls and dead ends
+const {R,graph,dist,toDef}=require('./lib.js'),{execFileSync}=require('child_process'),fs=require('fs');
+let b=process.argv[3]?fs.readFileSync(process.argv[3],'utf8').trim().split('\n').map(l=>l.split('\t')[0]):R.gameLevels().filter(d=>!/[uvcd34]/.test(d.rows.join(''))&&!d.open).map(d=>d.rows.join('/')+(d.up?'|'+d.up.join('/'):''));
+const out=execFileSync(process.argv[2],['eval','cap=300000'],{input:b.join('\n')+'\n',maxBuffer:1e8}).toString().trim().split('\n');let ok=0;
+b.forEach((s,i)=>{const G=graph(s,null,300000);const m=out[i].match(/l=(-?\d+) n=(\d+) luck=\S+ dead=(\S+) first=(\d+)/).slice(1).map(Number);if(!G){console.log('big',s);return}const D=dist(G),a=[D[0],G.S.length,+(D.filter(x=>x===Infinity).length/D.length).toFixed(2),new Set(G.E[0].map(x=>x[0])).size];if(a[0]!==m[0]||a[1]!==m[1]||Math.abs(a[2]-m[2])>.011||a[3]!==m[3])console.log('DIFFERENT',s,a,m);else ok++});console.log('same:',ok,'of',b.length);

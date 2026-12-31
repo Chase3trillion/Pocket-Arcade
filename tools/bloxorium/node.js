@@ -11,14 +11,14 @@ const W = new Function('postMessage', fs.readFileSync(here('labworker.js'), 'utf
 module.exports = {LEVELS, JOBS, W, lab: () => W(() => {})};
 if (require.main === module){
   const [, , cmd, out, secs, seed, ids] = process.argv;
-  if (cmd === 'audit'){ const L = W(() => {}); LEVELS.forEach((l, i) => { const a = L.analyze(l.rows, 60000, 24); if (!a) return console.log(i + 1, 'too big'); const w = L.worth({}, l.rows, a); console.log(i + 1, 's' + a.score.toFixed(2), 'len' + a.len, w.miss && i > 11 ? 'BAD' : 'ok', JSON.stringify(w)); }); }
+  if (cmd === 'audit'){ const L = W(() => {}); LEVELS.forEach((l, i) => { const a = L.analyze(l.rows, 300000, 24, l.up); if (!a) return console.log(i + 1, 'too big'); const w = L.worth({}, l.rows, a); console.log(i + 1, 's' + a.score.toFixed(2), 'len' + a.len, w.miss && i > 11 ? 'BAD' : 'ok', JSON.stringify(w)); }); }
   if (cmd === 'graphs'){
     const L = W(() => {}), dir = here('graphs'), all = []; fs.mkdirSync(dir, {recursive: true});
     LEVELS.forEach((l, i) => {
-      const a = L.analyze(l.rows, 60000, 48), G = a.G, r = L.rate(a), m = L.rateMore(a), t = L.think(a, 200), lim = L.limits(i + 1);
+      const a = L.analyze(l.rows, 300000, 48, l.up); if (!a) return console.log(i + 1, 'could not be measured'); const G = a.G, r = L.rate(a), m = L.rateMore(a), t = L.think(a, 200), lim = L.limits(i + 1);
       const rating = {level: i + 1, moves: r.moves, paths: r.paths, choke: r.choke, ...m, luck: t.luck, score: +a.score.toFixed(2), fits: !L.over(r, lim)}; all.push(rating);
       /* positions: 'type orientation x,y,height' of every piece | what the board remembers. toWin = fewest rolls left (-1 = lost for good). rolls: from, to, piece + direction */
-      const g = {...rating, board: l.rows, positions: G.S.map((s, k) => ({at: L.R.stKey(s), toWin: G.dist[k] === Infinity ? -1 : G.dist[k]})), rolls: G.adj.flatMap((o, k) => o.map(e => [k, e.to, e.p + e.d])), chokePoints: r.at, shortest: r.on};
+      const g = {...rating, board: l.rows, up: l.up, positions: G.n > 5000 ? 'left out, ' + G.n + ' of them: the file would be too big' : G.S.map((s, k) => ({at: L.R.stKey(s), toWin: G.dist[k] === Infinity ? -1 : G.dist[k]})), rolls: G.n > 5000 ? [] : G.adj.flatMap((o, k) => o.map(e => [k, e.to, e.p + e.d])), chokePoints: r.at, shortest: r.on};
       fs.writeFileSync(path.join(dir, String(i + 1).padStart(3, '0') + '.json'), JSON.stringify(g).replace(/,"(positions|rolls|chokePoints|shortest)"/g, ',\n"$1"') + '\n');
     });
     fs.writeFileSync(path.join(dir, 'ratings.json'), '[\n' + all.map(r => JSON.stringify(r)).join(',\n') + '\n]\n'); console.log(all.length, 'graphs;', all.filter(r => !r.fits).length, 'outside the limits:', all.filter(r => !r.fits).map(r => r.level).join(' '));

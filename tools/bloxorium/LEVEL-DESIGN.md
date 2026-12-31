@@ -243,6 +243,16 @@ puzzle. So 1 works best when a piece has two jobs, or a job that is not the obvi
 | Dec 30, 2026 | Trial 20 to 26 went into the game: 49, 50, 51, 53, 56, 58, 77 (the old 77 is now 75) | owner: "Put all seven in"; placed so that each group climbs and ends on its hardest |
 | Dec 31, 2026 | Fewer switches: the old switch levels 68, 79, 81, 91, 94, 102, 107, 127 are to get boards without one (trial 62 to 69); 105 is now trial 59 | owner: the switch is their least favourite part, "less of them compared to the other mechanics" |
 | Dec 31, 2026 | A board needs more than one sensible first roll, and an aim that can be seen | owner: 61 had "only 1 option for your first move", 57 was "too ambiguous" |
+| Dec 31, 2026 | **The big rework.** Levels 1-12 untouched. Of 13-144, 49 boards stay (23 of them at a new number) and 83 are new: every board that broke one of the rules, and all of 109-144. Each idea group now climbs from easy to hard | owner: "go over all of the levels after that with this new understanding", none of the things they called bad may be left |
+| Dec 31, 2026 | **Raised ground** (`up` beside `rows`): 41 levels, first in 33 to 36. The obelisk climbs one cube at a time; higher walls need a yellow block laid down as a step, sometimes two of them | owner: "raised sections or even multiple raised sections", move blocks into place and "hop the obelisk up", the black hole at the top; "a super cool feature" |
+| Dec 31, 2026 | Islands 10-12 (109-144) have bigger boards: 24 to 42 tiles where levels 13-108 have about 18 on average, 14 to 30 rolls; the picture zooms out by itself | owner: bigger "just like in sokoban", but not "exponentially or extremely difficult" |
+
+## What every new board was checked for (Dec 31, 2026; `ideas/find.cpp`)
+- At least two different first rolls; a random fiddler almost never solves it; few or no lost positions (planks are the exception: they break for good, so 121, 122 and 125 can be lost from about half of their positions).
+- Every part is needed: take away any crack, portal, plate, bridge, shard or block and the board gets shorter or impossible.
+- No tiles off on their own, nothing important hidden at the start, no switches, no piece that starts half over an edge.
+- **Not checked by a person yet:** the 83 new boards were picked by these checks and by looking at pictures. The owner's play decides.
+- Kept although only one first roll is possible, because the owner liked them as trial levels: 52, 58, 97; also 60 and 74 (the owner's own picks or older boards that passed everything else). Switch levels left: 61-65 and 103.
 
 ## Owner's notes on round 8 (Dec 30, 2026)
 - Order of the pieces: the black twin (moves the same way) comes before the white opposite.

@@ -11,138 +11,138 @@ const LEVELS = [
  {rows: ['  ...', '.....', '... G..', ' .. ...', ' S  ...'], min: 10},
  {rows: ['.....', '..G..', '...', '.', 'S'], min: 12},
  {rows: [' ...S', '....', '.G.', ' ..', ' ....', '  ...'], min: 12},
- {rows: ['  FG', '  F.', '.F...', 'S..FF', '  ..'], min: 12},
  {rows: ['  F.FF', '  FFSFF', '  ...F.', '.FG', '..F', '...'], min: 13},
- {rows: ['F..', 'G.SF', '....', ' ...'], min: 10},
- {rows: ['...', 'G...', ' ^..', 'S...', '...'], min: 13},
  {rows: ['....', '.G...', '..^S..', '   ....', '    ...'], min: 13},
+ {rows: [' S..', ' F...', '.FF..', '...', '.GF'], min: 13},
+ {rows: [' ..S', 'FFF.', 'F...', '..F', 'FG.'], min: 14},
+ {rows: [' F.S', '...F', '...F', '  F..', '  .G.', '   ..'], min: 17},
  {rows: ['..S.G', '...', ' .h'], min: 10},
- {rows: [' ..', '....', 'hS.', '  .', '  G'], min: 13},
- {rows: [' ..', ' ...', '.G.', 'hS.'], min: 15},
+ {rows: ['h.G', '...', '.S...', '  .', '  .'], min: 13},
+ {rows: ['  .S.', '  h..', '..G.', '...'], min: 13},
  {rows: ['....', 'GS..', 'h.', ' .'], min: 15},
  {rows: ['    ..S', '..  ..', '.h.....', '.G.'], min: 15},
- {rows: ['..G.', '.......', '  .Sh'], min: 15},
- {rows: ['h.G', '...', '.S...', '  .', '  .'], min: 13},
+ {rows: ['..', '..G', '.h.', 'S..'], min: 14},
+ {rows: ['   G.', ' ....', '..h.', '.S..'], min: 17},
  {rows: ['  .', '  .', 'G...', '  ..', '  .Q.', '  S..'], min: 12},
  {rows: ['  ..', '  ..', ' .S..', '.....', '.GQ.', '  ..'], min: 12},
  {rows: [' ...', '..Q...', '  ..', '  .G', '   S'], min: 13},
  {rows: ['S..^...', ' ......', '   .GQ.', '   .^..'], min: 15},
  {rows: [' .FQ.', 'F.F..', 'F..G.', 'S'], min: 15},
- {rows: ['.S..', '.. .', '.. .', '   .', '  ..', '  G..', '  .##'], min: 13},
- {rows: ['   .G.', '##....', '##.^..', '  ..', ' ..S##', ' ...##'], min: 15},
+ {rows: ['##.', 'G..', '....', ' S..', '##..'], min: 13},
  {rows: ['..G', '...', '#..', '..', '.h..', 'S'], min: 13},
- {rows: ['##S', '##h', '.G.'], min: 11},
- {rows: ['##', '##', '.G.#', '   ...', '   ##hS', '   .#.'], min: 16},
- {rows: ['  .##h', '..#', '###', '...S.', '  ..G'], min: 18},
  {rows: ['S..', ' G..#', '   ..', '   ..', '    h'], min: 13},
+ {rows: ['....', 'G...', '...', '...', '.S..', ' ...'], up: ['1110', '1110', '100', '000', '0000', ' 000'], min: 16},
+ {rows: ['h..', '....', 'S...', ' ..', ' .G'], up: ['111', '1111', '0111', ' 22', ' 22'], min: 14},
+ {rows: ['  .##h', '..#', '###', '...S.', '  ..G'], min: 18},
+ {rows: ['..', '..', 'G.', '...h', '....', 'S...'], up: ['22', '22', '22', '0111', '0111', '0111'], min: 18},
  {rows: ['  S', 'X..h.', '..G.', '..a'], min: 7},
- {rows: ['     X', '     .', '..^S.h', 'a.....', '.G.'], min: 16},
- {rows: ['    S', '  ..a', 'Q..11', '..X', '  G', '  .'], min: 16},
- {rows: ['    .1X', '    Ga.', '    1', '..a..1S', '1Q.', 'X..'], min: 19},
+ {rows: ['  S..', ' X...', ' ....', '.a.Q.', '.G ..'], min: 15},
+ {rows: ['.h', '..', '...', 'aG1.', ' ..S'], min: 15},
  {rows: [' ..X.', ' a...', 'S...h', ' G'], min: 17},
- {rows: ['.S', '..', 'Oh..', ' ..G'], min: 16},
+ {rows: [' ...', ' ..1', ' aG..', 'S..h.', '...'], up: [' 222', ' 222', ' 2221', '01111', '001'], min: 19},
  {rows: ['  ..', 'h.G.O', '  ..S..', '  ...'], min: 14},
- {rows: ['S.G', ' ..', ' ..', ' F....', '   F.O', '   F.h'], min: 16},
  {rows: ['S.O', '...', 'G....h', ' .'], min: 16},
- {rows: [' ##O', ' ##.', '  ^.', '#..h', '##SG', '  ..'], min: 17},
  {rows: ['h', '.', '.O.G', '....S', '   ..', '   ..'], min: 16},
- {rows: ['h.GO.', ' ...', ' S.h'], min: 17},
-  {rows: ['  ....', '.#S..T', '.#....', 'G#G###', '  ....'], min: 9},
-  {rows: ['........', '.G#....#', '#....#..', '.G.#S..T', '.#....#.'], min: 14},
-  {rows: ['.#.....#', '.....#..', '...#..G.', '.#.....#', '....##G.', '...#....', '.#..r..#'], min: 20},
- {rows: ['SGT.', ' ^..', ' ...', ' ..', '..T..', '.....'], min: 17},
-  {rows: ['G..#F.F.', ' ....# #', 'GS...F.F', 'F...T#F.', '   ..#F'], min: 22},
- {rows: ['   ..', '   .P', '   .P..', '   G...', 'S....'], min: 11},
+ {rows: [' ##O', ' ##.', '  ^.', '#..h', '##SG', '  ..'], min: 17},
+ {rows: ['..', '..', 'h.S..', ' ....', ' O.G'], min: 16},
+ {rows: ['GO', '..h.', '....FF', ' .FS'], min: 17},
+ {rows: [' ..S', ' ..', 'hh..', '..G.', 'O..'], min: 20},
+ {rows: ['  ....', '.#S..T', '.#....', 'G#G###', '  ....'], min: 9},
+ {rows: ['........', '.G#....#', '#....#..', '.G.#S..T', '.#....#.'], min: 14},
+ {rows: ['###S', '....', '.G...', '   ..', '.G#T.', '   ..'], min: 19},
+ {rows: ['.#.....#', '.....#..', '...#..G.', '.#.....#', '....##G.', '...#....', '.#..r..#'], min: 20},
+ {rows: ['G..#F.F.', ' ....# #', 'GS...F.F', 'F...T#F.', '   ..#F'], min: 22},
  {rows: ['..P   S..', 'G..   .P.', '...   ..', '      ..'], min: 13},
-  {rows: ['  .P#..P', '.#G....T', '.#..# #.', '.#GS.#..', '    .#..'], min: 20},
- {rows: ['.FP', 'PF.SG', ' ..F.', ' .F', ' ..'], min: 14},
-  {rows: ['    .#G.', '   ..#..', '...P.#G', 'T... ...', '###.P..S', '....#'], min: 24},
- {rows: ['    PF..', '  . .FF.', '. . ^...', 'F.....F', 'P..G.FF', ' S'], min: 16},
- {rows: ['a.1', 'P1a', 'Ph', 'a', '1', 'G', 'S'], min: 14},
+ {rows: ['.P', '..hP.', ' ..', ' .G', 'S..'], min: 13},
+ {rows: ['G.', '....', 'FSF.', 'FPF', ' ..', ' ..P'], min: 15},
+ {rows: [' P.F', ' .FSF', '  ...', '  ...', '  .P', 'G...'], min: 19},
+ {rows: ['  .P#..P', '.#G....T', '.#..# #.', '.#GS.#..', '    .#..'], min: 20},
+ {rows: ['     P', '.... .', '.Ph. .', 'S... G', '...', '...'], up: ['     2', '0000 2', '0000 2', '0110 2', '111', '111'], min: 20},
+ {rows: ['    .#G.', '   ..#..', '...P.#G', 'T... ...', '###.P..S', '....#'], min: 24},
  {rows: ['..G', '.a...S', '.au...'], min: 7},
  {rows: ['S..  .', ' Ga..u', ' ..a.h', '  ...'], min: 9},
  {rows: ['S..', 'G.a', 'Au..', ' ...'], min: 12},
  {rows: ['   #..', '   ..', '  . .r', 'GAG.ua.', ' . .. .'], min: 16},
  {rows: ['...G', 'a...', 'Sau.Ah'], min: 17},
  {rows: ['..', 'GA..', '.S1.', ' ...'], min: 9},
+ {rows: ['..', '1SA.', '..h.', 'G.1'], min: 15},
  {rows: ['hA', 'GA.', '.S.', ' 1', ' 1', ' .'], min: 15},
- {rows: ['   aa', 'Su...', ' A...u', '..G', '...'], min: 19},
- {rows: ['2b  12.', '....h.S', 'aG2   .', '      1'], min: 14},
- {rows: ['S', '.', 'a  ...', '1  ...', '..h.G1', '.AA.'], min: 19},
+ {rows: ['...', '.S1A', ' .G.', ' .Ah'], min: 19},
  {rows: ['....', '....S', 'Ah A', '.1 G'], min: 18},
- {rows: ['     ..', '    ...', '2.S.ab..', '     .21', '     hbG'], min: 16},
-  {rows: ['G.G.', '....', '.', 'S...', 'T'], min: 13},
-  {rows: ['  # #.', '  G.G.', ' S...', '   ...', 'T....'], min: 15},
- {rows: ['   G.', '. .T..', '. .GPT', '. SP', '  ..', '  ..'], min: 14},
- {rows: ['. .T. .', '. P.P .', '  .G', '  .T', '  .GS'], min: 15},
-  {rows: ['....#.T', '..#.G.G', '#.S....', '.....#.', '...#...'], min: 33},
-  {rows: ['G', '...S', 'G', '..O.', '...T.h'], min: 20},
- {rows: [' ...', 'G.G', '.Tua', 'S Tu'], min: 12},
- {rows: ['TGah', ' . 1', '1G .', '.. S', '   T', '   .'], min: 14},
- {rows: ['   S', ' GuG', '.TT.', 'a...', '', '.u', ' .'], min: 14},
- {rows: ['1.G   S', '...   .', 'aP1 ..Ph', '    1..'], min: 15},
- {rows: ['   hT.', '   11', '   aS.', 'T.GaG.', '    .1'], min: 18},
+ {rows: ['  ...', ' .bA2G', '..b1.S', '...h..'], min: 20},
+ {rows: [' .S..', '..1h.A', '..  ..', ' ..1..', ' G..'], up: [' 0000', '000000', '00  11', ' 22211', ' 222'], min: 20},
+ {rows: ['G.G.', '....', '.', 'S...', 'T'], min: 13},
+ {rows: ['  # #.', '  G.G.', ' S...', '   ...', 'T....'], min: 15},
+ {rows: [' ..', '.....', '..G.G', 'S...', ' ....', '  ..T'], min: 14},
+ {rows: ['   TG.', 'P.....', '    G', '.. ..', '....S', '  ...', '  P..'], min: 20},
+ {rows: ['....#.T', '..#.G.G', '#.S....', '.....#.', '...#...'], min: 33},
+ {rows: ['G', '...S', 'G', '..O.', '...T.h'], min: 20},
  {rows: ['TGah..', ' . 1', '1G .', '.T S..', '   1', '   .'], min: 14},
- {rows: ['.G.', 'S..', 'SG', '.', '.'], min: 11},
- {rows: ['  GS', '...S', '....G.', '    ..', '    ..'], min: 16},
+ {rows: ['1.G   S', '...   .', 'aP1 ..Ph', '    1..'], min: 15},
+ {rows: ['  .. .', '.... .', 'S..G G', '. T...', '......'], up: ['  01 1', '0001 1', '0001 1', '0 0000', '000000'], min: 21},
+ {rows: ['   .#', ' ..S.', ' ....', ' ..T.', '.G.G#', '.....', ' ...'], min: 19},
+ {rows: [' ..S.', ' . ..', '.T...', '.....', '. ..', 'G.G'], up: [' 0000', ' 0 00', '10000', '11100', '1 10', '111'], min: 22},
+ {rows: [' ...', '..h.T', '.. ..', '.. S', '.G G'], min: 20},
  {rows: ['  G', '...', 'GS...', 'S..', ' ..', '  .'], min: 13},
- {rows: ['   ....', '   ^..', '...SG.', 'G.S'], min: 19},
  {rows: ['..S..', '.G.', '.GS..', '..'], min: 15},
- {rows: ['aG', '1.', ' S', ' S', ' G..', ' .11'], min: 15},
- {rows: ['.a', '.S ..G.', '.Gaa u.', ' u.S ..'], min: 17},
- {rows: ['1.', 'a1', '1.SGS.', ' 1G..', ' .'], min: 16},
- {rows: ['11', '.GS.1', '  .1a..', '  1GS'], min: 15},
- {rows: ['..', '..', '.Gaa', ' SuS', ' .', ' G'], min: 15},
- {rows: ['1', 'aa1', 'G1S', 'SG1', '  .'], min: 15},
- {rows: ['1', '.GG', 'S1.', '..^  1.', 'S1a....', '1a11...'], min: 22},
+ {rows: ['...', 'G..GS', '.S...'], min: 15},
+ {rows: ['   ....', '   ^..', '...SG.', 'G.S'], min: 19},
+ {rows: ['S...', '....', '....', 'S..G', ' G.'], up: ['0111', '1112', '1222', '0222', ' 22'], min: 17},
+ {rows: ['S..G', '...', '.S#', '...G'], min: 16},
+ {rows: ['aG.', '.....', '.G1..', ' S. S'], min: 17},
+ {rows: ['   S.', '1GAGA', '..S1.', '....'], min: 19},
+ {rows: ['S..G', '.S', 'G..', '.X..', 'a..a'], min: 19},
+ {rows: [' S ...', '....a.', '1.GGa', '  S..'], min: 19},
+ {rows: ['  .S.', ' ....', ' ...S', '.....', '.G..G'], up: ['  100', ' 1100', ' 0000', '22000', '22000'], min: 20},
+ {rows: [' ..', ' G..', 'G....a', '.a....', '   1.S', '   ..S'], up: [' 22', ' 221', '222111', '222111', '   000', '   000'], min: 22},
  {rows: ['     ....', '  G#OS..H'], min: 8},
  {rows: ['     .', '  G#OS..', '     ...H', '     ....'], min: 11},
- {rows: ['##', '....', '..GH', '  ..S', '   .'], min: 19},
- {rows: ['###', '##.', '  ..', '  .G', ' ..S', ' ..H'], min: 16},
+ {rows: ['H...', '....S', '.....', '.  ..', 'G  ..'], up: ['0000', '00000', '20000', '2  00', '2  00'], min: 18},
  {rows: ['  G#OS...', '     ....', '     H...', '     ....'], min: 19},
- {rows: ['.a.u', 'SGa. .', '.a   .', '     u', '     H'], min: 12},
- {rows: ['.Ga.H', '2...b', '.  1a', '1', 'S'], min: 13},
+ {rows: ['G ..', '. ..', '. ..', '...S', 'H...', '...', '...'], up: ['2 00', '2 00', '2 00', '0000', '0000', '000', '000'], min: 21},
  {rows: ['    .G', '    ..', '  .aS.', 'H1....'], min: 17},
  {rows: ['H.AG', '.aS', '...', '.', 'u....'], min: 17},
- {rows: ['H2.a.', '..b^.S', '  1..2', '  ..G2', '     .'], min: 20},
- {rows: ['   .a.', ' .GSau', '.u.H.a.'], min: 13},
- {rows: ['   H', '  21', ' b.G', '122.S', '..a.', ' ..'], min: 15},
- {rows: ['...', '...*', '..SG', '  .*'], min: 9},
- {rows: ['     S', '     ..', '     ..', ' *.....', '*......', '    .G*'], min: 16},
- {rows: [' *..*', '..*..', 'G..F', '. ..', 'S'], min: 17},
- {rows: ['    S', '   *..', 'FF.F*.', '..F ....', 'G.. ....', '    ..*.'], min: 21},
- {rows: ['. ..', 'r.G.G', '....', '* .. *', '.... *'], min: 26},
- {rows: ['G..*.hS', '.  .  *', '*  .  .'], min: 14},
- {rows: ['     .S', 'P*   .*', '..   .G.', '..   P..', ' *   ..'], min: 17},
- {rows: ['  ..', '  G.1', 'h..S.', '   a..', '     .', '     *'], min: 15},
- {rows: ['S h1a.', '1  ..*', '.a.  .', 'G..', '*'], min: 13},
- {rows: ['..*.GP', 'S.*', '...', '   *', '   .', '   .', '   P'], min: 20},
- {rows: ['..F', '..*..', '..S*', 'G. *'], min: 14},
- {rows: [' ....G.', '.a  .11', '*.  S..', '    h'], min: 13},
- {rows: ['   .W', '   .S..', '   ....', '  WW', '..G.', '.W.'], min: 12},
- {rows: ['W.W', '..G', '  SW.', '  ...'], min: 8},
- {rows: [' .W.F.', 'F..SG.', 'WW^F', 'W.WW'], min: 13},
- {rows: ['W.', '.G^.WW', '.S..W.', ' .W.'], min: 12},
- {rows: ['    W.', '    P..', 'P.WG..W', '  S..'], min: 11},
- {rows: ['     *', '     .', '     .', '..SWWG', '*.*'], min: 12},
- {rows: ['     WW', '     a.', '    aG.', 'S.. WW', ' W....', '    ..u'], min: 14},
-  {rows: ['...T.T', '....', '.W', 'G.S.'], min: 17},
- {rows: [' S ..', '.G G.', '..', 'W..WT', ' ..T'], min: 11},
- {rows: ['     *', '     W', '     S', '.W.  .', '*..  .', '..*G..'], min: 12},
- {rows: [' WW', ' SG..', 'W.GS', '  .W'], min: 14},
- {rows: ['* WW', '. .G', '   .', '  .G', '.WT.', 'S.*.', '  ..'], min: 18},
- {rows: ['N...', ' S.G#', ' .G.#'], min: 7},
- {rows: ['   #', ' N...', '..G..G', 'S...', '.#..'], min: 13},
- {rows: [' .#..', ' ....G', '#...', 'G.SN'], min: 20},
- {rows: [' #M..', ' .G..', 'G..S.', '  ...'], min: 7},
- {rows: ['....', 'G.S', '..G', '.M..#', ' #..'], min: 13},
- {rows: ['...', '....G', 'M.G..#', ' #...', '  ..S'], min: 17},
- {rows: ['..MG.', '  G...', '  S.h'], min: 15},
- {rows: ['     .W', '..GW W.', '.....S.', 'W....', 'M.G.#'], min: 15},
- {rows: [' aa', ' 1aP  1', '1  1 1', '   ^aG..', '   haS.', '   P..', '    ..a'], min: 15},
- {rows: ['P', '1', '.G', '.h1.', ' a..', '  S.aP.a.', '  .. .1'], min: 15},
- {rows: ['.', 'a.', 'Gah', 'Sh1..', '  1', '  .'], min: 13},
- {rows: ['S.    .', 'P.. ..GP', 'a1  ..1.', '..1^.h.', 'a.aa a', '     a'], min: 16}
+ {rows: ['S....H', '.....', '....O', '..  #', '    G'], min: 17},
+ {rows: ['..G..H', 'b..a.1', '...S2.', '   ..', '   ..'], min: 17},
+ {rows: [' ..', '...H.', 'S.1..', ' aG1', ' ...'], min: 18},
+ {rows: ['.....', '.H1..', ' aBa.', 'S.G2.', '..', '..'], min: 20},
+ {rows: [' a...', ' ...H1.', '    ...', '    ..S', 'G......'], up: [' 1111', ' 111000', '    000', '    000', '2220000'], min: 22},
+ {rows: ['    ...', '    ...', ' ...G..', '....S*', '..*....', '   *...'], up: ['    111', '    111', ' 000111', '000000', '0000000', '   0000'], min: 16},
+ {rows: ['      .', '  *#...', '  ....G', '  ..*.r', '*.....G', '.#.....'], min: 21},
+ {rows: ['...F...', '.....*.', 'FF*.', '.*', '..F', 'S..G.', '.....'], up: ['0000000', '0000000', '0000', '00', '000', '01111', '01111'], min: 23},
+ {rows: ['     ...', ' .. ....', '*.* .G..', '... ..S', '.......', '  ..*'], up: ['     111', ' 00 1111', '000 1111', '000 000', '0000000', '  000'], min: 23},
+ {rows: ['    .', '    G', '   ..', '   *.', '.....', '.....', '..S.h', '.....'], up: ['    2', '    2', '   02', '   02', '00000', '00011', '00011', '00011'], min: 23},
+ {rows: ['      ..', '      .h', '      ..', '     S.P', '     ...', ' ..  ...', '..G  ...', '.P.  *..'], up: ['      11', '      11', '      11', '     011', '     000', ' 22  000', '222  000', '222  000'], min: 22},
+ {rows: ['    *.', '    F.', '..  ..', '...FFPP.', '........', 'S.F...*', '.. *.G'], up: ['    00', '    00', '00  00', '00000000', '00000100', '0000010', '00 001'], min: 26},
+ {rows: [' ...', '....*', '..S.H', '   ..', '   ..', '   ....', '    ...', '     ..', '     G.'], up: [' 000', '00000', '00000', '   01', '   01', '   0111', '    111', '     22', '     22'], min: 24},
+ {rows: ['   G.', '   ...', '*S....', '...  ...', '...  ...', ' .H.....'], up: ['   33', '   333', '100333', '100  222', '100  222', ' 0000222'], min: 26},
+ {rows: ['    .G.', '    ...', '*......', '.....', '.S.h.', ' ....', '   ..'], up: ['    222', '    222', '1102222', '11000', '00000', ' 0000', '   00'], min: 25},
+ {rows: ['    ..', '...G.*', '..h..', 'a....', '..a.S', '....1', '   ..'], up: ['    22', '111222', '11100', '11100', '00000', '11100', '   00'], min: 27},
+ {rows: ['  ...S.', 'G......', '....h', '... .', '  h..'], up: ['  00000', '2200000', '22000', '220 0', '  000'], min: 26},
+ {rows: ['..', '....', '........', 'GW...S .', '.W......', '...  ..'], up: ['00', '0000', '00000000', '111000 0', '11110000', '111  00'], min: 17},
+ {rows: ['..     ..', '..    ...', '.......SW', ' ..  ..W.', ' ..  ....', ' ..   ..G'], up: ['00     00', '00    000', '000000000', ' 00  0000', ' 00  0111', ' 00   111'], min: 20},
+ {rows: ['   ....F.', '  ..S....', '  W....G.', '  ..  .', '.... ...', '..F.....', '  .F..'], up: ['   001110', '  0001111', '  0000111', '  00  0', '0000 000', '00000000', '  0000'], min: 26},
+ {rows: ['  .H..', '.......', '...W ..', ' ... .G', ' ..W .', ' .WS .', '  ..'], up: ['  0000', '0000022', '0000 22', ' 000 22', ' 000 0', ' 000 0', '  00'], min: 24},
+ {rows: ['G....S', '......', '.....', 'W.h..', '   ..', '   .', '   .'], up: ['200000', '220000', '11100', '11100', '   10', '   1', '   1'], min: 25},
+ {rows: ['.#..  .', '.W ..#.', '..W.G..', '.....rW', '....G..', '  .  ..', '  .  ..', '  .# ..'], min: 18},
+ {rows: ['   .....', '   .....', '   ....', '  .G..*', '. S..W.', '. .W...', '.*... .', '    ...'], up: ['   00000', '   10000', '   1000', '  01000', '0 00000', '0 00000', '00000 0', '    000'], min: 23},
+ {rows: ['.. ...', '...*..', ' G.....', ' . ..W.', ' . .  .', ' h .  .', '   S...'], up: ['00 111', '002111', ' 221110', ' 2 1111', ' 2 1  1', ' 2 0  1', '   0111'], min: 26},
+ {rows: ['  *.', '...H', '..W....', ' ..SG..', '  .....', '   ...'], up: ['  00', '0000', '0000222', ' 000222', '  00222', '   022'], min: 27},
+ {rows: ['        G', '  ..    G', ' S..    .', '....S....', '....W....', '    .....'], up: ['        2', '  00    2', ' 000    2', '000000111', '000011111', '    11111'], min: 29},
+ {rows: ['       ...', '.W.   P..h', 'G..  .....', '...P.. ...', '  ......S'], up: ['       001', '111   0001', '222  00001', '222211 000', '  2211100'], min: 28},
+ {rows: ['    .*.', '  .....', 'S.H.W..', '.......', '.....G.'], up: ['    111', '  00000', '0000002', '0000022', '0002222'], min: 29},
+ {rows: ['    ..', '  ..N.', '.......', '..... .', '   ..G.', '   G.S.', '   ....', '    ..'], min: 14},
+ {rows: ['..', '..    ..', ' .    ..', '.....  ...', '.....  G..', '.S..N..G..'], up: ['00', '00    00', ' 0    00', '00000  111', '00000  111', '0000000111'], min: 19},
+ {rows: ['   ...', '......', '......', ' ...S.', ' ..N..', ' G###', '...', '..G', '...'], up: ['   000', '000000', '000000', ' 00000', ' 00000', ' 1000', '111', '111', '111'], min: 24},
+ {rows: ['    ...', '   ..M.', 'G..G..', '. .....', '..S....'], min: 14},
+ {rows: ['..', '.....', '..  .', 'M....', '....S', '.....', '.G.G'], up: ['00', '00000', '00  0', '00000', '00000', '01110', '0111'], min: 21},
+ {rows: ['..G', 'G..', '...', 'S.', '..', '.M.', '...', '.....', '.......', '#.   ..'], up: ['111', '111', '111', '00', '00', '000', '000', '00000', '0000000', '00   00'], min: 26},
+ {rows: ['    ....', ' .W.....', ' .. M..', ' .... G', ' . .. .', '..... .', '...S..G'], up: ['    0000', ' 0000000', ' 00 000', ' 0000 1', ' 0 00 1', '00000 1', '0000000'], min: 27},
+ {rows: ['S.....G', '1.S...G', '   ..a.', '    ...', '    ...', '    ...', '    ..'], up: ['0000002', '0000002', '   0002', '    011', '    111', '    111', '    11'], min: 28},
+ {rows: ['      PFF.', '..   ..S..', 'P....hF...', '.G...', '   ..'], up: ['      0001', '22   00001', '2200000001', '22200', '   00'], min: 29},
+ {rows: ['.....', '....G', '.h..', '..S', 'H..', '...', '...'], up: ['13333', '13333', '1333', '100', '000', '000', '000'], min: 30},
+ {rows: ['        h', '       .S', '    .....', ' ... ....', ' ..   ..h', ' ........', '   ...G..'], up: ['        0', '       00', '    00000', ' 000 0000', ' 00   011', ' 00110011', '   122222'], min: 29},
+ {rows: ['  ..S..', ' h.....', '.....', '....H', '  ...', '  G..', '  ...'], up: ['  00011', ' 000001', '22000', '22000', '  300', '  300', '  330'], min: 29}
 ];
 
 
@@ -179,19 +179,20 @@ const IDEAS = [
   {name: 'Over the wells', text: 'Twin wells only take a split obelisk, both halves at once. A whole one doesn’t drop in: it just stands on top, and can walk right over them.'},
   {name: 'Wells and obstacles', text: 'Twin wells again, and now other parts stand between you and them. Find out what has to be ready before you split.', mix: 1},
   {name: 'Two obelisks', text: 'Two obelisks, two wells. ' + PHT('Tap one', 'Press Space or Tab') + ' to switch. They get in each other’s way, they can climb on each other, and the first one home turns its well into floor.'},
-  {name: 'Two and a bridge', text: 'Two obelisks that need each other: while one waits on a plate or a switch, the way is open for the other.', mix: 1},
+  {name: 'Two and a bridge', text: 'Two obelisks that need each other: while one waits on a plate, the way is open for the other. And one lying down is a step for the other.', mix: 1},
   {name: 'The tall pillar', text: 'The yellow pillar is three cubes long, and you can move it too. Stand it in a socket and it stays there for good, one step high. ' + PHT('Tap a piece', 'Press Space or Tab') + ' to switch.'},
-  {name: 'Pillar and plates', text: 'The tall pillar meets plates, bridges and blocks. Lying down it is long enough to do more than one job.', mix: 1},
+  {name: 'Pillar and plates', text: 'The tall pillar meets plates, bridges and blocks. Lying down it is long enough to do more than one job, and it makes a fine staircase.', mix: 1},
   {name: 'Star shards', text: 'The well is sealed until every star shard has been picked up. Any part of the obelisk that touches a shard takes it.'},
-  {name: 'Shards and stone', text: 'The shards are still out there, but now stones and bridges decide which of them you can reach, and when.', mix: 1},
+  {name: 'Shards and stone', text: 'The shards are still out there, and now the wells are up high. Build your own way up with the yellow blocks, and pick up the shards before you go.', mix: 1},
   {name: 'Loose planks', text: 'A wooden plank carries you once. The moment you leave it, it drops into the clouds, so plan your way back before you set off.'},
-  {name: 'Planks and company', text: 'Planks that carry you once, together with shards, switches and wells. The order you do things in is everything.', mix: 1},
+  {name: 'Planks and company', text: 'Planks that carry you once, together with shards, stones and wells. The order you do things in is everything.', mix: 1},
   {name: 'The twin', text: 'The other black obelisk is your twin. It rolls when you roll, always the same way. If something blocks it, it waits. If both want the same tile, neither moves. Bring both of them home.'},
   {name: 'The gathering', text: 'Everything you have met comes back, two or three ideas at a time. Ask what each part is for before you roll.', mix: 1}
 ];
 const OPPOSITE = {name: 'The opposite', text: 'The white obelisk is your opposite. When you roll, it rolls the other way. If something blocks it, it waits. If both want the same tile, neither moves. Bring both of them home.'};   // comes right after the twin (levels 136 to 138)
-const PER = 12, ideaOf = n => n >= 135 && n <= 137 ? OPPOSITE : IDEAS[(n / PER | 0) * 2 + (n % PER > 4 ? 1 : 0)];
-const isNewIdea = n => n >= PER && (n === 135 || n === 138 || n !== 137 && (n % PER === 0 || n % PER === 5));
+const RAISED = {name: 'Raised ground', text: 'Some wells are up on raised ground, and the obelisk can only climb one cube at a time. If a wall is higher, lay a yellow block down next to it and use it as a step.'};   // levels 33 to 36
+const PER = 12, ideaOf = n => n >= 135 && n <= 137 ? OPPOSITE : n >= 32 && n <= 35 ? RAISED : IDEAS[(n / PER | 0) * 2 + (n % PER > 4 ? 1 : 0)];
+const isNewIdea = n => n >= PER && (n === 32 || n === 135 || n === 138 || n !== 137 && (n % PER === 0 || n % PER === 5));
 const isChallenge = n => n >= PER && (n === 137 || n !== 136 && (n % PER === 4 || n % PER === 11));    // the last one before something new is the hard one
 const $ = id => document.getElementById(id);
 const cv = $('bx'); let cx = cv.getContext('2d');
@@ -209,7 +210,7 @@ let CX = 0, CY = 0, DIST = 20, cam = [0, 0, 0];                           // boa
 let SCR = {R: 'R', L: 'L', U: 'U', D: 'D'};                              // screen direction -> board direction, for the current camera
 let camAng = 0;
 const litOf = n => Math.max(0, n[0] * LGT[0] + n[1] * LGT[1] + n[2] * LGT[2]);
-const hAt = () => 0;                                                     // tiles are all level; low stone blocks are drawn as cubes on top
+const hAt = (L, x, y) => L && L.up ? upOf(L, x, y) : 0;                     // raised ground (def.up); low stone blocks are drawn as cubes on top
 
 let lvl = 0, def, tile, state, moves, status, anim, pending, vis, fallCell, scale, offX, offY, W, H;
 /* progress: which levels are solved, and the fewest moves for each */
@@ -222,6 +223,7 @@ const REDONE5 = [133, 134, 135, 139];                                      // re
 const REDONE6 = [36, 60, 61, 65, 70, 96, 97, 99, 100, 108, 132, 133, 134, 135, 136];   // replaced on Dec 30, 2026 (levels 37, 61, 62, 66, 71, 97, 98, 101, 109, 133-137; the old 101 is now 100): bxRev 4
 const REDONE7 = [40, 62, 63, 64, 103, 110, 111, 112, 137];                // and once more that day (levels 41, 63, 64, 65, 104, 111, 113, 138; the old 113 is now 112): bxRev 5
 const REDONE8 = [104];                                                   // replaced on Dec 31, 2026 (level 105, trial level 59 Doorkeeper): bxRev 6
+const GONE9 = [12, 14, 15, 18, 19, 22, 29, 30, 32, 33, 37, 38, 39, 41, 43, 47, 51, 53, 56, 58, 59, 67, 68, 69, 71, 74, 75, 78, 79, 80, 82, 84, 85, 89, 90, 91, 92, 93, 94, 95, 98, 99, 101, 102, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143], MOVE9 = {13: 12, 16: 13, 23: 18, 31: 30, 35: 31, 40: 39, 42: 41, 44: 42, 45: 44, 46: 43, 50: 51, 54: 53, 55: 57, 57: 59, 66: 67, 70: 69, 81: 79, 83: 78, 86: 84, 88: 85, 100: 99, 103: 101, 104: 102};   // the big rework of Dec 31, 2026 (owner's rules for every level after 12, raised ground, big boards on the last three islands): boards that are gone, and where the moved ones went: bxRev 7
 const REDONE3 = [72, 73, 77, 127];                                        // replaced on Dec 30, 2026 (levels 73, 74, 78, 128): their old wins are cleared once, see bxRev
 let DONE = new Set(), BEST = {};
 try {
@@ -245,6 +247,11 @@ try {
     for (const n of REDONE8){ DONE.delete(n); delete BEST[n]; delete log[n]; }
     for (const [k, v] of [['bxDone10', [...DONE]], ['bxBest10', BEST], ['bxLog', log], ['bxRev', 6]]) localStorage.setItem(k, JSON.stringify(v));
   }
+  if (!(get('bxRev') >= 7)){
+    const log = get('bxLog') || {}, D2 = new Set(), B2 = {}, L2 = {}, to = n => GONE9.includes(+n) ? -1 : MOVE9[n] ?? +n;
+    for (const n of DONE) if (to(n) >= 0) D2.add(to(n)); for (const n in BEST) if (to(n) >= 0) B2[to(n)] = BEST[n]; for (const n in log) if (to(n) >= 0) L2[to(n)] = log[n];
+    DONE = D2; BEST = B2; for (const [k, v] of [['bxDone10', [...DONE]], ['bxBest10', BEST], ['bxLog', L2], ['bxRev', 7]]) localStorage.setItem(k, JSON.stringify(v));
+  }
   lvl = +localStorage.getItem('bxLevel') || 0;
 } catch (e) {}
 if (!(lvl >= 0 && lvl < LEVELS.length)) lvl = 0;
@@ -259,7 +266,7 @@ function dayWon(m){                                                          // 
   const n = DAILY.no; BXDAYS[n] = Math.min(BXDAYS[n] || 1e9, m); try { localStorage.setItem('bxDays', JSON.stringify(BXDAYS)); } catch (e) {} let s = 0; while (BXDAYS[n - s]) s++; return s;
 }
 const PARTS = [['F', 'cracked tiles'], ['h', 'a stone block'], ['Q', 'the great square'], ['H', 'the tall pillar'], ['#', 'stone steps'], ['O', 'sockets'], ['T', 'the split'], ['P', 'portals'], ['W', 'loose planks'], ['*', 'star shards'], ['N', 'a twin'], ['M', 'an echo'], ['uv', 'switches'], ['AB', 'backwards bridges'], ['abcd', 'bridges']];
-const partsOfDef = d => { const s = d.rows.join(''), o = PARTS.filter(p => [...p[0]].some(c => s.includes(c))).map(p => p[1]); return o.length ? o.join(', ') : 'just you and the tiles'; };
+const partsOfDef = d => { const s = d.rows.join(''), o = PARTS.filter(p => [...p[0]].some(c => s.includes(c))).map(p => p[1]); if (d.up) o.push('raised ground'); return o.length ? o.join(', ') : 'just you and the tiles'; };
 const newLit = new Set();                                         // solved since the map was last open: these turn gold in front of you
 function saveProgress(){ try { if (lvl < 0) return; localStorage.setItem('bxDone10', JSON.stringify([...DONE])); localStorage.setItem('bxBest10', JSON.stringify(BEST)); localStorage.setItem('bxLevel', lvl); } catch (e) {} }
 
@@ -278,6 +285,7 @@ function saveProgress(){ try { if (lvl < 0) return; localStorage.setItem('bxDone
    Twin wells (two pits, one obelisk): a whole obelisk stays standing on top (nothing is drawn over the hole: the owner didn't want the blue bars); only the two halves of a split one, lying over both, go through.
    Pieces (all start upright): 'S' the obelisk (1x1x2, must reach a pit), 'h' a stone block (1x1x2, same size, no goal), 'r' a split obelisk (cube, gap, cube),
    'H' the tall pillar (1x1x3, no goal), 'M' the echo: an obelisk that rolls together with 'S', always the opposite way, until one of them is home. 'N' the twin: the same, but it rolls the same way.
+   Raised ground: `up` next to `rows` has a digit per tile, how many cubes higher it is. One cube is a step (tip up from standing); two need a stone block or pillar lying beside them.
    What the board remembers is kept in st.f: bits 0-3 filled pits, 4-7 switches, 8 and up planks that are gone and shards that are taken (L.mem).
    Physics: a piece rolls over its bottom edge. It can tip up onto something one cube higher only from standing upright.
    Classic rule: every bottom cube must have something right under it at the same height (a split obelisk needs both end cubes; its gap may be over nothing).
@@ -318,12 +326,12 @@ function vox(t, o, x, y, z){
 /* the cells the piece rests on (its bottom cubes) */
 const bottoms = (t, o, x, y, z) => t === 'q' ? (o === 0 ? vox(t, o, x, y, z) : vox(t, o, x, y, z).slice(0, 2)) : o === 0 ? [[x, y, z]] : vox(t, o, x, y, z);
 function compile(def){
-  const L = {tile: new Map(), start: [], open: 0};
+  const L = {tile: new Map(), start: [], open: 0, up: new Map()};                    // up: how high the ground is in a cell (def.up, digits under the rows); only what is above 0
   let id = 0;
   def.rows.forEach((r, y) => [...r].forEach((ch, x) => {
-    if (ch === ' ') return;
+    if (ch === ' ') return; const h = +(def.up && def.up[y] && def.up[y][x]) || 0; if (h) L.up.set(K(x, y), h);
     const pc = {S: 'o', M: 'm', r: 'r', h: 'h', H: 'l', Q: 'q', N: 'w'}[ch];
-    if (pc){ L.start.push([pc, 0, x, y, 0, id++]); ch = '.'; }
+    if (pc){ L.start.push([pc, 0, x, y, h, id++]); ch = '.'; }
     L.tile.set(K(x, y), ch);
   }));
   L.start.sort((a, b) => HERO(b[0]) - HERO(a[0]) || a[5] - b[5]);          // the obelisks first, then the stone blocks
@@ -339,20 +347,21 @@ function compile(def){
 const initial = L => ({p: L.start.map(q => q.slice()), f: 0});
 const cloneSt = st => ({p: st.p.map(q => q.slice()), f: st.f});
 /* the top of the ground in a cell (a filled pit is floor; a closed bridge is nothing) */
+const upOf = (L, x, y) => L.up.get(K(x, y)) || 0;
 function groundTop(L, b, x, y){
-  const ch = L.tile.get(K(x, y));
+  const ch = L.tile.get(K(x, y)), u = L.up.size ? upOf(L, x, y) : 0;
   if (ch === undefined || ch === '^') return NOFLOOR;
-  if (ch === 'W') return b & L.gone.get(K(x, y)) ? NOFLOOR : 0;
-  if (ch === 'A' || ch === 'B') return (b >> (ch.charCodeAt(0) - 65)) & 1 ? NOFLOOR : 0;
-  if (ch >= 'a' && ch <= 'd') return (b >> (ch.charCodeAt(0) - 97)) & 1 ? 0 : NOFLOOR;
-  return ch === '#' ? 1 : ch === 'O' ? -2 : 0;
+  if (ch === 'W') return b & L.gone.get(K(x, y)) ? NOFLOOR : u;
+  if (ch === 'A' || ch === 'B') return (b >> (ch.charCodeAt(0) - 65)) & 1 ? NOFLOOR : u;
+  if (ch >= 'a' && ch <= 'd') return (b >> (ch.charCodeAt(0) - 97)) & 1 ? u : NOFLOOR;
+  return ch === '#' ? 1 : ch === 'O' ? u - 2 : u;
 }
 /* which bridges are out: plates are held by pieces resting right on them, switches remember (f). Above bit 3: the planks that are gone */
 function bridgeBits(L, p, f = 0){
   let b = 0;
   for (const q of p){
-    if (q[4] !== 0) continue;
     for (const c of bottoms(q[0], q[1], q[2], q[3], 0)){
+      if (upOf(L, c[0], c[1]) !== q[4]) continue;
       const ch = L.tile.get(K(c[0], c[1]));
       if (ch >= '1' && ch <= '4') b |= PLATE[ch]; else if ((ch === 'X' || ch === 'Y') && upright(q)) b |= PLATE[ch];
     }
@@ -421,7 +430,7 @@ function roll1(L, st, i, d){
   let nq = [t, r[0], r[1], r[2], H, id];
   p[i] = nq;
   if (H !== nz) ev.drop = nz - H;
-  if (z === 0) for (const c of bottoms(t, o, x, y, 0)){ const k = K(c[0], c[1]); if (L.tile.get(k) === 'W') f |= L.mem.get(k); }   // the plank it stood on drops away
+  for (const c of bottoms(t, o, x, y, 0)){ const k = K(c[0], c[1]); if (L.tile.get(k) === 'W' && upOf(L, c[0], c[1]) === z) f |= L.mem.get(k); }   // the plank it stood on drops away
   /* what it landed on */
   const onGround = c => groundTop(L, b0, c[0], c[1]) === H && !occ.has(K3(c[0], c[1], H - 1));
   const bt = bottoms(t, nq[1], nq[2], nq[3], H).filter(onGround), up = nq[1] === 0 && t !== 'q';
@@ -439,7 +448,7 @@ function roll1(L, st, i, d){
       p.splice(i, 1); ev.home = [[nq[2], nq[3]]]; f |= 1 << L.pits.indexOf(k);
     } else if (ch === 'P' && t !== 'r' && L.ports.length === 2){
       const [px, py] = L.ports.find(c => c[0] !== nq[2] || c[1] !== nq[3]);
-      if (!occ.has(K3(px, py, 0)) && !occ.has(K3(px, py, 1))){ p[i] = [t, 0, px, py, 0, id]; ev.port = [px, py]; }
+      const pz = upOf(L, px, py); if (!occ.has(K3(px, py, pz)) && !occ.has(K3(px, py, pz + 1))){ p[i] = [t, 0, px, py, pz, id]; ev.port = [px, py]; }
     } else if (ch === 'T' && (t === 'o' || t === 'r')){
       if (t === 'o' && !occ.has(K3(nq[2], nq[3], H + 2))){ p[i] = ['r', 0, nq[2], nq[3], H, id]; ev.flip = 'split'; }
       else if (t === 'r'){ p[i] = ['o', 0, nq[2], nq[3], H, id]; ev.flip = 'join'; }
@@ -904,6 +913,7 @@ function columnFace(t, pts, n, zTop, zBot){
     polygon(pts, mk(a => fogCol(a * .75)), null, alpha);
     cx.save(); cx.globalCompositeOperation = 'destination-out'; { const g = mk(a => `rgba(0,0,0,${a})`); polygon(pts, g, g); } cx.restore();
   }
+  if (t.foot) return;                                                      // the lower half of a raised column: no edge half way up
   cx.save(); cx.globalAlpha = alpha * (1 - f0); cx.strokeStyle = SEAM; cx.lineWidth = 1.2;     // the top edge
   cx.beginPath(); cx.moveTo(pts[0][0], pts[0][1]); cx.lineTo(pts[1][0], pts[1][1]); cx.stroke();
   if (t.slab){ cx.beginPath(); cx.moveTo(pts[3][0], pts[3][1]); cx.lineTo(pts[2][0], pts[2][1]); cx.stroke(); }
@@ -923,17 +933,25 @@ function drawTile(t, now){
   }
   if (kind === 'plank'){ drawPlank(t); return; }
   const z0 = top, z1 = t.box[2];
+  const nextTo = (dx, dy) => { const n = tile.get(K(x + dx, y + dy)); return n !== undefined && n !== 'F' && n !== 'W' && !isBridge(n) ? hAt(LV, x + dx, y + dy) : null; };
   const covers = (dx, dy) => {                                             // a neighbouring column at least as tall hides this side completely
     if (slab) return false;
     const n = tile.get(K(x + dx, y + dy)); return n !== undefined && n !== 'F' && n !== 'W' && !isBridge(n) && hAt(LV, x + dx, y + dy) >= top;
   };
-  const side = (pts, n) => columnFace(t, pts, n, z0, z1);
+  const side = (pts, n) => {                                               // raised ground: the part above the floor is a clean wall, the rest is the usual column that melts into the clouds
+    if (slab || top <= .001){ columnFace(t, pts, n, z0, z1); return; }
+    const low = nextTo(n[0], n[1]), mid = Math.max(0, low ?? 0), at = (p, z) => { const a = P3(p[0], p[1], z); return a; }, c = n[1] ? (n[1] > 0 ? [[x, y + 1], [x + 1, y + 1]] : [[x + 1, y], [x, y]]) : n[0] > 0 ? [[x + 1, y + 1], [x + 1, y]] : [[x, y], [x, y + 1]];
+    if (low === null) columnFace({...t, ch: '.', foot: true}, [at(c[0], 0), at(c[1], 0), at(c[1], z1), at(c[0], z1)], n, 0, z1);
+    columnFace(t, [at(c[0], z0), at(c[1], z0), at(c[1], mid), at(c[0], mid)], n, z0, mid);
+    cx.save(); cx.strokeStyle = SEAM; cx.globalAlpha = .55; cx.lineWidth = 1; for (let h = mid + 1; h < z0 - .01; h++){ const a = at(c[0], h), b = at(c[1], h); cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke(); } cx.restore();   // a line per cube, so the height can be counted
+  };
   if (cam[1] > y + 1 && !covers(0, 1)) side([P3(x, y + 1, z0), P3(x + 1, y + 1, z0), P3(x + 1, y + 1, z1), P3(x, y + 1, z1)], [0, 1, 0]);
   if (cam[1] < y && !covers(0, -1)) side([P3(x + 1, y, z0), P3(x, y, z0), P3(x, y, z1), P3(x + 1, y, z1)], [0, -1, 0]);
   if (cam[0] > x + 1 && !covers(1, 0)) side([P3(x + 1, y + 1, z0), P3(x + 1, y, z0), P3(x + 1, y, z1), P3(x + 1, y + 1, z1)], [1, 0, 0]);
   if (cam[0] < x && !covers(-1, 0)) side([P3(x, y, z0), P3(x, y + 1, z0), P3(x, y + 1, z1), P3(x, y, z1)], [-1, 0, 0]);
   ZT = z0;
   if (ch !== 'G') sandTop(x, y, z0, alpha, kind === 'cracked');
+  if (t.base > 0 && ch !== 'G') polygon([PT(x, y, 0), PT(x + 1, y, 0), PT(x + 1, y + 1, 0), PT(x, y + 1, 0)], '#fff3dc', null, alpha * Math.min(.42, .16 * t.base));   // the higher the ground, the lighter its top
   if (kind === 'spike') drawSpikes(x, y);
   if (inMap) mapDecor(x, y, z0);
   if (kind === 'bridge'){                                                  // bridges keep a coloured rim so you can tell the sets apart
@@ -1187,8 +1205,8 @@ function fitView(ang, w, h){
   offX = 0; offY = 0; scale = 1;
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const zTop = LV.start.length > 1 || [...tile.values()].some(c => c === 'T' || c === '#') || LV.start[0][0] === 'r' ? 3.1 : 2.1;
   for (const k of tile.keys()){
-    const [x, y] = k.split(',').map(Number);
-    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) for (const z of [-1, zTop]){
+    const [x, y] = k.split(',').map(Number), up = hAt(LV, x, y);
+    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) for (const z of [-1, up + zTop]){
       const p = P3(x + dx, y + dy, z); x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]);
     }
   }
@@ -1229,7 +1247,7 @@ function stepTurn(now){
    start and an obelisk standing on any tile hide the least floor */
 function chooseCam(){
   if (inMap){ camAng = SIDE; return; }
-  const T = [...tile].map(([k, ch]) => { const [x, y] = k.split(',').map(Number); return {x, y, z: ch === '#' ? 1 : 0, w: ch === 'G' ? 3 : 1, mark: !'.#FW^'.includes(ch)}; });
+  const T = [...tile].map(([k, ch]) => { const [x, y] = k.split(',').map(Number); return {x, y, z: ch === '#' ? 1 : hAt(LV, x, y), w: ch === 'G' ? 3 : 1, mark: !'.#FW^'.includes(ch)}; });
   const steps = T.filter(t => t.z > 0).map(t => [t.x, t.y, 0, t.x + 1, t.y + 1, t.z]), start = LV.start.map(q => fullBox(q)); let best = null;
   for (let r = 0; r < 4; r++){
     const a = SIDE + r * Math.PI / 2, d = [-Math.sin(a) * CS, Math.cos(a) * CS, SN];
@@ -1237,7 +1255,8 @@ function chooseCam(){
     const lost = (bs, t) => { let n = 0; for (const [u, v] of [[.5, .5], [.2, .2], [.8, .2], [.2, .8], [.8, .8]]) if (bs.some(b => hides(b, [t.x + u, t.y + v, t.z + .001]))) n += t.w / 5; return n; };
     const on = (b, t) => t.x >= b[0] && t.x < b[3] && t.y >= b[1] && t.y < b[4];
     let hid = 0; for (const t of T){ if (!start.some(b => on(b, t))) hid += lost(start.concat(steps), t) * .5; for (const o of T) if (o !== t) hid += lost([[o.x, o.y, o.z, o.x + 1, o.y + 1, o.z + 2]], t) / T.length; }
-    for (const t of T) if (t.mark && !start.some(b => on(b, t))){ const h = lost(steps, t) / t.w; if (h > .3) hid += h * 60; if (lost(start, t) / t.w > .5) hid += 12; }       // a step must never hide a tile that matters (÷, portal, plate, well), nor a piece at the start if it can be helped
+    for (const t of T) if (t.mark && !start.some(b => on(b, t))){ const h = lost(steps, t) / t.w; if (h > .3) hid += h * 60; if (lost(start, t) / t.w > .3) hid += 12; }       // a step must never hide a tile that matters (÷, portal, plate, well), nor a piece at the start if it can be helped
+    start.forEach((q, i) => { const o = start.filter((_, j) => j !== i).concat(steps); let n = 0; for (const u of [.2, .8]) for (const v of [.2, .8]) for (const w of [.3, .7, 1]) if (o.some(b => hides(b, [q[0] + (q[3] - q[0]) * u, q[1] + (q[4] - q[1]) * v, q[2] + (q[5] - q[2]) * w + .001]))) n++; hid += n; });   // the pieces should not hide each other at the start
     if (!best || hid < best.hid - .01) best = {hid, a};
   }
   camAng = best.a;
@@ -1320,7 +1339,7 @@ function renderBlocks(now){
     if (a && a.phase === 'flip' && a.id === q[5]) continue;
     if (a && a.phase === 'port' && a.id === q[5]){                      // sinks into one portal, rises out of the other
       const first = t < .5, u = first ? ease(1 - t * 2) : ease(t * 2 - 1), c = first ? a.a : a.b;
-      if (u > .02) addPiece([q[0], 0, c[0], c[1], 0, q[5]], {scaleIn: u}, 2); continue;
+      if (u > .02) addPiece([q[0], 0, c[0], c[1], hAt(LV, c[0], c[1]), q[5]], {scaleIn: u}, 2); continue;
     }
     addPiece(q, {}, 2);
   }
@@ -1375,7 +1394,7 @@ const STATS_URL = 'https://plays.thinklabarcade.com/';
 const SENDING = !!STATS_URL && /(^|\.)thinklabarcade\.com$/.test(location.hostname) && !navigator.webdriver && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1';
 let RUN = null, runT = 0, triesHere = {};
 function recStep(d){
-  const t = performance.now(); if (!RUN){ triesHere[lvl] = (triesHere[lvl] || 0) + 1; RUN = {n: lvl, b: def.rows.join('/'), min: def.min, again: lvl >= 0 && DONE.has(lvl) ? 1 : 0, nth: triesHere[lvl], p: []}; runT = t; }
+  const t = performance.now(); if (!RUN){ triesHere[lvl] = (triesHere[lvl] || 0) + 1; RUN = {n: lvl, b: def.rows.join('/') + (def.up ? '__' + def.up.join('/') : ''), min: def.min, again: lvl >= 0 && DONE.has(lvl) ? 1 : 0, nth: triesHere[lvl], p: []}; runT = t; }
   if (RUN.p.length < 800) RUN.p.push(ctl + d + Math.min(9999, Math.round((t - runT) / 100))); runT = t;
 }
 function recFall(){ if (RUN && RUN.p.length && RUN.p.length < 800) RUN.p[RUN.p.length - 1] += '!'; }

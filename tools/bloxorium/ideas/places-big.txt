@@ -1,0 +1,20 @@
+121 from=seedS2 t=W:2-3 up=1 n=27-42 l=13-19 runs=1 dead=.65
+122 from=seedS2 t=W:2-4 up=1 n=27-42 l=17-24 runs=1 dead=.7
+123 from=seedSh t=W:1-2 up=2 n=26-36 l=18-25 dead=.6
+124 from=seedF t=W:1-3,F:2-4 up=1 n=27-42 l=18-26 runs=1 dead=.65
+125 from=seedSH t=W:1-2 up=2 n=26-36 l=20-28 dead=.6
+126 from=seedS t=W:2-3,*:2 up=1 n=28-42 l=18-25 runs=1 dead=.6
+127 from=seedSh t=W:1-2,*:1 up=2 n=26-36 l=19-27 dead=.6
+128 p=r g=2 t=W:2-3,#:1-4 n=27-42 l=17-28 runs=1 dead=.65
+129 from=seedP t=W:1-2,P:2 up=2 n=27-36 l=20-28 dead=.6
+130 from=seedSHs t=W:1-2,*:1 up=2 n=27-36 l=20-29 dead=.6
+131 from=seedSS2 g=2 t=W:1-2 up=2 gup=1 n=25-36 l=19-29 dead=.65
+132 from=q1 t=W:1-2 up=3 n=26-36 l=21-30 runs=5 dead=.6
+117 from=seedShh up=2 t=*:0-1 n=24-33 l=19-28 runs=5
+120 from=q1 t=*:1-2 up=3 n=26-36 l=21-30 runs=5
+139 from=seedM g=2 t=W:1-3 up=1 gup=1 n=27-40 l=18-27 runs=1 dead=.65
+142 from=seedP t=P:2,F:2-3 up=2 n=27-38 l=20-29
+143 from=q1 t=O:1 up=3 n=27-36 l=21-30 runs=5
+144 from=seed44 t=*:1,W:1 up=3 n=26-38 l=24-34 runs=5 dead=.6
+119 from=seedSh t=*:1,1:1,a:1-2 up=2 n=26-36 l=20-28
+141 from=seedSS g=2 t=1:1,a:1-2 up=2 gup=1 n=26-36 l=20-29

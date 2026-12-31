@@ -22,7 +22,7 @@ function summary(runs){
     const n = +k.split('|')[0], b = rs[0].b, wins = rs.filter(r => r.win), count = {wrong: {}, fell: {}, think: {}}; let bad = 0;
     for (const r of rs){ const o = replay(r); if (!o){ bad++; continue; } for (const x of o.wrong) count.wrong[x] = (count.wrong[x] || 0) + 1; for (const x of o.fell) count.fell[x] = (count.fell[x] || 0) + 1; for (const [x, t] of o.think) (count.think[x] = count.think[x] || []).push(t); }
     const top = (o, f = x => x) => Object.entries(o).map(([x, v]) => [x, f(v)]).sort((p, q) => q[1] - p[1]).slice(0, 3), winRate = wins.length / rs.length, waste = med(wins.map(r => r.moves / r.min)), secs = med(wins.map(r => r.secs));
-    return {level: n + 1, now: LEVELS[n] && LEVELS[n].rows.join('/') === b, board: b, tries: rs.length, wins: wins.length, winRate: +winRate.toFixed(2), waste: +waste.toFixed(2), secs, falls: +(rs.reduce((t, r) => t + r.falls, 0) / rs.length).toFixed(1),
+    return {level: n + 1, now: LEVELS[n] && LEVELS[n].rows.join('/') + (LEVELS[n].up ? '__' + LEVELS[n].up.join('/') : '') === b, board: b, tries: rs.length, wins: wins.length, winRate: +winRate.toFixed(2), waste: +waste.toFixed(2), secs, falls: +(rs.reduce((t, r) => t + r.falls, 0) / rs.length).toFixed(1),
       hard: +(Math.log2(Math.max(1, secs) / 10 + 1) + (waste ? Math.log2(waste) : 0) + 3 * (1 - winRate)).toFixed(2), wrong: top(count.wrong), fell: top(count.fell), think: top(count.think, med), unreadable: bad};
   }).sort((a, b) => a.level - b.level);
 }

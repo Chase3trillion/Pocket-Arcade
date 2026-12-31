@@ -62,13 +62,13 @@ function valid(L){                                                       // ever
   for (let i = 0; i < L.start.length; i++){
     const q = L.start[i], occ = R.occOf(L.start, i);
     if (R.vox(q[0], q[1], q[2], q[3], q[4]).some(v => occ.has(v.join(',')))) return false;
-    if (R.restH(L, 0, occ, q[0], q[1], q[2], q[3], 0) !== 0) return false;
+    if (R.restH(L, 0, occ, q[0], q[1], q[2], q[3], q[4]) !== q[4]) return false;
     if (q[0] === 'q' && R.bottoms('q', 0, q[2], q[3], 0).some(c => L.tile.get(R.K(c[0], c[1])) !== '.')) return false;
   }
   return true;
 }
-function analyze(rows, cap, runs){
-  const L = R.compile({rows}); if (!L.start.length || !valid(L)) return null;
+function analyze(rows, cap, runs, up){
+  const L = R.compile({rows, up}); if (!L.start.length || !valid(L)) return null;
   const G = explore(L, cap); if (!G || G.dist[0] === Infinity) return null;
   const H = G.S.map(st => heur(L, st)), rnd = rng(777), ef = []; for (let i = 0; i < runs; i++) ef.push(play(G, H, rnd));
   const effort = Math.exp(ef.reduce((a, v) => a + Math.log(v), 0) / runs), len = G.dist[0], used = new Set(); let ways = 0;
@@ -155,7 +155,8 @@ function rateMore(a){
   return {forks, wrong, where, gates, positions: G.n};
 }
 /* the friend's filter: levels 1-10 take 6-12 moves, have 2+ shortest solutions and at most 2 choke points; after that a little more is allowed with every level */
-const limits = n => n <= 10 ? {lo: 6, hi: 12, paths: 2, choke: 2} : {lo: 6, hi: Math.round(13 + (n - 11) * .2), paths: n <= 24 ? 2 : 1, choke: Math.round(5 + (n - 11) * .6)};
+// levels 109 to 144 are big boards since Dec 31, 2026 (owner's wish) and climbing takes more rolls from 33 on; from 13 on the choice is made by the owner's rules in LEVEL-DESIGN.md, so the numbers here only catch extremes
+const limits = n => n > 12 ? {lo: 6, hi: n > 108 ? 32 : 24, paths: 1, choke: n > 108 ? 32 : 24} : n <= 10 ? {lo: 6, hi: 12, paths: 2, choke: 2} : {lo: 6, hi: Math.round(13 + (n - 11) * .2), paths: n <= 24 ? 2 : 1, choke: Math.round(5 + (n - 11) * .6)};
 const over = (r, l) => Math.max(0, l.lo - r.moves) + Math.max(0, r.moves - l.hi) + Math.max(0, l.paths - r.paths) + Math.max(0, r.choke - l.choke);
 
 /* is every obstacle worth having? (owner, Dec 27 2026: "the secondary block only has to tip right over once and it doesnt even interfere", "the spike tile doesnt even need to be maneuvered around")

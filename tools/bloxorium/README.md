@@ -87,3 +87,9 @@ gates (positions every win passes, however long) and the number of positions; ag
 
 `node plays.js FILE.json` replays recorded tries of real people on those graphs: where they turn wrong, fall or stop to think, and which levels are out of place. Where the tries come from: `../stats/README.md`.
 Once there are 10+ tries per level, trust these over the simulated player when picking levels.
+
+## The fast finder (`ideas/find.cpp`, Dec 31, 2026)
+The game's rules again in C++, with raised ground, about a hundred times faster. Build: `g++ -O3 -march=native -o /tmp/find ideas/find.cpp`.
+- `find gen key=value ...` looks for boards; the settings used for every level are in `ideas/places.txt` and `ideas/places-big.txt` (`from=FILE` starts from good boards in a file).
+- `find eval` reads boards (`row/row|height/height`) and prints moves, luck, lost positions, first rolls and which part is not needed.
+- `node ideas/find-check.js /tmp/find [file]` compares it with the real rules in `js/bloxorium.js`. Run it after every change to the rules. With a twin or an opposite it may count fewer positions (it joins equal ones); the moves must be the same.
