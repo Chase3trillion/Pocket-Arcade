@@ -62,7 +62,7 @@ function draw(){
   W.innerHTML = h; if (had != null && win(had)) win(had).focus({preventScroll: true}); fresh = -1; list(); foot();
 }
 /* the cartoon building: every window is made once and only changes when its person does, so nobody's movement starts over */
-const toon = i => TN.draw(P.c.names[i], job(i), known(i) ? crim(i) ? 2 : 1 : 0);
+const toon = i => TN.draw(i, known(i) ? crim(i) ? 2 : 1 : 0, [...P.c.names.join('')].reduce((a, c) => a + c.charCodeAt(0), 0));
 function house(A, B){
   const W = $('fchouse'), id = mode + at + S.day; W.style.setProperty('--f', P.H);
   if (shown !== id){ shown = id; let h = '<span></span>' + [...F.COL].map(c => `<b>${c}</b>`).join(''); for (let i = 0; i < P.N; i++){ if (i % 4 === 0) h += `<b>${P.H - i / 4}</b>`; h += `<button type="button" data-i="${i}"><span class="fc-room"></span><span class="fc-name"><em>${P.c.names[i]}</em><small>${job(i)}</small></span></button>`; } W.innerHTML = h; }
@@ -71,8 +71,6 @@ function house(A, B){
     e.className = `fc-win${k ? c ? ' bad' : ' ok' : ''}${i === sel ? ' sel' : ''}${A >>> i & 1 ? ' a' : ''}${B >>> i & 1 ? ' b' : ''}${i === told ? ' says' : ''}${i === fresh ? ' new' : ''}${no ? ' no' : ''}${tip && tip.who && tip.i === i ? ' tip' : ''}`; e.setAttribute('aria-label', `${P.c.names[i]}, ${job(i)}, floor ${P.H - (i >> 2)}, column ${F.COL[i % 4]}, ${k ? what(i) : m ? 'maybe ' + ['', 'innocent', 'a criminal'][m] : 'not known'}`); const sv = R.firstChild; sv.classList.toggle('new', i === fresh); sv.classList.toggle('talk', i === told); }
   fresh = -1; list(); foot(); if (TN) face();
 }
-/* they take turns: about a third of the neighbours move at any moment, or a phone gets warm */
-if (TN) setInterval(() => { if (document.hidden) return; const l = [...$('fchouse').querySelectorAll('.fc-room .toon')]; l.forEach(e => { const on = Math.random() < .34; if (on && !e.classList.contains('live')) e.style.setProperty('--t', -Math.random() * 6 + 's'); e.classList.toggle('live', on); }); }, 2300);
 /* the close-up beside the answer buttons */
 function face(){ const E = $('fcact'), i = tip && tip.from.length === 1 && !tip.who ? tip.from[0] : sel >= 0 ? sel : told; let f = $('fcface'); if (S.end){ const J = bits(P.sol); E.insertAdjacentHTML('afterbegin', `<div class="fc-jail" aria-hidden="true">${J.map(x => `<span>${toon(x)}</span>`).join('')}</div>`); return; } if (i < 0) return; const k = known(i); E.insertAdjacentHTML('afterbegin', `<div class="fc-face ${k ? crim(i) ? 'bad' : 'ok' : ''}" id="fcface" aria-hidden="true">${toon(i)}</div>`); if (k && P.clues[i] && i === told) $('fcface').firstChild.classList.add('talk'); E.classList.add('faced'); }
 function list(){
