@@ -20,6 +20,30 @@ WHO = {
  'goat': ([(349,373,46,60),(543,385,57,68)], (212,193,152), (254,252,247), 22),
  'beaver': ([(458,450,60,46),(640,440,54,44)], (146,86,42), (254,252,245), 60),
 }
+# Recoloured doubles: name: (from, lid colour, rules). A rule: colour in the drawing, new colour, how far off the shade may be, and optionally a box (x0,y0,x1,y1) it stays inside, or (from, to) for how bright it may be.
+# Shades are compared without brightness, so shadows and the soft edges of the ink lines come along.
+LIPS = (478,560,682,678, 'not')  # everywhere but there
+AGAIN = {
+ 'goat2': ('goat', (116,76,48), [((243,232,205), (150,100,64), .065, (0,0,1024,768)), ((243,232,205), (150,100,64), .065, (468,768,664,885)), ((243,232,205), (150,100,64), .065, (340,760,466,850)), ((219,80,66), (60,150,80), .45, (290,740,860,1024))]),
+ 'rooster2': ('rooster', (206,200,212), [((252,212,84), (246,243,248), .20), ((66,168,162), (140,84,190), .16)]),
+ 'bulldog2': ('bulldog', (92,98,112), [((198,141,78), (138,146,162), .13), ((223,184,140), (206,210,220), .09), ((46,88,122), (240,134,44), .22), ((192,46,42), (44,110,190), .14)]),
+ 'urchin2': ('urchin', (186,62,36), [((100,72,118), (236,92,56), .13), ((150,60,146), (120,205,70), .16)]),
+ 'shark2': ('shark', (206,112,98), [((157,184,201), (240,148,130), .09), ((203,223,229), (252,184,168), .07), ((108,137,154), (170,100,90), .14), ((214,76,66), (44,84,160), .16)]),
+ 'beaver2': ('beaver', (92,108,134), [((178,116,60), (128,148,178), .13), ((222,170,118), (212,220,232), .09), ((80,160,95), (214,58,52), .2)]),
+ 'mole2': ('mole', (112,76,54), [((68,71,79), (152,106,76), .08), ((226,132,54), (92,176,84), .16), ((56,110,160), (206,52,60), .2)]),
+ 'raccoon2': ('raccoon', (168,82,44), [((148,141,130), (200,104,60), .07, (62,182)), ((212,205,194), (248,214,176), .032, (182,226)), ((100,160,88), (58,104,184), .2)]),
+ 'squid2': ('squid', (92,146,190), [((200,155,208), (246,166,92), .115), ((138,115,190), (44,150,140), .12), ((210,187,233), (190,235,225), .08), ((240,95,135), (60,140,225), .22, LIPS), ((185,75,180), (40,96,190), .16, LIPS), ((150,85,195), (36,72,160), .10, LIPS)]),
+}
+def again(a, rules):
+    s = np.asarray(Image.fromarray(a).filter(ImageFilter.MedianFilter(5))).astype(float); c = s / np.maximum(s.max(2, keepdims=True), 1)  # smoothed, or picture noise turns into speckles
+    a = a.astype(float); m = np.maximum(a.max(2, keepdims=True), 1); H, W = a.shape[:2]; best = np.full((H, W), 9.0); out = a.copy()
+    for old, new, tol, *box in rules:
+        o = np.array(old, float); n = np.array(new, float); d = np.sqrt((((c - o / o.max())) ** 2).sum(2)) / tol
+        if box and len(box[0]) == 2: d[(s.max(2) < box[0][0]) | (s.max(2) >= box[0][1])] = 9
+        elif box: x0, y0, x1, y1, *no = box[0]; k = np.zeros((H, W), bool); k[y0:y1, x0:x1] = True; d[k if no else ~k] = 9
+        w = np.clip((1.25 - d) / .25, 0, 1)[..., None]; t = d < best; v = a + (np.clip(m / o.max() * n, 0, 255) - a) * w
+        out[t & (d < 1.25)] = v[t & (d < 1.25)]; best = np.minimum(best, d)
+    return out
 HOLES = {'urchin': [(800, 350)]}  # white background closed in by the drawing: a point in each
 ROUND = {'angler', 'shark', 'raccoon', 'rooster', 'goat'}  # wide open eyes: the closed lid gets a lash line
 def hull(p):
@@ -31,7 +55,7 @@ def hull(p):
             h.append(x)
         r += h[:-1]
     return r
-def cut(name):
+def cut(name, to=None):
     eyes, lid, white, tol = WHO[name]; im = Image.open(os.path.join(SRC, name + '.webp')); clear = im.mode == 'RGBA' and im.getextrema()[3][0] == 0; full = im.convert('RGBA')
     im = Image.alpha_composite(Image.new('RGBA', im.size, 'white'), full).convert('RGB'); a = np.asarray(im).astype(int); H, W = a.shape[:2]
     # everything pale that touches the top or a side is background (the bottom edge is the body, often a white coat)
@@ -44,6 +68,7 @@ def cut(name):
     rgb = np.where(ring[..., None], np.clip((a - 255 * (1 - al[..., None])) / np.maximum(al[..., None], .02), 0, 255), a)
     o = Image.fromarray(np.dstack([rgb, al * 255]).astype('uint8'), 'RGBA')
     if clear: o = full  # this picture came with a see-through background already
+    if to: r = AGAIN[to]; q = np.asarray(o).copy(); q[..., :3] = again(q[..., :3], r[2]); o = Image.fromarray(q, 'RGBA'); lid = r[1]
     b = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(b); yy, xx = np.mgrid[:H, :W]
     for x, y, rx, ry in eyes:
         s = (((xx - x) / rx) ** 2 + ((yy - y) / ry) ** 2 < 1) & (np.abs(a - np.array(white)).max(2) < tol)
@@ -55,6 +80,6 @@ def cut(name):
     x0, y0, x1, y1 = Image.fromarray((np.asarray(o)[..., 3] > 40).astype('uint8')).getbbox(); s = max(x1 - x0, H - y0); cx = (x0 + x1) // 2
     for p, n in ((o, ''), (b, '-b')):
         c = Image.new('RGBA', (s, s)); c.paste(p.crop((cx - s // 2, H - s, cx - s // 2 + s, H)), (0, 0)); c = c.convert('RGBa').resize((SIZE, SIZE), Image.LANCZOS).convert('RGBA')
-        c.save(os.path.join(OUT, name + n + '.webp'), quality=86, method=6)
+        c.save(os.path.join(OUT, (to or name) + n + '.webp'), quality=86, method=6)
 if __name__ == '__main__':
-    for n in sys.argv[1:] or WHO: cut(n)
+    for n in sys.argv[1:] or [*WHO, *AGAIN]: cut(n) if n in WHO else cut(AGAIN[n][0], n)
