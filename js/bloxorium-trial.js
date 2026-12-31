@@ -59,7 +59,15 @@ const LEVELS = [
  {rows: ["Hu...", ".a.S", "...", "  G"], min: 10, look: 8, name: "The Pillar Helps", idea: "You’d think the pillar is just parked there. It rolls over the switch and lets you through, and later it rolls back and opens the way again.", text: () => "Every touch of the diamond switch flips the bridges of its colour: one that is there goes away, a missing one appears. The tall pillar can touch it too. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
  {rows: ["H.AG", ".aS", "...", ".", "u...."], min: 17, look: 8, name: "Doorkeeper", idea: "You’d think you go to the switch. You never do: the pillar is the doorkeeper. It opens and closes for you, and you have to be standing somewhere safe each time it does.", text: () => "Every touch of the diamond switch flips the bridges of its colour: one that is there goes away, a missing one appears. The tall pillar can touch it too. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
  {rows: [" .SA", " a..u", "  ...", "   ..", "HGA.."], min: 18, look: 8, name: "Shift Change", idea: "You’d think you can go straight down to the hole. But the pillar needs the same narrow way in the opposite direction. So you wait at the top, let it past, and only then go down.", text: () => "Every touch of the diamond switch flips the bridges of its colour: one that is there goes away, a missing one appears. The tall pillar can touch it too. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
- {rows: [" ...", " .a.u", "GaS.W", " .."], min: 15, look: 10, name: "One Plank Left", idea: "You’d think one touch of the switch is enough. It is, but the only way to the switch is over a plank that breaks. After that you have to turn round in what is left of the floor.", text: () => "Every touch of the diamond switch flips the bridges of its colour: one that is there goes away, a missing one appears. A wooden plank carries you once, then it drops away."}
+ {rows: [" ...", " .a.u", "GaS.W", " .."], min: 15, look: 10, name: "One Plank Left", idea: "You’d think one touch of the switch is enough. It is, but the only way to the switch is over a plank that breaks. After that you have to turn round in what is left of the floor.", text: () => "Every touch of the diamond switch flips the bridges of its colour: one that is there goes away, a missing one appears. A wooden plank carries you once, then it drops away."},
+ {rows: ["...", ".S1A", " .G.", " .Ah"], min: 19, look: 5, name: "Changing Places", idea: "You’d think the stone is safely out of the way. But it stands in the corner you need for turning round, so the two of you swap sides, and the plate lies on the way for both.", text: () => "The bridges with the double rim are there until something rests on the plate. Then they are gone. You can move the stone block too. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: [" .. ...", "... .", "#r.#...", "..#....", "..#G G"], min: 16, look: 6, name: "Around the Bend", idea: "You’d think you should head straight down to the wells. But there you arrive the wrong way round. Go up and over first: the blocks in the middle only let you through where one fits between your halves.", text: () => "You start out split. A single block fits between your two halves, the light goes right through it. Both halves have to land on the two wells at the same time."},
+ {rows: ["      G", ".. ....", " .#...G", "..#.#..", ".r ...."], min: 17, look: 6, name: "The Far Side", idea: "You’d think it is a matter of getting across. You are across after nine moves, but standing the wrong way to fit both wells. So you go back over the block in the middle and come in from below.", text: () => "You start out split. A single block fits between your two halves, the light goes right through it. Both halves have to land on the two wells at the same time."},
+ {rows: ["S..G", "...", ".S#", "...G"], min: 16, look: 7, name: "Stepping Stone", idea: "You’d think you bring one home and then the other. But there is hardly any floor to turn on, so first one lies down next to the block and the other climbs over both.", text: () => "Both obelisks have to get home, in either well. A piece standing upright can tip over onto something one step higher, even onto the other obelisk. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: [" S ...", "....a.", "1.GGa", "  S.."], min: 19, look: 7, name: "Hold It for Me", idea: "You’d think the one by the plate holds the bridge and that is that. It has to do it twice: once to let the other one out, and once more to let it back in.", text: () => "A bridge is out only while something rests on the plate of its colour. Both obelisks have to get home, and the first one home turns its well into floor. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: ["S....H", ".....", "....O", "..  #", "    G"], min: 17, look: 8, name: "Build the Stairs", idea: "You’d think the pillar just has to go into the socket. It does, but the two of you share one small floor, so one has to stay out of the way while the other turns, and then you walk over the pillar and the block down to the well.", text: () => "The tall yellow pillar is yours to move too. Stand it in the square socket and it stays there for good, one step high. A piece standing upright can tip over onto a step. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: ["  ...b", "  .. a", "21.S .", "..H. G"], min: 17, look: 8, name: "Both at Once", idea: "You’d think you need two pieces for two plates. But the pillar is three tiles long, so lying down it holds both. The hard part is that you are standing where it has to roll.", text: () => "Two bridges, two plates. A bridge is out only while something rests on the plate of its colour. The tall pillar is yours to move too. " + PHT('Tap a piece', 'Press Space or Tab') + ' to switch pieces.'},
+ {rows: ["G..S", "  W.W", "  ..*", "  *..", "  ..."], min: 18, look: 10, name: "Save a Plank", idea: "You’d think you take the shortest way to the shards. But you come back up the same way, so if you roll over both planks going down there is nothing left to turn on.", text: () => "The well stays shut until every star shard has been picked up. A wooden plank carries you once, then it drops away."}
 ];
 
 
@@ -138,6 +146,7 @@ const REDONE4 = [48, 49, 50, 52, 55, 57, 74, 76];                      // replac
 const REDONE5 = [133, 134, 135, 139];                                      // repaired on Dec 30, 2026, when two obelisks could no longer grab the same tile (levels 134, 135, 136, 140): the win stays, the fewest moves start over: bxRev 3
 const REDONE6 = [36, 60, 61, 65, 70, 96, 97, 99, 100, 108, 132, 133, 134, 135, 136];   // replaced on Dec 30, 2026 (levels 37, 61, 62, 66, 71, 97, 98, 101, 109, 133-137; the old 101 is now 100): bxRev 4
 const REDONE7 = [40, 62, 63, 64, 103, 110, 111, 112, 137];                // and once more that day (levels 41, 63, 64, 65, 104, 111, 113, 138; the old 113 is now 112): bxRev 5
+const REDONE8 = [104];                                                   // replaced on Dec 31, 2026 (level 105, trial level 59 Doorkeeper): bxRev 6
 const REDONE3 = [72, 73, 77, 127];                                        // replaced on Dec 30, 2026 (levels 73, 74, 78, 128): their old wins are cleared once, see bxRev
 let DONE = new Set(), BEST = {};
 try {
@@ -150,15 +159,16 @@ try {
     if (!d){ const six = get('bxTrialDone6'), o = six || get('bxTrialDone5') || [], ob = get(six ? 'bxTrialBest6' : 'bxTrialBest5') || {}; d = []; b = {}; for (const n of o) if (n in STAYED && (six || n < 50)){ d.push(STAYED[n]); b[STAYED[n]] = ob[n]; } }
     for (const n of d) if (n in CARRY && !gone(CARRY[n])){ DONE.add(CARRY[n]); if (b[n]) BEST[CARRY[n]] = b[n]; }
   }
-  if (!(get('bxTrialRev') >= 5)){
+  if (!(get('bxTrialRev') >= 6)){
     const log = get('bxTrialLog') || {}; const was = !(get('bxTrialRev') >= 2) && DONE.has(76), wb = BEST[76];
     for (const n of (get('bxTrialRev') >= 1 ? [] : REDONE3).concat(get('bxTrialRev') >= 2 ? [] : REDONE4)){ DONE.delete(n); delete BEST[n]; delete log[n]; }
     if (was){ DONE.add(74); if (wb) BEST[74] = wb; }
     if (!(get('bxTrialRev') >= 3)) for (const n of REDONE5) delete BEST[n];
     const swap = (list, from, to) => { const w = DONE.has(from), wb = BEST[from]; for (const n of list){ DONE.delete(n); delete BEST[n]; delete log[n]; } if (w){ DONE.add(to); if (wb) BEST[to] = wb; } };   // clears the replaced ones; one level only moved
     if (!(get('bxTrialRev') >= 4)) swap(REDONE6, 100, 99);
-    swap(REDONE7, 112, 111);
-    for (const [k, v] of [['bxTrialDone10', [...DONE]], ['bxTrialBest10', BEST], ['bxTrialLog', log], ['bxTrialRev', 5]]) localStorage.setItem(k, JSON.stringify(v));
+    if (!(get('bxTrialRev') >= 5)) swap(REDONE7, 112, 111);
+    for (const n of REDONE8){ DONE.delete(n); delete BEST[n]; delete log[n]; }
+    for (const [k, v] of [['bxTrialDone10', [...DONE]], ['bxTrialBest10', BEST], ['bxTrialLog', log], ['bxTrialRev', 6]]) localStorage.setItem(k, JSON.stringify(v));
   }
   lvl = +localStorage.getItem('bxTrialLevel') || 0;
 } catch (e) {}
@@ -1196,12 +1206,16 @@ function inHull(p, b){                                                       // 
 }
 /* painter's order of two boxes that don't overlap: a plane between them, and whichever is on the camera's side is in front.
    -1: a goes first (b is in front), 1: b goes first, 0: they overlap */
+/* which of two boxes to paint first: -1 = a, 1 = b, 0 = can't tell, 2 = no matter. If one side says a can't hide b and another side says b can't hide a, neither hides
+   the other and there must be NO rule: a made-up one ties the rules into a knot, and then a tile gets painted over the one in front of it (it looked raised; owner, Dec 31, 2026) */
 function order(a, b){
+  let r = 0;
   for (let i = 0; i < 3; i++){
-    if (a[i + 3] <= b[i] + 1e-6) return cam[i] > (a[i + 3] + b[i]) / 2 ? -1 : 1;
-    if (b[i + 3] <= a[i] + 1e-6) return cam[i] > (b[i + 3] + a[i]) / 2 ? 1 : -1;
+    const s = a[i + 3] <= b[i] + 1e-6 ? (cam[i] > (a[i + 3] + b[i]) / 2 ? -1 : 1) : b[i + 3] <= a[i] + 1e-6 ? (cam[i] > (b[i + 3] + a[i]) / 2 ? 1 : -1) : 0;
+    if (s && r && s !== r) return 2;
+    r = r || s;
   }
-  return 0;
+  return r;
 }
 window.addEventListener('resize', () => { if (tile) resize(); });
 
@@ -1279,7 +1293,7 @@ function drawScene(tiles, blocks, now){
   for (let i = 0; i < objs.length; i++) for (let j = i + 1; j < objs.length; j++){
     const A = objs[i], B = objs[j];
     if (A.r[2] <= B.r[0] || B.r[2] <= A.r[0] || A.r[3] <= B.r[1] || B.r[3] <= A.r[1]) continue;   // not overlapping on screen
-    let r = order(A.b, B.b);
+    let r = order(A.b, B.b); if (r === 2) continue;
     if (!r && !A.tile && !B.tile && !A.blk.beam !== !B.blk.beam) r = A.blk.beam ? 1 : -1;   // the light shows through whatever it crosses
     if (!r) r = A.tile && !B.tile ? -1 : B.tile && !A.tile ? 1 : A.d > B.d ? -1 : 1;
     if (r < 0){ A.after.push(B); B.n++; } else { B.after.push(A); A.n++; }
@@ -1798,4 +1812,4 @@ cv.addEventListener('touchend', e => {
 testUi();
 $('bview').onclick = () => M3 && M3.toggleView();
 $('bxmap').hidden = !M3;
-today(); load(Math.max(0, Math.min(LEVELS.length, parseInt(location.hash.slice(1), 10) || 53) - 1)); requestAnimationFrame(frame);
+today(); load(Math.max(0, Math.min(LEVELS.length, parseInt(location.hash.slice(1), 10) || 62) - 1)); requestAnimationFrame(frame);

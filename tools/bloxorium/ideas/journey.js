@@ -8,6 +8,7 @@ const KIND={
  port:{W:9,H:6,must:'STPP',t:'....#',len:[14,20],blocks:3,port:1},
  port2:{W:9,H:6,must:'STPP',t:'...#',len:[18,24],blocks:5,port:1},
  crack:{W:8,H:5,must:'ST',t:'..FF#',len:[13,22],blocks:3,crack:1},
+ small:{W:7,H:5,must:'r',t:'...#',len:[12,17],blocks:4},   // round 11
  stone:{W:8,H:5,must:'STh',t:'.....',len:[13,24],blocks:2,stone:1}};
 const mid=q=>q[0]!=='r'||q[1]===0?null:q[1]===1?[q[2]+1,q[3]]:[q[2],q[3]+1];
 const has=(rows,c)=>rows.join('').split(c).length-1;

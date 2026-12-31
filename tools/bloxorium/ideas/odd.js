@@ -1,0 +1,3 @@
+// node odd.js 'row/row' ... : can half a piece land on a plate while the other half lands on that plate's own bridge that isn't there yet (feels unfair)? Lists the rolls
+const {R,graph}=require('./lib.js'),P={1:'a',2:'b',X:'a',Y:'b'};
+for(const b of process.argv.slice(2)){const G=graph(b.split('/'),null,60000),L=G.L,hit=new Set();for(const s of G.S)for(let j=0;j<s.p.length;j++)for(const d of 'UDLR'){const m=R.move(L,s,j,d);if(!m||m.kind!=='fall')continue;const q=s.p[j],r=R.rollP?R.rollP(R.LEN[q[0]],q[1],q[2],q[3],d,q[0]):null;if(!r)continue;const c=R.bottoms(q[0],r[0],r[1],r[2],q[4]).map(v=>L.tile.get(v[0]+','+v[1]));if(c.some(t=>P[t]&&c.includes(P[t])))hit.add(q[0]+q.slice(1,4)+d)}console.log(b,'odd breaks:',hit.size,[...hit].slice(0,4).join(' '))}

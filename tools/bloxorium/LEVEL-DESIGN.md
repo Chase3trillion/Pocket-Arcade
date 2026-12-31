@@ -241,6 +241,8 @@ puzzle. So 1 works best when a piece has two jobs, or a job that is not the obvi
 | Dec 30, 2026 | New kind of split level: travel split, blocks pass between the halves; trial 20 to 26 | owner: not too many levels that split and join again just to reach one square |
 | Dec 30, 2026 | The side a level is seen from now counts what blocks and pieces hide; ÷, portals, plates and wells come first | blocks were counted as flat by mistake, a ÷ was hidden on a new board |
 | Dec 30, 2026 | Trial 20 to 26 went into the game: 49, 50, 51, 53, 56, 58, 77 (the old 77 is now 75) | owner: "Put all seven in"; placed so that each group climbs and ends on its hardest |
+| Dec 31, 2026 | Fewer switches: the old switch levels 68, 79, 81, 91, 94, 102, 107, 127 are to get boards without one (trial 62 to 69); 105 is now trial 59 | owner: the switch is their least favourite part, "less of them compared to the other mechanics" |
+| Dec 31, 2026 | A board needs more than one sensible first roll, and an aim that can be seen | owner: 61 had "only 1 option for your first move", 57 was "too ambiguous" |
 
 ## Owner's notes on round 8 (Dec 30, 2026)
 - Order of the pieces: the black twin (moves the same way) comes before the white opposite.

@@ -136,6 +136,24 @@ Later that day: "I like all of those trial levels so add them all, then replace 
 
 A switch can still be flipped back by rolling off and on (only the plank level limits it). These levels ask when it is flipped and by whom instead.
 
+**Owner's verdict on round 10 (Dec 31, 2026), said about 57, 59 and 61:** 57 "too ambiguous". 59 "I quite like, simple but decent". 61 "quite easy": only one possible first roll, and the switch and the
+plank "don't really serve any purpose". **The switch is the owner's least favourite part of all**: "it does create a challenge that needs to be thought about but it is not that fun, less of them compared to the other
+mechanics would be better". So 59 is now level 105 of the game, and the other eight places get boards without a switch (round 11). 53-56, 58 and 60 got no word of their own; they stay on the page but are not planned for the game.
+
+**Round 11 (levels 62 to 69, Dec 31, 2026):** no switches. New demands in `ideas/parts.js`: at least two or three different first rolls (`open`), few positions so the aim stays clear (`cap`; 57 had 815), small boards. `ideas/odd.js` finds unfair breaks (none).
+| Trial | Name | Part | Meant for | Moves | Random | No way back |
+|---|---|---|---|---|---|---|
+| 62 | Changing Places | backwards bridges + stone | 68 | 19 | 0.4% | none |
+| 63 | Around the Bend | travel split, blocks between the halves | 79 | 16 | 4% | none |
+| 64 | The Far Side | same | 81 | 17 | 2% | none |
+| 65 | Stepping Stone | two obelisks, one climbs over the other | 91 | 16 | 0.5% | 5% |
+| 66 | Hold It for Me | two obelisks + a plate | 94 | 19 | <0.1% | 9% |
+| 67 | Build the Stairs | pillar + socket | 102 | 17 | 0.1% | none |
+| 68 | Both at Once | the pillar lies on two plates at once | 107 | 17 | 0.8% | none |
+| 69 | Save a Plank | shards + planks | 127 | 18 | 0.5% | 45% (planks) |
+
+Tried and not found: a travel split with a plate, and one with a stone to move.
+
 Verdict: (waiting).
 
 **Tools** (`ideas/`): `node gen.js jam 3 45` searches 45 s for boards of one idea (list `IDEA`: `tag` marks the move the idea is about, `need` the conditions; seed 3),

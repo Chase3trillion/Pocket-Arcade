@@ -103,7 +103,7 @@ const LEVELS = [
  {rows: ['.a.u', 'SGa. .', '.a   .', '     u', '     H'], min: 12},
  {rows: ['.Ga.H', '2...b', '.  1a', '1', 'S'], min: 13},
  {rows: ['    .G', '    ..', '  .aS.', 'H1....'], min: 17},
- {rows: [' uaa', 'H.G.u..', '..  aa', 'S   aa', '    .'], min: 19},
+ {rows: ['H.AG', '.aS', '...', '.', 'u....'], min: 17},
  {rows: ['H2.a.', '..b^.S', '  1..2', '  ..G2', '     .'], min: 20},
  {rows: ['   .a.', ' .GSau', '.u.H.a.'], min: 13},
  {rows: ['   H', '  21', ' b.G', '122.S', '..a.', ' ..'], min: 15},
@@ -221,6 +221,7 @@ const REDONE4 = [48, 49, 50, 52, 55, 57, 74, 76];                      // replac
 const REDONE5 = [133, 134, 135, 139];                                      // repaired on Dec 30, 2026, when two obelisks could no longer grab the same tile (levels 134, 135, 136, 140): the win stays, the fewest moves start over: bxRev 3
 const REDONE6 = [36, 60, 61, 65, 70, 96, 97, 99, 100, 108, 132, 133, 134, 135, 136];   // replaced on Dec 30, 2026 (levels 37, 61, 62, 66, 71, 97, 98, 101, 109, 133-137; the old 101 is now 100): bxRev 4
 const REDONE7 = [40, 62, 63, 64, 103, 110, 111, 112, 137];                // and once more that day (levels 41, 63, 64, 65, 104, 111, 113, 138; the old 113 is now 112): bxRev 5
+const REDONE8 = [104];                                                   // replaced on Dec 31, 2026 (level 105, trial level 59 Doorkeeper): bxRev 6
 const REDONE3 = [72, 73, 77, 127];                                        // replaced on Dec 30, 2026 (levels 73, 74, 78, 128): their old wins are cleared once, see bxRev
 let DONE = new Set(), BEST = {};
 try {
@@ -233,15 +234,16 @@ try {
     if (!d){ const six = get('bxDone6'), o = six || get('bxDone5') || [], ob = get(six ? 'bxBest6' : 'bxBest5') || {}; d = []; b = {}; for (const n of o) if (n in STAYED && (six || n < 50)){ d.push(STAYED[n]); b[STAYED[n]] = ob[n]; } }
     for (const n of d) if (n in CARRY && !gone(CARRY[n])){ DONE.add(CARRY[n]); if (b[n]) BEST[CARRY[n]] = b[n]; }
   }
-  if (!(get('bxRev') >= 5)){
+  if (!(get('bxRev') >= 6)){
     const log = get('bxLog') || {}; const was = !(get('bxRev') >= 2) && DONE.has(76), wb = BEST[76];
     for (const n of (get('bxRev') >= 1 ? [] : REDONE3).concat(get('bxRev') >= 2 ? [] : REDONE4)){ DONE.delete(n); delete BEST[n]; delete log[n]; }
     if (was){ DONE.add(74); if (wb) BEST[74] = wb; }
     if (!(get('bxRev') >= 3)) for (const n of REDONE5) delete BEST[n];
     const swap = (list, from, to) => { const w = DONE.has(from), wb = BEST[from]; for (const n of list){ DONE.delete(n); delete BEST[n]; delete log[n]; } if (w){ DONE.add(to); if (wb) BEST[to] = wb; } };   // clears the replaced ones; one level only moved
     if (!(get('bxRev') >= 4)) swap(REDONE6, 100, 99);
-    swap(REDONE7, 112, 111);
-    for (const [k, v] of [['bxDone10', [...DONE]], ['bxBest10', BEST], ['bxLog', log], ['bxRev', 5]]) localStorage.setItem(k, JSON.stringify(v));
+    if (!(get('bxRev') >= 5)) swap(REDONE7, 112, 111);
+    for (const n of REDONE8){ DONE.delete(n); delete BEST[n]; delete log[n]; }
+    for (const [k, v] of [['bxDone10', [...DONE]], ['bxBest10', BEST], ['bxLog', log], ['bxRev', 6]]) localStorage.setItem(k, JSON.stringify(v));
   }
   lvl = +localStorage.getItem('bxLevel') || 0;
 } catch (e) {}
@@ -1255,12 +1257,16 @@ function inHull(p, b){                                                       // 
 }
 /* painter's order of two boxes that don't overlap: a plane between them, and whichever is on the camera's side is in front.
    -1: a goes first (b is in front), 1: b goes first, 0: they overlap */
+/* which of two boxes to paint first: -1 = a, 1 = b, 0 = can't tell, 2 = no matter. If one side says a can't hide b and another side says b can't hide a, neither hides
+   the other and there must be NO rule: a made-up one ties the rules into a knot, and then a tile gets painted over the one in front of it (it looked raised; owner, Dec 31, 2026) */
 function order(a, b){
+  let r = 0;
   for (let i = 0; i < 3; i++){
-    if (a[i + 3] <= b[i] + 1e-6) return cam[i] > (a[i + 3] + b[i]) / 2 ? -1 : 1;
-    if (b[i + 3] <= a[i] + 1e-6) return cam[i] > (b[i + 3] + a[i]) / 2 ? 1 : -1;
+    const s = a[i + 3] <= b[i] + 1e-6 ? (cam[i] > (a[i + 3] + b[i]) / 2 ? -1 : 1) : b[i + 3] <= a[i] + 1e-6 ? (cam[i] > (b[i + 3] + a[i]) / 2 ? 1 : -1) : 0;
+    if (s && r && s !== r) return 2;
+    r = r || s;
   }
-  return 0;
+  return r;
 }
 window.addEventListener('resize', () => { if (tile) resize(); });
 
@@ -1338,7 +1344,7 @@ function drawScene(tiles, blocks, now){
   for (let i = 0; i < objs.length; i++) for (let j = i + 1; j < objs.length; j++){
     const A = objs[i], B = objs[j];
     if (A.r[2] <= B.r[0] || B.r[2] <= A.r[0] || A.r[3] <= B.r[1] || B.r[3] <= A.r[1]) continue;   // not overlapping on screen
-    let r = order(A.b, B.b);
+    let r = order(A.b, B.b); if (r === 2) continue;
     if (!r && !A.tile && !B.tile && !A.blk.beam !== !B.blk.beam) r = A.blk.beam ? 1 : -1;   // the light shows through whatever it crosses
     if (!r) r = A.tile && !B.tile ? -1 : B.tile && !A.tile ? 1 : A.d > B.d ? -1 : 1;
     if (r < 0){ A.after.push(B); B.n++; } else { B.after.push(A); A.n++; }

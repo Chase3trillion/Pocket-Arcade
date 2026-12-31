@@ -62,9 +62,9 @@ const IDEA={
   need(rows,G){const flat=x=>!x[4].st||x[4].st.p.every(q=>q[4]===0),D=dist(G),p=path(G,D);let both=0;for(const x of p)if(G.S[x[0]].p.length===2)both++;
    // nobody ever climbs on the other: remove all other pieces' tops from the reachable graph
    return[has(rows,'#')>0,dist(G,x=>!x[3])[0]===Infinity,D[0]===dist(G,flat)[0],G.S.every(s=>s.p.every(q=>q[4]===0||false)),both>=7]}},
- twoplates:{W:6,H:6,tiles:'.....',must:'SGH12ab',len:[8,14],
+ twoplates:{W:6,H:6,tiles:'.....',must:'SGH12ab',len:[11,16],
   tag:(L,s,j,d,r)=>{const f=s2=>{const h=s2.p.find(q=>q[0]==='l');if(!h||h[4]!==0)return false;const c=R.bottoms(...h).map(c=>L.tile.get(c[0]+','+c[1]));return c.includes('1')&&c.includes('2')};return f(r.st)},
-  need(rows,G){return[dist(G,x=>!x[3])[0]===Infinity,!solv(sub(rows,'a',' ')),!solv(sub(rows,'b',' ')),dist(G,x=>byId(G,x[4].who)!=='l')[0]===Infinity]}},
+  need(rows,G){return[dist(G,x=>!x[3])[0]===Infinity,!solv(sub(rows,'a',' ')),!solv(sub(rows,'b',' ')),dist(G,x=>byId(G,x[4].who)!=='l')[0]===Infinity,dist(G)[0]>=11,new Set(G.E[0].map(x=>x[0])).size>=2,nodead(dist(G)),path(G,dist(G)).filter(x=>byId(G,x[4].who)==='l').length>=4]}},
  order:{W:6,H:5,tiles:'.....',must:'SSGG',len:[8,14],
   tag:(L,s,j,d,r)=>{const o=r.st&&r.st.p.find(q=>q[5]===r.who);return o&&!r.home&&s.f&&R.bottoms(...o).some(c=>L.tile.get(c[0]+','+c[1])==='G')},
   need(rows,G){const D=dist(G);// one of the two must not go first
