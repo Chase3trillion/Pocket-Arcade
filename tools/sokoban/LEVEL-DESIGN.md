@@ -4,7 +4,7 @@ Read this before making, choosing or changing any Sokoban level. The test levels
 **Keep it up to date:** when levels change, add a line to "What changed and why", with the reason. Mark what the owner decided and what is only a proposal. Don't delete old entries.
 
 ## What the owner decided (Dec 30, 2026)
-1. **The first 33 old levels are good.** "I have beaten them all and I know they are good." Never change those boards. They are now levels 1-31, 35 and 36.
+1. **The first 33 old levels are good.** "I have beaten them all and I know they are good." Never change those boards. They are now levels 1-22, 24-27, 29-31, 35, 36, 47 and 48.
 2. **Old levels 8, 11 and 16 were too hard for their place** and moved back (now 24, 36 and 35), so that difficulty climbs properly.
 3. **A mechanic has to be needed.** In many levels after 33 the obstacles are "completely useless ... they dont even need to be used to solve the puzzle".
 4. **No dummy easy levels.** "Some of the puzzles are just beyond dummy easy, no fun at all." Named as bad: 61 and 62.
@@ -100,3 +100,4 @@ Still to replace before land 10: 54, 64, 74, 77, 78, 79, 81, 85, 86, 88, 89, 91,
 | Dec 30, 2026 | Neon City: lighter purple walls, and `calm` in `art.js`: fewer, faded things outside the walls, no pink specks, less rain | owner: the stuff outside was distracting, and "I dont like it when colors of things are too similar to the color of another thing [it] is touching, that makes things seem too blurry at a glance" |
 | Dec 30, 2026 | `ideas.js`: mixes with ice + arrows, hole + gate, ice + hole + gate; hole ideas must also cross the filled hole. 18 test levels, 23-40, for the weak levels 54-104 | owner chose to fix the weak levels before making more big boards |
 | Dec 30, 2026 | 32 big test boards, 41-72, for the rest of 109-144. Pushes climb from 24 to 64; from 121 on at least 3 room changes. `big.js` leaves more open floor | owner: "Make more big boards" |
+| Jan 2, 2027 | Five pairs changed places, boards untouched: 3 and 4, 8 and 12, 10 and 13, 23 and 47, 28 and 48. Wins and bests moved along (`sokobanOrder` 2 in `game.js`). Level numbers in older lines are the ones from before | owner: 4 comes before 3; 8 and 10 belong at 12 and 13; 23 and 28 "should be moved up into the 40's". The exact places 47 and 48 are Claude's choice: the two measured hardest of the forties (D 174 and 176) close land 4, and the old 47 and 48 (D 108 and 121) fit between the neighbours of 23 and 28 |

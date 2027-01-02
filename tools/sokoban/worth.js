@@ -3,7 +3,7 @@
      worth(rows) -> {pushes, moves, bad: '' or the letters of what is wrong}
        g = no need to go through a gate, or it is never in the way    h = a hole nobody needs    a = one-way tiles that hardly change anything    i = ice that might as well be floor
        e = too easy (few pushes, a short way to win, or it solves itself when you fiddle about)
-     node tools/sokoban/worth.js PART OF        prints the bad ones in levels.js (1-31, 35 and 36 are the owner's old ones and are left alone) */
+     node tools/sokoban/worth.js PART OF        prints the bad ones in levels.js (OWNERS are the owner's old ones and are left alone) */
 const fs = require('fs'), path = require('path'), here = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 const {think} = require('./think.js');                                  // loads the rules and the solvers too
 const swap = (rows, m) => rows.map(r => [...r].map(c => m[c] || c).join(''));
@@ -24,4 +24,5 @@ function worth(rows){
 }
 module.exports = {worth};
 if (require.main === module){ const [,, part = 0, of = 1] = process.argv, LV = new Function(here('levels.js') + ';return LEVELS')(); let n = 0;
-  LV.forEach((r, i) => { if (i < 31 || i === 34 || i === 35 || i % of != part) return; const w = worth(r), k = think(r, 3e4, 300); if (k.luck > .06 || k.D < 60) w.bad += 'e'; if (w.bad && !w.big){ n++; console.log(i + 1, JSON.stringify(w), 'D', Math.round(k.D), 'luck', k.luck); } if (w.big) console.log(i + 1, 'too big to say'); }); console.log(n, 'bad'); }
+  const OWNERS = new Set([...Array(31).keys()].map(i => i + 1).filter(n => n !== 23 && n !== 28).concat(35, 36, 47, 48));
+  LV.forEach((r, i) => { if (OWNERS.has(i + 1) || i % of != part) return; const w = worth(r), k = think(r, 3e4, 300); if (k.luck > .06 || k.D < 60) w.bad += 'e'; if (w.bad && !w.big){ n++; console.log(i + 1, JSON.stringify(w), 'D', Math.round(k.D), 'luck', k.luck); } if (w.big) console.log(i + 1, 'too big to say'); }); console.log(n, 'bad'); }
