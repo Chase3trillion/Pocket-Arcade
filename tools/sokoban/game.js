@@ -98,7 +98,7 @@ function load(n){
 let VW = 0, VH = 0, OX = 0, OY = 0, K = 1;            // squares shown, where the board starts, screen pixels per art pixel
 function room(){
   const wide = window.PH && PH.wide(), touch = window.PH && PH.touch, w = Math.min($('skw').parentElement.clientWidth || 880, 1240);
-  const tall = touch && !wide, head = mode === 'level' ? (tall ? 330 : 190) + (touch || $('stip').hidden ? 0 : 24 + 24 * $('stip').querySelectorAll('b').length) : (tall ? 190 : 165);
+  const tall = touch && !wide, head = mode === 'level' ? (tall ? 360 : 190) + (touch || $('stip').hidden ? 0 : 24 + 24 * $('stip').querySelectorAll('b').length) : (tall ? 190 : 165);
   return [w, Math.max(230, window.PH && PH.phone ? PHV(head, 58, head) - head : innerHeight - head)];
 }
 function fit(){
@@ -236,6 +236,7 @@ function ui(){
   $('stime').textContent = fmt(t0 ? (won ? tEnd : performance.now()) - t0 : 0);
   $('sdone').textContent = `${doneSet.size}/${NL}`;
   $('sundo').textContent = `Undo (${undosLeft})`; $('sundo').disabled = won || !undoSnap || undosLeft < 1;
+  $('sprev').style.display = $('snext').style.display = lvl < 0 ? 'none' : ''; $('sprev').disabled = lvl <= 0; $('snext').disabled = lvl >= NL - 1;      // the daily challenge has no neighbours
 }
 setInterval(() => { if (mode === 'level' && t0 && !won) $('stime').textContent = fmt(performance.now() - t0); }, 250);
 
@@ -310,7 +311,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (KEYS[k]) WORLD.hold(KEYS[k], false); });
 window.addEventListener('blur', () => WORLD.hold(null));
 document.querySelectorAll('.pad button').forEach(b => b.onclick = () => move(b.dataset.d));
-$('sundo').onclick = undo; $('srestart').onclick = restart; $('smap').onclick = toMap; $('splay').onclick = toMap; $('sdaily').onclick = $('sdaily2').onclick = e => { e.currentTarget.blur(); load(-1); }; $('swhole').onclick = () => { WORLD.whole(); $('swhole').blur(); };
+$('sundo').onclick = undo; $('srestart').onclick = restart; $('smap').onclick = toMap; $('sprev').onclick = $('snext').onclick = e => { const n = lvl + (e.currentTarget.id === 'snext' ? 1 : -1); e.currentTarget.blur(); if (lvl >= 0 && n >= 0 && n < NL) load(n); }; $('splay').onclick = toMap; $('sdaily').onclick = $('sdaily2').onclick = e => { e.currentTarget.blur(); load(-1); }; $('swhole').onclick = () => { WORLD.whole(); $('swhole').blur(); };
 let tx, ty;                                                                // swiping on the board walks one step
 cv.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive: true});
 cv.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return; move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up')); });

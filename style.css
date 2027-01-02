@@ -6925,3 +6925,6 @@ main.pf{max-width:1060px}
 @keyframes toonhop{0%,60%,100%{transform:none}12%{transform:scale(1.07,.92)}28%{transform:translateY(-6%) scale(.95,1.07)}44%{transform:scale(1.05,.95)}}@keyframes toonsulk{0%,100%{transform:rotate(-3deg)}45%{transform:rotate(3deg)}50%{transform:rotate(3deg) scale(1.03,.96)}}
 @keyframes toontalk{0%,100%{transform:rotate(-1.5deg)}25%{transform:scale(.97,1.045) rotate(0deg)}50%{transform:rotate(1.5deg)}75%{transform:scale(1.03,.96)}}
 @media (prefers-reduced-motion:reduce){.toon,.toon *{animation:none!important}}
+/* Sokoban: Previous Level / Next Level (Jan 2027). Phones only: two rows upright, and no wider than the other buttons sideways, so nothing covers the board or the tip */
+.ph-tall .stage>.row:has(#sprev){gap:8px}.ph-tall .row:has(#sprev) .btn{font-size:.84rem;padding-inline:12px}
+.ph-land .stage>.row:has(#sprev){gap:5px;max-width:140px}.ph-land .row:has(#sprev) .btn{font-size:.74rem;padding-inline:6px;white-space:nowrap}

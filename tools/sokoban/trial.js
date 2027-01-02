@@ -152,7 +152,7 @@ fs.writeFileSync(path.join(root, 'sokoban-trial.html'), `<!doctype html>
     <nav class="tp" aria-label="Test levels">${nav}</nav>
     <p class="hint kb">Push every crate onto a red X. Arrow keys or WASD to move, R to restart, Z to undo (once per try).</p>
     <p class="t-note">Couldn't solve one? Please answer the two questions anyway, that helps just as much. To make the levels better, each try and your answers are saved. Nothing says who you are.</p>
-    <div hidden><canvas id="sk3"></canvas><div id="stitle"></div><p id="snode"></p><p id="sland"></p><span id="sdone"></span>${['smap', 'splay', 'sdaily', 'sdaily2', 'swhole'].map(i => `<button id="${i}"></button>`).join('')}</div>
+    <div hidden><canvas id="sk3"></canvas><div id="stitle"></div><p id="snode"></p><p id="sland"></p><span id="sdone"></span>${['smap', 'sprev', 'snext', 'splay', 'sdaily', 'sdaily2', 'swhole'].map(i => `<button id="${i}"></button>`).join('')}</div>
   </div>
 </main>
 <script src="js/phone.js"></script>
