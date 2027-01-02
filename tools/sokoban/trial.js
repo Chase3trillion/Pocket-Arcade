@@ -6,29 +6,29 @@ const fs = require('fs'), path = require('path'), here = f => fs.readFileSync(pa
 const {judge, least, R} = require('./judge.js');
 const TRIAL = [
   {kind: 'Only crates', name: 'Off the X', land: 0, min: 41, b: '###/#.######/# .    #/#   $$.#/### @$##/  #   #/  #####'},
-  {kind: 'Only crates', name: 'The Spare Room', land: 1, min: 59, b: '  #####/  #   #/  #   #/  #$$ #/ ##  ##/##.@$##/#..$ .#/#######'},
-  {kind: 'Ice', name: 'First Slide', land: 5, min: 40, b: '########/# @  . #/#  ##~ #/# $.$$.#/#   #  #/########'},
-  {kind: 'Ice', name: 'One Tile of Ice', land: 5, min: 48, b: '    #####/    # @.#/######$ #/#   # ~ #/#   $ . #/#########'},
-  {kind: 'Holes', name: 'Mind the Gaps', land: 3, min: 22, b: '########/#    _.#/# $#$###/#@$ _#/######'},
-  {bin: 1, kind: 'Holes', name: 'Two Rooms, One Road', land: 3, min: 92, b: '########/#.   ._#/#@# # ##/# $ # ##/##  #  #/ #$  $ #/ #  #  #/ #######'},
-  {kind: 'One-way tiles', name: 'This Way Only', land: 2, min: 27, b: ' ######/## .>.#/#  $$ #/#  @ ##/###  #/  ####'},
-  {kind: 'One-way tiles', name: 'A Single Arrow', land: 2, min: 68, b: '  ######/ ##@  .#/##     #/# $ # .#/#  $<$ #/#   ##.#/########'},
-  {kind: 'Plates and gates', name: 'Hold the Door', land: 4, min: 22, b: '    ####/#####  #/#     g#/# p $$.#/#####.@#/    ####'},
-  {kind: 'Plates and gates', name: 'Behind the Gate', land: 4, min: 99, b: '  ####/ ##  ###/## $  .#/# p $# #/#  #   #/#@ # ###/#.g  #/######'},
+  {kind: 'Only crates', name: 'The Spare Room', land: 4, min: 59, b: '  #####/  #   #/  #   #/  #$$ #/ ##  ##/##.@$##/#..$ .#/#######'},
+  {kind: 'Ice', name: 'First Slide', land: 2, min: 40, b: '########/# @  . #/#  ##~ #/# $.$$.#/#   #  #/########'},
+  {kind: 'Ice', name: 'One Tile of Ice', land: 2, min: 48, b: '    #####/    # @.#/######$ #/#   # ~ #/#   $ . #/#########'},
+  {kind: 'Holes', name: 'Mind the Gaps', land: 1, min: 22, b: '########/#    _.#/# $#$###/#@$ _#/######'},
+  {bin: 1, kind: 'Holes', name: 'Two Rooms, One Road', land: 1, min: 92, b: '########/#.   ._#/#@# # ##/# $ # ##/##  #  #/ #$  $ #/ #  #  #/ #######'},
+  {kind: 'One-way tiles', name: 'This Way Only', land: 3, min: 27, b: ' ######/## .>.#/#  $$ #/#  @ ##/###  #/  ####'},
+  {kind: 'One-way tiles', name: 'A Single Arrow', land: 3, min: 68, b: '  ######/ ##@  .#/##     #/# $ # .#/#  $<$ #/#   ##.#/########'},
+  {kind: 'Plates and gates', name: 'Hold the Door', land: 5, min: 22, b: '    ####/#####  #/#     g#/# p $$.#/#####.@#/    ####'},
+  {kind: 'Plates and gates', name: 'Behind the Gate', land: 5, min: 99, b: '  ####/ ##  ###/## $  .#/# p $# #/#  #   #/#@ # ###/#.g  #/######'},
   {round: 2, kind: 'Only crates', name: 'Four in a Column', land: 0, min: 62, b: '#########/#   #   #/#   .   #/## #*####/#   * $ #/#   * @ #/#########'},
-  {round: 2, kind: 'Only crates', name: 'Two Rooms', land: 1, min: 68, b: '########/#.   .##/#@# # ##/# $ # ##/##  #  #/ #$    #/ #  #  #/ #######'},
-  {round: 2, kind: 'Holes', name: 'Bridge the Gap', land: 3, min: 47, b: '########/#.   _.#/#$ # ###/# $$ #/#@   #/#######'},
-  {round: 2, kind: 'Holes', name: 'Build the Road', land: 3, min: 68, b: '#####/#   ####/#    $@#/# $$ # ##/###  __.#/  #######'},
-  {round: 2, kind: 'Plates and gates', name: 'The Doorkeeper', land: 4, min: 40, b: ' ####/ #. ######/ # $   $@#/ #.  pg  #/ #########'},
-  {round: 2, kind: 'Plates and gates', name: 'One Lets the Other In', land: 4, min: 52, b: ' ######/ # g  ###/ #@p$   #/ #.# $  #/ ##### .#/     ####'},
-  {round: 2, kind: 'Ice', name: 'Two Tiles of Ice', land: 5, min: 63, b: '  #####/  #   ##/ ##$   #/ #..$# #/ # $~~.#/ ##@   #/  ######'},
-  {round: 2, kind: 'One-way tiles', name: 'Two Arrows', land: 2, min: 92, b: ' #####/ #  .####/ ## .$ .#/ # $$   #/ #  #v ##/ # @## #/ ## >  #/  ######'},
+  {round: 2, kind: 'Only crates', name: 'Two Rooms', land: 4, min: 68, b: '########/#.   .##/#@# # ##/# $ # ##/##  #  #/ #$    #/ #  #  #/ #######'},
+  {round: 2, kind: 'Holes', name: 'Bridge the Gap', land: 1, min: 47, b: '########/#.   _.#/#$ # ###/# $$ #/#@   #/#######'},
+  {round: 2, kind: 'Holes', name: 'Build the Road', land: 1, min: 68, b: '#####/#   ####/#    $@#/# $$ # ##/###  __.#/  #######'},
+  {round: 2, kind: 'Plates and gates', name: 'The Doorkeeper', land: 5, min: 40, b: ' ####/ #. ######/ # $   $@#/ #.  pg  #/ #########'},
+  {round: 2, kind: 'Plates and gates', name: 'One Lets the Other In', land: 5, min: 52, b: ' ######/ # g  ###/ #@p$   #/ #.# $  #/ ##### .#/     ####'},
+  {round: 2, kind: 'Ice', name: 'Two Tiles of Ice', land: 2, min: 63, b: '  #####/  #   ##/ ##$   #/ #..$# #/ # $~~.#/ ##@   #/  ######'},
+  {round: 2, kind: 'One-way tiles', name: 'Two Arrows', land: 3, min: 92, b: ' #####/ #  .####/ ## .$ .#/ # $$   #/ #  #v ##/ # @## #/ ## >  #/  ######'},
   {round: 3, kind: 'Big boards', name: 'Arrows and a Gate', land: 9, min: 85, b: '#############/#  #.##  g .#/# $>   .$  ##/# .$ #. p$##/#@ $v###  #/#   ## ####/#####'},
   {round: 3, kind: 'Big boards', name: 'The Way Round', land: 10, min: 107, b: '      #####/      #   #/ ###### $ #/## @ # .$ #/#. # #  #$#/#   $ .. .#/#p#$ ######/# g p#/###  #/  ####'},
   {round: 3, kind: 'Big boards', name: 'Over and Across', land: 10, min: 130, b: '  ####/###  #######/#    ##. .###/#  $ ### .$ ##/##$# _  $    #/ #  $_####$  #/ ###  #  #.###/   #@ #  #####/   ####'},
   {round: 3, kind: 'Big boards', name: 'The Long Haul', land: 11, min: 169, b: ' ####/##  #########/#    $   _  ###/#@g##$.##_#   #/# p . .#   $  #/#####  # $  $ #/    ########  #/           ####'},
-  {round: 4, kind: 'Gates', name: 'Hold It Open', land: 4, min: 55, b: ' #######/## g ..#/# p$$ ##/#   p #/# @####/####'},
-  {round: 4, kind: 'Ice', name: 'Slippery Middle', land: 5, min: 57, b: ' #######/ #   $.#/## ~ @ #/# ~$ $ #/#.. ####/#####'},
+  {round: 4, kind: 'Gates', name: 'Hold It Open', land: 5, min: 55, b: ' #######/## g ..#/# p$$ ##/#   p #/# @####/####'},
+  {round: 4, kind: 'Ice', name: 'Slippery Middle', land: 2, min: 57, b: ' #######/ #   $.#/## ~ @ #/# ~$ $ #/#.. ####/#####'},
   {round: 4, kind: 'Arrow and gate', name: 'Left Turn Only', land: 6, min: 65, b: '  ######/### @ g#/#.#.<$ #/#  $$###/# #   ##/# .p   #/########'},
   {round: 4, kind: 'Ice and gate', name: 'Stop Right There', land: 6, min: 73, b: '#####/#   #/#.#p###/#     #/# $@~ #/#  #$##/# g. #/######'},
   {round: 4, kind: 'Arrow and gate', name: 'The Short Way Down', land: 6, min: 68, b: ' #######/ # p. .#/##@ #$##/#g$ #  #/#v     #/#   ####/#####'},
@@ -107,7 +107,7 @@ load(Math.min(NL, Math.max(1, +location.hash.slice(1) || ${FIRST})) - 1);
 const js = `/* Sokoban test levels. Built by tools/sokoban/trial.js: edit that or the game's parts, not this file. */\nconst LEVELS = ${JSON.stringify(TRIAL.map(rowsOf))};\nconst TRIAL = ${JSON.stringify(TRIAL.map(({kind, name, land}) => ({kind, name, land})))};\n` + here('rules.js') + here('art.js') + g;
 fs.writeFileSync(path.join(root, 'js/sokoban-trial.js'), js);
 const kinds = [...new Set(TRIAL.map(t => t.kind))], ask = (q, text, a) => `<div class="tq"><span>${text}</span><div>${a.map((x, i) => `<button type="button" data-q="${q}" data-v="${i + 1}" aria-pressed="false">${x}</button>`).join('')}</div></div>`;
-const nav = [...Array.from({length: ROUNDS - NEW + 1}, (_, i) => NEW + i), ...Array.from({length: NEW - 1}, (_, i) => NEW - 1 - i)].map(n => `<h2>${n === 5 ? 'New: big boards for 109 to 144' : n === 4 ? 'New: for 54 to 104' : 'Round ' + n}</h2>` + (n >= 4 ? '<div>' + TRIAL.map((t, i) => t.round === n ? `<button type="button" data-i="${i}">${i + 1}</button>` : '').join('') + '</div>' : '') + kinds.filter(() => n < 4).map(k => { const b = TRIAL.map((t, i) => t.kind === k && (t.round || 1) === n ? `<button type="button" data-i="${i}">${i + 1}</button>` : '').join(''); return b && `<div><span>${k}</span>${b}</div>`; }).join('')).join('');
+const nav = [...Array.from({length: ROUNDS - NEW + 1}, (_, i) => NEW + i), ...Array.from({length: NEW - 1}, (_, i) => NEW - 1 - i)].map(n => `<h2>${n === 5 ? 'Big boards' : n === 4 ? 'Two and three special tiles' : 'Round ' + n}</h2>` + (n >= 4 ? '<div>' + TRIAL.map((t, i) => t.round === n ? `<button type="button" data-i="${i}">${i + 1}</button>` : '').join('') + '</div>' : '') + kinds.filter(() => n < 4).map(k => { const b = TRIAL.map((t, i) => t.kind === k && (t.round || 1) === n ? `<button type="button" data-i="${i}">${i + 1}</button>` : '').join(''); return b && `<div><span>${k}</span>${b}</div>`; }).join('')).join('');
 const title = `Sokoban: ${TRIAL.length} test levels`, desc = 'New Sokoban puzzles to try out. Tell us which ones made you think.';
 fs.writeFileSync(path.join(root, 'sokoban-trial.html'), `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">

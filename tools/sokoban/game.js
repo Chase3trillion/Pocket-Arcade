@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const cv = $('sk'), cv3 = $('sk3'), NL = LEVELS.length;
 /* fewest moves that can solve each level (exhaustive search, tools/sokoban/make.js moves) */
-const MIN_MOVES = [2, 18, 37, 50, 55, 61, 77, 104, 83, 152, 107, 65, 66, 104, 116, 64, 117, 86, 77, 116, 68, 84, 70, 64, 97, 100, 72, 103, 95, 94, 89, 27, 70, 68, 134, 90, 68, 45, 39, 47, 72, 55, 61, 72, 68, 67, 149, 127, 40, 32, 41, 41, 52, 41, 41, 99, 70, 85, 66, 87, 48, 40, 51, 38, 68, 63, 42, 59, 65, 62, 67, 77, 38, 39, 38, 47, 38, 45, 42, 70, 90, 62, 70, 76, 45, 37, 75, 35, 51, 47, 66, 77, 86, 98, 82, 92, 43, 51, 35, 42, 49, 71, 84, 87, 70, 79, 114, 92, 50, 46, 40, 53, 66, 57, 77, 68, 107, 101, 88, 85, 38, 44, 47, 55, 66, 87, 38, 77, 84, 137, 130, 130, 54, 41, 65, 73, 102, 85, 116, 161, 156, 179, 169, 170];
+const MIN_MOVES = [2, 18, 37, 50, 55, 61, 77, 104, 83, 152, 107, 65, 66, 47, 55, 72, 39, 45, 61, 64, 70, 68, 103, 117, 48, 40, 51, 42, 57, 65, 63, 62, 67, 134, 116, 104, 40, 32, 52, 55, 41, 41, 70, 99, 66, 85, 84, 149, 27, 68, 70, 41, 68, 64, 77, 59, 68, 116, 90, 92, 38, 35, 47, 75, 72, 68, 71, 47, 72, 77, 68, 79, 73, 65, 49, 71, 70, 65, 62, 67, 63, 77, 70, 86, 68, 44, 87, 97, 72, 70, 86, 87, 98, 77, 97, 78, 38, 43, 94, 74, 95, 89, 72, 100, 76, 91, 114, 127, 87, 74, 72, 115, 114, 63, 82, 107, 99, 87, 90, 85, 66, 73, 86, 109, 106, 127, 130, 135, 129, 134, 150, 149, 123, 154, 148, 169, 154, 141, 131, 139, 157, 184, 196, 188];
 /* before Dec 28, 2026 there were 100 levels in another order: OLD_NEW[old - 1] = the level's number now, 0 = replaced */
 const OLD_NEW = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 118, 0, 0, 81, 138, 0, 108, 0, 0, 83, 0, 119, 0, 0, 96, 0, 0, 0, 0, 0, 107, 0, 0, 129, 0, 130, 0, 0, 128, 0, 0, 139, 0, 0, 0, 120, 0, 0, 0, 0, 0, 0, 131, 0, 0, 140, 0, 0, 0, 0, 0, 0, 0, 132, 0, 0, 0, 0, 0, 0, 142, 0, 0, 0, 0, 143, 144];
 /* and for some hours that day levels 1-33 were others: TWO_NEW[number then - 1] = the number now */
@@ -31,11 +31,19 @@ if (load_('sokobanOrder', 0) < 1){
 /* Dec 30, 2026, later: these numbers got other levels (the test levels the owner liked), so old wins and bests on them are dropped once. Next time: a new list and sokobanSwap 3 */
 const SWAPPED2 = [32, 37, 40, 45, 49, 52, 53, 56, 61, 62, 65, 66, 68, 108, 117, 120, 132, 143];
 if (load_('sokobanSwap', 0) < 2){ for (const k of SWAPPED2){ doneSet.delete(k); delete best[k]; } save_('sokobanDone3', [...doneSet]); save_('sokobanBest3', best); save_('sokobanSwap', 2); }
-/* Jan 2, 2027: five pairs of levels changed places (owner), wins and bests go along. All the lists above speak of the numbers before that day. Next time: another block like this one with sokobanOrder 3 */
+/* Jan 2, 2027: five pairs of levels changed places (owner), wins and bests go along. All the lists above speak of the numbers before that day. */
 if (load_('sokobanOrder', 0) < 2){
   const had = new Set(doneSet), b0 = {...best}, put = (k, was) => { if (had.has(was)) doneSet.add(k); else doneSet.delete(k); if (b0[was]) best[k] = b0[was]; else delete best[k]; };
   for (const [a, b] of [[3, 4], [8, 12], [10, 13], [23, 47], [28, 48]]){ put(a, b); put(b, a); }
   save_('sokobanDone3', [...doneSet]); save_('sokobanBest3', best); save_('sokobanOrder', 2);
+}
+/* Jan 2, 2027, later: the whole map in the owner's new order, one kind of tile per land first (see LEVEL-DESIGN.md). CAME[number - 1] = the number that level had before, 0 = a level that is new in the game. Wins and bests go along. Next time: a new list and sokobanOrder 4 */
+const CAME = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 40, 42, 41, 39, 38, 43, 16, 23, 37, 28, 17, 61, 62, 63, 67, 0, 69, 66, 70, 71, 35, 15, 14, 49, 50, 53, 0, 51, 55, 57, 56, 59, 58, 22, 47, 32, 65, 33, 52, 34, 24, 19, 68, 45, 20, 36, 108, 73, 99, 76, 87, 44, 0, 102, 90, 27, 0, 21, 106, 0, 0, 101, 0, 80, 0, 82, 46, 0, 72, 83, 18, 0, 0, 0, 25, 0, 105, 93, 60, 94, 92, 0, 0, 75, 97, 30, 0, 29, 31, 0, 26, 84, 0, 107, 48, 0, 0, 0, 0, 0, 0, 0, 117, 0, 0, 0, 120, 0, 0, 0, 0, 0, 0, 132, 0, 0, 0, 0, 0, 0, 0, 0, 143, 0, 0, 0, 0, 0, 0, 0, 0];
+if (load_('sokobanOrder', 0) < 3){
+  const had = new Set(doneSet), b0 = {...best}, at = load_('sokobanAt', -1); doneSet = new Set(); best = {};
+  CAME.forEach((was, i) => { if (!was) return; if (had.has(was)) doneSet.add(i + 1); if (b0[was]) best[i + 1] = b0[was]; });
+  if (at >= 0 && CAME.includes(at + 1)) save_('sokobanAt', CAME.indexOf(at + 1));
+  save_('sokobanDone3', [...doneSet]); save_('sokobanBest3', best); save_('sokobanOrder', 3);
 }
 const isDone = i => doneSet.has(i + 1);                                              // i counts from 0
 const landDone = r => { let n = 0; for (let i = r * PERS; i < (r + 1) * PERS; i++) if (isDone(i)) n++; return n; };

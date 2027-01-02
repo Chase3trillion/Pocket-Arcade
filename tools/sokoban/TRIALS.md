@@ -66,13 +66,13 @@ Two small problems joined by one doorway, and at least one crate has to change r
 Owner on round 3 (Dec 30, 2026): "i like it all, put it all in". All four and the 14 liked smaller ones are in the real game now; which went where is in LEVEL-DESIGN.md.
 
 ## Round 4 (Dec 30, 2026): for the 18 weak levels before land 10
-Not in the game yet. "For" = the level it would replace. D = difficulty by `think.js`. Found with `ideas.js`, which got mixes of two and three mechanics; every special tile was tried as floor and as wall, and changes the level both times.
+All in the game since Jan 2, 2027 (where: LEVEL-DESIGN.md, point 8); the owner played 23, 24 and 26 and trusts the others. "For" = the level it was made to replace, by the old numbers. D = difficulty by `think.js`. Found with `ideas.js`, which got mixes of two and three mechanics; every special tile was tried as floor and as wall, and changes the level both times.
 | # | For | Mechanic | Name | Pushes / moves | D | What it is about | Owner / friends |
 |---|---|---|---|---|---|---|---|
-| 23 | 54 | gates | Hold It Open | 16 / 55 | 91 | both X's are behind the gate: one crate keeps it open while you walk round to send the other one over, then they swap | |
-| 24 | 64 | ice | Slippery Middle | 16 / 57 | 99 | two ice tiles in the middle: crates get in each other's way there, and one has to stop another | |
+| 23 | 54 | gates | Hold It Open | 16 / 55 | 91 | both X's are behind the gate: one crate keeps it open while you walk round to send the other one over, then they swap | Owner, Jan 2, 2027: likes it quite a bit |
+| 24 | 64 | ice | Slippery Middle | 16 / 57 | 99 | two ice tiles in the middle: crates get in each other's way there, and one has to stop another | Owner, Jan 2, 2027: good too |
 | 25 | 74 | arrow and gate | Left Turn Only | 15 / 65 | 93 | the plate crate has to come off again, and the arrow lets you through one way only | |
-| 26 | 77 | ice and gate | Stop Right There | 18 / 73 | 93 | a single ice tile in the only wide spot: a crate pushed onto it goes one further than you want, and both crates have to pass by the gate | |
+| 26 | 77 | ice and gate | Stop Right There | 18 / 73 | 93 | a single ice tile in the only wide spot: a crate pushed onto it goes one further than you want, and both crates have to pass by the gate | Owner, Jan 2, 2027: good |
 | 27 | 78 | arrow and gate | The Short Way Down | 18 / 68 | 96 | the arrow is your short cut to get behind the crates, the gate crate has to be used twice | |
 | 28 | 79 | ice and gate | Back Over the Ice | 18 / 68 | 98 | the crate on the plate has an X of its own, across the ice | |
 | 29 | 81 | arrows and hole | Up, Down, Gone | 21 / 63 | 120 | one crate fills the hole so you can stand there, the arrows decide which side you come out on | |
@@ -89,7 +89,7 @@ Not in the game yet. "For" = the level it would replace. D = difficulty by `thin
 | 40 | 104 | ice and gate | Two Below | 27 / 97 | 133 | two X's below the ice and one above; every crate has to cross the middle | |
 
 ## Round 5 (Dec 30, 2026): 32 big boards, so all of 109-144 is big
-Not in the game yet. "For" = the level it would replace; 117, 120, 132 and 143 are the big ones that are in already. Made by `big.js`, 288 candidates, 274 passed the tile checks; picked for a steady climb, different mechanics and no room used twice. "Rooms" = how often the solution goes from one room to the other. The solutions were NOT walked through one by one, so there is no one-line idea yet: ask the owner what each one felt like.
+All in the game since Jan 2, 2027 (where: LEVEL-DESIGN.md, point 8); the owner played 23, 24 and 26 and trusts the others. "For" = the level it was made to replace, by the old numbers; 117, 120, 132 and 143 are the big ones that are in already. Made by `big.js`, 288 candidates, 274 passed the tile checks; picked for a steady climb, different mechanics and no room used twice. "Rooms" = how often the solution goes from one room to the other. The solutions were NOT walked through one by one, so there is no one-line idea yet: ask the owner what each one felt like.
 | # | For | Mechanic | Name | Size | Crates | Pushes / moves | Rooms | Owner / friends |
 |---|---|---|---|---|---|---|---|---|
 | 41 | 109 | only crates | Low Road, High Road | 15 x 9 | 6 | 24 / 87 | 2 | |

@@ -181,7 +181,7 @@ function world3D(canvas, api, M, me, landNow, tapped, go){
     }
     const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T3.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new T3.Float32BufferAttribute(uv, 2)); return g;
   }
-  const PATHS = [['#d9b47c', '#c29a62', '#eccd9c'], ['#f6e3e6', '#dcbcc6', '#ffffff'], ['#e8d6a2', '#c9b276', '#f6eac4'], ['#b98a55', '#8f6436', '#d6aa74'], ['#c9ccd2', '#9a9ea8', '#e6e9ee'], ['#a9bdd2', '#8aa2bc', '#c9d9e8'], ['#e2a45a', '#b87a38', '#ffc988'], ['#8f9bb8', '#6a7694', '#b4bfd8'], ['#a698b8', '#7e7094', '#c6bad6'], ['#54403f', '#3a2b2b', '#ff8a2c'], ['#3a3f70', '#2a2e56', '#48f0ff'], ['#ffd45a', '#e0a628', '#fff2b0']];
+  const PATHS = [['#d9b47c', '#c29a62', '#eccd9c'], ['#b98a55', '#8f6436', '#d6aa74'], ['#a9bdd2', '#8aa2bc', '#c9d9e8'], ['#e8d6a2', '#c9b276', '#f6eac4'], ['#f6e3e6', '#dcbcc6', '#ffffff'], ['#c9ccd2', '#9a9ea8', '#e6e9ee'], ['#e2a45a', '#b87a38', '#ffc988'], ['#8f9bb8', '#6a7694', '#b4bfd8'], ['#a698b8', '#7e7094', '#c6bad6'], ['#54403f', '#3a2b2b', '#ff8a2c'], ['#3a3f70', '#2a2e56', '#48f0ff'], ['#ffd45a', '#e0a628', '#fff2b0']];
   const slab = (r, x, y) => { const [a, b, c] = PATHS[r]; P(b, 0, 0, 16, 16); P(a, 0, 0, 7, 7); P(a, 8, 0, 8, 7); P(a, 0, 8, 10, 7); P(a, 11, 8, 5, 7); P(c, 0, 0, 7, 1); P(c, 8, 0, 8, 1); P(c, 0, 8, 10, 1); P(c, 11, 8, 5, 1); for (let k = 0; k < 4; k++) P(k % 2 ? b : c, Math.floor(hash(x, y, 60 + k) * 15), Math.floor(hash(x, y, 70 + k) * 15)); };
   function islandPic(I){
     const own = [...M.cells.values()].filter(q => q.r === I.r); TH = LANDS[I.r];
@@ -206,10 +206,18 @@ function world3D(canvas, api, M, me, landNow, tapped, go){
   }
   /* the big sights: [name, x, z, size, height above the ground] from the middle of the island; in the water or on the hill behind */
   const BIG = [
-    [['minka', -7, -9, 1.5], ['minka', 7, -9, 1.35], ['crow', 11, -4, 1.3]], [['bigsakura', -7, -9, 1.5], ['bigneko', 7, -9, 1.75]], [['bigtanuki', -7, -9, 1.7], ['teahouse', 7, -9, 1.5]],
-    [['bigwave', 17, -10, 2.4, -1.5], ['octopus', -7, -9, 1.55], ['boat', -16, 8, 1.6, -.9], ['wave', 16, 1, 2, -1.4], ['wave', 14, 9, 1.7, -1.4], ['wave', -15, -7, 2, -1.4], ['koi', 18, 5, 2, -.6], ['boat', 7, -9, 1.35]], [['pagoda', -7, -9, 1.35], ['buddha', 7, -9, 1.6]], [['gassho', -7, -9, 1.45], ['kamakura', 6, -9, 1.5], ['yuki', 11, -5, 1.5]],
-    [['yagura', -7, -9, 1.35], ['stall', 7, -8, 1.6], ['goldfish', 14, -13, 2.2, 3.5]], [['keep', -7, -10, 1.35], ['toad', 7, -9, 1.6]], [['skull', -7, -9, 1.6], ['dead', 5, -9, 1.7], ['grave', 9, -9, 1.6]],
-    [['volcano', -7.5, -10, 1.75], ['bigoni', 7, -9, 1.5]], [['tower', -7.5, -9, 1.5], ['building', 5.5, -9, 1.35], ['kaiju', 9.5, -10, 1.55]], [['goldtemple', -7, -9, 1.6], ['dragon', 9, -10, 1.8, 2.5]]];
+    [['minka', -7, -9, 1.5], ['minka', 7, -9, 1.35], ['crow', 11, -4, 1.3]],
+    [['bigwave', 17, -10, 2.4, -1.5], ['octopus', -7, -9, 1.55], ['boat', -16, 8, 1.6, -.9], ['wave', 16, 1, 2, -1.4], ['wave', 14, 9, 1.7, -1.4], ['wave', -15, -7, 2, -1.4], ['koi', 18, 5, 2, -.6], ['boat', 7, -9, 1.35]],
+    [['gassho', -7, -9, 1.45], ['kamakura', 6, -9, 1.5], ['yuki', 11, -5, 1.5]],
+    [['bigtanuki', -7, -9, 1.7], ['teahouse', 7, -9, 1.5]],
+    [['bigsakura', -7, -9, 1.5], ['bigneko', 7, -9, 1.75]],
+    [['pagoda', -7, -9, 1.35], ['buddha', 7, -9, 1.6]],
+    [['yagura', -7, -9, 1.35], ['stall', 7, -8, 1.6], ['goldfish', 14, -13, 2.2, 3.5]],
+    [['keep', -7, -10, 1.35], ['toad', 7, -9, 1.6]],
+    [['skull', -7, -9, 1.6], ['dead', 5, -9, 1.7], ['grave', 9, -9, 1.6]],
+    [['volcano', -7.5, -10, 1.75], ['bigoni', 7, -9, 1.5]],
+    [['tower', -7.5, -9, 1.5], ['building', 5.5, -9, 1.35], ['kaiju', 9.5, -10, 1.55]],
+    [['goldtemple', -7, -9, 1.6], ['dragon', 9, -10, 1.8, 2.5]]];
   const built = [];
   /* an island is built in small jobs, so the page never stops */
   const jobs = [];

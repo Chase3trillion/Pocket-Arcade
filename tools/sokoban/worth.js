@@ -24,5 +24,5 @@ function worth(rows){
 }
 module.exports = {worth};
 if (require.main === module){ const [,, part = 0, of = 1] = process.argv, LV = new Function(here('levels.js') + ';return LEVELS')(); let n = 0;
-  const OWNERS = new Set([...Array(31).keys()].map(i => i + 1).filter(n => n !== 23 && n !== 28).concat(35, 36, 47, 48));
+  const OWNERS = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 20, 24, 34, 35, 36, 47, 48, 54, 55, 58, 59, 69, 71, 84, 88, 99, 101, 102, 104, 108]);
   LV.forEach((r, i) => { if (OWNERS.has(i + 1) || i % of != part) return; const w = worth(r), k = think(r, 3e4, 300); if (k.luck > .06 || k.D < 60) w.bad += 'e'; if (w.bad && !w.big){ n++; console.log(i + 1, JSON.stringify(w), 'D', Math.round(k.D), 'luck', k.luck); } if (w.big) console.log(i + 1, 'too big to say'); }); console.log(n, 'bad'); }
