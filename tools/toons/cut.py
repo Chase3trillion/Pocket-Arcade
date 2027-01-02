@@ -26,6 +26,11 @@ WHO = {
  'chameleon': ([(357,393,116,118),(716,366,100,112)], (134,184,58), (250,250,238), 40),
  'sloth': ([(414,470,76,46),(664,460,70,42)], (88,72,58), (254,252,242), 45),
  'ostrich': ([(427,347,56,76),(596,347,56,76)], (184,156,154), (254,251,208), 45),
+ 'giraffe': ([(455,328,46,56),(576,324,44,54)], (214,170,48), (255,255,255), 50),
+ 'koala': ([(398,477,62,84),(622,477,62,84)], (138,142,144), (255,255,255), 40),
+ 'warthog': ([(432,379,48,58),(598,376,48,56)], (164,92,66), (255,255,255), 50),  # the picture ended in a curve: its shirt was made longer in src
+ 'armadillo': ([(322,413,46,70),(583,428,66,82)], (198,160,112), (253,252,245), 35),
+ 'pigeon': ([(365,369,65,72),(581,370,84,86)], (112,118,126), (240,246,250), 32),
  'beaver': ([(458,450,60,46),(640,440,54,44)], (146,86,42), (254,252,245), 60),
 }
 # Recoloured doubles: name: (from, lid colour, rules). A rule: colour in the drawing, new colour, how far off the shade may be, and optionally a box (x0,y0,x1,y1) it stays inside, or (from, to) for how bright it may be.
@@ -53,7 +58,7 @@ def again(a, rules):
         out[t & (d < 1.25)] = v[t & (d < 1.25)]; best = np.minimum(best, d)
     return out
 HOLES = {'urchin': [(800, 350)]}  # white background closed in by the drawing: a point in each
-ROUND = {'angler', 'shark', 'raccoon', 'rooster', 'goat', 'mouse', 'aardvark', 'hyena', 'pelican', 'chameleon', 'ostrich'}  # wide open eyes: the closed lid gets a lash line
+ROUND = {'angler', 'shark', 'raccoon', 'rooster', 'goat', 'mouse', 'aardvark', 'hyena', 'pelican', 'chameleon', 'ostrich', 'giraffe', 'koala', 'warthog', 'armadillo', 'pigeon'}  # wide open eyes: the closed lid gets a lash line
 def hull(p):
     p = sorted(set(p)); c = lambda o,a,b: (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]); r = []
     for q in (p, p[::-1]):
