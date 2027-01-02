@@ -1,6 +1,6 @@
 /* Homepage card (findthecriminals-card.webp) and share picture (img/share/findthecriminals.jpg) of Find the Criminals, photographed from a small page with the real cast: node tools/criminals/card.js */
 const {chromium} = require('playwright'), path = require('path'), root = path.join(__dirname, '../..');
-const S = [['raccoon', 2, 'Gus'], ['squid', 1, 'Olga'], ['bulldog', 0, 'Ivan'], ['rooster', 0, 'Theo'], ['shark', 2, 'Max'], ['goat', 1, 'Petra'], ['angler', 1, 'Karl'], ['urchin', 2, 'Vera'], ['beaver', 0, 'Will'], ['possum', 0, 'Xavi'], ['mole', 2, 'Umar'], ['shark2', 0, 'Yara']];
+const S = [['raccoon', 2, 'Gus'], ['squid', 1, 'Olga'], ['bulldog', 0, 'Ivan'], ['rooster', 0, 'Theo'], ['shark', 2, 'Max'], ['goat', 1, 'Petra'], ['angler', 1, 'Karl'], ['urchin', 2, 'Vera'], ['beaver', 0, 'Will'], ['possum', 0, 'Xavi'], ['mole', 2, 'Umar'], ['hyena', 0, 'Yara']];
 const page = wide => `<!doctype html><base href="file://${root}/"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@400..900&display=block"><style>
 *{box-sizing:border-box;margin:0}body{width:${wide ? 1200 : 720}px;height:${wide ? 630 : 1152}px;overflow:hidden;background:#7fd4e4;font-family:Grandstander;position:relative;--i:#17101a}
 .h{position:absolute;${wide ? 'left:510px;top:44px;width:664px' : 'left:16px;top:42px;width:688px'};height:1200px;background:#7d58b0;border:7px solid var(--i);display:grid;grid-template-columns:repeat(${wide ? 4 : 3},1fr);gap:${wide ? 13 : 16}px;padding:${wide ? '26px 18px' : '30px 18px'};align-content:start}

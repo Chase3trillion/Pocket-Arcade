@@ -18,6 +18,14 @@ WHO = {
  'rooster': ([(487,435,77,79),(671,427,66,72)], (226,184,58), (252,251,242), 40),
  'mole': ([(469,455,54,22),(658,449,44,20)], (50,52,60), (252,245,225), 60),
  'goat': ([(349,373,46,60),(543,385,57,68)], (212,193,152), (254,252,247), 22),
+ 'mouse': ([(345,468,70,82),(586,473,80,86)], (190,174,156), (251,236,135), 60),
+ 'aardvark': ([(393,362,49,74),(586,372,74,92)], (148,136,120), (253,251,242), 40),
+ 'hyena': ([(407,400,60,72),(636,398,60,68)], (166,126,78), (255,255,255), 60),
+ 'pelican': ([(475,298,50,64),(622,288,35,57)], (104,116,126), (254,247,200), 45),
+ 'camel': ([(482,392,82,62),(648,374,62,50)], (206,150,76), (254,250,236), 40),
+ 'chameleon': ([(357,393,116,118),(716,366,100,112)], (134,184,58), (250,250,238), 40),
+ 'sloth': ([(414,470,76,46),(664,460,70,42)], (88,72,58), (254,252,242), 45),
+ 'ostrich': ([(427,347,56,76),(596,347,56,76)], (184,156,154), (254,251,208), 45),
  'beaver': ([(458,450,60,46),(640,440,54,44)], (146,86,42), (254,252,245), 60),
 }
 # Recoloured doubles: name: (from, lid colour, rules). A rule: colour in the drawing, new colour, how far off the shade may be, and optionally a box (x0,y0,x1,y1) it stays inside, or (from, to) for how bright it may be.
@@ -45,7 +53,7 @@ def again(a, rules):
         out[t & (d < 1.25)] = v[t & (d < 1.25)]; best = np.minimum(best, d)
     return out
 HOLES = {'urchin': [(800, 350)]}  # white background closed in by the drawing: a point in each
-ROUND = {'angler', 'shark', 'raccoon', 'rooster', 'goat'}  # wide open eyes: the closed lid gets a lash line
+ROUND = {'angler', 'shark', 'raccoon', 'rooster', 'goat', 'mouse', 'aardvark', 'hyena', 'pelican', 'chameleon', 'ostrich'}  # wide open eyes: the closed lid gets a lash line
 def hull(p):
     p = sorted(set(p)); c = lambda o,a,b: (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]); r = []
     for q in (p, p[::-1]):
@@ -71,7 +79,7 @@ def cut(name, to=None):
     if to: r = AGAIN[to]; q = np.asarray(o).copy(); q[..., :3] = again(q[..., :3], r[2]); o = Image.fromarray(q, 'RGBA'); lid = r[1]
     b = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(b); yy, xx = np.mgrid[:H, :W]
     for x, y, rx, ry in eyes:
-        s = (((xx - x) / rx) ** 2 + ((yy - y) / ry) ** 2 < 1) & (np.abs(a - np.array(white)).max(2) < tol)
+        s = (((xx - x) / rx) ** 2 + ((yy - y) / ry) ** 2 < 1) & (np.abs(a - np.array(white)).max(2) < tol) & (np.asarray(full)[..., 3] > 250)  # never outside the drawing
         q = np.asarray(Image.fromarray((s * 255).astype('uint8')).filter(ImageFilter.MedianFilter(7))) > 0; py, px = np.nonzero(q); h = hull(list(zip(px.tolist(), py.tolist())))
         d.polygon(h, fill=lid + (255,), outline=lid + (255,), width=5)
         if name in ROUND:
