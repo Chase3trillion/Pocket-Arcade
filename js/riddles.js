@@ -2,11 +2,12 @@
    Saves: rdDone {id: 1 solved, 2 solved with hints, 3 answer shown}, rdDay {last, n, best} = days in a row, rdAt = last one opened in the collection. Links: #m12, #d3. Hook: window.RD */
 (() => {
 'use strict';
-const $ = id => document.getElementById(id), {load, save, snd, shy} = WK, esc = s => s.replace(/'/g, '’').replace(/&/g, '&amp;').replace(/</g, '&lt;'), FIRST = 30;
+const $ = id => document.getElementById(id), {load, save, snd, shy} = WK, esc = s => s.replace(/'/g, '’').replace(/&/g, '&amp;').replace(/</g, '&lt;'), FIRST = 33;
 const norm = s => { const w = s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/^(it s |its |is it |i think |maybe )/, '').replace(/^((a|an|the|your|my|some) )+(?=.)/, ''); return w; }, one = s => s.length > 3 && /[^s]s$/.test(s) ? s.slice(0, -1) : s;
 const parse = (txt, tag) => txt.trim().split(/\n\s*\n/).map((b, n) => { const L = b.trim().split('\n'), h = /^([wtl])([123]) (.+)$/.exec(L[0]), r = {id: tag + (n + 1), n: n + 1, kind: h[1], level: +h[2], ans: h[3].split(';').map(x => x.trim()), lines: [], hint: '', wrong: []};
-  L.slice(1).forEach(l => { if (l[0] === '?') r.hint = l.slice(1).trim(); else if (l[0] === '!'){ const p = l.slice(1).split('>').map(x => x.trim()); r.wrong.push({w: p[0].split(';').map(x => x.trim()), no: p[1].split(' ').map(Number), why: p.slice(2).join('>')}); } else { const p = l.split('|').map(x => x.trim()); r.lines.push({t: p[0], why: p[1]}); } }); return r; });
+  L.slice(1).forEach(l => { if (l[0] === '@') r.old = l.slice(1).trim(); else if (l[0] === '?') r.hint = l.slice(1).trim(); else if (l[0] === '!'){ const p = l.slice(1).split('>').map(x => x.trim()); r.wrong.push({w: p[0].split(';').map(x => x.trim()), no: p[1].split(' ').map(Number), why: p.slice(2).join('>')}); } else { const p = l.split('|').map(x => x.trim()); r.lines.push({t: p[0], why: p[1]}); } }); return r; });
 const MAIN = parse(RD_MAIN, 'm'), DAY = parse(RD_DAILY, 'd'), ALL = {}; MAIN.concat(DAY).forEach(r => { ALL[r.id] = r; });
+const OLD = {r: 'This one is old: our version of a Roman riddle, written down about 1,500 years ago.', m: 'This one is old: our version of a riddle from an American puzzle book of the 1800s.', p: 'This one is old: our version of a riddle from an English puzzle book of the early 1900s.'};
 const ASK = {w: 'One word fits every line.', t: 'What am I?', l: 'A riddle about letters. Which word is the first one?'}, LV = ['', 'Gentle', 'Tricky', 'Fiendish'];
 let done = load('rdDone', {}), day = load('rdDay', {last: 0, n: 0, best: 0}), at = load('rdAt', 'm1'), R = null, hints = 0, tries = 0, over = false, view = 'today';
 const today = () => { const n = PA.day() - FIRST; return DAY[((n % DAY.length) + DAY.length) % DAY.length]; }, past = () => DAY.slice(0, Math.max(0, Math.min(DAY.length, PA.day() - FIRST))), shelf = () => MAIN.concat(past());
@@ -49,7 +50,7 @@ function finish(how){
 }
 function shown(now, how){
   say(''); how = how || done[R.id]; $('rdform').hidden = true; const e = $('rdend'); e.hidden = false; const nx = next(), t = R === today() && view === 'today';
-  e.innerHTML = `<p>${!now ? 'The answer' : how === 1 ? (tries ? 'That’s it. It fits every line.' : 'That’s it, first try.') : how === 2 ? 'That’s it. It fits every line.' : 'The answer is'}</p><h2>${esc(R.ans[0])}</h2><div class="rd-row"><button type="button" class="rd-btn main" data-a="next">${nx ? t ? 'More riddles' : 'Next riddle' : 'All riddles'}</button><button type="button" class="rd-btn" data-a="friend">Try it on a friend</button></div><p class="sm">${t ? `${day.n > 1 ? `${day.n} days in a row. ` : ''}The next daily riddle comes in ${PA.untilNext()}.` : `${shelf().filter(r => done[r.id] && done[r.id] < 3).length} of ${shelf().length} solved.`}</p>`;
+  e.innerHTML = `<p>${!now ? 'The answer' : how === 1 ? (tries ? 'That’s it. It fits every line.' : 'That’s it, first try.') : how === 2 ? 'That’s it. It fits every line.' : 'The answer is'}</p><h2>${esc(R.ans[0])}</h2>${R.old ? `<p class="sm old">${OLD[R.old]}</p>` : ''}<div class="rd-row"><button type="button" class="rd-btn main" data-a="next">${nx ? t ? 'More riddles' : 'Next riddle' : 'All riddles'}</button><button type="button" class="rd-btn" data-a="friend">Try it on a friend</button></div><p class="sm">${t ? `${day.n > 1 ? `${day.n} days in a row. ` : ''}The next daily riddle comes in ${PA.untilNext()}.` : `${shelf().filter(r => done[r.id] && done[r.id] < 3).length} of ${shelf().length} solved.`}</p>`;
 }
 function next(){ const s = shelf(), i = view === 'all' ? s.indexOf(R) : -1, rot = s.slice(i + 1).concat(s.slice(0, i + 1)); return rot.find(r => !done[r.id] && r !== R); }
 async function friend(b){

@@ -22,3 +22,4 @@
 @media (max-height:480px) and (min-width:560px){.rd main.wide{padding-top:8px}.rd .bar{margin-bottom:4px}.rd .bar h1{font-size:1.5rem}.rd .bar h1 small{display:none}.rd-tabs button{padding:7px 0}.rd-top{margin:8px 0}.rd-lines p{font-size:1.25rem}.rd-lines li{padding-bottom:.25em}.rd-lines i{top:.2em}.rd-form{margin-top:4px}.rd-in input{padding:8px 14px;font-size:1.2rem}.rd-play{min-height:0}}
 @media (prefers-reduced-motion:reduce){.rd *{animation:none!important;transition:none!important}}
 .open~.rd-say,.open .rd-say{display:none}
+.rd-end p.old{margin:-6px 0 18px;max-width:34em}
